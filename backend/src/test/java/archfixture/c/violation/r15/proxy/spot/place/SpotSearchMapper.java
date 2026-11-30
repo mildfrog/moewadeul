@@ -1,0 +1,17 @@
+package archfixture.c.violation.r15.proxy.spot.place;
+
+import java.util.List;
+import java.util.Optional;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface SpotSearchMapper {
+
+    SpotSummaryRow selectSummary(long id);
+
+    List<SpotCellRow> selectCells(SpotArea area);
+
+    Optional<SpotSummaryRow.Badge> selectBadge(long id);
+
+    long countAll();
+}

@@ -6,9 +6,13 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
+import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -16,6 +20,8 @@ import com.tngtech.archunit.lang.ConditionEvent;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -147,6 +153,7 @@ public final class ArchitectureRules {
     private static final String OUTSIDE_TRANSACTION = "com.moewadeul.common.transaction.OutsideTransaction";
     private static final String OUTSIDE_TRANSACTION_GUARD = "require";
 
+    private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
     private static final String DOMAIN_PORT_SUFFIX = "Repository";
@@ -289,6 +296,20 @@ public final class ArchitectureRules {
                                 && !javaClass.getSimpleName().equals(PACKAGE_INFO)))
                 .should(beUsedOutsideOwnPackage())
                 .as("모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰인다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule proxiedInterfaceSignatureRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .and(DescribedPredicate.describe(
+                        "are public interfaces that MyBatis or Spring Data implements with a JDK proxy",
+                        javaClass -> javaClass.isInterface()
+                                && isAccessibleEverywhere(javaClass)
+                                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
+                                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY))))
+                .should(exposeOnlyPublicTypes(rootPackage))
+                .as("JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
                 .allowEmptyShould(true);
     }
 
@@ -550,6 +571,64 @@ public final class ArchitectureRules {
                 }
             }
         };
+    }
+
+    /**
+     * public 인터페이스만 구현하는 JDK 프록시는 대상 패키지가 아닌 동적 모듈에 생긴다. 그 프록시는 시그니처의 package-private 타입에
+     * 접근하지 못해 호출 때 IllegalAccessError 를 낸다. 컴파일과 단위 테스트는 통과하므로 여기서 미리 막는다(#1144).
+     */
+    private static ArchCondition<JavaClass> exposeOnlyPublicTypes(String rootPackage) {
+        return new ArchCondition<>("declare only public types in method signatures") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                Set<JavaMethod> methods = new LinkedHashSet<>(item.getMethods());
+                item.getAllRawInterfaces().stream()
+                        .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
+                        .forEach(type -> methods.addAll(type.getMethods()));
+                for (JavaMethod method : methods) {
+                    List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
+                    signature.add(method.getReturnType());
+                    Set<JavaClass> hidden = new LinkedHashSet<>();
+                    signature.forEach(type -> collectHiddenTypes(type, hidden));
+                    hidden.forEach(type -> events.add(SimpleConditionEvent.violated(
+                            item,
+                            "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
+                                    + " 이(가) public 이 아닌 타입을 쓴다: " + type.getName())));
+                }
+            }
+        };
+    }
+
+    private static void collectHiddenTypes(JavaType type, Set<JavaClass> hidden) {
+        switch (type) {
+            case JavaParameterizedType parameterized -> {
+                collectHiddenTypes(parameterized.toErasure(), hidden);
+                parameterized.getActualTypeArguments().forEach(argument -> collectHiddenTypes(argument, hidden));
+            }
+            case JavaWildcardType wildcard -> {
+                wildcard.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden));
+                wildcard.getLowerBounds().forEach(bound -> collectHiddenTypes(bound, hidden));
+            }
+            case JavaGenericArrayType array -> collectHiddenTypes(array.getComponentType(), hidden);
+            case JavaClass javaClass -> {
+                JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
+                if (!base.isPrimitive() && !isAccessibleEverywhere(base)) {
+                    hidden.add(base);
+                }
+            }
+            default -> {}
+        }
+    }
+
+    private static boolean isAccessibleEverywhere(JavaClass javaClass) {
+        for (JavaClass type = javaClass; ; type = type.getEnclosingClass().get()) {
+            if (!type.getModifiers().contains(JavaModifier.PUBLIC)) {
+                return false;
+            }
+            if (type.getEnclosingClass().isEmpty()) {
+                return true;
+            }
+        }
     }
 
     private static JavaClass topLevelOf(JavaClass javaClass) {
