@@ -30,8 +30,10 @@ public class ProgramVacancyAlertService {
         Program program = findProgram(programId);
         Instant now = clock.instant();
         requireFull(program, now);
+        // 자리 반환은 행사 행, 알림 행 순서로 잠근다. INSERT의 외래 키 검사는 알림 행을 쓴 뒤에야 행사 행을 기다려 순서가 뒤집히므로, 행사 행부터 잠근다.
+        programRepository.lockForShare(programId);
         boolean created = vacancyAlertRepository.subscribe(programId, memberId, now) == 1;
-        // INSERT는 외래 키 검사가 자리 반환의 행사 행 잠금에 막혀 반환이 커밋된 뒤에 들어가므로, 그 반환을 놓치지 않게 다시 센다.
+        // 공유 잠금은 진행 중이던 자리 반환이 커밋된 뒤에야 잡히므로, 그 반환을 놓치지 않게 다시 센다.
         requireFull(program, now);
         log.info("program vacancy alert subscribed programId={} memberId={} created={}", programId, memberId, created);
         return created;

@@ -21,4 +21,8 @@ interface ProgramJpaRepository extends JpaRepository<Program, Long>, ProgramRepo
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Program p where p.id = :id")
     Optional<Program> findByIdForUpdate(@Param("id") Long id);
+
+    @Override
+    @Query(nativeQuery = true, value = "SELECT id FROM program WHERE id = :id FOR SHARE")
+    Optional<Long> lockForShare(@Param("id") long id);
 }
