@@ -7,7 +7,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import java.time.Duration;
 import java.time.Instant;

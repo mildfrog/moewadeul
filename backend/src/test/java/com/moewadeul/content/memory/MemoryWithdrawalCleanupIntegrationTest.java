@@ -11,7 +11,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
 import com.moewadeul.outbox.relay.OutboxFixture;
-import com.moewadeul.trust.application.withdrawal.WithdrawalService;
+import com.moewadeul.trust.withdrawal.WithdrawalService;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;

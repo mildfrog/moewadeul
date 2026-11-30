@@ -12,7 +12,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;

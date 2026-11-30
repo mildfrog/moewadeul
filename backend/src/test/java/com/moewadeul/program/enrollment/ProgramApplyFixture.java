@@ -4,7 +4,7 @@ import static com.moewadeul.common.testsupport.MemberRowFixture.aMemberRow;
 import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
 import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static com.moewadeul.common.testsupport.ProgramFixture.aProgram;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.MemberRowFixture;
 import com.moewadeul.common.testsupport.MemberRowFixture.NewMemberRow;
@@ -14,7 +14,7 @@ import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.ProgramFixture;
 import com.moewadeul.common.testsupport.ProgramVacancyAlertFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;

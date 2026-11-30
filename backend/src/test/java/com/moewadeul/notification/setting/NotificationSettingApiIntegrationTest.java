@@ -1,14 +1,14 @@
 package com.moewadeul.notification.setting;
 
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.member.account.MemberStatus;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;

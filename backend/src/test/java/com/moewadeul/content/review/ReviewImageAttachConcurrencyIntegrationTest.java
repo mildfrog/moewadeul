@@ -1,6 +1,6 @@
 package com.moewadeul.content.review;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.InvalidFieldException;
@@ -8,7 +8,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;

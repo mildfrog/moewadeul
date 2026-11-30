@@ -81,7 +81,7 @@ def defects() -> list[Defect]:
         Defect(
             "D4",
             "가입 로그에 이메일 출력",
-            "backend/src/main/java/com/moewadeul/member/application/signup/MemberSignupService.java",
+            "backend/src/main/java/com/moewadeul/member/signup/MemberSignupService.java",
             "        Email email = Email.of(command.email());\n",
             "        Email email = Email.of(command.email());\n"
             '        org.slf4j.LoggerFactory.getLogger(MemberSignupService.class).info("signup requested email={}", command.email());\n',

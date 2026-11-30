@@ -7,9 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.TestImageStorage;
-import com.moewadeul.member.application.verification.EmailVerificationIssuer;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.member.verification.EmailVerificationIssuer;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.List;

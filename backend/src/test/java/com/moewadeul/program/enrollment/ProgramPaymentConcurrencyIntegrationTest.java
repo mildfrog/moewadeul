@@ -8,7 +8,7 @@ import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import java.util.ArrayList;

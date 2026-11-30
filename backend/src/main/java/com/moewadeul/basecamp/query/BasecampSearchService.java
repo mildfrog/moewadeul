@@ -8,7 +8,7 @@ import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.spot.place.SpotSearchBox;
-import com.moewadeul.trust.application.profile.TrustSummaryService;
+import com.moewadeul.trust.profile.TrustSummaryService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -9,7 +9,7 @@ import com.moewadeul.content.moderation.ContentModerationFixture;
 import com.moewadeul.content.post.CommunityPostFixture;
 import com.moewadeul.content.report.ContentReportFixture;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
-import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
+import com.moewadeul.member.login.LoginIpFailureLimiterResetExtension;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;

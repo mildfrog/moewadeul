@@ -10,7 +10,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.spot.place.ActiveSpotChecker;
-import com.moewadeul.trust.application.profile.TrustSummaryService;
+import com.moewadeul.trust.profile.TrustSummaryService;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

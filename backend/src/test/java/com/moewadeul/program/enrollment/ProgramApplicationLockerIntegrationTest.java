@@ -12,7 +12,7 @@ import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;

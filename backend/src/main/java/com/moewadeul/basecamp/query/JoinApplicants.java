@@ -1,7 +1,7 @@
 package com.moewadeul.basecamp.query;
 
 import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
-import com.moewadeul.trust.application.profile.TrustDetail;
+import com.moewadeul.trust.profile.TrustDetail;
 
 final class JoinApplicants {
 

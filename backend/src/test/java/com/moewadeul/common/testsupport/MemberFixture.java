@@ -1,10 +1,10 @@
 package com.moewadeul.common.testsupport;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.domain.MemberBuilder;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.account.MemberBuilder;
+import com.moewadeul.member.account.MemberJpaRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 public class MemberFixture {

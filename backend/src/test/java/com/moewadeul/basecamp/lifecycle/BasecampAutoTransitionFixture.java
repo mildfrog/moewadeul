@@ -2,13 +2,13 @@ package com.moewadeul.basecamp.lifecycle;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
 import com.moewadeul.common.event.BasecampEvents;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

@@ -8,7 +8,7 @@ import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
 import com.moewadeul.common.testsupport.CommunityCommentRowFixture.NewCommunityComment;
 import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import java.util.ArrayList;
 import java.util.List;

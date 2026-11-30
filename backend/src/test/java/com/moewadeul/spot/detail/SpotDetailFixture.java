@@ -2,14 +2,14 @@ package com.moewadeul.spot.detail;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.domain.MemberStatus;
+import com.moewadeul.member.account.MemberStatus;
 import java.time.LocalDate;
 import org.springframework.jdbc.core.JdbcTemplate;
 

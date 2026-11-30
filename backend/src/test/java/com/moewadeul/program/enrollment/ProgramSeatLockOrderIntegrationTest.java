@@ -10,7 +10,7 @@ import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PaymentFixture;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import java.sql.Connection;
 import java.sql.DriverManager;

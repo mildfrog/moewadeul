@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.trust.infra.profile.TrustRecordMapper">
+<mapper namespace="com.moewadeul.trust.profile.TrustRecordMapper">
 
-    <select id="selectCompanionRecord" resultType="com.moewadeul.trust.infra.profile.TrustRecordRow">
+    <select id="selectCompanionRecord" resultType="com.moewadeul.trust.profile.TrustRecordRow">
         SELECT (SELECT COUNT(*)
                 FROM basecamp_member bm
                 JOIN basecamp b ON b.id = bm.basecamp_id
@@ -12,13 +12,13 @@
                 JOIN basecamp b ON b.id = r.basecamp_id
                 WHERE r.reviewee_id = #{memberId}
                   AND r.hidden_at IS NULL
-                  AND <include refid="com.moewadeul.trust.infra.companion.CompanionReviewSql.revealed"/>) AS received_reviews,
+                  AND <include refid="com.moewadeul.trust.companion.CompanionReviewSql.revealed"/>) AS received_reviews,
                (SELECT COUNT(CASE WHEN r.rejoin_wanted THEN 1 END)
                 FROM companion_review r
                 JOIN basecamp b ON b.id = r.basecamp_id
                 WHERE r.reviewee_id = #{memberId}
                   AND r.hidden_at IS NULL
-                  AND <include refid="com.moewadeul.trust.infra.companion.CompanionReviewSql.revealed"/>) AS rejoin_wanted,
+                  AND <include refid="com.moewadeul.trust.companion.CompanionReviewSql.revealed"/>) AS rejoin_wanted,
                (SELECT COUNT(*)
                 FROM basecamp_member bm
                 WHERE bm.member_id = #{memberId} AND bm.early_leave = TRUE
@@ -31,7 +31,7 @@
                          AND s.starts_at &gt;= #{recentSince}) AS recent_sanction
     </select>
 
-    <select id="selectRevealedTagCounts" resultType="com.moewadeul.trust.infra.profile.TagCountRow">
+    <select id="selectRevealedTagCounts" resultType="com.moewadeul.trust.profile.TagCountRow">
         SELECT t.tag AS tag,
                COUNT(*) AS count
         FROM companion_review r
@@ -39,7 +39,7 @@
         JOIN companion_review_tag t ON t.review_id = r.id
         WHERE r.reviewee_id = #{memberId}
           AND r.hidden_at IS NULL
-          AND <include refid="com.moewadeul.trust.infra.companion.CompanionReviewSql.revealed"/>
+          AND <include refid="com.moewadeul.trust.companion.CompanionReviewSql.revealed"/>
         GROUP BY t.tag
     </select>
 

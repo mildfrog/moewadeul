@@ -1,7 +1,7 @@
 package com.moewadeul.spot.bakji;
 
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
@@ -9,7 +9,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.spot.moderation.SpotModerationFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeService;

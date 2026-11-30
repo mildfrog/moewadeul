@@ -6,7 +6,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import java.time.Duration;
 import java.time.Instant;
