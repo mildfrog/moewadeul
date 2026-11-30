@@ -15,10 +15,10 @@ import { Icon } from '../../components/icons';
 import { ImageUploadField } from '../../components/ImageUploadField';
 import { Notice } from '../../components/Notice';
 import { SelectField } from '../../components/SelectField';
-import { Skeleton } from '../../components/Skeleton';
+
 import { TextArea } from '../../components/TextArea';
 import { TextField } from '../../components/TextField';
-import { useDelayedFlag } from '../../components/useDelayedFlag';
+
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { restorableImages, useImageUploads } from '../../components/useImageUploads';
 import type { UploadImageItem } from '../../components/useImageUploads';
@@ -28,10 +28,12 @@ import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 import { useSaveOutlivingScreen } from '../../app/saveNotice/saveNotices';
 import { useDraftCapture, useRestoredDraft } from '../../app/session/formDraft';
 import { useSession } from '../../app/session/session';
-import { useRequireAuth } from '../../app/session/useRequireAuth';
+
 import { useNamedSpot } from '../../components/useNamedSpot';
 import type { LinkedSpot } from '../../components/useNamedSpot';
 import { OwnerEditLoader } from '../../components/OwnerEditLoader';
+import { VerifiedWriterGate } from '../../components/VerifiedWriterGate';
+import { LinkedSpotRow } from '../../components/LinkedSpotRow';
 import { LocationLabel } from '../../components/LocationLabel';
 import {
   MEMORY_CONTENT_MAX,
@@ -47,8 +49,6 @@ type MemoryFormPageProps = { mode: 'create' } | { mode: 'edit'; memoryId: number
 const CRUMB_LINK = 'inline-flex min-h-11 items-center gap-1 text-accent underline underline-offset-2';
 
 export function MemoryFormPage(props: MemoryFormPageProps) {
-  const session = useRequireAuth();
-  const showSkeleton = useDelayedFlag(session.status === 'loading');
   const editMemoryId = props.mode === 'edit' ? props.memoryId : null;
 
   useDocumentTitle(props.mode === 'create' ? '기록 남기기 · 뫼와들' : '기록 수정 · 뫼와들');
@@ -69,34 +69,12 @@ export function MemoryFormPage(props: MemoryFormPageProps) {
     </HubLayout>
   );
 
-  if (session.status !== 'authenticated' || !session.me) {
-    return layout(
-      showSkeleton ? (
-        <div className="rounded-sheet bg-fill p-4 sm:p-5">
-          <Skeleton className="h-40 w-full" />
-        </div>
-      ) : null,
-    );
-  }
-  if (session.me.status === 'UNVERIFIED') {
-    return layout(
-      <div className="rounded-sheet bg-fill p-4 sm:p-5">
-        <Notice tone="warning" title="이메일 인증을 마치면 기록을 남길 수 있어요">
-          <div className="flex flex-col gap-3">
-            <p>메일로 받은 인증 코드만 입력하면 돼요.</p>
-            <div>
-              <Link to="/verify-email" className={SECONDARY_LINK_CLASS}>
-                이메일 인증하기
-              </Link>
-            </div>
-          </div>
-        </Notice>
-      </div>,
-    );
-  }
-
-  return layout(
-    editMemoryId === null ? <CreateForm /> : <EditLoader memoryId={editMemoryId} myMemberId={session.me.memberId} />,
+  return (
+    <VerifiedWriterGate layout={layout} unverifiedTitle="이메일 인증을 마치면 기록을 남길 수 있어요">
+      {(myMemberId) =>
+        editMemoryId === null ? <CreateForm /> : <EditLoader memoryId={editMemoryId} myMemberId={myMemberId} />
+      }
+    </VerifiedWriterGate>
   );
 }
 
@@ -333,22 +311,7 @@ function MemoryForm(props: MemoryFormProps) {
       <div className="flex flex-col gap-3 px-5 py-5">
         <p className="text-sm font-medium text-ink">다녀온 곳</p>
         {props.position !== null && <LocationLabel position={props.position} />}
-        {spotLabel !== null && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex min-h-11 items-center gap-2 text-base text-ink">
-              <Icon name="map" size={18} className="shrink-0 text-ink-muted" />
-              {spotLabel}
-            </span>
-            <Button
-              variant="ghost"
-              aria-label={`${spotLabel} 연결 해제`}
-              disabled={submitting}
-              onClick={() => setSpot(null)}
-            >
-              연결 해제
-            </Button>
-          </div>
-        )}
+        {spotLabel !== null && <LinkedSpotRow label={spotLabel} disabled={submitting} onClear={() => setSpot(null)} />}
       </div>
 
       <div className="grid grid-cols-2 gap-3 px-5 py-5">
