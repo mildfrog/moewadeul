@@ -1,6 +1,6 @@
 package com.moewadeul.common.moderation;
 
-public final class ModerationAuditDetails {
+final class ModerationAuditDetails {
 
     private ModerationAuditDetails() {}
 

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
         name = "publisher-enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class OutboxPollingScheduler implements ApplicationListener<ContextRefreshedEvent> {
+class OutboxPollingScheduler implements ApplicationListener<ContextRefreshedEvent> {
 
     private static final String JOB_NAME = "outbox-polling";
     private static final String MAIL_JOB_NAME = "outbox-mail-polling";

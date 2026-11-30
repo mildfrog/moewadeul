@@ -7,7 +7,7 @@ import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
 
 @Configuration(proxyBeanMethods = false)
-public class SessionCookieConfig {
+class SessionCookieConfig {
 
     private static final String SESSION_COOKIE_NAME = "SESSION";
 

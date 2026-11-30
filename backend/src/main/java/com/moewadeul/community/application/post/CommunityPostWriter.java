@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class CommunityPostWriter {
+class CommunityPostWriter {
 
     private final ActiveSpotChecker activeSpotChecker;
     private final CommunityPostRepository communityPostRepository;

@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MemoryReportJpaRepository extends JpaRepository<MemoryReport, Long>, MemoryReportRepository {
+interface MemoryReportJpaRepository extends JpaRepository<MemoryReport, Long>, MemoryReportRepository {
 
     @Override
     MemoryReport saveAndFlush(MemoryReport report);

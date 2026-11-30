@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-public record BasecampApplicationListRequest(
+record BasecampApplicationListRequest(
         @Schema(description = "신청 상태. 생략하면 PENDING.") BasecampApplicationStatus status,
 
         @Min(value = 0, message = "페이지 번호는 0 이상이어야 해요.")

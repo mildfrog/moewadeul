@@ -12,7 +12,7 @@ import com.moewadeul.common.profile.Gender;
 import java.time.LocalDate;
 import java.util.List;
 
-public sealed interface BasecampDetailResponse {
+sealed interface BasecampDetailResponse {
 
     String SAFETY_NOTICE = "출발 전 일정을 가족이나 지인과 공유하세요. 플랫폼 밖 송금 요구는 신고해 주세요.";
 

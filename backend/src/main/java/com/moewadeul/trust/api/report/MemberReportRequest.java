@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record MemberReportRequest(
+record MemberReportRequest(
         @NotNull(message = "신고할 회원을 골라 주세요.") @Positive(message = "신고할 회원 ID는 양수여야 해요.")
         Long targetMemberId,
 

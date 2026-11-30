@@ -8,7 +8,7 @@ import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.FlashMapManager;
 
 @Configuration(proxyBeanMethods = false)
-public class FlashMapConfig {
+class FlashMapConfig {
 
     // Spring MVC의 기본 FlashMapManager는 리다이렉트 뒤에 넘길 값을 세션에 두므로, DispatcherServlet이 요청마다 세션을 연다.
     // 그래서 로그인한 회원이 보내는 요청은 지도 조회처럼 로그인 정보를 쓰지 않아도 세션 행을 읽고 마지막 접근 시각을 다시 쓴다.

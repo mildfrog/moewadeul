@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ParkBoundarySyncJob implements SyncJob<ParkBoundaryLoadResult> {
+class ParkBoundarySyncJob implements SyncJob<ParkBoundaryLoadResult> {
 
     private final ParkBoundaryLoadService parkBoundaryLoadService;
     private final BakjiRejudgeService bakjiRejudgeService;

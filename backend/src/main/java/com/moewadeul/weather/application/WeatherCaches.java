@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
 @Component
-public class WeatherCaches {
+class WeatherCaches {
 
     private static final String WAITS_COUNTER_NAME = "moewadeul.weather.cache.waits";
     private static final Duration SHORT_TERM_TTL = Duration.ofHours(3);

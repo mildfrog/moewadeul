@@ -8,7 +8,7 @@ import com.moewadeul.basecamp.domain.JoinUnmetReason;
 import java.time.LocalDate;
 import java.util.List;
 
-public sealed interface BasecampSearchItemResponse {
+sealed interface BasecampSearchItemResponse {
 
     static BasecampSearchItemResponse from(BasecampSearchItem item) {
         SpotResponse spot = new SpotResponse(

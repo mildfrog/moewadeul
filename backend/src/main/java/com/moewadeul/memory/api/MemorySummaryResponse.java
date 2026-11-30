@@ -8,7 +8,7 @@ import com.moewadeul.memory.domain.MemoryVisibility;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record MemorySummaryResponse(
+record MemorySummaryResponse(
         long memoryId,
         @JsonInclude(JsonInclude.Include.NON_NULL) LinkedSpot spot,
         double lat,

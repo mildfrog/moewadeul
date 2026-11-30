@@ -1,6 +1,6 @@
 package com.moewadeul.member.application.password;
 
-public record IssuedPasswordReset(String email, String token) {
+record IssuedPasswordReset(String email, String token) {
 
     @Override
     public String toString() {

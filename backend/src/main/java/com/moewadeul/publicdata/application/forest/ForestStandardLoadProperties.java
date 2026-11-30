@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.publicdata.forest-standard")
-public record ForestStandardLoadProperties(
+record ForestStandardLoadProperties(
         Path file, @DefaultValue("30m") Duration staleAfter) {
 
     static final String FILE_PROPERTY = "moewadeul.publicdata.forest-standard.file";

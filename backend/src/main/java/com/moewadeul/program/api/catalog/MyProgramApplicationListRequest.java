@@ -9,7 +9,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-public record MyProgramApplicationListRequest(
+record MyProgramApplicationListRequest(
         @Schema(implementation = ProgramApplicationStatus.class, description = "신청 상태. 생략하면 모든 상태.")
         String status,
 

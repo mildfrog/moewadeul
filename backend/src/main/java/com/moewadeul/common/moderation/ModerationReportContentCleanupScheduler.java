@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class ModerationReportContentCleanupScheduler {
+class ModerationReportContentCleanupScheduler {
 
     private final List<ReportContentCleanup> cleanups;
     private final ScheduledJobRunner jobRunner;

@@ -5,7 +5,7 @@ import com.moewadeul.trust.domain.companion.CompanionReviewRepository;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CompanionReviewJpaRepository extends JpaRepository<CompanionReview, Long>, CompanionReviewRepository {
+interface CompanionReviewJpaRepository extends JpaRepository<CompanionReview, Long>, CompanionReviewRepository {
 
     @Override
     CompanionReview saveAndFlush(CompanionReview review);

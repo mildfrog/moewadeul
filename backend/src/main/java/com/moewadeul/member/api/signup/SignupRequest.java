@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @PasswordsMatch
-public record SignupRequest(
+record SignupRequest(
         @NotBlank(message = "이메일을 입력해 주세요.")
         @Email(message = "이메일 형식이 맞지 않아요.")
         @MailableEmail

@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record MemoryReportRequest(
+record MemoryReportRequest(
         @Schema(description = "신고 사유.") @NotNull(message = "신고 사유를 골라 주세요.")
         ContentReportReason reason,
 

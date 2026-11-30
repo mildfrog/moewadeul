@@ -6,7 +6,7 @@ import com.moewadeul.trust.domain.identity.IdentityVerificationRepository;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface IdentityVerificationJpaRepository
+interface IdentityVerificationJpaRepository
         extends JpaRepository<IdentityVerification, Long>, IdentityVerificationRepository {
 
     @Override

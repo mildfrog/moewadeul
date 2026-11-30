@@ -56,16 +56,16 @@ java -cp "$A:$S" tools/arch-metrics/Deps.java backend/build/classes/java/main
 cd backend && ./gradlew compileJava compileTestJava
 A=$(find ~/.gradle/caches/modules-2 -name 'archunit-1.5.1.jar' | head -1)
 S=$(find ~/.gradle/caches/modules-2 -name 'slf4j-api-2*.jar' | head -1)
-java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/main backend/build/classes/java/test backend/src/main/resources backend/src/test/resources
+java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/main backend/build/classes/java/test backend/src/main/java backend/src/test/java backend/src/main/resources backend/src/test/resources
 ```
 
 첫 줄에 public 최상위 클래스 수(`common` 제외 수 포함)와 후보 수가 나온다. 이어지는 줄은 `상태 TAB 클래스 TAB 막은 곳`이다.
 
 - `FREE`는 테스트와 설정 파일에도 자기 패키지 밖 참조가 없어 바로 package-private으로 바꿀 수 있다. 막은 곳 칸의 `참조없음`은 자기 패키지에서도 참조가 없다는 뜻이고, 스프링이 만드는 빈이 대부분이다.
 - `TEST`는 다른 패키지의 테스트가 참조한다. 바꾸려면 그 테스트를 옮겨야 한다.
-- `STRING`은 설정 파일에 클래스 이름이 문자열로 있다.
+- `STRING`은 소스나 설정 파일에 클래스 전체 이름이 있다. 컴파일 상수(`static final`)만 쓰는 import는 바이트코드에 남지 않아 여기로 잡힌다.
 
-상수는 컴파일할 때 값이 박혀 의존에 보이지 않으므로, 바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다.
+바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다.
 
 ### size.py
 

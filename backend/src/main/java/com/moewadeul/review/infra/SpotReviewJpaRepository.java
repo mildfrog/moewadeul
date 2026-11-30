@@ -5,7 +5,7 @@ import com.moewadeul.review.domain.SpotReviewRepository;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface SpotReviewJpaRepository extends JpaRepository<SpotReview, Long>, SpotReviewRepository {
+interface SpotReviewJpaRepository extends JpaRepository<SpotReview, Long>, SpotReviewRepository {
 
     @Override
     SpotReview saveAndFlush(SpotReview review);

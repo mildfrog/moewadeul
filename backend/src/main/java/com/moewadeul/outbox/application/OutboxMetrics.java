@@ -21,7 +21,7 @@ import java.util.function.ToDoubleFunction;
 import org.springframework.stereotype.Component;
 
 @Component
-public class OutboxMetrics implements MeterBinder, PolledMetric {
+class OutboxMetrics implements MeterBinder, PolledMetric {
 
     private static final String EVENTS_GAUGE_NAME = "moewadeul.outbox.events";
     private static final String OLDEST_PENDING_AGE_GAUGE_NAME = "moewadeul.outbox.oldest.pending.age";

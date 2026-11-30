@@ -3,7 +3,7 @@ package com.moewadeul.spot.api.map;
 import com.moewadeul.spot.application.map.SpotAreaResult;
 import java.util.List;
 
-public record SpotAreaResponse(List<SpotMarkerResponse> markers, List<SpotClusterResponse> clusters) {
+record SpotAreaResponse(List<SpotMarkerResponse> markers, List<SpotClusterResponse> clusters) {
 
     static SpotAreaResponse from(SpotAreaResult result) {
         List<SpotMarkerResponse> markers =

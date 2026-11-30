@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class AiSearchUsageRecorder {
+class AiSearchUsageRecorder {
 
     static final int MEMBER_DAILY_LIMIT = 20;
 

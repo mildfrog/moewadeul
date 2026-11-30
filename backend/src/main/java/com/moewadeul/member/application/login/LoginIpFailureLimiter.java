@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /** 이메일을 바꿔 가며 시도하면 이메일별 잠금에 걸리지 않으므로, BCrypt와 DB 쓰기 전에 IP 단위로 실패한 로그인만 센다. */
 @Component
-public class LoginIpFailureLimiter {
+class LoginIpFailureLimiter {
 
     private final IpTokenBucket bucket;
 

@@ -6,7 +6,7 @@ import com.moewadeul.spot.domain.Spot;
 import com.moewadeul.spot.domain.bakji.BakjiContent;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public record BakjiUpdateRequest(
+record BakjiUpdateRequest(
         @Schema(
                 implementation = String.class,
                 maxLength = Spot.NAME_MAX_LENGTH,

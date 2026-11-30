@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
-public record SpotWeatherResponse(Weather weather) {
+record SpotWeatherResponse(Weather weather) {
 
     static SpotWeatherResponse from(SpotWeather weather) {
         return new SpotWeatherResponse(weather == null ? null : Weather.from(weather));

@@ -4,7 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class CiHashConverter implements AttributeConverter<CiHash, String> {
+class CiHashConverter implements AttributeConverter<CiHash, String> {
 
     @Override
     public String convertToDatabaseColumn(CiHash attribute) {

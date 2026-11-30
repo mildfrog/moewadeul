@@ -5,7 +5,7 @@ import com.moewadeul.publicdata.domain.SyncJobStatus;
 import com.moewadeul.publicdata.domain.SyncJobType;
 import java.time.Instant;
 
-public record SyncJobRunResponse(
+record SyncJobRunResponse(
         long jobRunId,
         SyncJobType jobType,
         SyncJobStatus status,

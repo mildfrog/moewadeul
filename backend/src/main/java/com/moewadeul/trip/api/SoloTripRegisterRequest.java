@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
-public record SoloTripRegisterRequest(
+record SoloTripRegisterRequest(
         @Schema(description = "장소 ID", example = "101") @NotNull(message = "장소를 골라 주세요.")
         Long spotId,
 

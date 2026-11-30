@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class IdempotencyRecordCleaner {
+class IdempotencyRecordCleaner {
 
     static final Duration RETENTION = Duration.ofDays(1);
 

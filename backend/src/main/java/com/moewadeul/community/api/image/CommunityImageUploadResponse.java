@@ -5,7 +5,7 @@ import com.moewadeul.common.image.application.ImageUpload;
 import java.time.Instant;
 import java.util.Map;
 
-public record CommunityImageUploadResponse(
+record CommunityImageUploadResponse(
         long imageId,
         String uploadUrl,
         String method,

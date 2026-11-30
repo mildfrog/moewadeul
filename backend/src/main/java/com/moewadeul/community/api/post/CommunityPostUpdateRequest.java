@@ -6,7 +6,7 @@ import com.moewadeul.community.domain.post.CommunityPost;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
-public record CommunityPostUpdateRequest(
+record CommunityPostUpdateRequest(
         @Schema(
                 implementation = String.class,
                 maxLength = CommunityPost.TITLE_MAX_LENGTH,

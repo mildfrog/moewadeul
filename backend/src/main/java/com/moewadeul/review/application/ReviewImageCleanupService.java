@@ -8,7 +8,7 @@ import java.time.Clock;
 import org.springframework.stereotype.Service;
 
 @Service
-public class ReviewImageCleanupService extends ImageCleanup {
+class ReviewImageCleanupService extends ImageCleanup {
 
     ReviewImageCleanupService(ReviewImageMapper reviewImageMapper, ImageStorage imageStorage, Clock clock) {
         super(ReviewImage.KIND, reviewImageMapper, imageStorage, clock);

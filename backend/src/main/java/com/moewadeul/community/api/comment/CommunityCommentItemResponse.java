@@ -5,7 +5,7 @@ import com.moewadeul.community.application.comment.CommunityCommentItem;
 import java.time.Instant;
 import java.util.List;
 
-public record CommunityCommentItemResponse(
+record CommunityCommentItemResponse(
         long commentId,
         @JsonInclude(JsonInclude.Include.NON_NULL) Author author,
         @JsonInclude(JsonInclude.Include.NON_NULL) Author replyTo,

@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("moewadeul.identity")
-public record IdentityProperties(String ciHmacKey) {
+record IdentityProperties(String ciHmacKey) {
 
     static final int MIN_KEY_BYTES = 32;
 

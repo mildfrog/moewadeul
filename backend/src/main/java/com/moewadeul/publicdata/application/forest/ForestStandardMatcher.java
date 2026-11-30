@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-public final class ForestStandardMatcher {
+final class ForestStandardMatcher {
 
     static final double GROUPING_METERS = 100;
     static final double NATIONAL_NEAR_METERS = 100;

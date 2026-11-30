@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.weather.kasi")
-public record KasiProperties(
+record KasiProperties(
         @DefaultValue("https://apis.data.go.kr/B090041/openapi/service")
         String baseUrl,
 

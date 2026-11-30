@@ -3,7 +3,7 @@ package com.moewadeul.trip.api;
 import com.moewadeul.trip.application.SoloTripItem;
 import java.time.LocalDate;
 
-public record SoloTripItemResponse(long soloTripId, Spot spot, LocalDate startDate, LocalDate endDate) {
+record SoloTripItemResponse(long soloTripId, Spot spot, LocalDate startDate, LocalDate endDate) {
 
     public record Spot(long spotId, String name, String type) {}
 

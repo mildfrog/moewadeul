@@ -5,7 +5,7 @@ import com.moewadeul.member.domain.signup.AdminDisposableEmailDomainRepository;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface AdminDisposableEmailDomainJpaRepository
+interface AdminDisposableEmailDomainJpaRepository
         extends JpaRepository<AdminDisposableEmailDomain, Long>, AdminDisposableEmailDomainRepository {
 
     @Override

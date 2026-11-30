@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
         name = "storage",
         havingValue = ImageStorageProperties.STORAGE_FAKE,
         matchIfMissing = true)
-public class LocalFakeImageStorage implements ImageStorage {
+class LocalFakeImageStorage implements ImageStorage {
 
     private static final String UPLOAD_URL_PREFIX = "http://localhost/local-fake-upload/";
     private static final String VIEW_URL_PREFIX = "http://localhost/local-fake-view/";

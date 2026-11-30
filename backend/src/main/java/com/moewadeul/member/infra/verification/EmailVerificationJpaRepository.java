@@ -9,8 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface EmailVerificationJpaRepository
-        extends JpaRepository<EmailVerification, Long>, EmailVerificationRepository {
+interface EmailVerificationJpaRepository extends JpaRepository<EmailVerification, Long>, EmailVerificationRepository {
 
     @Override
     EmailVerification save(EmailVerification emailVerification);

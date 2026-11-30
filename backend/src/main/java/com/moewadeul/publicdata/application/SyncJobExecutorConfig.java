@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration(proxyBeanMethods = false)
-public class SyncJobExecutorConfig {
+class SyncJobExecutorConfig {
 
     public static final String SYNC_JOB_EXECUTOR = "syncJobExecutor";
 

@@ -1,3 +1,3 @@
 package com.moewadeul.spot.api.bakji;
 
-public record BakjiConfirmationResponse(long confirmationCount) {}
+record BakjiConfirmationResponse(long confirmationCount) {}

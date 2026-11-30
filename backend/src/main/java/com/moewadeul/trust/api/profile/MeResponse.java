@@ -5,7 +5,7 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.member.application.profile.MyInfo;
 import com.moewadeul.trust.application.profile.TrustSummary;
 
-public record MeResponse(
+record MeResponse(
         long memberId,
         String email,
         String nickname,

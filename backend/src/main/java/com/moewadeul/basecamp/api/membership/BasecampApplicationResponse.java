@@ -6,7 +6,7 @@ import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import java.time.Instant;
 
-public record BasecampApplicationResponse(
+record BasecampApplicationResponse(
         long applicationId,
         BasecampApplicationStatus status,
         String message,

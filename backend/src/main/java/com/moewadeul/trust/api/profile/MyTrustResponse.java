@@ -5,7 +5,7 @@ import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.trust.application.profile.TrustDetail;
 import com.moewadeul.trust.domain.profile.CompanionRecord;
 
-public record MyTrustResponse(
+record MyTrustResponse(
         int trustLevel,
         boolean identityVerified,
         @JsonInclude(JsonInclude.Include.NON_NULL) NextLevel nextLevel) {

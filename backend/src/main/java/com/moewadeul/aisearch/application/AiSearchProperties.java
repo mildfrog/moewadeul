@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.aisearch")
-public record AiSearchProperties(
+record AiSearchProperties(
         @DefaultValue("1.00") BigDecimal dailyBudgetUsd,
         @DefaultValue("0.40") BigDecimal inputPricePerMillionUsd,
         @DefaultValue("1.60") BigDecimal outputPricePerMillionUsd) {

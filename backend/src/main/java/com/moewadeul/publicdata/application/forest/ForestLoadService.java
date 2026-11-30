@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ForestLoadService implements SyncJob<ForestLoadResult> {
+class ForestLoadService implements SyncJob<ForestLoadResult> {
 
     private final SyncJobRunService syncJobRunService;
     private final ForestFileReader forestFileReader;

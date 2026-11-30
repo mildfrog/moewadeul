@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.publicdata.bakji-rejudge")
-public record BakjiRejudgeProperties(
+record BakjiRejudgeProperties(
         @DefaultValue("30m") Duration staleAfter,
         @DefaultValue("1000") int chunkSize) {
 

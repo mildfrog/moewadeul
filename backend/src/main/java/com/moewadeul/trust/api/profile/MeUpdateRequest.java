@@ -4,7 +4,7 @@ import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public record MeUpdateRequest(
+record MeUpdateRequest(
         @Schema(
                 implementation = String.class,
                 minLength = MyInfoUpdateCommand.NICKNAME_MIN_LENGTH,

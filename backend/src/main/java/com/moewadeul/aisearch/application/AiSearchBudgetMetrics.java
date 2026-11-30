@@ -9,7 +9,7 @@ import java.time.Clock;
 import org.springframework.stereotype.Component;
 
 @Component
-public class AiSearchBudgetMetrics implements PolledMetric {
+class AiSearchBudgetMetrics implements PolledMetric {
 
     static final String USED_RATIO_METRIC = "moewadeul.aisearch.budget.used.ratio";
 

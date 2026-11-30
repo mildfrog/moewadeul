@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BasecampContactCleanupService {
+class BasecampContactCleanupService {
 
     private static final int BATCH_SIZE = 500;
 

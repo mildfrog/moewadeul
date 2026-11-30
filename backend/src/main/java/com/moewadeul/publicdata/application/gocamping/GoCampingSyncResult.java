@@ -2,7 +2,7 @@ package com.moewadeul.publicdata.application.gocamping;
 
 import com.moewadeul.spot.application.publicspot.PublicSpotUpsertResult;
 
-public record GoCampingSyncResult(
+record GoCampingSyncResult(
         long runId, int pages, int processedCount, int inserted, int updated, int unchanged, int skipped, int removed) {
 
     static GoCampingSyncResult empty(long runId) {

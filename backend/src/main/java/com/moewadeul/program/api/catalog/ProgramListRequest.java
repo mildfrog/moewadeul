@@ -12,7 +12,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 
-public record ProgramListRequest(
+record ProgramListRequest(
         @Schema(
                 description = "진행 단계. 생략하면 취소되지 않은 행사 모두.",
                 allowableValues = {"UPCOMING", "OPEN", "CLOSED"})

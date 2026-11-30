@@ -5,7 +5,7 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.trust.application.profile.MemberTrustProfile;
 import java.util.List;
 
-public sealed interface MemberProfileResponse {
+sealed interface MemberProfileResponse {
 
     record Anonymous(long memberId, String nickname) implements MemberProfileResponse {}
 

@@ -6,7 +6,7 @@ import java.util.Collection;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record AiInterpretResponse(
+record AiInterpretResponse(
         String region,
         Double radiusKm,
         List<String> types,

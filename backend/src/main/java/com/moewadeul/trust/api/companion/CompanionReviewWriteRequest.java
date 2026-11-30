@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.hibernate.validator.constraints.UniqueElements;
 
-public record CompanionReviewWriteRequest(
+record CompanionReviewWriteRequest(
         @NotNull(message = "후기를 받을 회원을 골라 주세요.") @Positive(message = "후기를 받을 회원 ID는 양수여야 해요.")
         Long revieweeId,
 

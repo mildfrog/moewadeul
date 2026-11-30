@@ -6,7 +6,7 @@ import com.moewadeul.basecamp.domain.BasecampRelation;
 import com.moewadeul.basecamp.domain.BasecampStatus;
 import java.time.LocalDate;
 
-public record MyBasecampResponse(
+record MyBasecampResponse(
         long basecampId,
         String title,
         SpotEntry spot,

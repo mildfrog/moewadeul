@@ -4,7 +4,7 @@ import com.moewadeul.trust.application.companion.PendingCompanionReview;
 import java.time.Instant;
 import java.util.List;
 
-public record PendingCompanionReviewResponse(
+record PendingCompanionReviewResponse(
         long basecampId, String basecampTitle, Instant completedAt, Instant deadline, List<TargetResponse> targets) {
 
     static PendingCompanionReviewResponse from(PendingCompanionReview pending) {

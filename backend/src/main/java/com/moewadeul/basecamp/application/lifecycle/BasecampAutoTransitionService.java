@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BasecampAutoTransitionService {
+class BasecampAutoTransitionService {
 
     static final int BATCH_SIZE = 500;
 

@@ -1,6 +1,6 @@
 package com.moewadeul.basecamp.domain;
 
-public enum ClosedReason {
+enum ClosedReason {
     AUTO_FULL,
     LEADER
 }

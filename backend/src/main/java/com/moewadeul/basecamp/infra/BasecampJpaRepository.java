@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface BasecampJpaRepository extends JpaRepository<Basecamp, Long>, BasecampRepository {
+interface BasecampJpaRepository extends JpaRepository<Basecamp, Long>, BasecampRepository {
 
     @Override
     Basecamp saveAndFlush(Basecamp basecamp);
