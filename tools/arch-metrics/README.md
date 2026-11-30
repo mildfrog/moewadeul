@@ -10,6 +10,7 @@
 | `cochange.py` | git 이력에서 모듈이 함께 바뀐 횟수와 조건부 비율 |
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |
+| `test_counts.py` | 테스트 파일별 `@Test` 수와 `assertThat` 수를 두 리비전에서 비교 |
 
 ### test_times.py
 
@@ -53,6 +54,14 @@ python3 tools/arch-metrics/size.py
 ```
 
 세는 방법은 파일 머리의 설명과 같다. 날 SQL `INSERT`(221번, 95개 파일)도 함께 낸다.
+
+### test_counts.py
+
+```
+python3 tools/arch-metrics/test_counts.py --base origin/develop
+```
+
+테스트 픽스처를 정리하는 PR이 검증 줄을 건드리지 않았는지 본다. `@Test`·`@ParameterizedTest`·`@RepeatedTest`·`@TestFactory` 수와 `assertThat(` 수를 파일마다 세고, 주석은 뺀다. 두 리비전(`--base`, `--head`, 기본 `HEAD`)의 값이 다른 파일이 있으면 파일 이름과 함께 출력하고 종료 코드 1로 끝난다.
 
 ## 2026-11-30 기준선
 
