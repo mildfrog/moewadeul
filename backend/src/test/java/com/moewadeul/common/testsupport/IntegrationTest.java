@@ -1,6 +1,11 @@
 package com.moewadeul.common.testsupport;
 
 import com.moewadeul.common.mail.TestMailSenderConfig;
+import com.moewadeul.content.comment.CommunityCommentFixture;
+import com.moewadeul.content.memory.MemoryFixture;
+import com.moewadeul.content.moderation.ContentModerationFixture;
+import com.moewadeul.content.post.CommunityPostFixture;
+import com.moewadeul.content.report.ContentReportFixture;
 import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
 import com.moewadeul.outbox.application.RecordingOutboxEventHandler;
 import com.moewadeul.program.application.enrollment.SoldOutProgramsResetExtension;
@@ -37,6 +42,11 @@ import org.springframework.test.context.ActiveProfiles;
     BakjiReportFixture.class,
     BakjiConfirmationFixture.class,
     SpotReviewFixture.class,
+    CommunityPostFixture.class,
+    CommunityCommentFixture.class,
+    MemoryFixture.class,
+    ContentModerationFixture.class,
+    ContentReportFixture.class,
     SyncJobRunFixture.class,
     TestMailSenderConfig.class,
     TestImageStorageConfig.class,

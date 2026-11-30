@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.content.report.CommunityReportContentCleanupMapper">
+
+    <sql id="processedBefore">
+        r.content IS NOT NULL
+          AND (
+                r.reviewed_at &lt;= #{cutoff}
+                OR (
+                    r.reviewed_at IS NULL
+                    AND (
+                        (r.target_type = 'POST' AND EXISTS (
+                            SELECT 1
+                            FROM community_post t
+                            WHERE t.id = r.target_id
+                              AND t.status = 'HIDDEN'
+                              AND t.updated_at &lt;= #{cutoff}
+                        ))
+                        OR (r.target_type = 'COMMENT' AND EXISTS (
+                            SELECT 1
+                            FROM community_comment t
+                            WHERE t.id = r.target_id
+                              AND t.status = 'HIDDEN'
+                              AND t.updated_at &lt;= #{cutoff}
+                        ))
+                    )
+                )
+              )
+    </sql>
+
+    <select id="selectIdsProcessedBefore" resultType="long">
+        SELECT r.id
+        FROM community_report r
+        WHERE <include refid="processedBefore"/>
+        ORDER BY r.id
+        LIMIT #{limit}
+    </select>
+
+    <update id="clearContentByIds">
+        UPDATE community_report r
+        SET r.content = NULL
+        WHERE r.id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+          AND <include refid="processedBefore"/>
+    </update>
+</mapper>

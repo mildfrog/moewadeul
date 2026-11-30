@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.content.review.ReviewImageMapper">
+
+    <select id="selectByReviewIds" resultType="com.moewadeul.content.review.ReviewImageRow">
+        SELECT id AS image_id, review_id, COALESCE(thumbnail_object_key, object_key) AS thumbnail_key
+        FROM review_image
+        WHERE review_id IN
+        <foreach collection="reviewIds" item="reviewId" open="(" separator="," close=")">#{reviewId}</foreach>
+        ORDER BY review_id, display_order
+    </select>
+
+    <select id="selectUnattachedCreatedBefore" resultType="com.moewadeul.content.image.UnattachedImageRow">
+        <include refid="com.moewadeul.content.image.AttachableImageSql.selectUnattachedCreatedBefore">
+            <property name="table" value="review_image"/>
+            <property name="parentColumn" value="review_id"/>
+            <property name="thumbnailColumn" value="thumbnail_object_key"/>
+        </include>
+    </select>
+
+    <delete id="deleteUnattachedByIds">
+        <include refid="com.moewadeul.content.image.AttachableImageSql.deleteUnattachedByIds">
+            <property name="table" value="review_image"/>
+            <property name="parentColumn" value="review_id"/>
+        </include>
+    </delete>
+
+    <select id="lockMember" resultType="long">
+        <include refid="com.moewadeul.content.image.AttachableImageSql.lockMember"/>
+    </select>
+
+    <select id="selectUnattachedCreatedAtsAfter" resultType="java.time.Instant">
+        <include refid="com.moewadeul.content.image.AttachableImageSql.selectUnattachedCreatedAtsAfter">
+            <property name="table" value="review_image"/>
+            <property name="parentColumn" value="review_id"/>
+        </include>
+    </select>
+</mapper>

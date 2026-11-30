@@ -1,7 +1,7 @@
 package com.moewadeul.trust.application.report;
 
 import com.moewadeul.common.batch.BatchDeletion;
-import com.moewadeul.common.moderation.ReportContentCleanup;
+import com.moewadeul.moderation.cleanup.ReportContentCleanup;
 import com.moewadeul.trust.infra.report.ReportContentCleanupMapper;
 import java.time.Clock;
 import java.time.Instant;

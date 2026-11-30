@@ -103,7 +103,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFails(
                 Rule.CROSS_MODULE_ACCESS,
                 "violation.r2.internal",
-                "review.application.ReviewService",
+                "trip.application.ReviewService",
                 "spot.domain.Spot");
     }
 
@@ -379,10 +379,10 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInFeatureLayout(
                 Rule.CROSS_MODULE_ACCESS,
                 "violation.r2.internal",
-                "review.application.ReviewService",
+                "trip.application.ReviewService",
                 "spot.place.SpotQueryService",
                 "spot.place.Spot>",
-                "community.post.PostService");
+                "content.post.PostService");
     }
 
     @Test

@@ -17,10 +17,6 @@ import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
-import com.moewadeul.community.application.image.CommunityImageReader;
-import com.moewadeul.community.application.moderation.AdminCommunityQueryService;
-import com.moewadeul.community.domain.post.CommunityPostStatus;
-import com.moewadeul.community.infra.moderation.AdminCommunityMapper;
 import com.moewadeul.idempotency.application.IdempotencyExecutor;
 import com.moewadeul.member.application.profile.MyInfoService;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
@@ -28,10 +24,6 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.domain.MemberRepository;
 import com.moewadeul.member.domain.MemberRole;
 import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.memory.application.MemoryImageReader;
-import com.moewadeul.memory.application.moderation.AdminMemoryQueryService;
-import com.moewadeul.memory.domain.MemoryStatus;
-import com.moewadeul.memory.infra.moderation.AdminMemoryMapper;
 import com.moewadeul.program.application.catalog.ProgramAdminService;
 import com.moewadeul.program.application.catalog.ProgramApplicantQuery;
 import com.moewadeul.program.application.catalog.ProgramQueryService;
@@ -94,28 +86,6 @@ class EnumInputServicesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ACTIVE", "DELETED", "hidden", ""})
-    @DisplayName("[F-33] 관리자 기록 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
-    void adminMemoryListRejectsOtherStatus(String status) {
-        AdminMemoryQueryService service =
-                new AdminMemoryQueryService(mock(AdminMemoryMapper.class), mock(MemoryImageReader.class));
-
-        assertThatThrownBy(() -> service.list(status, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, ADMIN_STATUS_MESSAGE));
-    }
-
-    @Test
-    @DisplayName("[F-33] 관리자 기록 목록은 status를 생략하면 PENDING_REVIEW로 조회한다")
-    void adminMemoryListDefaultsToPendingReview() {
-        AdminMemoryMapper mapper = mock(AdminMemoryMapper.class);
-        AdminMemoryQueryService service = new AdminMemoryQueryService(mapper, mock(MemoryImageReader.class));
-
-        service.list(null, 0, 20);
-
-        verify(mapper).selectMemories(MemoryStatus.PENDING_REVIEW, 0L, 21);
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"UNKNOWN", "sanction", ""})
     @DisplayName("[F-21] 감사 로그 조회는 모르는 targetType을 빈 페이지가 아니라 INVALID_INPUT으로 거절한다")
     void auditLogsRejectUnknownTargetType(String targetType) {
@@ -139,29 +109,6 @@ class EnumInputServicesTest {
         service.findLogs(null, "COMMUNITY_POST", null, null, 0, 20);
 
         verify(mapper).selectLogs(null, AdminAuditTargetType.COMMUNITY_POST, null, null, 0L, 21);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"ACTIVE", "DELETED", "hidden", ""})
-    @DisplayName("관리자 커뮤니티 글과 댓글 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
-    void adminCommunityListsRejectOtherStatus(String status) {
-        AdminCommunityQueryService service =
-                new AdminCommunityQueryService(mock(AdminCommunityMapper.class), mock(CommunityImageReader.class));
-
-        assertThatThrownBy(() -> service.listPosts(status, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, ADMIN_STATUS_MESSAGE));
-        assertThatThrownBy(() -> service.listComments(status, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, ADMIN_STATUS_MESSAGE));
-    }
-
-    @Test
-    @DisplayName("관리자 커뮤니티 글 목록은 status를 생략하면 PENDING_REVIEW로 조회한다")
-    void adminCommunityPostListDefaultsToPendingReview() {
-        AdminCommunityMapper mapper = mock(AdminCommunityMapper.class);
-
-        new AdminCommunityQueryService(mapper, mock(CommunityImageReader.class)).listPosts(null, 0, 20);
-
-        verify(mapper).selectPosts(CommunityPostStatus.PENDING_REVIEW, 0L, 21);
     }
 
     @ParameterizedTest
