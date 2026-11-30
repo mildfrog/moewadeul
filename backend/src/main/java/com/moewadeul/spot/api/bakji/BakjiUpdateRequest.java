@@ -5,6 +5,7 @@ import com.moewadeul.spot.application.bakji.BakjiUpdateCommand;
 import com.moewadeul.spot.domain.Spot;
 import com.moewadeul.spot.domain.bakji.BakjiContent;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 record BakjiUpdateRequest(
         @Schema(
@@ -31,6 +32,7 @@ record BakjiUpdateRequest(
                 implementation = String.class,
                 maxLength = BakjiContent.DESCRIPTION_MAX_LENGTH,
                 description = "null로 보내면 지운다.")
+        @Nullable
         PatchField<String> description,
 
         @Schema(implementation = Boolean.class, description = "null로 보내면 400이다.")
@@ -43,12 +45,14 @@ record BakjiUpdateRequest(
                 implementation = String.class,
                 description = "통신 상태. null로 보내면 지운다.",
                 allowableValues = {"NONE", "WEAK", "GOOD"})
+        @Nullable
         PatchField<String> signalLevel,
 
         @Schema(
                 implementation = String.class,
                 description = "바닥 유형. null로 보내면 지운다.",
                 allowableValues = {"SOIL", "GRASS", "GRAVEL", "SAND", "ROCK", "DECK"})
+        @Nullable
         PatchField<String> groundType) {
 
     public BakjiUpdateRequest {

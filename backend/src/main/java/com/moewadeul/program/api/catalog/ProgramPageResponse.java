@@ -7,6 +7,7 @@ import com.moewadeul.program.application.catalog.ProgramSummary;
 import com.moewadeul.program.domain.ProgramPhase;
 import java.time.Instant;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 record ProgramPageResponse(
         List<ProgramSummaryResponse> content,
@@ -25,7 +26,7 @@ record ProgramPageResponse(
             long programId,
             String title,
             String locationText,
-            Long spotId,
+            @Nullable Long spotId,
             Instant startAt,
             Instant endAt,
             Instant applyOpenAt,

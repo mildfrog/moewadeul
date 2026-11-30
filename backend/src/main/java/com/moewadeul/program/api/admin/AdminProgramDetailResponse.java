@@ -2,13 +2,14 @@ package com.moewadeul.program.api.admin;
 
 import com.moewadeul.program.application.catalog.ProgramDetail;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record AdminProgramDetailResponse(
         long programId,
         String title,
         String description,
         String locationText,
-        Long spotId,
+        @Nullable Long spotId,
         Instant startAt,
         Instant endAt,
         Instant applyOpenAt,

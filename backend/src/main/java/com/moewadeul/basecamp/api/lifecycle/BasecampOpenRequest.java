@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import org.jspecify.annotations.Nullable;
 
 record BasecampOpenRequest(
         @NotNull(message = "장소를 골라 주세요.") Long spotId,
@@ -31,13 +32,13 @@ record BasecampOpenRequest(
         @Valid JoinConditionRequest joinCondition) {
 
     public record JoinConditionRequest(
-            @Schema(description = "최소 신뢰 단계. 1 또는 2다.", example = "1")
+            @Schema(description = "최소 신뢰 단계. 1 또는 2다.", example = "1") @Nullable
             Integer minTrustLevel,
 
-            @Schema(description = "연령대 하한. 20~60의 십 단위이고, 상한과 함께 보내거나 함께 생략한다.", example = "20")
+            @Schema(description = "연령대 하한. 20~60의 십 단위이고, 상한과 함께 보내거나 함께 생략한다.", example = "20") @Nullable
             Integer ageGroupMin,
 
-            @Schema(description = "연령대 상한. 20~60의 십 단위이고 60은 60대 이상이다.", example = "30")
+            @Schema(description = "연령대 상한. 20~60의 십 단위이고 60은 60대 이상이다.", example = "30") @Nullable
             Integer ageGroupMax,
 
             @Schema(description = "true이면 캠프 리더와 같은 성별(본인확인 값)만 받는다. 보내지 않으면 false다.", example = "false")

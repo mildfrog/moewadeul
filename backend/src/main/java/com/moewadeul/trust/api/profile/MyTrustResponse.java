@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.trust.application.profile.TrustDetail;
 import com.moewadeul.trust.domain.profile.CompanionRecord;
+import org.jspecify.annotations.Nullable;
 
 record MyTrustResponse(
         int trustLevel,
@@ -34,7 +35,7 @@ record MyTrustResponse(
 
     public record Progress(int current, int required) {}
 
-    public record RateProgress(Integer current, int required) {}
+    public record RateProgress(@Nullable Integer current, int required) {}
 
     public record Limit(int current, int limit) {}
 }

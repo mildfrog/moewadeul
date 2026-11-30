@@ -4,6 +4,7 @@ import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.member.application.profile.MyInfo;
 import com.moewadeul.trust.application.profile.TrustSummary;
+import org.jspecify.annotations.Nullable;
 
 record MeResponse(
         long memberId,
@@ -11,8 +12,8 @@ record MeResponse(
         String nickname,
         String status,
         String role,
-        AgeGroup selfAgeGroup,
-        Gender selfGender,
+        @Nullable AgeGroup selfAgeGroup,
+        @Nullable Gender selfGender,
         boolean identityVerified,
         int trustLevel) {
 

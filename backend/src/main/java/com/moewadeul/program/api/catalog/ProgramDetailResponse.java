@@ -3,13 +3,14 @@ package com.moewadeul.program.api.catalog;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.moewadeul.program.application.catalog.ProgramDetail;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record ProgramDetailResponse(
         long programId,
         String title,
         String description,
         String locationText,
-        Long spotId,
+        @Nullable Long spotId,
         Instant startAt,
         Instant endAt,
         Instant applyOpenAt,
@@ -48,5 +49,6 @@ record ProgramDetailResponse(
                 detail.vacancyAlertSubscribed());
     }
 
-    public record MyApplicationResponse(long applicationId, String status, Instant paymentDueAt) {}
+    public record MyApplicationResponse(
+            long applicationId, String status, @Nullable Instant paymentDueAt) {}
 }

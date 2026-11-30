@@ -2,6 +2,7 @@ package com.moewadeul.common.moderation;
 
 import java.time.Instant;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public final class AdminModerationReports {
 
@@ -9,7 +10,7 @@ public final class AdminModerationReports {
 
     public record Member(long memberId, String nickname) {}
 
-    public record RecentReport(String reason, String content, Instant createdAt) {
+    public record RecentReport(String reason, @Nullable String content, Instant createdAt) {
 
         public static List<RecentReport> fromAll(List<com.moewadeul.common.moderation.RecentReport> reports) {
             return reports.stream()
