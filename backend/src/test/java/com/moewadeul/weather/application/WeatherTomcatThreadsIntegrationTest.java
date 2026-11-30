@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -36,6 +37,7 @@ import org.springframework.test.context.TestPropertySource;
 
 // 톰캣 스레드를 얼마나 쥐는지는 MockMvc로 볼 수 없어서 실제 톰캣을 띄우고 HTTP로 요청한다.
 @Slf4j
+@Tag("concurrency")
 @IntegrationTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {"server.tomcat.threads.max=20", "moewadeul.weather.ip-requests-per-minute=100000"})
 class WeatherTomcatThreadsIntegrationTest {

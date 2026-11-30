@@ -2,13 +2,28 @@ package com.moewadeul.common.testsupport;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaCall;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Phaser;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.platform.commons.support.AnnotationSupport;
 
 class TestCodeConventionTest {
 
@@ -32,4 +47,56 @@ class TestCodeConventionTest {
                 .because("csrf()는 공유 CsrfFilter의 토큰 저장소를 바꿔 다른 테스트의 XSRF-TOKEN 쿠키를 없앤다. TestCsrf.csrf()를 쓴다")
                 .check(testClasses);
     }
+
+    @Test
+    @DisplayName("[NFR-08] 스레드를 여럿 띄우는 통합 테스트는 concurrency 태그를 달아 병렬 포크가 아닌 순차 실행에 둔다")
+    void integrationTestsStartingThreadsAreTaggedConcurrency() {
+        JavaClasses testClasses = new ClassFileImporter()
+                .withImportOption(new ImportOption.OnlyIncludeTests())
+                .importPackages("com.moewadeul");
+
+        Map<String, List<JavaClass>> byTopLevel = testClasses.stream()
+                .collect(Collectors.groupingBy(c -> c.getName().split("\\$")[0], TreeMap::new, Collectors.toList()));
+        List<String> untagged = byTopLevel.entrySet().stream()
+                .filter(e -> testClasses.contain(e.getKey()))
+                .filter(e -> testClasses.get(e.getKey()).isMetaAnnotatedWith(IntegrationTest.class))
+                .filter(e -> e.getValue().stream().anyMatch(TestCodeConventionTest::startsThreads))
+                .filter(e -> !isTaggedConcurrency(testClasses.get(e.getKey())))
+                .map(Map.Entry::getKey)
+                .toList();
+
+        assertThat(untagged)
+                .as("CPU 경합에 타이밍이 흔들리지 않도록 @Tag(\"%s\")를 단다", CONCURRENCY_TAG)
+                .isEmpty();
+    }
+
+    private static boolean startsThreads(JavaClass testClass) {
+        return testClass.getDirectDependenciesFromSelf().stream()
+                        .map(dependency -> dependency.getTargetClass().getName())
+                        .anyMatch(THREAD_STARTERS::contains)
+                || testClass.getMethodCallsFromSelf().stream()
+                        .anyMatch(call -> call.getTargetOwner().isEquivalentTo(Thread.class)
+                                && THREAD_FACTORY_METHODS.contains(
+                                        call.getTarget().getName()))
+                || testClass.getConstructorCallsFromSelf().stream()
+                        .anyMatch(call -> call.getTargetOwner().isEquivalentTo(Thread.class));
+    }
+
+    private static boolean isTaggedConcurrency(JavaClass testClass) {
+        return AnnotationSupport.findRepeatableAnnotations(testClass.reflect(), Tag.class).stream()
+                .anyMatch(tag -> tag.value().equals(CONCURRENCY_TAG));
+    }
+
+    private static final String CONCURRENCY_TAG = "concurrency";
+
+    private static final Set<String> THREAD_STARTERS = Set.of(
+            ExecutorService.class.getName(),
+            Executors.class.getName(),
+            CountDownLatch.class.getName(),
+            CyclicBarrier.class.getName(),
+            Phaser.class.getName(),
+            CompletableFuture.class.getName(),
+            LockWaits.class.getName());
+
+    private static final Set<String> THREAD_FACTORY_METHODS = Set.of("ofVirtual", "ofPlatform", "startVirtualThread");
 }

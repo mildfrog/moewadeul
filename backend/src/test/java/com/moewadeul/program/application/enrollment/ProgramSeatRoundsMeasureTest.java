@@ -48,6 +48,7 @@ import org.testcontainers.mysql.MySQLContainer;
 // 사례 3의 경합 횟수를 세는 측정이다. 회귀 테스트가 아니라서 measure 태그로만 돈다: ./gradlew measureRounds -Drounds=1000
 // 두 스레드를 CountDownLatch로 함께 출발시키고 라운드마다 결과를 분류해 build/measure/에 JSON으로 남긴다.
 // 기한 경합은 신청 쪽이 0~3ms 늦게 시계를 기한 뒤로 옮긴다(사례 3의 "기한 직후 3ms 안에" 조건).
+@Tag("concurrency")
 @IntegrationTest
 @Tag("measure")
 class ProgramSeatRoundsMeasureTest {

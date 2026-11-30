@@ -44,11 +44,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("concurrency")
 @IntegrationTest
 class KmaClientIntegrationTest {
 
@@ -57,8 +59,9 @@ class KmaClientIntegrationTest {
     private static final String MID_TA_PATH = "/1360000/MidFcstInfoService/getMidTa";
     private static final String SERVICE_KEY = "test+key/value==";
     private static final int CONCURRENT_REQUESTS = 100;
-    private static final int[] NEAR_TIMEOUT_DELAYS_MILLIS = {
-        940, 960, 980, 1000, 940, 960, 980, 1000, 940, 960, 980, 1000
+    // 응답 대기 시간을 설정값(1초)보다 줄여도 지연이 그 경계 근처에 있으면 같은 경합을 만든다.
+    private static final Duration NEAR_TIMEOUT_READ_TIMEOUT = Duration.ofMillis(300);
+    private static final int[] NEAR_TIMEOUT_DELAYS_MILLIS = {282, 288, 294, 300, 282, 288, 294, 300, 282, 288, 294, 300
     };
     private static final String ENCODED_SERVICE_KEY = "test%2Bkey%2Fvalue%3D%3D";
     private static final String REQUEST_TIMER = "moewadeul.external.api.requests";
@@ -343,7 +346,7 @@ class KmaClientIntegrationTest {
                 kmaProperties.baseUrl(),
                 kmaProperties.serviceKey(),
                 kmaProperties.connectTimeout(),
-                kmaProperties.readTimeout(),
+                NEAR_TIMEOUT_READ_TIMEOUT,
                 CONCURRENT_REQUESTS);
         KmaClient unlimited = new KmaClient(
                 unlimitedProperties, new ExternalApiProperties(10, Duration.ZERO), jsonMapper, metrics, clock);

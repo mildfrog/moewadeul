@@ -35,6 +35,7 @@ import org.apache.ibatis.scripting.defaults.DefaultParameterHandler;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -43,6 +44,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.mysql.MySQLContainer;
 
 // payment 표에 LOCK TABLES를 걸면 FK 때문에 신청 표를 읽는 문장까지 메타데이터 잠금에서 멈추므로 결제는 중복 행으로 멈춘다.
+@Tag("concurrency")
 @IntegrationTest
 class ProgramSeatLockOrderIntegrationTest {
 

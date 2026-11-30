@@ -99,7 +99,7 @@ npm install && npm run dev   # http://localhost:5173
 ```
 
 - 백엔드, compose, 프론트엔드가 모두 `backend/.env` 하나를 읽습니다. 지도를 보려면 `VITE_KAKAO_JS_KEY`가 필요하고, 나머지 변수는 `.env.example`의 주석을 참고하세요.
-- 테스트는 `backend/`에서 `./gradlew test`(Docker 불필요), `./gradlew integrationTest`(Docker 필요), `./gradlew check`(전체)로 돌립니다. 프론트엔드는 `frontend/`에서 `npm test`로 실행합니다.
+- 테스트는 `backend/`에서 `./gradlew test`(Docker 불필요), `./gradlew integrationTest`·`./gradlew concurrencyTest`(Docker 필요), `./gradlew check`(전체)로 돌립니다. 프론트엔드는 `frontend/`에서 `npm test`로 실행합니다.
 - 3306 포트가 이미 쓰이면 `.env`의 `DB_PORT`를 바꿉니다. DB 비밀번호를 바꿨다면 `backend/mysql-data/`를 지우고 다시 띄웁니다.
 
 ## 📑 데이터 출처
