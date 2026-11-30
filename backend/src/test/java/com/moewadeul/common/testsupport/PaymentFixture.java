@@ -3,8 +3,9 @@ package com.moewadeul.common.testsupport;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class PaymentFixture {
@@ -24,19 +25,19 @@ public class PaymentFixture {
     }
 
     public void insert(NewPayment payment) {
-        Timestamp at = Timestamp.from(payment.at);
+        LocalDateTime at = utc(payment.at);
         jdbc.update(INSERT, payment.applicationId, payment.amount, payment.status, at, at, at);
     }
 
     public void insert(Connection connection, NewPayment payment) throws SQLException {
-        Timestamp at = Timestamp.from(payment.at);
+        LocalDateTime at = utc(payment.at);
         try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
             statement.setLong(1, payment.applicationId);
             statement.setInt(2, payment.amount);
             statement.setString(3, payment.status);
-            statement.setTimestamp(4, at);
-            statement.setTimestamp(5, at);
-            statement.setTimestamp(6, at);
+            statement.setObject(4, at);
+            statement.setObject(5, at);
+            statement.setObject(6, at);
             statement.executeUpdate();
         }
     }
@@ -61,5 +62,9 @@ public class PaymentFixture {
             this.at = at;
             return this;
         }
+    }
+
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }

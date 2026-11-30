@@ -4,9 +4,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -55,9 +56,9 @@ public class ProgramApplicationFixture {
         statement.setLong(1, application.programId);
         statement.setLong(2, application.memberId);
         statement.setString(3, application.status);
-        statement.setTimestamp(4, Timestamp.from(application.paymentDueAt));
-        statement.setTimestamp(5, Timestamp.from(application.createdAt));
-        statement.setTimestamp(6, Timestamp.from(application.createdAt));
+        statement.setObject(4, utc(application.paymentDueAt));
+        statement.setObject(5, utc(application.createdAt));
+        statement.setObject(6, utc(application.createdAt));
     }
 
     public static final class NewApplication {
@@ -87,5 +88,9 @@ public class ProgramApplicationFixture {
             this.createdAt = createdAt;
             return this;
         }
+    }
+
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }

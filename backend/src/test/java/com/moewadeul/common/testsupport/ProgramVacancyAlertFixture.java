@@ -1,6 +1,8 @@
 package com.moewadeul.common.testsupport;
 
-import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -16,15 +18,19 @@ public class ProgramVacancyAlertFixture {
     }
 
     public void insert(long programId, long memberId) {
-        jdbc.update(INSERT, programId, memberId, Timestamp.from(MutableClock.DEFAULT_INSTANT));
+        jdbc.update(INSERT, programId, memberId, utc(MutableClock.DEFAULT_INSTANT));
     }
 
     public void insertAll(long programId, List<Long> memberIds) {
-        Timestamp createdAt = Timestamp.from(MutableClock.DEFAULT_INSTANT);
+        LocalDateTime createdAt = utc(MutableClock.DEFAULT_INSTANT);
         jdbc.batchUpdate(
                 INSERT,
                 memberIds.stream()
                         .map(memberId -> new Object[] {programId, memberId, createdAt})
                         .toList());
+    }
+
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }

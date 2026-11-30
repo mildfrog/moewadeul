@@ -3,10 +3,11 @@ package com.moewadeul.common.testsupport;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -50,19 +51,19 @@ public class ProgramFixture {
             statement.setLong(3, program.spotId);
         }
         statement.setString(4, program.locationText);
-        statement.setTimestamp(5, Timestamp.from(program.startAt));
-        statement.setTimestamp(6, Timestamp.from(program.endAt));
+        statement.setObject(5, utc(program.startAt));
+        statement.setObject(6, utc(program.endAt));
         statement.setInt(7, program.capacity);
         statement.setInt(8, program.fee);
-        statement.setTimestamp(9, Timestamp.from(program.applyOpenAt));
-        statement.setTimestamp(10, Timestamp.from(program.applyCloseAt));
+        statement.setObject(9, utc(program.applyOpenAt));
+        statement.setObject(10, utc(program.applyCloseAt));
         statement.setInt(11, program.paymentDeadlineMinutes);
         statement.setBoolean(12, program.overnight);
         statement.setString(13, program.status);
         statement.setLong(14, program.createdBy);
-        Timestamp createdAt = program.createdAt == null ? null : Timestamp.from(program.createdAt);
-        statement.setTimestamp(15, createdAt);
-        statement.setTimestamp(16, createdAt);
+        LocalDateTime createdAt = program.createdAt == null ? null : utc(program.createdAt);
+        statement.setObject(15, createdAt);
+        statement.setObject(16, createdAt);
     }
 
     public static final class NewProgram {
@@ -133,5 +134,9 @@ public class ProgramFixture {
             this.createdAt = createdAt;
             return this;
         }
+    }
+
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }
