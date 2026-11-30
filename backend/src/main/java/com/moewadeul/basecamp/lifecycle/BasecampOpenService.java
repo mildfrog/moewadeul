@@ -1,6 +1,5 @@
 package com.moewadeul.basecamp.lifecycle;
 
-import com.moewadeul.basecamp.query.BasecampSearchMapper;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.schedule.CampingSchedule;
@@ -23,7 +22,7 @@ class BasecampOpenService {
     private final ActiveSpotChecker activeSpotChecker;
     private final BasecampRepository basecampRepository;
     private final BasecampLockMapper basecampLockMapper;
-    private final BasecampSearchMapper basecampSearchMapper;
+    private final BasecampScheduleMapper basecampScheduleMapper;
     private final Clock clock;
 
     @Transactional
@@ -52,7 +51,7 @@ class BasecampOpenService {
         Basecamp opened = open(leaderId, command.spotId(), details, now);
         BasecampOpenPolicy.requireNoDateConflict(
                 new CampingSchedule(command.startDate(), command.endDate()),
-                basecampSearchMapper.selectInProgressSchedules(leaderId));
+                basecampScheduleMapper.selectInProgressSchedules(leaderId));
         Basecamp basecamp = basecampRepository.saveAndFlush(opened);
         return new BasecampOpenResult(basecamp.getId(), basecamp.getStatus());
     }

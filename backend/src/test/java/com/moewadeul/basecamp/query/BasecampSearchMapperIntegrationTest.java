@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.moewadeul.basecamp.lifecycle.BasecampApplicationStatus;
 import com.moewadeul.basecamp.lifecycle.BasecampMemberStatus;
 import com.moewadeul.basecamp.lifecycle.BasecampSchedule;
+import com.moewadeul.basecamp.lifecycle.BasecampScheduleMapper;
 import com.moewadeul.basecamp.lifecycle.BasecampStatus;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.testsupport.BasecampFixture;
@@ -50,6 +51,9 @@ class BasecampSearchMapperIntegrationTest {
 
     @Autowired
     private BasecampSearchMapper mapper;
+
+    @Autowired
+    private BasecampScheduleMapper scheduleMapper;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -411,7 +415,7 @@ class BasecampSearchMapperIntegrationTest {
         insertBasecamp(leader, spotId, "CONFIRMED", DAY, 4);
 
         // when
-        List<BasecampSchedule> rows = mapper.selectInProgressSchedules(viewer.getId());
+        List<BasecampSchedule> rows = scheduleMapper.selectInProgressSchedules(viewer.getId());
 
         // then
         assertThat(rows)

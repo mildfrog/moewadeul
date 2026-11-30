@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.basecamp.lifecycle.BasecampScheduleMapper">
+
+    <select id="selectInProgressSchedules" resultType="com.moewadeul.basecamp.lifecycle.BasecampSchedule">
+        SELECT b.id AS basecamp_id,
+               b.start_date AS start_date,
+               b.end_date AS end_date
+        FROM basecamp b
+        JOIN basecamp_member m ON m.basecamp_id = b.id
+        WHERE m.member_id = #{viewerId}
+          AND m.status = 'ACTIVE'
+          AND b.status IN ('RECRUITING', 'CLOSED', 'CONFIRMED')
+    </select>
+</mapper>

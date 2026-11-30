@@ -1,6 +1,7 @@
 package com.moewadeul.basecamp.query;
 
 import com.moewadeul.basecamp.lifecycle.BasecampSchedule;
+import com.moewadeul.basecamp.lifecycle.BasecampScheduleMapper;
 import com.moewadeul.basecamp.lifecycle.JoinCondition;
 import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.common.paging.PageSlice;
@@ -22,6 +23,7 @@ class BasecampSearchService {
     private static final double METERS_PER_KILOMETER = 1000;
 
     private final BasecampSearchMapper basecampSearchMapper;
+    private final BasecampScheduleMapper basecampScheduleMapper;
     private final TrustSummaryService trustSummaryService;
 
     @Transactional(readOnly = true)
@@ -80,7 +82,7 @@ class BasecampSearchService {
                     history.basecampId(), PriorRelation.of(history.memberStatus(), history.applicationStatus()));
         }
         return new EligibilityJudge(
-                applicant, priorRelations, basecampSearchMapper.selectInProgressSchedules(viewerId));
+                applicant, priorRelations, basecampScheduleMapper.selectInProgressSchedules(viewerId));
     }
 
     private static BasecampSearchItem toItem(BasecampSearchRow row, EligibilityJudge judge) {

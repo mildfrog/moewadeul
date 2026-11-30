@@ -3,6 +3,7 @@ package com.moewadeul.basecamp.query;
 import com.moewadeul.basecamp.lifecycle.Basecamp;
 import com.moewadeul.basecamp.lifecycle.BasecampErrorCode;
 import com.moewadeul.basecamp.lifecycle.BasecampSchedule;
+import com.moewadeul.basecamp.lifecycle.BasecampScheduleMapper;
 import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.trust.application.profile.TrustSummaryService;
@@ -16,6 +17,7 @@ public class JoinEligibilityChecker {
 
     private final TrustSummaryService trustSummaryService;
     private final BasecampSearchMapper basecampSearchMapper;
+    private final BasecampScheduleMapper basecampScheduleMapper;
 
     public Applicant applicantOf(long memberId) {
         return JoinApplicants.from(trustSummaryService.detail(memberId));
@@ -43,7 +45,8 @@ public class JoinEligibilityChecker {
     private boolean hasDateConflict(Basecamp basecamp, long memberId) {
         BasecampSchedule target =
                 new BasecampSchedule(basecamp.getId(), basecamp.getStartDate(), basecamp.getEndDate());
-        return JoinEligibilityPolicy.hasDateConflict(target, basecampSearchMapper.selectInProgressSchedules(memberId));
+        return JoinEligibilityPolicy.hasDateConflict(
+                target, basecampScheduleMapper.selectInProgressSchedules(memberId));
     }
 
     private static BusinessException toException(JoinUnmetReason reason) {

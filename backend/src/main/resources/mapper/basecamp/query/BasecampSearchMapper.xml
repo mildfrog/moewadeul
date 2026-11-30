@@ -118,17 +118,6 @@
           AND (m.id IS NOT NULL OR a.id IS NOT NULL)
     </select>
 
-    <select id="selectInProgressSchedules" resultType="com.moewadeul.basecamp.lifecycle.BasecampSchedule">
-        SELECT b.id AS basecamp_id,
-               b.start_date AS start_date,
-               b.end_date AS end_date
-        FROM basecamp b
-        JOIN basecamp_member m ON m.basecamp_id = b.id
-        WHERE m.member_id = #{viewerId}
-          AND m.status = 'ACTIVE'
-          AND b.status IN ('RECRUITING', 'CLOSED', 'CONFIRMED')
-    </select>
-
     <select id="selectSpotSummary" resultType="com.moewadeul.basecamp.query.SpotSummaryRow">
         SELECT s.id AS spot_id,
                s.name AS name,
