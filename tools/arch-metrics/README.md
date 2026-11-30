@@ -65,7 +65,7 @@ java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/
 - `TEST`는 다른 패키지의 테스트가 참조한다. 바꾸려면 그 테스트를 옮겨야 한다.
 - `STRING`은 소스나 설정 파일에 클래스 전체 이름이 있다. 컴파일 상수(`static final`)만 쓰는 import는 바이트코드에 남지 않아 여기로 잡힌다.
 
-바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다.
+바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다. 테스트가 빈의 `getClass().getInterfaces()`로 JDK 프록시를 감싸는 경우(`*ConcurrencyIntegrationTest`의 쓰기 멈춤 훅)는 바이트코드에 보이지 않는다. 그 빈의 `*JpaRepository`를 package-private으로 바꾸면 `IllegalAccessException`이 나므로 `./gradlew concurrencyTest`도 함께 돌린다.
 
 ### size.py
 

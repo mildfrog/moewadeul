@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface MemoryJpaRepository extends JpaRepository<Memory, Long>, MemoryRepository {
+public interface MemoryJpaRepository extends JpaRepository<Memory, Long>, MemoryRepository {
 
     @Override
     Memory saveAndFlush(Memory memory);

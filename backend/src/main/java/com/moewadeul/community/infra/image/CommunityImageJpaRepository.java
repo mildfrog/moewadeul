@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface CommunityImageJpaRepository extends JpaRepository<CommunityImage, Long>, CommunityImageRepository {
+public interface CommunityImageJpaRepository extends JpaRepository<CommunityImage, Long>, CommunityImageRepository {
 
     @Override
     CommunityImage saveAndFlush(CommunityImage image);

@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface CommunityPostJpaRepository extends JpaRepository<CommunityPost, Long>, CommunityPostRepository {
+public interface CommunityPostJpaRepository extends JpaRepository<CommunityPost, Long>, CommunityPostRepository {
 
     @Override
     CommunityPost saveAndFlush(CommunityPost post);

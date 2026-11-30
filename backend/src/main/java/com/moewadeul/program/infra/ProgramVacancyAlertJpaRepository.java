@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface ProgramVacancyAlertJpaRepository
+public interface ProgramVacancyAlertJpaRepository
         extends JpaRepository<ProgramVacancyAlert, Long>, ProgramVacancyAlertRepository {
 
     @Override

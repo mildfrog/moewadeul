@@ -9,7 +9,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface CommunityCommentJpaRepository extends JpaRepository<CommunityComment, Long>, CommunityCommentRepository {
+public interface CommunityCommentJpaRepository
+        extends JpaRepository<CommunityComment, Long>, CommunityCommentRepository {
 
     @Override
     CommunityComment saveAndFlush(CommunityComment comment);
