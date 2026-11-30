@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface EmailVerificationMapper {
+interface EmailVerificationMapper {
 
     int incrementAttempt(@Param("id") long id, @Param("maxAttempts") int maxAttempts, @Param("now") Instant now);
 

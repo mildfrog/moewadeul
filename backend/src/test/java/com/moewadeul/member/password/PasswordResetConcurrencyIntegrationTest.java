@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.Member;
 import com.moewadeul.member.account.MemberBuilder;
 import com.moewadeul.member.account.MemberErrorCode;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,7 @@ class PasswordResetConcurrencyIntegrationTest {
     private PasswordResetConfirmService confirmService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordResetTokenRepository tokenRepository;

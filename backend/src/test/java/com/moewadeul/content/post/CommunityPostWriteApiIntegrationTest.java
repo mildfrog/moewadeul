@@ -6,9 +6,9 @@ import static com.moewadeul.content.post.CommunityApiFixture.postIdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.account.MemberJpaRepository;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,13 +31,13 @@ class CommunityPostWriteApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;

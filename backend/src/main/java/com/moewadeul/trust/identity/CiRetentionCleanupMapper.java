@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface CiRetentionCleanupMapper {
+interface CiRetentionCleanupMapper {
 
     int deleteRetentionExpired(@Param("now") Instant now, @Param("limit") int limit);
 }

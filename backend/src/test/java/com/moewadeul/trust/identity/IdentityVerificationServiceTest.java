@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -19,9 +18,7 @@ import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.MemberWithdrawalService;
 import com.moewadeul.trust.profile.TrustErrorCode;
-import com.moewadeul.trust.profile.TrustRecordMapper;
-import com.moewadeul.trust.profile.TrustRecordRow;
-import com.moewadeul.trust.profile.TrustSummaryService;
+import com.moewadeul.trust.profile.TrustRecordFixture;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
@@ -41,7 +38,6 @@ class IdentityVerificationServiceTest {
     private final IdentityVerificationInsertMapper insertMapper = mock(IdentityVerificationInsertMapper.class);
     private final IdentityProvider provider = mock(IdentityProvider.class);
     private final CiHasher hasher = mock(CiHasher.class);
-    private final TrustRecordMapper recordMapper = mock(TrustRecordMapper.class);
 
     @Test
     @DisplayName("[ID-03] 한국 시각 2025-12-31 23:59:59에는 2007년생이 미성년이고, 2026-01-01 0시에는 성인이다")
@@ -175,8 +171,6 @@ class IdentityVerificationServiceTest {
                 })
                 .when(insertMapper)
                 .insert(any(IdentityVerification.class));
-        when(recordMapper.selectCompanionRecord(anyLong(), any(), any()))
-                .thenReturn(new TrustRecordRow(0, 0, 0, 0, false));
     }
 
     private IdentityVerificationService serviceAt(String instant) {
@@ -187,7 +181,7 @@ class IdentityVerificationServiceTest {
                         repository,
                         insertMapper,
                         hasher,
-                        new TrustSummaryService(repository, recordMapper, clock),
+                        TrustRecordFixture.summaryWithoutCompanionRecord(repository, clock),
                         clock),
                 clock);
     }

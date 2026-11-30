@@ -17,7 +17,7 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "email_verification")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class EmailVerification {
+class EmailVerification {
 
     private static final int CODE_HASH_LENGTH = 64;
     private static final int REQUEST_IP_MAX_LENGTH = 45;

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class MemberSignupService {
+class MemberSignupService {
 
     // CPU 2개 서버에서 BCrypt가 한꺼번에 돌면 지도 같은 다른 요청이 CPU를 기다린다. 그래서 가입은 한 번에 둘만 처리한다.
     // 줄 선 요청은 차례가 온 뒤에 IP 한도를 확인하므로, 그사이 한도가 찬 요청은 해시를 계산하지 않고 거절된다.

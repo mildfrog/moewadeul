@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class IdentityVerificationService {
+class IdentityVerificationService {
 
     private static final int MIN_BIRTH_YEAR = 1900;
 

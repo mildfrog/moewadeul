@@ -6,7 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-public record VerificationCode(String value) {
+record VerificationCode(String value) {
 
     public static final int LENGTH = 6;
 

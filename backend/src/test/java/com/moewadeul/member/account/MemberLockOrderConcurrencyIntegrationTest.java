@@ -14,6 +14,7 @@ import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MemberReportRowFixture;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
@@ -21,8 +22,7 @@ import com.moewadeul.member.profile.MyInfoService;
 import com.moewadeul.member.profile.MyInfoUpdateCommand;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
-import com.moewadeul.trust.report.MemberReportActionCommand;
-import com.moewadeul.trust.report.MemberReportActionService;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import com.moewadeul.trust.withdrawal.WithdrawalService;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -61,7 +61,7 @@ class MemberLockOrderConcurrencyIntegrationTest {
     private MemberFixture memberFixture;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private BasecampMembershipFixture basecampMembership;
@@ -73,7 +73,7 @@ class MemberLockOrderConcurrencyIntegrationTest {
     private ProgramEnrollmentFixture programEnrollment;
 
     @Autowired
-    private MemberReportActionService reportActionService;
+    private MemberReportServiceFixture reportActionService;
 
     @Autowired
     private WithdrawalService withdrawalService;
@@ -114,8 +114,7 @@ class MemberLockOrderConcurrencyIntegrationTest {
                         .reason("경고")
                         .startsAt(AT_INSTANT)
                         .createdAt(AT_INSTANT));
-        actions.add(() ->
-                reportActionService.act(new MemberReportActionCommand(report, admin, "SUSPEND_7D", "사유", false, "메모")));
+        actions.add(() -> reportActionService.act(report, admin, "SUSPEND_7D", "사유", false, "메모"));
         actions.add(() -> {
             withdrawalService.withdraw(target, PASSWORD, "203.0.113.9");
             return null;

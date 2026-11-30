@@ -1,6 +1,6 @@
 package com.moewadeul.trust.profile;
 
-public record TrustRecordRow(
+record TrustRecordRow(
         long completedCompanions,
         long receivedReviews,
         long rejoinWanted,

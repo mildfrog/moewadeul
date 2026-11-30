@@ -1,6 +1,6 @@
 package com.moewadeul.trust.report;
 
-public enum ReportKind {
+enum ReportKind {
     MEMBER,
     REVIEW
 }

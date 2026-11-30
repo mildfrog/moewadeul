@@ -4,7 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import java.util.List;
 
-public final class SanctionPolicy {
+final class SanctionPolicy {
 
     private static final List<SanctionType> TYPES_BY_LEVEL =
             List.of(SanctionType.WARNING, SanctionType.SUSPEND_7D, SanctionType.SUSPEND_30D, SanctionType.PERMANENT);

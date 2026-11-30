@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface PasswordResetThrottleMapper {
+interface PasswordResetThrottleMapper {
 
     int insertIfAbsent(@Param("key") String key, @Param("now") Instant now);
 

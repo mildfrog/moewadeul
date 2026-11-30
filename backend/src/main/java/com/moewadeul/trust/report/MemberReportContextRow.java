@@ -2,7 +2,7 @@ package com.moewadeul.trust.report;
 
 import java.time.Instant;
 
-public record MemberReportContextRow(
+record MemberReportContextRow(
         boolean reporterInvolved,
         boolean targetInvolved,
         boolean reporterMember,

@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.CommunityImageRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.AttachableImage;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -32,7 +32,7 @@ class CommunityImageCleanupIntegrationTest {
     private CommunityPostCommandService postCommandService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private TestImageStorage storage;

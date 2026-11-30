@@ -3,7 +3,7 @@ package com.moewadeul.member.verification;
 import java.time.Duration;
 import java.time.Instant;
 
-public final class UnverifiedMemberPolicy {
+final class UnverifiedMemberPolicy {
 
     public static final Duration UNVERIFIED_RETENTION = Duration.ofDays(7);
 

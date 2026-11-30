@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface CompanionReviewMapper {
+interface CompanionReviewMapper {
 
     Optional<CompanionReviewWriteContextRow> selectWriteContext(
             @Param("basecampId") long basecampId,

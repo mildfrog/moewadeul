@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import com.moewadeul.trust.profile.TrustErrorCode;
 import java.util.ArrayList;
@@ -33,7 +33,7 @@ class MemberReportConcurrencyIntegrationTest {
     private MemberReportService reportService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

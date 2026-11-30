@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class SanctionExpiryScheduler {
+class SanctionExpiryScheduler {
 
     private static final String JOB_NAME = "sanction-expiry";
 

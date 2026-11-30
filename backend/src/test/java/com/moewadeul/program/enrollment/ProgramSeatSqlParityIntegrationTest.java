@@ -3,8 +3,8 @@ package com.moewadeul.program.enrollment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,7 +36,7 @@ class ProgramSeatSqlParityIntegrationTest {
     private ProgramCatalogFixture catalog;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

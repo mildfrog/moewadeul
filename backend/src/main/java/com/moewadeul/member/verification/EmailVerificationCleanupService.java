@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class EmailVerificationCleanupService {
+class EmailVerificationCleanupService {
 
     static final Duration IP_LOCK_ROW_IDLE_LIMIT = Duration.ofHours(24);
 

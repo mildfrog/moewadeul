@@ -2,7 +2,7 @@ package com.moewadeul.trust.identity;
 
 import com.moewadeul.common.profile.Gender;
 
-public record IdentityClaim(int birthYear, Gender gender, String demoIdentityKey) {
+record IdentityClaim(int birthYear, Gender gender, String demoIdentityKey) {
 
     @Override
     public String toString() {

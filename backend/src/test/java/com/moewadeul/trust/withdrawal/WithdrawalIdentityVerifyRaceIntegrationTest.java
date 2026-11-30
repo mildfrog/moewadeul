@@ -9,8 +9,7 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.trust.identity.IdentityVerificationService;
-import com.moewadeul.trust.identity.IdentityVerifyCommand;
+import com.moewadeul.trust.identity.IdentityVerifyFixture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -36,7 +35,7 @@ class WithdrawalIdentityVerifyRaceIntegrationTest {
     private WithdrawalApplier withdrawalApplier;
 
     @Autowired
-    private IdentityVerificationService identityVerificationService;
+    private IdentityVerifyFixture identityVerifyFixture;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -64,8 +63,8 @@ class WithdrawalIdentityVerifyRaceIntegrationTest {
             assertThat(applied.await(10, TimeUnit.SECONDS)).isTrue();
 
             // when
-            Future<?> verify = executor.submit(() -> identityVerificationService.verify(
-                    memberId, new IdentityVerifyCommand(1995, Gender.FEMALE, "race-person")));
+            Future<?> verify =
+                    executor.submit(() -> identityVerifyFixture.verify(memberId, 1995, Gender.FEMALE, "race-person"));
             LockWaits.waitUntilBlockedOrDone(mysql, 1, verify);
             release.countDown();
             withdrawal.get(10, TimeUnit.SECONDS);

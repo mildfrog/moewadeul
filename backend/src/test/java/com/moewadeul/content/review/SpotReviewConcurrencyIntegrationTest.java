@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.spot.detail.SpotDetailQueryFixture;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
@@ -48,7 +48,7 @@ class SpotReviewConcurrencyIntegrationTest {
     private SpotRepository spotRepository;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

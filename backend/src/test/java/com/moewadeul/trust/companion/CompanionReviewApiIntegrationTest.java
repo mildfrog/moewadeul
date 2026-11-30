@@ -4,9 +4,9 @@ import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,13 +34,13 @@ class CompanionReviewApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -96,10 +96,7 @@ class CompanionReviewApiIntegrationTest {
 
     private Cookie verifiedSession(long memberId) {
         Cookie session = login(memberId);
-        String code = emailVerificationIssuer
-                .issueFor(memberId, LOCAL_IP, TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(memberId, LOCAL_IP, TestSequence.next());
         MvcTestResult verified = mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

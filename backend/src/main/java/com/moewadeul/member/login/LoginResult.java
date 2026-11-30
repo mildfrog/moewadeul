@@ -4,7 +4,7 @@ import com.moewadeul.member.account.MemberRole;
 import com.moewadeul.member.account.MemberStatus;
 import java.time.Instant;
 
-public record LoginResult(
+record LoginResult(
         long memberId,
         String nickname,
         MemberStatus status,

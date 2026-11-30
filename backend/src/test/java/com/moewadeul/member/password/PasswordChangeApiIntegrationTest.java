@@ -14,7 +14,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.Member;
 import com.moewadeul.member.account.MemberSessionCleanup;
 import com.moewadeul.member.account.MemberSessions;
-import com.moewadeul.member.verification.UnverifiedMemberDeleter;
+import com.moewadeul.member.verification.SessionCleanupSpies;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
@@ -27,11 +27,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @IntegrationTest
+@SessionCleanupSpies
 @AutoConfigureMockMvc
 class PasswordChangeApiIntegrationTest {
 
@@ -58,14 +58,11 @@ class PasswordChangeApiIntegrationTest {
     private OutboxFixture outbox;
 
     // 이 spy 세 개를 같은 이름으로 모두 선언해야 세션 삭제를 가로채는 테스트끼리 스프링 컨텍스트를 하나로 공유한다.
-    @MockitoSpyBean
+    @Autowired
     private MemberSessions memberSessions;
 
-    @MockitoSpyBean
+    @Autowired
     private MemberSessionCleanup memberSessionCleanup;
-
-    @MockitoSpyBean
-    private UnverifiedMemberDeleter unverifiedMemberDeleter;
 
     @Test
     @DisplayName("[F-32][PW-07] 이메일 인증 전인 회원이 바꾸면 204이고, 예전 비밀번호는 401 LOGIN_FAILED, 새 비밀번호는 200이다")

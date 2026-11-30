@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionResult;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture.Acted;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -34,13 +34,13 @@ class SanctionConfirmConcurrencyIntegrationTest {
     private static final long TIMEOUT_SECONDS = 30;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private MutableClock clock;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -106,7 +106,7 @@ class SanctionConfirmConcurrencyIntegrationTest {
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
         try {
-            List<Future<MemberReportActionResult>> futures = new ArrayList<>();
+            List<Future<Acted>> futures = new ArrayList<>();
             for (long reportId : new long[] {firstReportId, secondReportId}) {
                 futures.add(executor.submit(() -> {
                     ready.countDown();
@@ -117,7 +117,7 @@ class SanctionConfirmConcurrencyIntegrationTest {
             assertThat(ready.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)).isTrue();
             start.countDown();
             List<Throwable> failures = new ArrayList<>();
-            for (Future<MemberReportActionResult> future : futures) {
+            for (Future<Acted> future : futures) {
                 try {
                     future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 } catch (ExecutionException e) {

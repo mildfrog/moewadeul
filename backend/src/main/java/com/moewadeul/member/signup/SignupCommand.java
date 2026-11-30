@@ -1,6 +1,6 @@
 package com.moewadeul.member.signup;
 
-public record SignupCommand(String email, String password, String nickname, String requestIp) {
+record SignupCommand(String email, String password, String nickname, String requestIp) {
 
     @Override
     public String toString() {

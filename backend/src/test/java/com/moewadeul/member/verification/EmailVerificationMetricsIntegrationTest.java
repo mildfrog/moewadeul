@@ -1,4 +1,4 @@
-package com.moewadeul.member.account;
+package com.moewadeul.member.verification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -6,25 +6,22 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.signup.MemberSignupService;
-import com.moewadeul.member.signup.SignupCommand;
-import com.moewadeul.member.signup.SignupResult;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
-import com.moewadeul.member.verification.EmailVerificationService;
+import com.moewadeul.member.account.MemberErrorCode;
+import com.moewadeul.member.signup.SignupFixture;
+import com.moewadeul.member.signup.SignupFixture.SignedUp;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
-class MemberMetricsIntegrationTest {
+class EmailVerificationMetricsIntegrationTest {
 
     private static final String VALID_PASSWORD = "Passw0rd!xyz";
     private static final String REQUEST_IP = "203.0.113.7";
 
     @Autowired
-    private MemberSignupService memberSignupService;
+    private SignupFixture signupFixture;
 
     @Autowired
     private EmailVerificationService emailVerificationService;
@@ -33,45 +30,7 @@ class MemberMetricsIntegrationTest {
     private EmailVerificationIssuer emailVerificationIssuer;
 
     @Autowired
-    private TransactionTemplate transactionTemplate;
-
-    @Autowired
     private MeterRegistry meterRegistry;
-
-    @Test
-    @DisplayName("[NFR-09] 가입이 커밋되면 가입 수가 1 오른다")
-    void countsCommittedSignup() {
-        double before = signups();
-
-        signUp(TestSequence.email());
-
-        assertThat(signups()).isEqualTo(before + 1);
-    }
-
-    @Test
-    @DisplayName("[NFR-09] 이미 쓰는 이메일로 가입에 실패하면 가입 수가 오르지 않는다")
-    void doesNotCountRejectedSignup() {
-        String email = TestSequence.email();
-        signUp(email);
-        double before = signups();
-
-        assertThatThrownBy(() -> signUp(email))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", MemberErrorCode.MEMBER_EMAIL_DUPLICATED);
-
-        assertThat(signups()).isEqualTo(before);
-    }
-
-    @Test
-    @DisplayName("[NFR-09] 가입을 트랜잭션 안에서 부르면 거부하고 가입 수가 오르지 않는다")
-    void rejectsSignupInsideTransaction() {
-        double before = signups();
-
-        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> signUp(TestSequence.email())))
-                .isInstanceOf(IllegalStateException.class);
-
-        assertThat(signups()).isEqualTo(before);
-    }
 
     @Test
     @DisplayName("[NFR-09] 맞는 코드로 이메일 인증을 마치면 인증 완료 수가 1 오르고, 틀린 코드는 세지 않는다")
@@ -97,13 +56,8 @@ class MemberMetricsIntegrationTest {
         assertThat(emailVerifications()).isEqualTo(before + 1);
     }
 
-    private SignupResult signUp(String email) {
-        return memberSignupService.signUp(
-                new SignupCommand(email, VALID_PASSWORD, TestSequence.nickname(), REQUEST_IP));
-    }
-
-    private double signups() {
-        return meterRegistry.get("moewadeul.member.signups").counter().count();
+    private SignedUp signUp(String email) {
+        return signupFixture.signUp(email, VALID_PASSWORD, TestSequence.nickname(), REQUEST_IP);
     }
 
     private double emailVerifications() {

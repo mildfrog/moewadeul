@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MemberJpaRepository extends JpaRepository<Member, Long>, MemberRepository {
+interface MemberJpaRepository extends JpaRepository<Member, Long>, MemberRepository {
 
     @Override
     Member save(Member member);

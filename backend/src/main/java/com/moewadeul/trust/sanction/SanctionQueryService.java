@@ -1,5 +1,6 @@
 package com.moewadeul.trust.sanction;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -7,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class SanctionQueryService {
 
     private final SanctionRepository sanctionRepository;

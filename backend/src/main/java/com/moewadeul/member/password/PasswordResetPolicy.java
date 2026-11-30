@@ -2,7 +2,7 @@ package com.moewadeul.member.password;
 
 import java.time.Duration;
 
-public final class PasswordResetPolicy {
+final class PasswordResetPolicy {
 
     public static final Duration TOKEN_VALIDITY = Duration.ofMinutes(30);
 

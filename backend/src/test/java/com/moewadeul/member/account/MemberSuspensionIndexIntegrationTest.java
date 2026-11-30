@@ -3,6 +3,7 @@ package com.moewadeul.member.account;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import java.time.Instant;
@@ -28,7 +29,7 @@ class MemberSuspensionIndexIntegrationTest {
     private MemberSuspensionMapper mapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

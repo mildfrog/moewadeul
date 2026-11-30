@@ -1,6 +1,6 @@
 package com.moewadeul.trust.identity;
 
-public interface IdentityProvider {
+interface IdentityProvider {
 
     VerifiedIdentity verify(IdentityClaim claim);
 

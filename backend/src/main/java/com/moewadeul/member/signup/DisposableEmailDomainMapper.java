@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface DisposableEmailDomainMapper {
+interface DisposableEmailDomainMapper {
 
     int insertPublicIfAbsent(@Param("domains") List<String> domains, @Param("createdAt") Instant createdAt);
 }

@@ -9,8 +9,8 @@ import static com.moewadeul.trust.report.AdminReportApiFixture.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import com.moewadeul.trust.sanction.SanctionFixture;
 import com.moewadeul.trust.sanction.SanctionType;
@@ -39,7 +39,7 @@ class AdminReportQueryApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -51,10 +51,10 @@ class AdminReportQueryApiIntegrationTest {
     private MutableClock clock;
 
     @Autowired
-    private MemberReportService memberReportService;
+    private MemberReportServiceFixture memberReportService;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private ReportContentCleanupService reportContentCleanupService;

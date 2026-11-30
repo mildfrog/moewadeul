@@ -1,9 +1,11 @@
 package com.moewadeul.member.profile;
 
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.member.account.Member;
 import java.util.Objects;
 
+@ModuleApi
 public record MyInfoUpdateCommand(
         PatchField<String> nickname, PatchField<String> selfAgeGroup, PatchField<String> selfGender) {
 

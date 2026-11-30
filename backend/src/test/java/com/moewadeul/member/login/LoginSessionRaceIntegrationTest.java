@@ -5,13 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.Member;
 import com.moewadeul.member.account.PasswordMatchPause;
-import com.moewadeul.member.password.PasswordResetToken;
-import com.moewadeul.member.password.PasswordResetTokenRepository;
-import com.moewadeul.member.password.ResetToken;
-import java.security.SecureRandom;
+import com.moewadeul.member.password.PasswordFixture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -46,13 +42,10 @@ class LoginSessionRaceIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private PasswordResetTokenRepository tokenRepository;
+    private PasswordFixture passwordFixture;
 
     @Autowired
     private JdbcTemplate jdbc;
-
-    @Autowired
-    private MutableClock clock;
 
     @AfterEach
     void clearPause() {
@@ -101,9 +94,7 @@ class LoginSessionRaceIntegrationTest {
     }
 
     private String issueToken(Member member) {
-        ResetToken token = ResetToken.generate(new SecureRandom());
-        tokenRepository.save(PasswordResetToken.issue(member.getId(), ResetToken.hash(token.value()), clock.instant()));
-        return token.value();
+        return passwordFixture.issueResetToken(member.getId());
     }
 
     private MvcTestResult loginRequest(String email, String password) {

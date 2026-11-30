@@ -16,11 +16,9 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.trust.companion.CompanionReviewTag;
-import com.moewadeul.trust.identity.CiHash;
-import com.moewadeul.trust.identity.IdentityProviderType;
+import com.moewadeul.trust.identity.IdentityRecordFixture;
 import com.moewadeul.trust.identity.IdentityVerification;
 import com.moewadeul.trust.identity.IdentityVerificationRepository;
-import com.moewadeul.trust.identity.VerifiedIdentity;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -243,11 +241,6 @@ class TrustSummaryServiceTest {
     }
 
     private static IdentityVerification recordBornIn(int birthYear) {
-        return IdentityVerification.verify(
-                MEMBER_ID,
-                new VerifiedIdentity("ci", birthYear, Gender.MALE),
-                new CiHash("b".repeat(64)),
-                IdentityProviderType.FAKE,
-                MutableClock.DEFAULT_INSTANT);
+        return IdentityRecordFixture.verified(MEMBER_ID, birthYear, Gender.MALE, MutableClock.DEFAULT_INSTANT);
     }
 }

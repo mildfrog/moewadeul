@@ -92,7 +92,7 @@ def defects() -> list[Defect]:
             "backend/src/main/java/com/moewadeul/content/review/SpotReviewWriter.java",
             "    private final ReviewImageAttachments reviewImageAttachments;\n",
             "    private final ReviewImageAttachments reviewImageAttachments;\n"
-            "    private final com.moewadeul.member.application.MemberSessions memberSessions;\n",
+            "    private final com.moewadeul.member.account.MemberSessions memberSessions;\n",
         ),
         Defect(
             "D6",

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
-import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import com.moewadeul.program.catalog.ProgramRepository;
 import java.lang.reflect.InvocationTargetException;
@@ -45,7 +45,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     private ProgramPaymentService paymentService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

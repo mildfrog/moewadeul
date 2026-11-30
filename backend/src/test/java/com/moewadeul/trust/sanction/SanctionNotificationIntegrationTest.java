@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class SanctionNotificationIntegrationTest {
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private MutableClock clock;
@@ -32,7 +32,7 @@ class SanctionNotificationIntegrationTest {
     private OutboxFixture outbox;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

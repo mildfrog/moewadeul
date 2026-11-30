@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberReportActionService {
+class MemberReportActionService {
 
     private static final Set<SanctionType> ADMIN_SANCTION_TYPES =
             EnumSet.complementOf(EnumSet.of(SanctionType.TEMPORARY_72H));

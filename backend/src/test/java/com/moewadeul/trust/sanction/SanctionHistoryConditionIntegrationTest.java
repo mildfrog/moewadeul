@@ -4,12 +4,12 @@ import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.profile.TrustRecordMapper;
+import com.moewadeul.trust.profile.TrustRecordFixture;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,10 +29,10 @@ class SanctionHistoryConditionIntegrationTest {
     private SanctionJpaRepository sanctionRepository;
 
     @Autowired
-    private TrustRecordMapper trustRecordMapper;
+    private TrustRecordFixture trustRecords;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -63,8 +63,8 @@ class SanctionHistoryConditionIntegrationTest {
                 assertThat(sanctionRepository.existsCiRetentionSanction(memberId))
                         .as("existsCiRetentionSanction %s %s", type, status)
                         .isEqualTo(sanction.countsForCiRetention());
-                assertThat(trustRecordMapper
-                                .selectCompanionRecord(memberId, NOW, NOW.minus(RECENT_PERIOD))
+                assertThat(trustRecords
+                                .companionRecord(memberId, NOW, NOW.minus(RECENT_PERIOD))
                                 .recentSanction())
                         .as("recent_sanction %s %s", type, status)
                         .isEqualTo(expected);

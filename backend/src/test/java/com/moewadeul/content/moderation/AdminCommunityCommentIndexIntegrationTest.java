@@ -9,8 +9,8 @@ import com.moewadeul.common.testsupport.CommunityCommentRowFixture.NewCommunityC
 import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.content.comment.CommunityCommentStatus;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ class AdminCommunityCommentIndexIntegrationTest {
     private static final int HIDDEN = 20;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class LoginHistoryCleanupScheduler {
+class LoginHistoryCleanupScheduler {
 
     private static final String JOB_NAME = "login-history-cleanup";
 

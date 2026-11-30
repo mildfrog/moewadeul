@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberReportReviewService {
+class MemberReportReviewService {
 
     private final MemberReportRepository memberReportRepository;
     private final AdminAuditRecorder adminAuditRecorder;

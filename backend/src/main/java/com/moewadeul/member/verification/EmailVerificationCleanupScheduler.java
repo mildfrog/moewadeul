@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class EmailVerificationCleanupScheduler {
+class EmailVerificationCleanupScheduler {
 
     private static final String JOB_NAME = "email-verification-cleanup";
 

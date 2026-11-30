@@ -1,6 +1,6 @@
 package com.moewadeul.trust.report;
 
-public enum ReportStatus {
+enum ReportStatus {
     RECEIVED,
     IN_REVIEW,
     ACTIONED,

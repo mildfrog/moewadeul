@@ -8,7 +8,7 @@ import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
@@ -47,7 +47,7 @@ class IdempotencyCompletionFailureIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -121,10 +121,7 @@ class IdempotencyCompletionFailureIntegrationTest {
                 .exchange()
                 .getResponse()
                 .getCookie("SESSION");
-        String code = emailVerificationIssuer
-                .issueFor(member.getId(), "127.0.0.1", TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(member.getId(), "127.0.0.1", TestSequence.next());
         mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

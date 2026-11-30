@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class AdminMemberReportQueryService {
+class AdminMemberReportQueryService {
 
     private static final String STATUS_MESSAGE = "알 수 없는 신고 상태예요.";
 

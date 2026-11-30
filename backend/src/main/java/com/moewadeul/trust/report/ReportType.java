@@ -1,6 +1,6 @@
 package com.moewadeul.trust.report;
 
-public enum ReportType {
+enum ReportType {
     NO_SHOW(ReportKind.MEMBER, false),
     MONEY_REQUEST(ReportKind.MEMBER, false),
     HARASSMENT_OR_THREAT(ReportKind.MEMBER, true),

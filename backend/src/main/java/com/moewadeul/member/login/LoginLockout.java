@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public final class LoginLockout {
+final class LoginLockout {
 
     public static final int MAX_FAILURES = 5;
     public static final int ACCOUNT_MAX_FAILURES = 50;

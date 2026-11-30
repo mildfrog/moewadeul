@@ -3,7 +3,7 @@ package com.moewadeul.common.event;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.member.account.MemberSessionCleanup;
-import com.moewadeul.member.password.PasswordResetEvents;
+import com.moewadeul.member.password.PasswordResetEventsFixture;
 import com.moewadeul.member.verification.EmailVerificationEvents;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -133,10 +133,10 @@ class OutboxEventWireFormatTest {
                         "{\"memberId\": 7}"),
                 new Wire(
                         "PASSWORD_RESET_REQUESTED",
-                        PasswordResetEvents.EVENT_TYPE,
+                        PasswordResetEventsFixture.EVENT_TYPE,
                         "MEMBER",
-                        PasswordResetEvents.AGGREGATE_TYPE,
-                        new PasswordResetEvents.Payload(),
+                        PasswordResetEventsFixture.AGGREGATE_TYPE,
+                        PasswordResetEventsFixture.payload(),
                         "{}",
                         "{}"),
                 new Wire(

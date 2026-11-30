@@ -17,8 +17,6 @@ import com.moewadeul.member.account.MemberRole;
 import com.moewadeul.member.account.MemberStatus;
 import com.moewadeul.member.profile.MyInfoService;
 import com.moewadeul.member.profile.MyInfoUpdateCommand;
-import com.moewadeul.trust.report.AdminMemberReportMapper;
-import com.moewadeul.trust.report.AdminMemberReportQueryService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -31,26 +29,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 class EnumInputServicesTest {
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
-
-    @ParameterizedTest
-    @ValueSource(strings = {"PENDING", "received", ""})
-    @DisplayName("관리자 회원 신고 목록은 알 수 없는 status를 INVALID_INPUT으로 거절한다")
-    void adminMemberReportListRejectsUnknownStatus(String status) {
-        AdminMemberReportQueryService service = new AdminMemberReportQueryService(mock(AdminMemberReportMapper.class));
-
-        assertThatThrownBy(() -> service.list(status, null, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, "알 수 없는 신고 상태예요."));
-    }
-
-    @Test
-    @DisplayName("관리자 회원 신고 목록은 status를 생략하면 상태 조건 없이 조회한다")
-    void adminMemberReportListWithoutStatusHasNoFilter() {
-        AdminMemberReportMapper mapper = mock(AdminMemberReportMapper.class);
-
-        new AdminMemberReportQueryService(mapper).list(null, null, 0, 20);
-
-        verify(mapper).selectList(null, null, 0L, 21);
-    }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "twenties", "TEENS"})

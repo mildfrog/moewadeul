@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +25,7 @@ class AdminAuditRecorderIntegrationTest {
     private AdminAuditLogJpaRepository repository;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SanctionExpiryMapper {
+interface SanctionExpiryMapper {
 
     int expireEnded(@Param("now") Instant now);
 }

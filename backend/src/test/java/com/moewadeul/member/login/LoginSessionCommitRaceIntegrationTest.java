@@ -7,13 +7,9 @@ import static org.mockito.Mockito.doAnswer;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.password.PasswordResetToken;
-import com.moewadeul.member.password.PasswordResetTokenRepository;
-import com.moewadeul.member.password.ResetToken;
+import com.moewadeul.member.password.PasswordFixture;
 import jakarta.servlet.http.Cookie;
-import java.security.SecureRandom;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -50,13 +46,10 @@ class LoginSessionCommitRaceIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private PasswordResetTokenRepository tokenRepository;
+    private PasswordFixture passwordFixture;
 
     @Autowired
     private JdbcTemplate jdbc;
-
-    @Autowired
-    private MutableClock clock;
 
     @MockitoSpyBean
     private MemberLoginService memberLoginService;
@@ -130,9 +123,7 @@ class LoginSessionCommitRaceIntegrationTest {
     }
 
     private String issueToken(Member member) {
-        ResetToken token = ResetToken.generate(new SecureRandom());
-        tokenRepository.save(PasswordResetToken.issue(member.getId(), ResetToken.hash(token.value()), clock.instant()));
-        return token.value();
+        return passwordFixture.issueResetToken(member.getId());
     }
 
     private MvcTestResult postJson(String path, String body) {

@@ -40,7 +40,7 @@ public final class AdminReportApiFixture {
     private final JdbcTemplate jdbc;
     private final CompanionReviewFixture fixture;
     private final MemberReportFixture reportFixture;
-    private final MemberReportService memberReportService;
+    private final MemberReportServiceFixture memberReportService;
     private final WithdrawalService withdrawalService;
 
     public AdminReportApiFixture(
@@ -49,7 +49,7 @@ public final class AdminReportApiFixture {
             JdbcTemplate jdbc,
             CompanionReviewFixture fixture,
             MemberReportFixture reportFixture,
-            MemberReportService memberReportService,
+            MemberReportServiceFixture memberReportService,
             WithdrawalService withdrawalService) {
         this.mvc = mvc;
         this.passwordEncoder = passwordEncoder;

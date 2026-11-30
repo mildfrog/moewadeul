@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "login_history")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class LoginHistory {
+class LoginHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

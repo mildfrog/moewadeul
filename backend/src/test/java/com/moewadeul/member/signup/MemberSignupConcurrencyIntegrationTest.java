@@ -7,14 +7,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.OutboxEventRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.MemberErrorCode;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.member.account.Nickname;
 import com.moewadeul.member.verification.EmailVerificationEvents;
-import com.moewadeul.member.verification.EmailVerificationService;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -47,10 +47,10 @@ class MemberSignupConcurrencyIntegrationTest {
     MemberSignupService memberSignupService;
 
     @Autowired
-    MemberJpaRepository memberJpaRepository;
+    MemberRepositoryFixture memberJpaRepository;
 
     @Autowired
-    EmailVerificationService emailVerificationService;
+    EmailVerificationFixture emailVerificationFixture;
 
     @Autowired
     MutableClock clock;
@@ -134,7 +134,7 @@ class MemberSignupConcurrencyIntegrationTest {
         for (int i = 0; i < 5; i++) {
             long memberId = memberJpaRepository.saveAndFlush(aMember().build()).getId();
             requests.add(() -> {
-                emailVerificationService.requestResend(memberId, REQUEST_IP);
+                emailVerificationFixture.requestResend(memberId, REQUEST_IP);
                 return null;
             });
         }

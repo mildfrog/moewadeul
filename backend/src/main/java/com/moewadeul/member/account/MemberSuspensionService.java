@@ -1,5 +1,6 @@
 package com.moewadeul.member.account;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class MemberSuspensionService {
 
     private final MemberRepository memberRepository;

@@ -1,6 +1,7 @@
 package com.moewadeul.trust.profile;
 
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class TrustSummaryService {
 
     private static final TrustSummary NOT_VERIFIED_LEVEL_ZERO = new TrustSummary(false, TrustLevel.EMAIL_VERIFIED);

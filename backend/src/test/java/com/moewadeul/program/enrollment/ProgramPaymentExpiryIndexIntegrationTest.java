@@ -4,9 +4,9 @@ import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anAppli
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -32,7 +32,7 @@ class ProgramPaymentExpiryIndexIntegrationTest {
     private ProgramPaymentExpiryMapper mapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

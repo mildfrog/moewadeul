@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class SanctionExpiryService {
+class SanctionExpiryService {
 
     private final SanctionExpiryMapper sanctionExpiryMapper;
     private final MemberSuspensionService memberSuspensionService;

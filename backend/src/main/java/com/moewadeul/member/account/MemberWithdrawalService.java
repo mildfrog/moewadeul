@@ -2,6 +2,7 @@ package com.moewadeul.member.account;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.login.LoginAttemptService;
 import com.moewadeul.member.password.PasswordResetTokenMapper;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class MemberWithdrawalService {
 
     private final MemberRepository memberRepository;

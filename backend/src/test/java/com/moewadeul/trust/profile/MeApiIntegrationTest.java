@@ -7,7 +7,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class MeApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -247,10 +247,7 @@ class MeApiIntegrationTest {
 
     private Cookie verifiedSession(Member member) {
         Cookie session = login(member);
-        String code = emailVerificationIssuer
-                .issueFor(member.getId(), LOCAL_IP, TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(member.getId(), LOCAL_IP, TestSequence.next());
         MvcTestResult verified = mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

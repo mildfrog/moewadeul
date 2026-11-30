@@ -3,12 +3,12 @@ package com.moewadeul.trust.sanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +32,7 @@ class SanctionLiftConcurrencyIntegrationTest {
     private static final long TIMEOUT_SECONDS = 30;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private MutableClock clock;
@@ -41,7 +41,7 @@ class SanctionLiftConcurrencyIntegrationTest {
     private SanctionLiftService sanctionLiftService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

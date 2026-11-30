@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-public class EmailVerificationIssuer {
+class EmailVerificationIssuer {
 
     private final MemberRepository memberRepository;
     private final EmailVerificationRepository emailVerificationRepository;

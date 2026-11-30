@@ -4,17 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.MemberErrorCode;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.member.account.MemberStatus;
 import com.moewadeul.member.account.MemberSuspendedException;
-import com.moewadeul.member.login.LoginCommand;
-import com.moewadeul.member.login.MemberLoginService;
+import com.moewadeul.member.login.LoginFixture;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,16 +32,16 @@ class SanctionExpiryIntegrationTest {
     private SanctionExpiryService sanctionExpiryService;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
-    private MemberLoginService memberLoginService;
+    private LoginFixture loginFixture;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private MutableClock clock;
@@ -112,17 +111,16 @@ class SanctionExpiryIntegrationTest {
         confirm(member, SanctionType.SUSPEND_7D);
         String email = jdbc.queryForObject("SELECT email FROM member WHERE id = ?", String.class, member);
         jdbc.update("UPDATE member SET password_hash = ? WHERE id = ?", passwordEncoder.encode(PASSWORD), member);
-        LoginCommand login = new LoginCommand(email, PASSWORD, IP);
 
         clock.advance(Duration.ofDays(7).minusSeconds(1));
-        assertThatThrownBy(() -> memberLoginService.login(login))
+        assertThatThrownBy(() -> loginFixture.login(email, PASSWORD, IP))
                 .isInstanceOfSatisfying(
                         MemberSuspendedException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(MemberErrorCode.MEMBER_SUSPENDED));
         clock.advance(Duration.ofSeconds(1));
-        var result = memberLoginService.login(login);
+        MemberStatus status = loginFixture.login(email, PASSWORD, IP);
 
-        assertThat(result.status()).isEqualTo(MemberStatus.ACTIVE);
+        assertThat(status).isEqualTo(MemberStatus.ACTIVE);
         assertThat(memberStatus(member)).isEqualTo("ACTIVE");
     }
 
@@ -136,8 +134,7 @@ class SanctionExpiryIntegrationTest {
 
         clock.advance(Duration.ofDays(3650));
 
-        assertThatThrownBy(() -> memberLoginService.login(new LoginCommand(email, PASSWORD, IP)))
-                .isInstanceOf(MemberSuspendedException.class);
+        assertThatThrownBy(() -> loginFixture.login(email, PASSWORD, IP)).isInstanceOf(MemberSuspendedException.class);
     }
 
     private long emailVerifiedMember() {

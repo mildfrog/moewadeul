@@ -2,7 +2,7 @@ package com.moewadeul.trust.profile;
 
 import com.moewadeul.common.profile.TrustLevel;
 
-public final class TrustLevelPolicy {
+final class TrustLevelPolicy {
 
     private TrustLevelPolicy() {}
 

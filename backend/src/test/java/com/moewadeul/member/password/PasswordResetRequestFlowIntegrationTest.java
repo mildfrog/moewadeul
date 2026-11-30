@@ -9,11 +9,11 @@ import com.moewadeul.common.mail.TestMailSender;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.Member;
 import com.moewadeul.member.account.MemberBuilder;
 import com.moewadeul.member.account.MemberErrorCode;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -57,7 +57,7 @@ class PasswordResetRequestFlowIntegrationTest {
     private TransactionTemplate transactionTemplate;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

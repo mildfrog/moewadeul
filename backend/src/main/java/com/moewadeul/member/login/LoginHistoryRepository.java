@@ -3,7 +3,7 @@ package com.moewadeul.member.login;
 import java.time.Instant;
 import java.util.List;
 
-public interface LoginHistoryRepository {
+interface LoginHistoryRepository {
 
     LoginHistory save(LoginHistory loginHistory);
 

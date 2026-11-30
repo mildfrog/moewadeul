@@ -4,10 +4,10 @@ import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,7 +32,7 @@ class ReportContentCleanupIntegrationTest {
     private ReportContentCleanupService cleanupService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

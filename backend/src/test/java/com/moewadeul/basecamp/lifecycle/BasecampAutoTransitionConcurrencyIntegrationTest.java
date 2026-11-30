@@ -6,7 +6,7 @@ import com.moewadeul.basecamp.membership.BasecampMembershipFixture;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.BasecampEvents;
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -48,7 +48,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JsonMapper jsonMapper;

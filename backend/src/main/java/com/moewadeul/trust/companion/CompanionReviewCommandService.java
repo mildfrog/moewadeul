@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class CompanionReviewCommandService {
+class CompanionReviewCommandService {
 
     private static final String UNIQUE_CONSTRAINT = "uk_companion_review_basecamp_reviewer_reviewee";
 

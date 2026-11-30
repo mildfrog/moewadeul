@@ -3,7 +3,7 @@ package com.moewadeul.member.verification;
 import java.time.Instant;
 import java.util.Optional;
 
-public interface EmailVerificationRepository {
+interface EmailVerificationRepository {
 
     EmailVerification save(EmailVerification emailVerification);
 

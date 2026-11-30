@@ -26,7 +26,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "member_report")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class MemberReport {
+class MemberReport {
 
     public static final int CONTENT_MAX_LENGTH = 1000;
 

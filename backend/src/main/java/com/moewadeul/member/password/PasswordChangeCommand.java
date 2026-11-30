@@ -1,6 +1,6 @@
 package com.moewadeul.member.password;
 
-public record PasswordChangeCommand(
+record PasswordChangeCommand(
         long memberId, String currentPassword, String newPassword, String ip, String currentSessionId) {
 
     @Override

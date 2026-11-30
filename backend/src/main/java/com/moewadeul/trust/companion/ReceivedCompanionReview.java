@@ -3,7 +3,7 @@ package com.moewadeul.trust.companion;
 import java.time.Instant;
 import java.util.List;
 
-public record ReceivedCompanionReview(
+record ReceivedCompanionReview(
         long basecampId,
         boolean revealed,
         Long reviewId,

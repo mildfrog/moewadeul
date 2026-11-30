@@ -7,23 +7,16 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.password.PasswordChangeCommand;
-import com.moewadeul.member.password.PasswordChangeService;
-import com.moewadeul.member.password.PasswordResetConfirmService;
-import com.moewadeul.member.password.PasswordResetToken;
-import com.moewadeul.member.password.PasswordResetTokenRepository;
-import com.moewadeul.member.password.ResetToken;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import com.moewadeul.member.password.PasswordFixture;
 import com.moewadeul.member.profile.MyInfoService;
 import com.moewadeul.member.profile.MyInfoUpdateCommand;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionCommand;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import com.moewadeul.trust.withdrawal.WithdrawalService;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -64,31 +57,22 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     private MemberFixture memberFixture;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
-    private PasswordChangeService passwordChangeService;
-
-    @Autowired
-    private PasswordResetConfirmService passwordResetConfirmService;
-
-    @Autowired
-    private PasswordResetTokenRepository tokenRepository;
+    private PasswordFixture passwordFixture;
 
     @Autowired
     private MyInfoService myInfoService;
 
     @Autowired
-    private MemberReportActionService reportActionService;
+    private MemberReportServiceFixture reportActionService;
 
     @Autowired
     private WithdrawalService withdrawalService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private MutableClock clock;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -119,13 +103,11 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
         long reportId = inReviewReportAgainst(target.getId());
         pauseInsideTransactionAfter(MEMBER_READ);
 
-        Future<?> change = executor.submit(() -> passwordChangeService.change(
-                new PasswordChangeCommand(target.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none")));
+        Future<?> change = executor.submit(
+                () -> passwordFixture.change(target.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none"));
         awaitPaused();
-        Throwable failure = runInMiddle(
-                () -> reportActionService.act(
-                        new MemberReportActionCommand(reportId, adminId, "PERMANENT", "사유", false, "메모")),
-                change);
+        Throwable failure =
+                runInMiddle(() -> reportActionService.act(reportId, adminId, "PERMANENT", "사유", false, "메모"), change);
 
         assertThat(failure).isNull();
         assertThat(columnOf(target.getId(), "status")).isEqualTo("SUSPENDED");
@@ -137,8 +119,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     @DisplayName("[PW-02] 내 정보를 고치는 사이 비밀번호 재설정이 끝나면, 새 비밀번호와 새 닉네임이 함께 남는다")
     void myInfoUpdateDuringPasswordResetKeepsNewPassword() throws Exception {
         Member member = activeMember();
-        String rawToken = ResetToken.generate(new SecureRandom()).value();
-        tokenRepository.save(PasswordResetToken.issue(member.getId(), ResetToken.hash(rawToken), clock.instant()));
+        String rawToken = passwordFixture.issueResetToken(member.getId());
         String nickname = "새닉" + member.getId();
         pauseInsideTransactionAfter(MEMBER_READ);
 
@@ -148,7 +129,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
         awaitPaused();
         Throwable failure = runInMiddle(
                 () -> {
-                    passwordResetConfirmService.confirm(rawToken, NEW_PASSWORD);
+                    passwordFixture.confirmReset(rawToken, NEW_PASSWORD);
                     return null;
                 },
                 update);
@@ -165,8 +146,8 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
         Member member = activeMember();
         pauseOutsideTransactionAfter(MEMBER_READ);
 
-        Future<?> change = executor.submit(() -> passwordChangeService.change(
-                new PasswordChangeCommand(member.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none")));
+        Future<?> change = executor.submit(
+                () -> passwordFixture.change(member.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none"));
         awaitPaused();
         Throwable failure = runInMiddle(
                 () -> {
@@ -187,16 +168,15 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     @DisplayName("[PW-07][PW-02] 비밀번호 변경이 현재 비밀번호를 확인한 뒤 재설정이 커밋되면, 변경은 거절되고 재설정한 비밀번호가 남는다")
     void passwordChangeAfterResetKeepsResetPassword() throws Exception {
         Member member = activeMember();
-        String rawToken = ResetToken.generate(new SecureRandom()).value();
-        tokenRepository.save(PasswordResetToken.issue(member.getId(), ResetToken.hash(rawToken), clock.instant()));
+        String rawToken = passwordFixture.issueResetToken(member.getId());
         pauseOutsideTransactionAfter(MEMBER_READ);
 
-        Future<?> change = executor.submit(() -> passwordChangeService.change(
-                new PasswordChangeCommand(member.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none")));
+        Future<?> change = executor.submit(
+                () -> passwordFixture.change(member.getId(), OLD_PASSWORD, NEW_PASSWORD, "203.0.113.7", "none"));
         awaitPaused();
         Throwable failure = runInMiddle(
                 () -> {
-                    passwordResetConfirmService.confirm(rawToken, RESET_PASSWORD);
+                    passwordFixture.confirmReset(rawToken, RESET_PASSWORD);
                     return null;
                 },
                 change);
@@ -321,7 +301,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
         private static Object wrap(Object target) {
             return Proxy.newProxyInstance(
                     target.getClass().getClassLoader(),
-                    new Class<?>[] {MemberRepository.class, MemberJpaRepository.class},
+                    new Class<?>[] {MemberRepository.class},
                     (proxy, method, args) -> {
                         Object result;
                         try {

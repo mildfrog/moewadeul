@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "password_reset_token")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class PasswordResetToken {
+class PasswordResetToken {
 
     private static final int TOKEN_HASH_LENGTH = 64;
 

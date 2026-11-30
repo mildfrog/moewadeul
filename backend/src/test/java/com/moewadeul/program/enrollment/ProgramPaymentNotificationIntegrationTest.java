@@ -6,11 +6,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.account.MemberJpaRepository;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
@@ -38,7 +38,7 @@ class ProgramPaymentNotificationIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -47,7 +47,7 @@ class ProgramPaymentNotificationIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private OutboxFixture outbox;
@@ -191,10 +191,7 @@ class ProgramPaymentNotificationIntegrationTest {
     }
 
     private Cookie verifyEmail(Member member, Cookie loggedIn) {
-        String code = emailVerificationIssuer
-                .issueFor(member.getId(), "127.0.0.1", TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(member.getId(), "127.0.0.1", TestSequence.next());
         MvcTestResult verified = mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

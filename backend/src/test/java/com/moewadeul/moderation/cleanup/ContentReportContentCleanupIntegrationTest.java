@@ -14,12 +14,12 @@ import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
 import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.CommunityReportRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MemoryReportRowFixture;
 import com.moewadeul.common.testsupport.MemoryRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import java.time.Duration;
 import java.time.Instant;
@@ -52,7 +52,7 @@ class ContentReportContentCleanupIntegrationTest {
     private List<ReportContentCleanup> cleanups;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

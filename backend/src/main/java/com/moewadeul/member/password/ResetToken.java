@@ -8,7 +8,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 
-public final class ResetToken {
+final class ResetToken {
 
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Pattern WELL_FORMED = Pattern.compile("[A-Za-z0-9_-]{"

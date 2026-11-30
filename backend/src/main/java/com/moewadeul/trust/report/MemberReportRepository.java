@@ -2,7 +2,7 @@ package com.moewadeul.trust.report;
 
 import java.util.Optional;
 
-public interface MemberReportRepository {
+interface MemberReportRepository {
 
     MemberReport saveAndFlush(MemberReport report);
 

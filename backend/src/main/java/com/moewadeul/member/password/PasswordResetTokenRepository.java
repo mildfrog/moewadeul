@@ -2,7 +2,7 @@ package com.moewadeul.member.password;
 
 import java.util.Optional;
 
-public interface PasswordResetTokenRepository {
+interface PasswordResetTokenRepository {
 
     PasswordResetToken save(PasswordResetToken token);
 

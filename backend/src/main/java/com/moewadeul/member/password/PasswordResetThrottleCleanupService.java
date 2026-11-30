@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class PasswordResetThrottleCleanupService {
+class PasswordResetThrottleCleanupService {
 
     static final int BATCH_SIZE = 1000;
 

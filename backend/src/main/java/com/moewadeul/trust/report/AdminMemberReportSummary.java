@@ -2,7 +2,7 @@ package com.moewadeul.trust.report;
 
 import java.time.Instant;
 
-public record AdminMemberReportSummary(
+record AdminMemberReportSummary(
         long reportId,
         String kind,
         String type,

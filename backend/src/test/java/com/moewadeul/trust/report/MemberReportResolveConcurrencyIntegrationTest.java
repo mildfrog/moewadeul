@@ -4,13 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import com.moewadeul.trust.sanction.SanctionFixture;
-import com.moewadeul.trust.sanction.SanctionLiftReason;
-import com.moewadeul.trust.sanction.SanctionLiftService;
+import com.moewadeul.trust.sanction.SanctionLiftFixture;
 import com.moewadeul.trust.sanction.SanctionType;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,19 +41,19 @@ class MemberReportResolveConcurrencyIntegrationTest {
     private MemberReportReviewService reviewService;
 
     @Autowired
-    private MemberReportActionService actionService;
+    private MemberReportServiceFixture actionService;
 
     @Autowired
     private MemberReportDismissService dismissService;
 
     @Autowired
-    private SanctionLiftService sanctionLiftService;
+    private SanctionLiftFixture sanctionLiftService;
 
     @Autowired
     private MutableClock clock;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -78,8 +77,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
         long reportId = inReviewUrgentReport();
 
         List<Outcome> outcomes = runConcurrently(List.of(
-                () -> actionService.act(
-                        new MemberReportActionCommand(reportId, adminId, "WARNING", "경고 사유", false, null)),
+                () -> actionService.act(reportId, adminId, "WARNING", "경고 사유", false, null),
                 () -> dismissService.dismiss(reportId, adminId, null)));
 
         assertThat(outcomes.stream().filter(Outcome::succeeded)).hasSize(1);
@@ -134,8 +132,8 @@ class MemberReportResolveConcurrencyIntegrationTest {
                 .sanctionId();
 
         List<Outcome> outcomes = runConcurrently(List.of(
-                () -> sanctionLiftService.lift(sanctionId, SanctionLiftReason.REVOKE.name(), adminId),
-                () -> sanctionLiftService.lift(sanctionId, SanctionLiftReason.REVOKE.name(), adminId)));
+                () -> sanctionLiftService.lift(sanctionId, SanctionLiftFixture.REVOKE, adminId),
+                () -> sanctionLiftService.lift(sanctionId, SanctionLiftFixture.REVOKE, adminId)));
 
         assertThat(outcomes.stream().filter(Outcome::succeeded)).hasSize(1);
         assertThat(outcomes.stream().filter(outcome -> !outcome.succeeded()))
@@ -157,7 +155,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
 
         List<Outcome> outcomes = runConcurrently(List.of(
                 () -> dismissService.dismiss(reportId, adminId, null),
-                () -> sanctionLiftService.lift(temporaryId, SanctionLiftReason.END_EARLY.name(), adminId)));
+                () -> sanctionLiftService.lift(temporaryId, SanctionLiftFixture.END_EARLY, adminId)));
 
         for (Outcome outcome : outcomes) {
             if (!outcome.succeeded()) {

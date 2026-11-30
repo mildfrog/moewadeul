@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SignupDuplicateAttemptMapper {
+interface SignupDuplicateAttemptMapper {
 
     int insert(@Param("requestIp") String requestIp, @Param("now") Instant now);
 

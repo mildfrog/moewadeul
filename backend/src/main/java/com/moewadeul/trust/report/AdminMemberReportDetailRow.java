@@ -3,7 +3,7 @@ package com.moewadeul.trust.report;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record AdminMemberReportDetailRow(
+record AdminMemberReportDetailRow(
         long reportId,
         ReportKind kind,
         ReportType type,

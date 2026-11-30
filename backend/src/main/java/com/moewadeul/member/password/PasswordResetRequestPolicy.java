@@ -2,7 +2,7 @@ package com.moewadeul.member.password;
 
 import java.time.Duration;
 
-public final class PasswordResetRequestPolicy {
+final class PasswordResetRequestPolicy {
 
     public static final Rule EMAIL = new Rule(Duration.ofSeconds(60), Duration.ofHours(24), 5);
 

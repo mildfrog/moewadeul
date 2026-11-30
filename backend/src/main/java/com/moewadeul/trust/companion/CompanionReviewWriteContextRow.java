@@ -2,7 +2,7 @@ package com.moewadeul.trust.companion;
 
 import java.time.Instant;
 
-public record CompanionReviewWriteContextRow(
+record CompanionReviewWriteContextRow(
         boolean basecampCompleted,
         Instant completedAt,
         boolean reviewerActive,

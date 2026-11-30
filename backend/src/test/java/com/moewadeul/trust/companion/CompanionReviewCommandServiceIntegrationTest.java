@@ -7,8 +7,8 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.profile.TrustErrorCode;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,7 +30,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     private CompanionReviewCommandService commandService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

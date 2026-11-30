@@ -8,7 +8,7 @@ import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
 import com.moewadeul.common.testsupport.CommunityCommentRowFixture.NewCommunityComment;
 import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.account.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +33,7 @@ class CommunityCommentIndexIntegrationTest {
     private CommunityCommentMapper mapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

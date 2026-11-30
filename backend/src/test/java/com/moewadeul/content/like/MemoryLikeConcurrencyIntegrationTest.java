@@ -8,8 +8,8 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.content.memory.MemoryFixture;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,7 +46,7 @@ class MemoryLikeConcurrencyIntegrationTest {
     private MemoryLikeMapper likeMapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

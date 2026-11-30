@@ -5,10 +5,10 @@ import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.NotificationRowFixture;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.account.MemberJpaRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +22,7 @@ class NotificationMailMetricsIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private NotificationRowFixture notificationFixture;

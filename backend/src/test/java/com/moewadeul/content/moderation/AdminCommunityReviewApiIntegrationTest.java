@@ -15,9 +15,9 @@ import com.moewadeul.common.testsupport.CommunityImageRowFixture;
 import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.CommunityReportRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.content.report.ContentReportFixture;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -52,7 +52,7 @@ class AdminCommunityReviewApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

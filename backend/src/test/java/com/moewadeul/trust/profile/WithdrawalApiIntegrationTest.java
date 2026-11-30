@@ -12,17 +12,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberReportRowFixture;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.SpotReviewFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.identity.CiRetentionCleanupService;
-import com.moewadeul.trust.report.MemberReportActionService;
+import com.moewadeul.trust.identity.CiRetentionFixture;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import com.moewadeul.trust.sanction.SanctionFixture;
 import com.moewadeul.trust.sanction.SanctionType;
 import jakarta.servlet.http.Cookie;
@@ -68,16 +68,16 @@ class WithdrawalApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
-    private CiRetentionCleanupService ciRetentionCleanupService;
+    private CiRetentionFixture ciRetentionCleanupService;
 
     @Autowired
     private MemberProfileQueryService memberProfileQueryService;

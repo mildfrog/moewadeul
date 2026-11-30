@@ -5,10 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUpload;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -38,7 +38,7 @@ class CommunityImageAttachConcurrencyIntegrationTest {
     private CommunityPostCommandService postCommandService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private TestImageStorage storage;

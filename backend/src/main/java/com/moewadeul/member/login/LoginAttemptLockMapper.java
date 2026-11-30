@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface LoginAttemptLockMapper {
+interface LoginAttemptLockMapper {
 
     int lock(@Param("key") String key, @Param("now") Instant now);
 

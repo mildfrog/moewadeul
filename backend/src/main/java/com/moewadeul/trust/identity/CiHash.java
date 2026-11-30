@@ -2,7 +2,7 @@ package com.moewadeul.trust.identity;
 
 import java.util.regex.Pattern;
 
-public record CiHash(String value) {
+record CiHash(String value) {
 
     public static final int LENGTH = 64;
 

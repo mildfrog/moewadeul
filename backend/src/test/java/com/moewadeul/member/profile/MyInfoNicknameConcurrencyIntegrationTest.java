@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
 import com.moewadeul.member.account.MemberErrorCode;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -34,7 +34,7 @@ class MyInfoNicknameConcurrencyIntegrationTest {
     MyInfoService myInfoService;
 
     @Autowired
-    MemberJpaRepository memberJpaRepository;
+    MemberRepositoryFixture memberJpaRepository;
 
     @RepeatedTest(5)
     @DisplayName("여러 회원이 같은 새 닉네임으로 동시에 바꾸면 1명만 성공하고 나머지는 MEMBER_NICKNAME_DUPLICATED")

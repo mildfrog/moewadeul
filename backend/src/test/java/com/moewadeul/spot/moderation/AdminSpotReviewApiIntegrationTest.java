@@ -13,10 +13,10 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.BakjiReportFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
 import com.moewadeul.spot.place.SpotErrorCode;
 import com.moewadeul.spot.publicspot.PublicSpotSource;
@@ -67,7 +67,7 @@ class AdminSpotReviewApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

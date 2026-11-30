@@ -4,7 +4,7 @@ import com.moewadeul.trust.sanction.SanctionStatus;
 import com.moewadeul.trust.sanction.SanctionType;
 import java.time.Instant;
 
-public record AdminSanctionHistoryRow(
+record AdminSanctionHistoryRow(
         long sanctionId,
         SanctionType type,
         Integer level,

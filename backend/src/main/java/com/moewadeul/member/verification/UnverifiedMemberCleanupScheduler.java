@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class UnverifiedMemberCleanupScheduler {
+class UnverifiedMemberCleanupScheduler {
 
     private static final String JOB_NAME = "unverified-member-cleanup";
 

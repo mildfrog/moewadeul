@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface EmailVerificationIpLockMapper {
+interface EmailVerificationIpLockMapper {
 
     int lock(@Param("requestIp") String requestIp, @Param("now") Instant now);
 

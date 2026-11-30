@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class PasswordResetTokenCleanupService {
+class PasswordResetTokenCleanupService {
 
     static final int BATCH_SIZE = 1000;
 

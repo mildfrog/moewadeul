@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface MemberActivationMapper {
+interface MemberActivationMapper {
 
     int activate(@Param("memberId") long memberId, @Param("now") Instant now);
 }

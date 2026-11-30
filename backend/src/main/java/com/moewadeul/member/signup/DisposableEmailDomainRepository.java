@@ -3,7 +3,7 @@ package com.moewadeul.member.signup;
 import java.util.Collection;
 import java.util.Optional;
 
-public interface DisposableEmailDomainRepository {
+interface DisposableEmailDomainRepository {
 
     boolean existsByDomainIn(Collection<String> domains);
 

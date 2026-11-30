@@ -9,11 +9,11 @@ import static org.mockito.Mockito.doThrow;
 
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.member.account.MemberSessionCleanup;
 import com.moewadeul.member.account.MemberSessions;
-import com.moewadeul.member.verification.UnverifiedMemberDeleter;
+import com.moewadeul.member.verification.SessionCleanupSpies;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import com.moewadeul.trust.withdrawal.WithdrawalService;
@@ -28,11 +28,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @IntegrationTest
+@SessionCleanupSpies
 @AutoConfigureMockMvc
 class MemberSessionCleanupOutboxIntegrationTest {
 
@@ -43,7 +43,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -52,7 +52,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private MemberReportService memberReportService;
+    private MemberReportServiceFixture memberReportService;
 
     @Autowired
     private WithdrawalService withdrawalService;
@@ -64,14 +64,11 @@ class MemberSessionCleanupOutboxIntegrationTest {
     private MutableClock clock;
 
     // 이 spy 세 개를 같은 이름으로 모두 선언해야 세션 삭제를 가로채는 테스트끼리 스프링 컨텍스트를 하나로 공유한다.
-    @MockitoSpyBean
+    @Autowired
     private MemberSessions memberSessions;
 
-    @MockitoSpyBean
+    @Autowired
     private MemberSessionCleanup memberSessionCleanup;
-
-    @MockitoSpyBean
-    private UnverifiedMemberDeleter unverifiedMemberDeleter;
 
     private AdminReportApiFixture api;
 

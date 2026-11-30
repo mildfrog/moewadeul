@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "disposable_email_domain")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DisposableEmailDomain {
+class DisposableEmailDomain {
 
     @Id
     private String domain;

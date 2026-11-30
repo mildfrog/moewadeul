@@ -9,13 +9,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.companion.CompanionReviewQueryService;
-import com.moewadeul.trust.sanction.SanctionExpiryService;
+import com.moewadeul.trust.companion.ReceivedReviewFixture;
+import com.moewadeul.trust.sanction.SanctionExpiryFixture;
 import com.moewadeul.trust.withdrawal.WithdrawalService;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
@@ -44,7 +44,7 @@ class AdminReportActionApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -56,16 +56,16 @@ class AdminReportActionApiIntegrationTest {
     private MutableClock clock;
 
     @Autowired
-    private MemberReportService memberReportService;
+    private MemberReportServiceFixture memberReportService;
 
     @Autowired
-    private CompanionReviewQueryService companionReviewQueryService;
+    private ReceivedReviewFixture receivedReviews;
 
     @Autowired
     private OutboxFixture outbox;
 
     @Autowired
-    private SanctionExpiryService sanctionExpiryService;
+    private SanctionExpiryFixture sanctionExpiryService;
 
     @Autowired
     private WithdrawalService withdrawalService;
@@ -264,8 +264,7 @@ class AdminReportActionApiIntegrationTest {
         long reviewId = fixture.insertReview(api.basecampId, api.targetId, api.reporterId, true, BASE);
         long reportId = reportFixture.insertReviewReport(
                 api.reporterId, api.targetId, api.basecampId, reviewId, "IN_REVIEW", BASE);
-        assertThat(companionReviewQueryService.received(api.reporterId, 0, 20).content())
-                .hasSize(1);
+        assertThat(receivedReviews.received(api.reporterId, 0, 20)).hasSize(1);
 
         MvcTestResult result =
                 api.post(REPORTS + "/" + reportId + "/action", "{\"sanction\":null,\"hideReview\":true}");
@@ -275,8 +274,7 @@ class AdminReportActionApiIntegrationTest {
         assertThat(jdbc.queryForObject(
                         "SELECT hidden_at IS NOT NULL FROM companion_review WHERE id = ?", Boolean.class, reviewId))
                 .isTrue();
-        assertThat(companionReviewQueryService.received(api.reporterId, 0, 20).content())
-                .isEmpty();
+        assertThat(receivedReviews.received(api.reporterId, 0, 20)).isEmpty();
         assertThat(api.count("sanction")).isZero();
         assertThat(jdbc.queryForObject(
                         "SELECT detail FROM admin_audit_log WHERE action = 'REPORT_ACTION'", String.class))

@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-public record AdminMemberReportDetailView(
+record AdminMemberReportDetailView(
         AdminMemberReportSummary summary,
         String content,
         String resultNote,

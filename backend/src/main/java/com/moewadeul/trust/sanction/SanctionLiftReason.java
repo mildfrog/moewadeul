@@ -1,6 +1,6 @@
 package com.moewadeul.trust.sanction;
 
-public enum SanctionLiftReason {
+enum SanctionLiftReason {
     END_EARLY(SanctionStatus.ENDED_EARLY),
     REVOKE(SanctionStatus.REVOKED);
 

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class PasswordChangeService {
+class PasswordChangeService {
 
     private final MemberRepository memberRepository;
     private final LoginAttemptService loginAttemptService;

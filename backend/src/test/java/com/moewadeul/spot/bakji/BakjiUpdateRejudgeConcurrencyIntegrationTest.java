@@ -8,8 +8,8 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.spot.moderation.SpotModerationFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeService;
@@ -67,7 +67,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     private SpotModerationFixture spotModerationFixture;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

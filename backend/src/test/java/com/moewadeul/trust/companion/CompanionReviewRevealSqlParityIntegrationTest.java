@@ -3,12 +3,11 @@ package com.moewadeul.trust.companion;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
-import com.moewadeul.trust.profile.TagCountRow;
-import com.moewadeul.trust.profile.TrustRecordMapper;
-import com.moewadeul.trust.profile.TrustRecordRow;
+import com.moewadeul.trust.profile.TrustRecordFixture;
+import com.moewadeul.trust.profile.TrustRecordFixture.CompanionRecordCounts;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -36,10 +35,10 @@ class CompanionReviewRevealSqlParityIntegrationTest {
     private CompanionReviewMapper reviewMapper;
 
     @Autowired
-    private TrustRecordMapper trustRecordMapper;
+    private TrustRecordFixture trustRecords;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -64,11 +63,9 @@ class CompanionReviewRevealSqlParityIntegrationTest {
                 reviewMapper.selectPublicByReviewee(revieweeId, REVEAL_CUTOFF, 0, PAGE_SIZE).stream()
                         .map(CompanionReviewPublicRow::comment)
                         .collect(Collectors.toSet());
-        TrustRecordRow record =
-                trustRecordMapper.selectCompanionRecord(revieweeId, REVEAL_CUTOFF, NOW.minus(Duration.ofDays(90)));
-        Map<CompanionReviewTag, Long> tagCounts =
-                trustRecordMapper.selectRevealedTagCounts(revieweeId, REVEAL_CUTOFF).stream()
-                        .collect(Collectors.toMap(TagCountRow::tag, TagCountRow::count));
+        CompanionRecordCounts record =
+                trustRecords.companionRecord(revieweeId, REVEAL_CUTOFF, NOW.minus(Duration.ofDays(90)));
+        Map<CompanionReviewTag, Long> tagCounts = trustRecords.revealedTagCounts(revieweeId, REVEAL_CUTOFF);
 
         // then
         assertThat(revealed).isNotEmpty().hasSizeLessThan(cases.size());

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class SanctionLiftService {
+class SanctionLiftService {
 
     private final SanctionRepository sanctionRepository;
     private final SanctionLiftApplier sanctionLiftApplier;

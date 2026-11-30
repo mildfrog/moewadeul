@@ -4,13 +4,12 @@ import static com.moewadeul.trust.report.AdminReportApiFixture.SANCTIONS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
 import com.moewadeul.trust.report.AdminReportApiFixture;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
-import com.moewadeul.trust.report.MemberReportService;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
 import com.moewadeul.trust.withdrawal.WithdrawalService;
 import java.time.Instant;
 import java.util.List;
@@ -33,7 +32,7 @@ class AdminSanctionLiftApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -42,10 +41,10 @@ class AdminSanctionLiftApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private MemberReportService memberReportService;
+    private MemberReportServiceFixture memberReportService;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private MutableClock clock;

@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "admin_disposable_email_domain")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AdminDisposableEmailDomain {
+class AdminDisposableEmailDomain {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

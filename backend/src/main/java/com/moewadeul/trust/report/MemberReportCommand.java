@@ -1,6 +1,6 @@
 package com.moewadeul.trust.report;
 
-public record MemberReportCommand(
+record MemberReportCommand(
         long targetMemberId,
         long basecampId,
         ReportKind kind,

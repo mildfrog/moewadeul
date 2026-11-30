@@ -4,7 +4,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface IdentityVerificationInsertMapper {
+interface IdentityVerificationInsertMapper {
 
     Integer lockCiBucket(@Param("bucket") int bucket);
 

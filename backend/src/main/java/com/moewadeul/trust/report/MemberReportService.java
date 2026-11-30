@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberReportService {
+class MemberReportService {
 
     private final MemberReportApplier memberReportApplier;
     private final MemberSessionCleanup memberSessionCleanup;

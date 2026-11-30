@@ -2,7 +2,7 @@ package com.moewadeul.trust.identity;
 
 import com.moewadeul.common.profile.Gender;
 
-public record VerifiedIdentity(String ci, int birthYear, Gender gender) {
+record VerifiedIdentity(String ci, int birthYear, Gender gender) {
 
     @Override
     public String toString() {

@@ -8,11 +8,11 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
@@ -75,7 +75,7 @@ class ProgramSoldOutMarkIntegrationTest {
     private IdempotencyFixture idempotencyFixture;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

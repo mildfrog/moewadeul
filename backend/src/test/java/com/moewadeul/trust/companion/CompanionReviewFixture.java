@@ -8,9 +8,9 @@ import static com.moewadeul.member.account.MemberBuilder.aMember;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.CompanionReviewRowFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,9 +21,9 @@ public final class CompanionReviewFixture {
     private static final Instant AT_INSTANT = Instant.parse("2026-09-01T03:00:00Z");
 
     private final JdbcTemplate jdbc;
-    private final MemberJpaRepository memberRepository;
+    private final MemberRepositoryFixture memberRepository;
 
-    public CompanionReviewFixture(JdbcTemplate jdbc, MemberJpaRepository memberRepository) {
+    public CompanionReviewFixture(JdbcTemplate jdbc, MemberRepositoryFixture memberRepository) {
         this.jdbc = jdbc;
         this.memberRepository = memberRepository;
     }

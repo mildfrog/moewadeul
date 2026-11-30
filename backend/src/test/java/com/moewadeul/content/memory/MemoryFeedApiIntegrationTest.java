@@ -9,7 +9,7 @@ import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.Member;
-import com.moewadeul.member.verification.EmailVerificationIssuer;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
@@ -50,7 +50,7 @@ class MemoryFeedApiIntegrationTest {
     private SpotRepository spotRepository;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -503,10 +503,7 @@ class MemoryFeedApiIntegrationTest {
         assertThat(login).hasStatus(HttpStatus.OK);
         Cookie session = login.getResponse().getCookie(SESSION_COOKIE);
         assertThat(session).isNotNull();
-        String code = emailVerificationIssuer
-                .issueFor(member.getId(), LOCAL_IP, TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(member.getId(), LOCAL_IP, TestSequence.next());
         MvcTestResult verified = mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

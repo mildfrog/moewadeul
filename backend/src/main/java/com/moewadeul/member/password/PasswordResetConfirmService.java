@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class PasswordResetConfirmService {
+class PasswordResetConfirmService {
 
     private final PasswordResetApplier passwordResetApplier;
     private final MemberSessionCleanup memberSessionCleanup;

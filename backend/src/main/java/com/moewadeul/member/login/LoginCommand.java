@@ -1,6 +1,6 @@
 package com.moewadeul.member.login;
 
-public record LoginCommand(String email, String password, String ip) {
+record LoginCommand(String email, String password, String ip) {
 
     @Override
     public String toString() {

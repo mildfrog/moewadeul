@@ -1,5 +1,6 @@
 package com.moewadeul.trust.profile;
 
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.member.profile.MemberProfile;
 import com.moewadeul.member.profile.MemberProfileService;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class MemberProfileQueryService {
 
     private final MemberProfileService memberProfileService;

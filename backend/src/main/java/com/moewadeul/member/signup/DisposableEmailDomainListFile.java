@@ -15,7 +15,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DisposableEmailDomainListFile {
+class DisposableEmailDomainListFile {
 
     private static final String RESOURCE_PATH = "disposable-email-domains.txt";
     private static final String COMMENT_PREFIX = "#";

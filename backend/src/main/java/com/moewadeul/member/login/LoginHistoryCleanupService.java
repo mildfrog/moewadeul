@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class LoginHistoryCleanupService {
+class LoginHistoryCleanupService {
 
     static final Period RETENTION = Period.ofMonths(3);
 

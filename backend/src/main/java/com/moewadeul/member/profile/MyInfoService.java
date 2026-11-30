@@ -3,6 +3,7 @@ package com.moewadeul.member.profile;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.EnumParser;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class MyInfoService {
 
     private static final String AGE_GROUP_MESSAGE = "연령대는 " + EnumParser.names(AgeGroup.class) + " 중 하나여야 해요.";

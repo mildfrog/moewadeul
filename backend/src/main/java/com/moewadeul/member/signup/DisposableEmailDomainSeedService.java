@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DisposableEmailDomainSeedService {
+class DisposableEmailDomainSeedService {
 
     private static final int SEED_CHUNK_SIZE = 500;
 

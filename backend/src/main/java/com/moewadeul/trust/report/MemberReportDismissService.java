@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberReportDismissService {
+class MemberReportDismissService {
 
     private final MemberReportRepository memberReportRepository;
     private final SanctionRepository sanctionRepository;

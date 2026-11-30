@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "password_reset_throttle")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class PasswordResetThrottle {
+class PasswordResetThrottle {
 
     @Id
     @Column(name = "throttle_key")

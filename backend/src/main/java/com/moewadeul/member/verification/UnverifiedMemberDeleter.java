@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class UnverifiedMemberDeleter {
+class UnverifiedMemberDeleter {
 
     private final UnverifiedMemberMapper unverifiedMemberMapper;
     private final MemberSessionCleanup memberSessionCleanup;

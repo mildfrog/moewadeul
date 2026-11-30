@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class PasswordResetThrottleCleanupScheduler {
+class PasswordResetThrottleCleanupScheduler {
 
     private static final String JOB_NAME = "password-reset-throttle-cleanup";
 

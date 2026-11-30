@@ -16,9 +16,8 @@ import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.MemberErrorCode;
 import com.moewadeul.member.account.MemberStatus;
-import com.moewadeul.member.signup.MemberSignupService;
-import com.moewadeul.member.signup.SignupCommand;
-import com.moewadeul.member.signup.SignupResult;
+import com.moewadeul.member.signup.SignupFixture;
+import com.moewadeul.member.signup.SignupFixture.SignedUp;
 import com.moewadeul.notification.event.NotificationEventTypes;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import java.sql.Timestamp;
@@ -42,7 +41,7 @@ class EmailVerificationFlowIntegrationTest {
     private static final String MAIL_SUBJECT = "[뫼와들] 이메일 인증 코드";
 
     @Autowired
-    private MemberSignupService memberSignupService;
+    private SignupFixture signupFixture;
 
     @Autowired
     private EmailVerificationService emailVerificationService;
@@ -80,7 +79,7 @@ class EmailVerificationFlowIntegrationTest {
         String email = TestSequence.email();
 
         // when
-        SignupResult signedUp = signUp(email);
+        SignedUp signedUp = signUp(email);
 
         // then
         Map<String, Object> event = findOnlyEvent();
@@ -112,7 +111,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-01][EV-01] 메일로 받은 코드로 인증하면 회원이 ACTIVE가 된다")
     void codeFromMailVerifiesMember() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         outbox.publishPending(OutboxLane.MAIL);
         String code = VerificationMails.extractCode(mailSender.sent().get(0));
 
@@ -165,7 +164,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-01][EV-01] 메일 발송이 실패하면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다시 발송하면 그 코드로 인증된다")
     void failedMailIsRetriedAfterRetryDelay() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         mailSender.failNextSends(1);
 
         // when
@@ -194,7 +193,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-01][EV-03] 메일 서버 장애로 같은 발송 요청을 여섯 번 다시 시도해도 코드 행은 하나이고, 메일이 나간 뒤 회원은 60초 뒤 재발송할 수 있다")
     void retriedSendRequestKeepsOneCodeRowAndLeavesResendAvailable() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         mailSender.failNextSends(6);
         for (int attempt = 0; attempt < 6; attempt++) {
             outbox.publishPending(OutboxLane.MAIL);
@@ -219,7 +218,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-01][EV-03] 같은 이벤트를 처리기가 두 번 처리하면 코드 행은 하나이고 두 메일의 코드가 같아서 먼저 받은 메일의 코드로 인증된다")
     void duplicateDeliveryResendsSameCode() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         OutboxMessage message = toMessage(findOnlyEvent());
 
         // when
@@ -243,7 +242,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-01][EV-01] 이미 인증된 회원의 이벤트는 메일을 보내지 않고 코드도 만들지 않고 정상 종료한다")
     void alreadyVerifiedMemberGetsNoMail() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         jdbcTemplate.update(
                 "UPDATE member SET status = 'ACTIVE', email_verified_at = updated_at WHERE id = ?",
                 signedUp.memberId());
@@ -273,9 +272,8 @@ class EmailVerificationFlowIntegrationTest {
         assertThat(mailSender.sent()).isEmpty();
     }
 
-    private SignupResult signUp(String email) {
-        return memberSignupService.signUp(
-                new SignupCommand(email, VALID_PASSWORD, TestSequence.nickname(), REQUEST_IP));
+    private SignedUp signUp(String email) {
+        return signupFixture.signUp(email, VALID_PASSWORD, TestSequence.nickname(), REQUEST_IP);
     }
 
     private void assertCodeIsStoredOnlyAsHash(long memberId, String code) {
@@ -318,7 +316,7 @@ class EmailVerificationFlowIntegrationTest {
     @DisplayName("[F-20][EV-07] 알림 메일이 상한(300통)에 닿아도 인증 코드 메일은 나간다")
     void verificationMailIsNotLimitedByNotificationMailCap() {
         // given
-        SignupResult signedUp = signUp(TestSequence.email());
+        SignedUp signedUp = signUp(TestSequence.email());
         Instant sentAt = MutableClock.DEFAULT_INSTANT.minus(Duration.ofHours(1));
         List<NewNotification> rows = new ArrayList<>();
         for (int i = 0; i < NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW; i++) {

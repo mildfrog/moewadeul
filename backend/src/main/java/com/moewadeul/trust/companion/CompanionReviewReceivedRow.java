@@ -2,7 +2,7 @@ package com.moewadeul.trust.companion;
 
 import java.time.Instant;
 
-public record CompanionReviewReceivedRow(
+record CompanionReviewReceivedRow(
         long reviewId,
         long basecampId,
         String basecampTitle,

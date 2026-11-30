@@ -2,7 +2,7 @@ package com.moewadeul.trust.profile;
 
 import java.time.Duration;
 
-public record CompanionRecord(
+record CompanionRecord(
         int completedCompanions, int receivedReviews, int rejoinWanted, int recentEarlyLeaves, boolean recentSanction) {
 
     public static final int REQUIRED_COMPLETED_COMPANIONS = 3;

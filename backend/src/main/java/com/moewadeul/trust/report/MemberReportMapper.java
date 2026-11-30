@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface MemberReportMapper {
+interface MemberReportMapper {
 
     Optional<MemberReportContextRow> selectContext(
             @Param("basecampId") long basecampId,

@@ -9,7 +9,11 @@ import com.moewadeul.content.moderation.ContentModerationFixture;
 import com.moewadeul.content.post.CommunityPostFixture;
 import com.moewadeul.content.report.ContentReportFixture;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
+import com.moewadeul.member.login.LoginFixture;
 import com.moewadeul.member.login.LoginIpFailureLimiterResetExtension;
+import com.moewadeul.member.password.PasswordFixture;
+import com.moewadeul.member.signup.SignupFixture;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
@@ -20,6 +24,13 @@ import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
 import com.moewadeul.spot.detail.SpotDetailQueryFixture;
 import com.moewadeul.spot.moderation.SpotModerationFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeFixture;
+import com.moewadeul.trust.companion.ReceivedReviewFixture;
+import com.moewadeul.trust.identity.CiRetentionFixture;
+import com.moewadeul.trust.identity.IdentityVerifyFixture;
+import com.moewadeul.trust.profile.TrustRecordFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
+import com.moewadeul.trust.sanction.SanctionExpiryFixture;
+import com.moewadeul.trust.sanction.SanctionLiftFixture;
 import com.moewadeul.weather.forecast.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -44,6 +55,18 @@ import org.springframework.test.context.ActiveProfiles;
     MySqlTestContainerConfig.class,
     TestClockConfig.class,
     MemberFixture.class,
+    MemberRepositoryFixture.class,
+    SignupFixture.class,
+    EmailVerificationFixture.class,
+    MemberReportServiceFixture.class,
+    PasswordFixture.class,
+    TrustRecordFixture.class,
+    CiRetentionFixture.class,
+    ReceivedReviewFixture.class,
+    SanctionExpiryFixture.class,
+    SanctionLiftFixture.class,
+    LoginFixture.class,
+    IdentityVerifyFixture.class,
     SpotFixture.class,
     BasecampFixture.class,
     IdentityVerificationFixture.class,

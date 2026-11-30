@@ -8,15 +8,15 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.MemberJpaRepository;
 import com.moewadeul.member.account.MemberSessionCleanup;
 import com.moewadeul.trust.companion.CompanionReviewFixture;
-import com.moewadeul.trust.report.MemberReportActionResult;
-import com.moewadeul.trust.report.MemberReportActionService;
 import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture.Acted;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -31,10 +31,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class SanctionConfirmIntegrationTest {
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private MutableClock clock;
@@ -59,7 +59,7 @@ class SanctionConfirmIntegrationTest {
     void sevenDaySuspensionRecordsSanctionSuspensionAndEvent() {
         confirm(SanctionType.WARNING);
 
-        MemberReportActionResult result = confirm(SanctionType.SUSPEND_7D);
+        Acted result = confirm(SanctionType.SUSPEND_7D);
 
         assertThat(result.suspended()).isTrue();
         Map<String, Object> sanction = jdbc.queryForMap(
@@ -99,7 +99,7 @@ class SanctionConfirmIntegrationTest {
     @Test
     @DisplayName("[SN-10] 경고는 제재 기록과 제재 알림 이벤트만 남기고 회원 상태는 그대로이며 베이스캠프 정리 이벤트는 없다")
     void warningOnlyRecordsSanction() {
-        MemberReportActionResult result = confirm(SanctionType.WARNING);
+        Acted result = confirm(SanctionType.WARNING);
 
         assertThat(result.suspended()).isFalse();
         assertThat(jdbc.queryForObject("SELECT ends_at FROM sanction", LocalDateTime.class))
@@ -194,7 +194,7 @@ class SanctionConfirmIntegrationTest {
                 .isEqualTo(LocalDateTime.ofInstant(clock.instant().plus(Duration.ofDays(20)), ZoneOffset.UTC));
     }
 
-    private MemberReportActionResult confirm(SanctionType type) {
+    private Acted confirm(SanctionType type) {
         return sanctionFixture.confirm(targetId, adminId, type, "반복 위반");
     }
 

@@ -43,11 +43,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @IntegrationTest
+@SessionCleanupSpies
 @AutoConfigureMockMvc
 class UnverifiedMemberCleanupIntegrationTest {
 
@@ -90,13 +90,13 @@ class UnverifiedMemberCleanupIntegrationTest {
     private UnverifiedMemberMapper unverifiedMemberMapper;
 
     // 이 spy 세 개를 같은 이름으로 모두 선언해야 세션 삭제를 가로채는 테스트끼리 스프링 컨텍스트를 하나로 공유한다.
-    @MockitoSpyBean
+    @Autowired
     private MemberSessions memberSessions;
 
-    @MockitoSpyBean
+    @Autowired
     private MemberSessionCleanup memberSessionCleanup;
 
-    @MockitoSpyBean
+    @Autowired
     private UnverifiedMemberDeleter unverifiedMemberDeleter;
 
     private String passwordHash;

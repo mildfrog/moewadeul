@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class AdminDisposableEmailDomainService {
+class AdminDisposableEmailDomainService {
 
     private static final String DOMAIN_UNIQUE_CONSTRAINT = "uk_admin_disposable_email_domain_domain";
 
