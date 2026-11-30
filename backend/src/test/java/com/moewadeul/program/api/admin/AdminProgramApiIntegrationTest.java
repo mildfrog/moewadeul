@@ -1,5 +1,7 @@
 package com.moewadeul.program.api.admin;
 
+import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,6 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PaymentFixture;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -42,6 +46,12 @@ class AdminProgramApiIntegrationTest {
 
     @Autowired
     private SpotFixture spotFixture;
+
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
+
+    @Autowired
+    private PaymentFixture paymentFixture;
 
     @Autowired
     private MockMvcTester mvc;
@@ -692,32 +702,14 @@ class AdminProgramApiIntegrationTest {
     }
 
     private long insertApplicationFor(long programId, long memberId, String status, Instant paymentDueAt) {
-        jdbc.update(
-                "INSERT INTO program_application"
-                        + " (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                programId,
-                memberId,
-                status,
-                paymentDueAt,
-                clock.instant(),
-                clock.instant());
-        return jdbc.queryForObject(
-                "SELECT MAX(id) FROM program_application WHERE program_id = ? AND member_id = ?",
-                Long.class,
-                programId,
-                memberId);
+        return applicationFixture.insert(anApplication(programId, memberId)
+                .status(status)
+                .paymentDueAt(paymentDueAt)
+                .createdAt(clock.instant()));
     }
 
     private void insertPayment(long applicationId, String status) {
-        jdbc.update(
-                "INSERT INTO payment (program_application_id, amount, status, paid_at, created_at, updated_at)"
-                        + " VALUES (?, 30000, ?, ?, ?, ?)",
-                applicationId,
-                status,
-                clock.instant(),
-                clock.instant(),
-                clock.instant());
+        paymentFixture.insert(aPayment(applicationId).status(status).at(clock.instant()));
     }
 
     private List<Map<String, Object>> canceledEvents() {

@@ -1,5 +1,7 @@
 package com.moewadeul.spot.application.detail;
 
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
+import static com.moewadeul.common.testsupport.ProgramFixture.aProgram;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static com.moewadeul.spot.application.detail.SpotDetailFixture.RIDGE_LAT;
@@ -9,6 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
+import com.moewadeul.common.testsupport.ProgramFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.MemberStatus;
@@ -28,6 +32,12 @@ class SpotDetailExpectedPeopleIntegrationTest {
 
     @Autowired
     private SpotFixture spotFixture;
+
+    @Autowired
+    private ProgramFixture programFixture;
+
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
 
     @Autowired
     private SpotDetailQueryService spotDetailQueryService;
@@ -266,34 +276,28 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     private long insertProgram(long spotId, String startAt, String endAt, boolean overnight, String status) {
-        String title = TestSequence.unique("행사");
-        jdbcTemplate.update(
-                "INSERT INTO program (title, description, spot_id, location_text, start_at, end_at, capacity, fee,"
-                        + " apply_open_at, apply_close_at, payment_deadline_minutes, overnight, status, created_by,"
-                        + " created_at, updated_at) VALUES (?, '설명', ?, '입구', ?, ?, 20, 30000, '2026-10-01 00:00:00',"
-                        + " '2026-10-20 00:00:00', 15, ?, ?, ?, NOW(6), NOW(6))",
-                title,
-                spotId,
-                toUtcDateTime(startAt),
-                toUtcDateTime(endAt),
-                overnight,
-                status,
-                memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId());
-        return jdbcTemplate.queryForObject("SELECT id FROM program WHERE title = ?", Long.class, title);
+        return programFixture.insert(aProgram(memberFixture
+                        .save(aMember().status(MemberStatus.ACTIVE))
+                        .getId())
+                .title(TestSequence.unique("행사"))
+                .spotId(spotId)
+                .locationText("입구")
+                .capacity(20)
+                .period(Instant.parse(startAt), Instant.parse(endAt))
+                .applyPeriod(Instant.parse("2026-10-01T00:00:00Z"), Instant.parse("2026-10-20T00:00:00Z"))
+                .overnight(overnight)
+                .status(status));
     }
 
     private void insertProgramApplications(long programId, String status, int count) {
         for (int i = 0; i < count; i++) {
-            jdbcTemplate.update(
-                    "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at,"
-                            + " updated_at) VALUES (?, ?, ?, '2026-10-31 00:00:00', NOW(6), NOW(6))",
-                    programId,
-                    memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId(),
-                    status);
+            applicationFixture.insert(anApplication(
+                            programId,
+                            memberFixture
+                                    .save(aMember().status(MemberStatus.ACTIVE))
+                                    .getId())
+                    .status(status)
+                    .paymentDueAt(Instant.parse("2026-10-31T00:00:00Z")));
         }
-    }
-
-    private static String toUtcDateTime(String isoInstant) {
-        return Instant.parse(isoInstant).toString().replace("T", " ").replace("Z", "");
     }
 }
