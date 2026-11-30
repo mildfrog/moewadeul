@@ -9,6 +9,7 @@
 | `test_times.py` | Gradle 테스트 결과 XML에서 클래스별 실행 시간, 테스트 수, Spring 컨텍스트 기동 횟수 |
 | `cochange.py` | git 이력에서 모듈이 함께 바뀐 횟수와 조건부 비율 |
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
+| `PackageOnly.java` | 자기 패키지 안에서만 참조되는 public 최상위 클래스 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |
 | `test_counts.py` | 테스트 파일별 `@Test` 수와 `assertThat` 수를 두 리비전에서 비교 |
 
@@ -46,6 +47,25 @@ java -cp "$A:$S" tools/arch-metrics/Deps.java backend/build/classes/java/main
 ```
 
 `SLF4J(W)` 경고 세 줄은 로깅 구현이 없어서 나오며 결과와 무관하다. 의존 수는 클래스 사이 의존 하나를 1로 센다. 순환은 크기 2 이상인 강연결 요소(Tarjan)만 낸다. 모듈 안 계층 순환은 `api`·`application`·`domain`·`infra`를 노드로 본다. 순환이 없으면 `없음`을 찍는다.
+
+### PackageOnly.java
+
+운영 코드에서 자기 패키지 밖의 참조가 없는 public 최상위 클래스를 낸다. 클래스 사이 의존은 Deps.java와 같은 ArchUnit으로 읽고, 중첩 클래스를 향한 의존은 바깥 클래스의 의존으로 센다.
+
+```
+cd backend && ./gradlew compileJava compileTestJava
+A=$(find ~/.gradle/caches/modules-2 -name 'archunit-1.5.1.jar' | head -1)
+S=$(find ~/.gradle/caches/modules-2 -name 'slf4j-api-2*.jar' | head -1)
+java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/main backend/build/classes/java/test backend/src/main/resources backend/src/test/resources
+```
+
+첫 줄에 public 최상위 클래스 수(`common` 제외 수 포함)와 후보 수가 나온다. 이어지는 줄은 `상태 TAB 클래스 TAB 막은 곳`이다.
+
+- `FREE`는 테스트와 설정 파일에도 자기 패키지 밖 참조가 없어 바로 package-private으로 바꿀 수 있다. 막은 곳 칸의 `참조없음`은 자기 패키지에서도 참조가 없다는 뜻이고, 스프링이 만드는 빈이 대부분이다.
+- `TEST`는 다른 패키지의 테스트가 참조한다. 바꾸려면 그 테스트를 옮겨야 한다.
+- `STRING`은 설정 파일에 클래스 이름이 문자열로 있다.
+
+상수는 컴파일할 때 값이 박혀 의존에 보이지 않으므로, 바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다.
 
 ### size.py
 
