@@ -25,7 +25,7 @@ class CommunityReportService {
     private final Clock clock;
 
     @Transactional
-    public void reportPost(long memberId, long postId, CommunityReportCommand command) {
+    public void reportPost(long memberId, long postId, ContentReportCommand command) {
         CommunityPost post = communityPostRepository
                 .findByIdForUpdate(postId)
                 .filter(CommunityPost::isActive)
@@ -35,7 +35,7 @@ class CommunityReportService {
     }
 
     @Transactional
-    public void reportComment(long memberId, long commentId, CommunityReportCommand command) {
+    public void reportComment(long memberId, long commentId, ContentReportCommand command) {
         CommunityComment comment = communityCommentRepository
                 .findByIdForUpdate(commentId)
                 .filter(CommunityComment::isActive)
@@ -49,7 +49,7 @@ class CommunityReportService {
     }
 
     private long saveReport(
-            CommunityReportTargetType targetType, long targetId, long memberId, CommunityReportCommand command) {
+            CommunityReportTargetType targetType, long targetId, long memberId, ContentReportCommand command) {
         return REPORT_INTAKE.accept(
                 () -> communityReportRepository.existsByTargetTypeAndTargetIdAndReporterId(
                         targetType, targetId, memberId),

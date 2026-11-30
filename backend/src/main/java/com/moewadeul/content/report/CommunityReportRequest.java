@@ -12,7 +12,7 @@ record CommunityReportRequest(
         @Size(max = CommunityReport.CONTENT_MAX_LENGTH, message = "신고 내용은 1000자 이하여야 해요.")
         String content) {
 
-    CommunityReportCommand toCommand() {
-        return new CommunityReportCommand(reason, content);
+    ContentReportCommand toCommand() {
+        return new ContentReportCommand(reason, content);
     }
 }

@@ -69,7 +69,7 @@ class CommunityReportControllerTest {
         assertThat(result).hasStatus(HttpStatus.CREATED);
         assertThat(result.getResponse().getContentAsByteArray()).isEmpty();
         verify(communityReportService)
-                .reportPost(MEMBER_ID, 9L, new CommunityReportCommand(ContentReportReason.SPAM, "광고입니다"));
+                .reportPost(MEMBER_ID, 9L, new ContentReportCommand(ContentReportReason.SPAM, "광고입니다"));
     }
 
     @Test
@@ -82,7 +82,7 @@ class CommunityReportControllerTest {
         assertThat(result).hasStatus(HttpStatus.CREATED);
         assertThat(result.getResponse().getContentAsByteArray()).isEmpty();
         verify(communityReportService)
-                .reportComment(MEMBER_ID, 5L, new CommunityReportCommand(ContentReportReason.ABUSE, null));
+                .reportComment(MEMBER_ID, 5L, new ContentReportCommand(ContentReportReason.ABUSE, null));
     }
 
     @Test

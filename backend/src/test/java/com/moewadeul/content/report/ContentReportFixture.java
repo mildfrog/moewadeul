@@ -21,10 +21,10 @@ public class ContentReportFixture {
     }
 
     public void reportMemory(long reporterId, long memoryId, String content) {
-        memoryReportService.report(reporterId, memoryId, new MemoryReportCommand(ContentReportReason.SPAM, content));
+        memoryReportService.report(reporterId, memoryId, spam(content));
     }
 
-    private static CommunityReportCommand spam(String content) {
-        return new CommunityReportCommand(ContentReportReason.SPAM, content);
+    private static ContentReportCommand spam(String content) {
+        return new ContentReportCommand(ContentReportReason.SPAM, content);
     }
 }

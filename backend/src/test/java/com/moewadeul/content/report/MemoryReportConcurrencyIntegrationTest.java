@@ -37,7 +37,7 @@ class MemoryReportConcurrencyIntegrationTest {
 
     private static final int THREADS = 10;
     private static final int PENDING_REVIEW_REPORTS = 5;
-    private static final MemoryReportCommand REPORT = new MemoryReportCommand(ContentReportReason.SPAM, "광고 사진입니다");
+    private static final ContentReportCommand REPORT = new ContentReportCommand(ContentReportReason.SPAM, "광고 사진입니다");
 
     @Autowired
     private MemberFixture memberFixture;

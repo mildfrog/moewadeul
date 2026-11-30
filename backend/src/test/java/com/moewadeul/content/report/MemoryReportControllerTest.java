@@ -69,7 +69,7 @@ class MemoryReportControllerTest {
         assertThat(result).hasStatus(HttpStatus.CREATED);
         assertThat(result.getResponse().getContentAsByteArray()).isEmpty();
         verify(memoryReportService)
-                .report(MEMBER_ID, 9L, new MemoryReportCommand(ContentReportReason.SPAM, "광고 사진입니다"));
+                .report(MEMBER_ID, 9L, new ContentReportCommand(ContentReportReason.SPAM, "광고 사진입니다"));
     }
 
     @Test

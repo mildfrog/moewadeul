@@ -10,6 +10,7 @@
 | `cochange.py` | git 이력에서 모듈이 함께 바뀐 횟수와 조건부 비율 |
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
 | `PackageOnly.java` | 자기 패키지 안에서만 참조되는 public 최상위 클래스 |
+| `public_count.py` | 패키지 아래 최상위 클래스 수와 그중 public 수 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |
 | `test_counts.py` | 테스트 파일별 `@Test` 수와 `assertThat` 수를 두 리비전에서 비교 |
 
@@ -66,6 +67,15 @@ java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/
 - `STRING`은 소스나 설정 파일에 클래스 전체 이름이 있다. 컴파일 상수(`static final`)만 쓰는 import는 바이트코드에 남지 않아 여기로 잡힌다.
 
 바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다. 테스트가 빈의 `getClass().getInterfaces()`로 JDK 프록시를 감싸는 경우(`*ConcurrencyIntegrationTest`의 쓰기 멈춤 훅)는 바이트코드에 보이지 않는다. 그 빈의 `*JpaRepository`를 package-private으로 바꾸면 `IllegalAccessException`이 나므로 `./gradlew concurrencyTest`도 함께 돌린다.
+
+### public_count.py
+
+```
+python3 tools/arch-metrics/public_count.py content
+python3 tools/arch-metrics/public_count.py --rev origin/develop community memory review common/image
+```
+
+패키지는 `backend/src/main/java/com/moewadeul` 아래 경로다. `--rev`를 주면 그 리비전의 파일을 git에서 읽어 옮기기 전 수를 같은 방법으로 잰다. 모듈을 기능 패키지 배치(C)로 옮긴 뒤 접근 범위가 좁아졌는지 볼 때 쓴다. 자기 패키지 밖에서 쓰이지 않는 public 클래스는 `PackageOnly.java`로 본다.
 
 ### size.py
 

@@ -23,7 +23,7 @@ class MemoryReportService {
     private final Clock clock;
 
     @Transactional
-    public void report(long memberId, long memoryId, MemoryReportCommand command) {
+    public void report(long memberId, long memoryId, ContentReportCommand command) {
         Memory memory = memoryRepository
                 .findByIdForUpdate(memoryId)
                 .filter(Memory::isVisibleToOthers)
