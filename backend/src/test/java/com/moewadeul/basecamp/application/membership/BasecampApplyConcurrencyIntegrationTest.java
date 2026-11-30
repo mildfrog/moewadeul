@@ -1,12 +1,17 @@
 package com.moewadeul.basecamp.application.membership;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.domain.BasecampErrorCode;
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
-import java.time.LocalDate;
+import com.moewadeul.common.testsupport.SpotFixture;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,7 +35,16 @@ class BasecampApplyConcurrencyIntegrationTest {
 
     private static final int MAX_PENDING = 20;
     private static final int SAME_MEMBER_THREADS = 5;
-    private static final String AT_DEFAULT_INSTANT = "2026-10-05 03:00:00";
+    private static final Instant AT_DEFAULT_INSTANT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private IdentityVerificationFixture identityVerificationFixture;
+
+    @Autowired
+    private BasecampFixture basecampFixture;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -119,14 +133,7 @@ class BasecampApplyConcurrencyIntegrationTest {
         List<Long> ids = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             long memberId = memberFixture.save().getId();
-            jdbc.update(
-                    "INSERT INTO identity_verification (member_id, birth_year, gender, ci_hash, provider, verified_at,"
-                            + " created_at, updated_at) VALUES (?, 2007, 'MALE', ?, 'FAKE', ?, ?, ?)",
-                    memberId,
-                    "%064d".formatted(memberId),
-                    AT_DEFAULT_INSTANT,
-                    AT_DEFAULT_INSTANT,
-                    AT_DEFAULT_INSTANT);
+            identityVerificationFixture.verify(memberId, AT_DEFAULT_INSTANT);
             ids.add(memberId);
         }
         return ids;
@@ -134,46 +141,16 @@ class BasecampApplyConcurrencyIntegrationTest {
 
     private long saveBasecamp() {
         long leaderId = memberFixture.save().getId();
-        long spotId = saveSpot();
-        LocalDate startDate = LocalDate.of(2026, 10, 20);
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '굴업도 주말 1박', '함께 가요', ?, ?, 6, 'RECRUITING', ?, ?)",
-                leaderId,
-                spotId,
-                startDate,
-                startDate.plusDays(2),
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT);
-        long basecampId = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'LEADER', 'ACTIVE', ?, ?, ?)",
-                basecampId,
-                leaderId,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT);
+        long spotId = spotFixture.insert(aSpot().name("개머리언덕"));
+        long basecampId =
+                basecampFixture.insert(aBasecamp(leaderId, spotId).capacity(6).createdAt(AT_DEFAULT_INSTANT));
+        basecampFixture.insertMember(basecampId, leaderId, "LEADER", "ACTIVE", AT_DEFAULT_INSTANT);
         return basecampId;
-    }
-
-    private long saveSpot() {
-        jdbc.update("INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('BAKJI', '개머리언덕', ST_GeomFromText('POINT(37.25 127.25)', 4326), 60, 127, 'ACTIVE',"
-                + " NOW(6), NOW(6))");
-        return jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
     }
 
     private void savePendingApplications(long basecampId, int count) {
         for (int i = 0; i < count; i++) {
-            jdbc.update(
-                    "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                            + " updated_at) VALUES (?, ?, 'PENDING', ?, ?, ?)",
-                    basecampId,
-                    memberFixture.save().getId(),
-                    AT_DEFAULT_INSTANT,
-                    AT_DEFAULT_INSTANT,
-                    AT_DEFAULT_INSTANT);
+            basecampFixture.insertApplication(basecampId, memberFixture.save().getId(), "PENDING", AT_DEFAULT_INSTANT);
         }
     }
 

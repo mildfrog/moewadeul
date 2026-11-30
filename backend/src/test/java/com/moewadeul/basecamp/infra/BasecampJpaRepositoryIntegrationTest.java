@@ -2,6 +2,7 @@ package com.moewadeul.basecamp.infra;
 
 import static com.moewadeul.basecamp.domain.BasecampBuilder.NOW;
 import static com.moewadeul.basecamp.domain.BasecampBuilder.details;
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.domain.Basecamp;
@@ -14,6 +15,7 @@ import com.moewadeul.basecamp.domain.JoinCondition;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -22,6 +24,7 @@ import com.moewadeul.spot.domain.GeoPoint;
 import com.moewadeul.spot.domain.ParkAreaJudgement;
 import com.moewadeul.spot.domain.Spot;
 import com.moewadeul.spot.infra.SpotJpaRepository;
+import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class BasecampJpaRepositoryIntegrationTest {
+
+    private static final Instant CREATED_AT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private BasecampFixture basecampFixture;
 
     private static final LocalDate START_DATE = LocalDate.of(2026, 10, 20);
 
@@ -110,13 +118,11 @@ class BasecampJpaRepositoryIntegrationTest {
     }
 
     private void insert(Member leader, long spotId, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '기존', '기존', '2026-10-20', '2026-10-22', 4, ?,"
-                        + " '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                leader.getId(),
-                spotId,
-                status);
+        basecampFixture.insert(aBasecamp(leader.getId(), spotId)
+                .title("기존")
+                .description("기존")
+                .status(status)
+                .createdAt(CREATED_AT));
     }
 
     private long saveSpot() {

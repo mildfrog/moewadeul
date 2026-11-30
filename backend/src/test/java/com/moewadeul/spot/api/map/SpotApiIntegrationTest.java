@@ -3,14 +3,18 @@ package com.moewadeul.spot.api.map;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.member.domain.MemberStatus;
 import java.time.Instant;
@@ -30,6 +34,12 @@ class SpotApiIntegrationTest {
 
     private static final String PATH = "/api/spots";
     private static final String NEARBY_PATH = "/api/spots/nearby";
+
+    @Autowired
+    private BasecampFixture basecampFixture;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -267,14 +277,11 @@ class SpotApiIntegrationTest {
         long reporterId =
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId();
         long spotId = insertBakji("모집 박지", "ACTIVE", reporterId);
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " contact_info, created_at, updated_at)"
-                        + " VALUES (?, ?, '주말 능선', '설명', '2026-11-07', '2026-11-08', 4, 'RECRUITING',"
-                        + " 'https://open.kakao.com/o/secret', NOW(6), NOW(6))",
-                reporterId,
-                spotId);
-        long basecampId = jdbc.queryForObject("SELECT id FROM basecamp WHERE spot_id = ?", Long.class, spotId);
+        long basecampId = basecampFixture.insert(aBasecamp(reporterId, spotId)
+                .title("주말 능선")
+                .description("설명")
+                .dates(LocalDate.of(2026, 11, 7), LocalDate.of(2026, 11, 8))
+                .contactInfo("https://open.kakao.com/o/secret"));
         jdbc.update(
                 "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
                         + " VALUES (?, ?, 'LEADER', 'ACTIVE', NOW(6), NOW(6), NOW(6))",
@@ -401,16 +408,8 @@ class SpotApiIntegrationTest {
     }
 
     private long insertCampsite(String name, double latitude, double longitude) {
-        Instant now = MutableClock.DEFAULT_INSTANT;
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_SRID(POINT(?, ?), 4326), 60, 127, 'ACTIVE', ?, ?)",
-                name,
-                longitude,
-                latitude,
-                now,
-                now);
-        return jdbc.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        return spotFixture.insert(
+                aSpot().type("CAMPSITE").name(name).at(latitude, longitude).createdAt(MutableClock.DEFAULT_INSTANT));
     }
 
     private void insertPublicDetail(long spotId, String externalId, LocalDate closedFrom, LocalDate closedUntil) {
@@ -430,14 +429,8 @@ class SpotApiIntegrationTest {
 
     private long insertBakji(String name, String status, long reporterId) {
         Instant now = MutableClock.DEFAULT_INSTANT;
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_SRID(POINT(128.75, 37.71), 4326), 60, 127, ?, ?, ?)",
-                name,
-                status,
-                now,
-                now);
-        long spotId = jdbc.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        long spotId = spotFixture.insert(
+                aSpot().name(name).status(status).at(37.71, 128.75).createdAt(now));
         jdbc.update(
                 "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
                         + " VALUES (?, ?, TRUE, FALSE, ?, ?)",

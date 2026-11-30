@@ -1,7 +1,9 @@
 package com.moewadeul.spot.application.detail;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.MemberStatus;
@@ -51,17 +53,13 @@ final class SpotDetailFixture {
     long insertBasecamp(long spotId, String status, String startDate, String endDate, int capacity, String title) {
         long leaderId =
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId();
-        jdbcTemplate.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, ?, '설명', ?, ?, ?, ?, NOW(6), NOW(6))",
-                leaderId,
-                spotId,
-                title,
-                startDate,
-                endDate,
-                capacity,
-                status);
-        return jdbcTemplate.queryForObject("SELECT id FROM basecamp WHERE title = ?", Long.class, title);
+        return new BasecampFixture(jdbcTemplate)
+                .insert(aBasecamp(leaderId, spotId)
+                        .title(title)
+                        .description("설명")
+                        .dates(LocalDate.parse(startDate), LocalDate.parse(endDate))
+                        .capacity(capacity)
+                        .status(status));
     }
 
     void insertBasecampMembers(long basecampId, String status, int count) {

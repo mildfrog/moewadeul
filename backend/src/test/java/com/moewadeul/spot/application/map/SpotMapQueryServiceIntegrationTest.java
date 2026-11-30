@@ -666,16 +666,11 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     private void insertCampsites(List<Coordinate> coordinates) {
-        String values = coordinates.stream()
-                .map(at -> String.format(
-                        Locale.ROOT,
-                        "('CAMPSITE', '%s', ST_GeomFromText('%s', 4326), 60, 127, 'ACTIVE', NOW(6), NOW(6))",
-                        TestSequence.unique("bulk"),
-                        at.wkt()))
-                .collect(Collectors.joining(", "));
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at) VALUES "
-                        + values);
+        spotFixture.insertAll(coordinates.stream()
+                .map(at -> aSpot().type("CAMPSITE")
+                        .name(TestSequence.unique("bulk"))
+                        .at(at.lat(), at.lng()))
+                .toList());
     }
 
     private long insertCampsiteWithSettings(String name, Coordinate at, String... settings) {

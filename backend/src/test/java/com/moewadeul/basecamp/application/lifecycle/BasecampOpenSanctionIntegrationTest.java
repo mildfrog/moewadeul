@@ -1,5 +1,6 @@
 package com.moewadeul.basecamp.application.lifecycle;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -8,6 +9,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
@@ -28,6 +30,9 @@ class BasecampOpenSanctionIntegrationTest {
     private static final Instant NOW = MutableClock.DEFAULT_INSTANT;
 
     @Autowired
+    private SpotFixture spotFixture;
+
+    @Autowired
     private BasecampOpenService basecampOpenService;
 
     @Autowired
@@ -43,10 +48,7 @@ class BasecampOpenSanctionIntegrationTest {
     void setUp() {
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         leaderId = fixture.saveVerifiedMember(TestSequence.nickname());
-        jdbc.update("INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('BAKJI', '개머리언덕', ST_GeomFromText('POINT(37.25 127.25)', 4326), 60, 127, 'ACTIVE',"
-                + " NOW(6), NOW(6))");
-        spotId = jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
+        spotId = spotFixture.insert(aSpot().name("개머리언덕"));
     }
 
     @Test

@@ -1,16 +1,17 @@
 package com.moewadeul.spot.api.bakji;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import jakarta.servlet.http.Cookie;
-import java.time.Instant;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,6 +44,9 @@ class BakjiFeedbackApiIntegrationTest {
             "{\"name\":\"능선 끝 평지\",\"lat\":37.25,\"lng\":127.25,\"hasWater\":true,\"hasToilet\":false}";
     private static final String REPORT_BODY = "{\"reason\":\"FALSE_INFO\",\"content\":\"물이 없다\"}";
     private static final int REPORTS_TO_PENDING_REVIEW = 5;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -176,7 +180,10 @@ class BakjiFeedbackApiIntegrationTest {
         // given
         Cookie member = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         Cookie reporter = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
-        long campsiteId = insertCampsite();
+        long campsiteId = spotFixture.insert(aSpot().type("CAMPSITE")
+                .name(TestSequence.unique("야영장"))
+                .at(37.3, 127.3)
+                .createdAt(MutableClock.DEFAULT_INSTANT));
         int deletedId = createBakji(reporter);
         int pendingId = createBakji(reporter);
         jdbc.update("UPDATE spot SET status = 'DELETED' WHERE id = ?", deletedId);
@@ -345,18 +352,6 @@ class BakjiFeedbackApiIntegrationTest {
 
     private int count(String sql, Object... args) {
         return jdbc.queryForObject(sql, Integer.class, args);
-    }
-
-    private long insertCampsite() {
-        Instant now = MutableClock.DEFAULT_INSTANT;
-        String name = TestSequence.unique("야영장");
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_SRID(POINT(127.3, 37.3), 4326), 60, 127, 'ACTIVE', ?, ?)",
-                name,
-                now,
-                now);
-        return jdbc.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
     }
 
     private Cookie login(Member member) {

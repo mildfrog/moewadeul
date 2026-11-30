@@ -29,6 +29,8 @@ import org.springframework.test.context.ActiveProfiles;
     TestClockConfig.class,
     MemberFixture.class,
     SpotFixture.class,
+    BasecampFixture.class,
+    IdentityVerificationFixture.class,
     ProtectedAreaFixture.class,
     TestMailSenderConfig.class,
     TestImageStorageConfig.class,

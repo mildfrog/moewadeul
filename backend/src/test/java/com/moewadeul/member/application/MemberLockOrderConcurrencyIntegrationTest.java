@@ -1,13 +1,18 @@
 package com.moewadeul.member.application;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.application.lifecycle.BasecampSanctionCleanupService;
 import com.moewadeul.basecamp.application.membership.BasecampApprovalService;
 import com.moewadeul.basecamp.domain.RemovalCause;
 import com.moewadeul.common.patch.PatchField;
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.profile.MyInfoService;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
@@ -20,7 +25,7 @@ import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.trust.application.report.MemberReportActionCommand;
 import com.moewadeul.trust.application.report.MemberReportActionService;
 import com.moewadeul.trust.application.withdrawal.WithdrawalService;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -43,6 +48,16 @@ class MemberLockOrderConcurrencyIntegrationTest {
 
     private static final String PASSWORD = "Valid-pass1";
     private static final String AT = "2026-10-05 03:00:00";
+    private static final Instant AT_INSTANT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private IdentityVerificationFixture identityVerificationFixture;
+
+    @Autowired
+    private BasecampFixture basecampFixture;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -93,7 +108,7 @@ class MemberLockOrderConcurrencyIntegrationTest {
             long leader = memberFixture.save().getId();
             long basecamp = saveBasecamp(leader);
             firstBasecamp = firstBasecamp == 0 ? basecamp : firstBasecamp;
-            long application = saveApplication(basecamp, target);
+            long application = basecampFixture.insertApplication(basecamp, target, "PENDING", AT_INSTANT);
             actions.add(() -> approvalService.approve(basecamp, application, leader));
         }
         long report = saveReport(reporter, target, firstBasecamp);
@@ -138,54 +153,16 @@ class MemberLockOrderConcurrencyIntegrationTest {
 
     private long saveVerifiedMember() {
         long memberId = memberFixture.saveWithPassword(PASSWORD).getId();
-        jdbc.update(
-                "INSERT INTO identity_verification (member_id, birth_year, gender, ci_hash, provider, verified_at,"
-                        + " created_at, updated_at) VALUES (?, 1990, 'MALE', ?, 'FAKE', ?, ?, ?)",
-                memberId,
-                "%064d".formatted(memberId),
-                AT,
-                AT,
-                AT);
+        identityVerificationFixture.verify(memberId, 1990, "MALE", AT_INSTANT);
         return memberId;
     }
 
     private long saveBasecamp(long leader) {
-        jdbc.update("INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('BAKJI', '개머리언덕', ST_GeomFromText('POINT(37.25 127.25)', 4326), 60, 127, 'ACTIVE',"
-                + " NOW(6), NOW(6))");
-        long spot = jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
-        LocalDate start = LocalDate.of(2026, 10, 20);
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '주말 1박', '함께 가요', ?, ?, 3, 'RECRUITING', ?, ?)",
-                leader,
-                spot,
-                start,
-                start.plusDays(2),
-                AT,
-                AT);
-        long basecamp = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'LEADER', 'ACTIVE', ?, ?, ?)",
-                basecamp,
-                leader,
-                AT,
-                AT,
-                AT);
+        long spot = spotFixture.insert(aSpot().name("개머리언덕"));
+        long basecamp = basecampFixture.insert(
+                aBasecamp(leader, spot).title("주말 1박").capacity(3).createdAt(AT_INSTANT));
+        basecampFixture.insertMember(basecamp, leader, "LEADER", "ACTIVE", AT_INSTANT);
         return basecamp;
-    }
-
-    private long saveApplication(long basecamp, long applicant) {
-        jdbc.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, 'PENDING', ?, ?, ?)",
-                basecamp,
-                applicant,
-                AT,
-                AT,
-                AT);
-        return jdbc.queryForObject("SELECT MAX(id) FROM basecamp_application", Long.class);
     }
 
     private long saveReport(long reporter, long target, long basecamp) {

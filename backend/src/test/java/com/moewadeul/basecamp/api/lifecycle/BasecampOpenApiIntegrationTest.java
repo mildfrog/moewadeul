@@ -1,9 +1,11 @@
 package com.moewadeul.basecamp.api.lifecycle;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -16,6 +18,8 @@ import com.moewadeul.spot.domain.ParkAreaJudgement;
 import com.moewadeul.spot.domain.Spot;
 import com.moewadeul.spot.infra.SpotJpaRepository;
 import jakarta.servlet.http.Cookie;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +39,11 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @IntegrationTest
 @AutoConfigureMockMvc
 class BasecampOpenApiIntegrationTest {
+
+    private static final Instant CREATED_AT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private BasecampFixture basecampFixture;
 
     private static final String BASECAMPS = "/api/basecamps";
     private static final String VALID_PASSWORD = "Valid-pass1";
@@ -462,26 +471,16 @@ class BasecampOpenApiIntegrationTest {
     }
 
     private long insertBasecamp(Member leader, long spotId, String status, String startDate, String endDate) {
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '기존', '기존', ?, ?, 4, ?,"
-                        + " '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                leader.getId(),
-                spotId,
-                startDate,
-                endDate,
-                status);
-        return jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        return basecampFixture.insert(aBasecamp(leader.getId(), spotId)
+                .title("기존")
+                .description("기존")
+                .dates(LocalDate.parse(startDate), LocalDate.parse(endDate))
+                .status(status)
+                .createdAt(CREATED_AT));
     }
 
     private void insertBasecampMember(long basecampId, Member member, String role, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, '2026-10-05 03:00:00', '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                basecampId,
-                member.getId(),
-                role,
-                status);
+        basecampFixture.insertMember(basecampId, member.getId(), role, status, CREATED_AT, null);
     }
 
     private long saveBakji(ParkAreaJudgement judgement) {

@@ -1,6 +1,7 @@
 package com.moewadeul.publicdata.application;
 
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,6 +10,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.publicdata.domain.PublicDataErrorCode;
 import com.moewadeul.publicdata.domain.SyncJobType;
@@ -27,6 +29,9 @@ class SyncJobLauncherIntegrationTest {
     private static final Duration AWAIT_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration POLL_INTERVAL = Duration.ofMillis(50);
     private static final int FIXTURE_FOREST_COUNT = 3;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private ProtectedAreaFixture protectedAreaFixture;
@@ -201,15 +206,8 @@ class SyncJobLauncherIntegrationTest {
         return jdbcTemplate.queryForObject("SELECT id FROM protected_area WHERE name = ?", Long.class, name);
     }
 
-    // POINT는 (경도, 위도) 순서로 받는다.
     private long insertBakji(String name, double latitude, double longitude) {
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_SRID(POINT(?, ?), 4326), 60, 127, 'ACTIVE', NOW(6), NOW(6))",
-                name,
-                longitude,
-                latitude);
-        return jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        return spotFixture.insert(aSpot().type("BAKJI").name(name).at(latitude, longitude));
     }
 
     private String awaitFinished(long runId) throws InterruptedException {

@@ -5,12 +5,14 @@ import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -54,6 +56,9 @@ class WeatherTomcatThreadsIntegrationTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -117,12 +122,8 @@ class WeatherTomcatThreadsIntegrationTest {
 
     private long insertSeoulCampsite() {
         clock.setInstant(NOW);
-        String name = TestSequence.unique("야영장");
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_GeomFromText('POINT(37.5665 126.978)', 4326), 60, 127, 'ACTIVE', NOW(6), NOW(6))",
-                name);
-        return jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        return spotFixture.insert(
+                aSpot().type("CAMPSITE").name(TestSequence.unique("야영장")).at(37.5665, 126.978));
     }
 
     private void stubSlowKma() {

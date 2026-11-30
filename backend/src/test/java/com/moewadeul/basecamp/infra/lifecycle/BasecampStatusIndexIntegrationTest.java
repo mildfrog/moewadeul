@@ -1,11 +1,14 @@
 package com.moewadeul.basecamp.infra.lifecycle;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.domain.JoinEligibilityPolicy;
 import com.moewadeul.basecamp.infra.query.BasecampSearchCondition;
 import com.moewadeul.basecamp.infra.query.BasecampSearchMapper;
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.BasecampFixture.NewBasecamp;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.common.testsupport.MemberFixture;
@@ -33,6 +36,9 @@ class BasecampStatusIndexIntegrationTest {
     private static final String INDEX = "idx_basecamp_status_start_date";
 
     @Autowired
+    private BasecampFixture basecampFixture;
+
+    @Autowired
     private SpotFixture spotFixture;
 
     @Autowired
@@ -54,7 +60,7 @@ class BasecampStatusIndexIntegrationTest {
         for (int i = 0; i < SPOTS; i++) {
             spots.add(spotFixture.insert(aSpot().name("장소" + i).at(37.1 + i * 0.01, 127.1 + i * 0.01)));
         }
-        List<Object[]> rows = new ArrayList<>();
+        List<NewBasecamp> rows = new ArrayList<>();
         for (int i = 0; i < FINISHED; i++) {
             LocalDate start = TODAY.minusDays(30 + i % 300);
             rows.add(row(leader, spots.get(i % SPOTS), i % 5 == 0 ? "CANCELED" : "COMPLETED", start));
@@ -65,10 +71,7 @@ class BasecampStatusIndexIntegrationTest {
         for (int i = 0; i < DUE; i++) {
             rows.add(row(leader, spots.get(i % SPOTS), "CLOSED", TODAY.minusDays(i % 2)));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '베이스캠프', '설명', ?, ?, 6, ?, NOW(6), NOW(6))",
-                rows);
+        basecampFixture.insertAll(rows);
         jdbc.execute("ANALYZE TABLE basecamp");
     }
 
@@ -114,7 +117,12 @@ class BasecampStatusIndexIntegrationTest {
         assertThat(((Number) plan.get("rows")).longValue()).as("plan %s", plan).isLessThan(FINISHED);
     }
 
-    private static Object[] row(long leader, long spot, String status, LocalDate start) {
-        return new Object[] {leader, spot, start, start.plusDays(1), status};
+    private static NewBasecamp row(long leader, long spot, String status, LocalDate start) {
+        return aBasecamp(leader, spot)
+                .title("베이스캠프")
+                .description("설명")
+                .dates(start, start.plusDays(1))
+                .capacity(6)
+                .status(status);
     }
 }

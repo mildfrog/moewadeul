@@ -8,18 +8,18 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SpotFixture.NewSpot;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.spot.domain.GeoPoint;
 import com.moewadeul.spot.domain.ParkAreaJudgement;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
@@ -275,24 +275,13 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     private void insertBakjiBatch(String namePrefix, GeoPoint at, int count) {
-        String wkt = String.format(Locale.ROOT, "POINT(%s %s)", at.latitude(), at.longitude());
-        jdbcTemplate.batchUpdate(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_GeomFromText(?, 4326), 60, 127, 'ACTIVE', ?, ?)",
-                new BatchPreparedStatementSetter() {
-                    @Override
-                    public void setValues(PreparedStatement ps, int i) throws SQLException {
-                        ps.setString(1, namePrefix + "-" + i);
-                        ps.setString(2, wkt);
-                        ps.setTimestamp(3, Timestamp.from(SAVED_AT));
-                        ps.setTimestamp(4, Timestamp.from(SAVED_AT));
-                    }
-
-                    @Override
-                    public int getBatchSize() {
-                        return count;
-                    }
-                });
+        List<NewSpot> spots = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            spots.add(aSpot().name(namePrefix + "-" + i)
+                    .at(at.latitude(), at.longitude())
+                    .createdAt(SAVED_AT));
+        }
+        spotFixture.insertAll(spots);
     }
 
     private int countBatchSpots(String namePattern, boolean expectedWarning, Long expectedAreaId) {

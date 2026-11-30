@@ -1,9 +1,11 @@
 package com.moewadeul.community.api;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
@@ -77,12 +79,7 @@ public final class CommunityApiFixture {
     }
 
     public long insertSpot(String name, String status) {
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_GeomFromText('POINT(37.25 127.25)', 4326), 60, 127, ?, NOW(6), NOW(6))",
-                name,
-                status);
-        return jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
+        return new SpotFixture(jdbc).insert(aSpot().name(name).status(status));
     }
 
     public void setSpotStatus(long spotId, String status) {

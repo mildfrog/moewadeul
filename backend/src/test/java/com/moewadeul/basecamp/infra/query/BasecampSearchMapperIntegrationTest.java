@@ -1,5 +1,6 @@
 package com.moewadeul.basecamp.infra.query;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -11,11 +12,13 @@ import com.moewadeul.basecamp.domain.BasecampSchedule;
 import com.moewadeul.basecamp.domain.BasecampStatus;
 import com.moewadeul.basecamp.domain.JoinEligibilityPolicy;
 import com.moewadeul.common.profile.Gender;
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.spot.application.SpotSearchBox;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +29,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class BasecampSearchMapperIntegrationTest {
+
+    private static final Instant CREATED_AT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private BasecampFixture basecampFixture;
 
     private static final LocalDate DAY = LocalDate.of(2026, 10, 20);
     private static final int BASE_TRUST_LEVEL = JoinEligibilityPolicy.BASE_TRUST_LEVEL.level();
@@ -478,17 +486,13 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     private long insertBasecamp(Member leader, long spotId, String status, LocalDate startDate, int capacity) {
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '기존', '기존', ?, ?, ?, ?,"
-                        + " '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                leader.getId(),
-                spotId,
-                startDate,
-                startDate.plusDays(2),
-                capacity,
-                status);
-        long id = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        long id = basecampFixture.insert(aBasecamp(leader.getId(), spotId)
+                .title("기존")
+                .description("기존")
+                .startDate(startDate)
+                .capacity(capacity)
+                .status(status)
+                .createdAt(CREATED_AT));
         insertMemberRow(id, leader, "LEADER", "ACTIVE");
         return id;
     }
@@ -502,43 +506,24 @@ class BasecampSearchMapperIntegrationTest {
             Integer ageGroupMin,
             Integer ageGroupMax,
             boolean sameGenderOnly) {
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " min_trust_level, age_group_min, age_group_max, same_gender_only, required_gender,"
-                        + " created_at, updated_at) VALUES (?, ?, '기존', '기존', ?, ?, 4, 'RECRUITING', ?, ?, ?, ?, ?,"
-                        + " '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                leader.getId(),
-                spotId,
-                startDate,
-                startDate.plusDays(nights),
-                minTrustLevel,
-                ageGroupMin,
-                ageGroupMax,
-                sameGenderOnly,
-                sameGenderOnly ? "FEMALE" : null);
-        long id = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        long id = basecampFixture.insert(aBasecamp(leader.getId(), spotId)
+                .title("기존")
+                .description("기존")
+                .dates(startDate, startDate.plusDays(nights))
+                .minTrustLevel(minTrustLevel)
+                .ageGroup(ageGroupMin, ageGroupMax)
+                .sameGenderOnly(sameGenderOnly ? "FEMALE" : null)
+                .createdAt(CREATED_AT));
         insertMemberRow(id, leader, "LEADER", "ACTIVE");
         return id;
     }
 
     private void insertMemberRow(long basecampId, Member member, String role, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, '2026-10-05 03:00:00', '2026-10-05 03:00:00', '2026-10-05 03:00:00')",
-                basecampId,
-                member.getId(),
-                role,
-                status);
+        basecampFixture.insertMember(basecampId, member.getId(), role, status, CREATED_AT, null);
     }
 
     private void insertApplicationRow(long basecampId, Member applicant, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, '2026-10-05 03:00:00', '2026-10-05 03:00:00',"
-                        + " '2026-10-05 03:00:00')",
-                basecampId,
-                applicant.getId(),
-                status);
+        basecampFixture.insertApplication(basecampId, applicant.getId(), status, CREATED_AT);
     }
 
     private record Coordinate(double lat, double lng) {}

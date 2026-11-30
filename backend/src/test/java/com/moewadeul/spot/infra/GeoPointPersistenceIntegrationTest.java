@@ -1,10 +1,12 @@
 package com.moewadeul.spot.infra;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.spot.domain.GeoPoint;
 import com.moewadeul.spot.domain.ParkAreaJudgement;
 import com.moewadeul.spot.domain.Spot;
@@ -21,6 +23,9 @@ class GeoPointPersistenceIntegrationTest {
     private static final double SEOUL_LATITUDE = 37.5665;
     private static final double SEOUL_LONGITUDE = 126.978;
     private static final int WGS84_SRID = 4326;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private SpotRepository repository;
@@ -57,27 +62,16 @@ class GeoPointPersistenceIntegrationTest {
     @DisplayName("[ADR-001] MySQL에 위도·경도 순서로 넣은 좌표를 JPA가 같은 GeoPoint로 읽는다")
     void coordinateInsertedAsLatitudeLongitudeWktIsReadByJpaAsSameGeoPoint() {
         // given
-        long id = insertSpotWithWkt("서울시청", "POINT(37.5665 126.978)");
+        long id = spotFixture.insert(aSpot().type("CAMPSITE")
+                .name("서울시청")
+                .locationWkt("POINT(37.5665 126.978)", WGS84_SRID)
+                .createdAt(MutableClock.DEFAULT_INSTANT));
 
         // when
         Spot found = repository.findById(id).orElseThrow();
 
         // then
         assertThat(found.getLocation()).isEqualTo(new GeoPoint(SEOUL_LATITUDE, SEOUL_LONGITUDE));
-    }
-
-    private long insertSpotWithWkt(String name, String wkt) {
-        Instant now = MutableClock.DEFAULT_INSTANT;
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_GeomFromText(?, ?), 60, 127, 'ACTIVE', ?, ?)",
-                name,
-                wkt,
-                WGS84_SRID,
-                now,
-                now);
-        Long id = jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
-        return id;
     }
 
     private record StoredLocation(double latitude, double longitude, int srid, String wkt) {}
