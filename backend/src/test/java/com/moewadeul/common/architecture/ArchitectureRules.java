@@ -42,6 +42,7 @@ public final class ArchitectureRules {
             "aisearch",
             "admin",
             "idempotency",
+            "moderation",
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.of(
@@ -108,6 +109,22 @@ public final class ArchitectureRules {
     private static final String INFRA = "infra";
     private static final Set<String> LAYERS = Set.of(API, APPLICATION, DOMAIN, INFRA);
 
+    // 뿌리 패키지 기준 이름이라 규칙 시험 픽스처가 자기 뿌리 아래에 같은 애너테이션을 둘 수 있다.
+    private static final String MODULE_API = "common.module.ModuleApi";
+    private static final List<String> API_ANNOTATIONS = List.of(
+            "org.springframework.stereotype.Controller",
+            "org.springframework.web.bind.annotation.ControllerAdvice",
+            "org.springframework.web.bind.annotation.RequestMapping");
+    private static final List<String> INFRA_ANNOTATIONS =
+            List.of("org.apache.ibatis.annotations.Mapper", "org.springframework.stereotype.Repository");
+    private static final List<String> DOMAIN_ANNOTATIONS =
+            List.of("jakarta.persistence.Entity", "jakarta.persistence.Embeddable");
+    private static final List<String> APPLICATION_ANNOTATIONS = List.of("org.springframework.stereotype.Service");
+    private static final List<String> INFRA_SUFFIXES = List.of("JpaRepository", "Row", "Client", "Adapter");
+    private static final List<String> API_SUFFIXES = List.of("Request", "Response");
+    private static final List<String> APPLICATION_SUFFIXES =
+            List.of("Service", "Applier", "Command", "Result", "Scheduler");
+
     private static final String SCHEDULED = "org.springframework.scheduling.annotation.Scheduled";
     private static final String SCHEDULES = "org.springframework.scheduling.annotation.Schedules";
     private static final String SCHEDULED_JOB_RUNNER = "com.moewadeul.common.scheduling.ScheduledJobRunner";
@@ -161,14 +178,17 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(noDependency(
                         scope,
-                        "access other modules only through application",
+                        "access other modules only through application or @ModuleApi",
                         (source, dep) -> scope.locate(dep.getTargetClass())
                                 .filter(t -> !t.module().equals(source.module()))
                                 .filter(t -> !COMMON.equals(t.module()))
-                                .filter(t -> !APPLICATION.equals(t.layer()))
-                                .map(t -> "모듈 " + t.module() + " 은(는) application 패키지로만 접근할 수 있다(대상 계층: "
-                                        + (t.layer().isEmpty() ? "없음" : t.layer()) + ")")))
-                .as("다른 모듈은 application 패키지로만 접근한다")
+                                .filter(t -> !scope.isModulePublic(t, dep.getTargetClass()))
+                                .map(t -> t.featureLayout()
+                                        ? "모듈 " + t.module() + " 은(는) @ModuleApi 를 붙인 클래스로만 접근할 수 있다(대상 계층: "
+                                                + t.layer() + ")"
+                                        : "모듈 " + t.module() + " 은(는) application 패키지로만 접근할 수 있다(대상 계층: "
+                                                + (t.layer().isEmpty() ? "없음" : t.layer()) + ")")))
+                .as("다른 모듈은 application 패키지로만, 기능 패키지 배치(C) 모듈은 @ModuleApi 클래스로만 접근한다")
                 .allowEmptyShould(true);
     }
 
@@ -609,7 +629,45 @@ public final class ArchitectureRules {
         Optional<String> violation(Location source, Dependency dependency);
     }
 
-    private record Location(String module, String layer) {
+    private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
+        return annotations.stream()
+                .anyMatch(annotation -> type.isAnnotatedWith(annotation) || type.isMetaAnnotatedWith(annotation));
+    }
+
+    private static boolean hasAnySuffix(JavaClass type, List<String> suffixes) {
+        return suffixes.stream().anyMatch(suffix -> type.getSimpleName().endsWith(suffix));
+    }
+
+    /**
+     * 계층 패키지가 없는 기능 패키지 배치(C)에서 클래스의 역할로 계층을 정한다. 애너테이션을 이름보다 먼저 보고,
+     * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다.
+     */
+    private static String roleLayer(JavaClass type) {
+        if (hasAnyAnnotation(type, API_ANNOTATIONS)) {
+            return API;
+        }
+        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || type.isAssignableTo(SPRING_DATA_REPOSITORY)) {
+            return INFRA;
+        }
+        if (hasAnyAnnotation(type, DOMAIN_ANNOTATIONS)) {
+            return DOMAIN;
+        }
+        if (hasAnyAnnotation(type, APPLICATION_ANNOTATIONS)) {
+            return APPLICATION;
+        }
+        if (hasAnySuffix(type, INFRA_SUFFIXES)) {
+            return INFRA;
+        }
+        if (hasAnySuffix(type, API_SUFFIXES)) {
+            return API;
+        }
+        if (hasAnySuffix(type, APPLICATION_SUFFIXES)) {
+            return APPLICATION;
+        }
+        return DOMAIN;
+    }
+
+    private record Location(String module, String layer, boolean featureLayout) {
 
         boolean isApplication() {
             return APPLICATION.equals(layer);
@@ -630,11 +688,21 @@ public final class ArchitectureRules {
             }
             String[] segments = packageName.substring(prefix.length()).split("\\.");
             String module = segments[0];
-            if (!COMMON.equals(module)) {
-                return Optional.of(new Location(module, segments.length > 1 ? segments[1] : ""));
+            if (COMMON.equals(module)) {
+                boolean layered = segments.length > 2 && LAYERS.contains(segments[2]);
+                return Optional.of(new Location(module, layered ? segments[2] : "", false));
             }
-            boolean layered = segments.length > 2 && LAYERS.contains(segments[2]);
-            return Optional.of(new Location(module, layered ? segments[2] : ""));
+            if (segments.length > 1 && LAYERS.contains(segments[1])) {
+                return Optional.of(new Location(module, segments[1], false));
+            }
+            return Optional.of(new Location(module, roleLayer(topLevelOf(javaClass)), true));
+        }
+
+        boolean isModulePublic(Location location, JavaClass target) {
+            if (!location.featureLayout()) {
+                return location.isApplication();
+            }
+            return topLevelOf(target).isAnnotatedWith(rootPackage + "." + MODULE_API);
         }
 
         GivenClassesConjunction moduleClasses() {
