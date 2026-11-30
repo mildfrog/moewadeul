@@ -1,11 +1,13 @@
 package com.moewadeul.program.application.enrollment;
 
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.idempotency.application.IdempotencyExecutor;
 import com.moewadeul.idempotency.application.IdempotentRequest;
@@ -57,6 +59,9 @@ class ProgramApplicationLockerIntegrationTest {
     private MySQLContainer mysql;
 
     @Autowired
+    private ProgramApplicationFixture applicationFixture;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -100,11 +105,7 @@ class ProgramApplicationLockerIntegrationTest {
                                 programId);
                     }));
             LockWaits.await(mysql, 1, "행사 행");
-            try (Statement s = holder.createStatement()) {
-                s.execute("INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at,"
-                        + " updated_at) VALUES (" + programId + ", " + other
-                        + ", 'CONFIRMED', NOW(6), NOW(6), NOW(6))");
-            }
+            applicationFixture.insert(holder, anApplication(programId, other).status("CONFIRMED"));
             holder.commit();
 
             assertThat(count.get(30, TimeUnit.SECONDS)).isEqualTo(2);

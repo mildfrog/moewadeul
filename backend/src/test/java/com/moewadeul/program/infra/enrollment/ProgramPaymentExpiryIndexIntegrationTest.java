@@ -1,16 +1,17 @@
 package com.moewadeul.program.infra.enrollment;
 
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +38,9 @@ class ProgramPaymentExpiryIndexIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
+
     @Test
     @DisplayName("[F-19][PG-05] 결제 기한 만료 조회는 (status, payment_due_at) 인덱스로 기한이 지난 결제 대기 신청만 읽는다")
     void dueTargetsAreFoundThroughStatusPaymentDueIndex() {
@@ -58,14 +62,11 @@ class ProgramPaymentExpiryIndexIntegrationTest {
     }
 
     private void saveConfirmedApplications(long programId, List<Long> memberIds) {
-        List<Object[]> rows = new ArrayList<>(memberIds.size());
-        for (long memberId : memberIds) {
-            rows.add(new Object[] {programId, memberId, utc(NOW.minus(Duration.ofDays(1))), utc(NOW), utc(NOW)});
-        }
-        jdbc.batchUpdate(
-                "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'CONFIRMED', ?, ?, ?)",
-                rows);
+        applicationFixture.insertAll(memberIds.stream()
+                .map(memberId -> anApplication(programId, memberId)
+                        .status("CONFIRMED")
+                        .paymentDueAt(NOW.minus(Duration.ofDays(1))))
+                .toList());
     }
 
     private static LocalDateTime utc(Instant instant) {
