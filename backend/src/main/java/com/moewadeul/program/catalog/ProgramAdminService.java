@@ -27,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
@@ -68,7 +69,7 @@ class ProgramAdminService {
         return saved.getId();
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ProgramDetail revise(long adminId, long programId, ProgramReviseCommand command) {
         Program program = lockProgram(programId);
         if (command.spotId().present()) {

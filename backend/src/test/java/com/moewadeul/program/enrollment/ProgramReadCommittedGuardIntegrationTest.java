@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import com.moewadeul.common.testsupport.MutableClock;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,9 @@ class ProgramReadCommittedGuardIntegrationTest {
 
     @Autowired
     private ProgramSanctionCleanupApplier cleanupApplier;
+
+    @Autowired
+    private ProgramPaymentExpiryApplier expiryApplier;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -81,6 +86,23 @@ class ProgramReadCommittedGuardIntegrationTest {
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
                         () -> cleanupApplier.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("READ COMMITTED");
+        assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    @DisplayName("[F-19][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 결제 만료는 READ COMMITTED가 아니므로 실패한다")
+    void expireJoiningDefaultTransactionFails() {
+        long programId = fixture.saveProgram(2, false);
+        long member = fixture.saveMember();
+        Instant dueAt = MutableClock.DEFAULT_INSTANT.minusSeconds(60);
+        long applicationId = fixture.saveApplication(programId, member, "PENDING_PAYMENT", dueAt);
+        ExpiryTarget target = new ExpiryTarget(applicationId, member, programId);
+
+        assertThatThrownBy(() -> inTransaction(
+                        TransactionDefinition.ISOLATION_DEFAULT,
+                        () -> expiryApplier.expire(target, MutableClock.DEFAULT_INSTANT)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("READ COMMITTED");
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");

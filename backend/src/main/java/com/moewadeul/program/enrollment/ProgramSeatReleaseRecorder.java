@@ -2,6 +2,7 @@ package com.moewadeul.program.enrollment;
 
 import com.moewadeul.common.event.ProgramEvents;
 import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.program.catalog.Program;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,6 +27,7 @@ public class ProgramSeatReleaseRecorder {
     private final SoldOutPrograms soldOutPrograms;
 
     public void record(Program program, Instant now) {
+        ReadCommittedTransaction.require("REPEATABLE READ에서는 알림 대상 잠금 읽기가 갭 락을 잡아 다른 행사의 알림 신청까지 기다리게 한다.");
         releaseSoldOutMarkAfterCommit(program.getId());
         if (!program.takesVacancyAlertsAt(now)) {
             return;
