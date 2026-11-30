@@ -1,7 +1,12 @@
 package com.moewadeul.content.moderation;
 
+import static com.moewadeul.common.testsupport.CommunityCommentRowFixture.aCommunityCommentRow;
+import static com.moewadeul.common.testsupport.CommunityPostRowFixture.aCommunityPostRow;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture.NewCommunityComment;
+import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.content.comment.CommunityCommentStatus;
@@ -29,6 +34,12 @@ class AdminCommunityCommentIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private CommunityPostRowFixture postFixture;
+
+    @Autowired
+    private CommunityCommentRowFixture commentFixture;
+
+    @Autowired
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
@@ -36,19 +47,12 @@ class AdminCommunityCommentIndexIntegrationTest {
     void adminCommentListReadsOnlyThatStatusThroughStatusIndex() {
         // given
         long member = new ProgramApplyFixture(jdbc, memberRepository).saveMember();
-        jdbc.update(
-                "INSERT INTO community_post (member_id, title, content, status, created_at, updated_at)"
-                        + " VALUES (?, '제목', '본문', 'ACTIVE', NOW(6), NOW(6))",
-                member);
-        long post = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        List<Object[]> rows = new ArrayList<>();
+        long post = postFixture.insert(aCommunityPostRow(member));
+        List<NewCommunityComment> rows = new ArrayList<>();
         for (int i = 0; i < ACTIVE + HIDDEN; i++) {
-            rows.add(new Object[] {post, member, i < HIDDEN ? "HIDDEN" : "ACTIVE"});
+            rows.add(aCommunityCommentRow(post, member).status(i < HIDDEN ? "HIDDEN" : "ACTIVE"));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO community_comment (post_id, member_id, content, status, created_at, updated_at)"
-                        + " VALUES (?, ?, '댓글', ?, NOW(6), NOW(6))",
-                rows);
+        commentFixture.insertAll(rows);
         jdbc.execute("ANALYZE TABLE community_comment");
 
         // when

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MemoryLikeRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
@@ -60,6 +61,9 @@ class MemoryWithdrawalCleanupIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private MemoryLikeRowFixture memoryLikeFixture;
+
+    @Autowired
     private MutableClock clock;
 
     @Autowired
@@ -81,12 +85,8 @@ class MemoryWithdrawalCleanupIntegrationTest {
         long othersImage = uploaded(other);
         long othersMemory = commandService.write(other, write(List.of(othersImage)));
         long ownMemory = commandService.write(member, write(List.of()));
-        jdbc.update(
-                "INSERT INTO memory_like (memory_id, member_id, created_at) VALUES (?, ?, NOW(6))", ownMemory, other);
-        jdbc.update(
-                "INSERT INTO memory_like (memory_id, member_id, created_at) VALUES (?, ?, NOW(6))",
-                othersMemory,
-                other);
+        memoryLikeFixture.insert(ownMemory, other);
+        memoryLikeFixture.insert(othersMemory, other);
 
         // when
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);

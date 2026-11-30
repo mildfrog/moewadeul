@@ -1,10 +1,13 @@
 package com.moewadeul.program.application;
 
+import static com.moewadeul.common.testsupport.MemberRowFixture.aMemberRow;
 import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
 import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static com.moewadeul.common.testsupport.ProgramFixture.aProgram;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
+import com.moewadeul.common.testsupport.MemberRowFixture;
+import com.moewadeul.common.testsupport.MemberRowFixture.NewMemberRow;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PaymentFixture;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
@@ -15,7 +18,6 @@ import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,6 +33,7 @@ public final class ProgramApplyFixture {
     private final ProgramApplicationFixture applications;
     private final PaymentFixture payments;
     private final ProgramVacancyAlertFixture vacancyAlerts;
+    private final MemberRowFixture members;
 
     public ProgramApplyFixture(JdbcTemplate jdbc, MemberJpaRepository memberRepository) {
         this.jdbc = jdbc;
@@ -39,6 +42,7 @@ public final class ProgramApplyFixture {
         this.applications = new ProgramApplicationFixture(jdbc);
         this.payments = new PaymentFixture(jdbc);
         this.vacancyAlerts = new ProgramVacancyAlertFixture(jdbc);
+        this.members = new MemberRowFixture(jdbc);
     }
 
     public long saveMember() {
@@ -146,15 +150,16 @@ public final class ProgramApplyFixture {
 
     public List<Long> saveEmailVerifiedMembers(int count) {
         long firstSeq = TestSequence.next();
-        List<Object[]> rows = new ArrayList<>(count);
+        List<NewMemberRow> rows = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             String suffix = firstSeq + "-" + i;
-            rows.add(new Object[] {"bulk-" + suffix + "@example.com", "b-" + suffix, utc(NOW), utc(NOW), utc(NOW)});
+            rows.add(aMemberRow()
+                    .email("bulk-" + suffix + "@example.com")
+                    .nickname("b-" + suffix)
+                    .emailVerifiedAt(NOW)
+                    .createdAt(NOW));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO member (email, nickname, status, role, email_verified_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'ACTIVE', 'USER', ?, ?, ?)",
-                rows);
+        members.insertAll(rows);
         return jdbc.queryForList(
                 "SELECT id FROM member WHERE email LIKE ? ORDER BY id", Long.class, "bulk-" + firstSeq + "-%");
     }
@@ -185,9 +190,5 @@ public final class ProgramApplyFixture {
                         + " AND aggregate_type = 'PROGRAM' AND aggregate_id = ? ORDER BY id",
                 String.class,
                 programId);
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }

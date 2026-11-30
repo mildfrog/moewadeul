@@ -1,10 +1,11 @@
 package com.moewadeul.trust.application.identity;
 
+import static com.moewadeul.common.testsupport.MemberRowFixture.aMemberRow;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.common.testsupport.TestSequence;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -29,6 +30,9 @@ class CiRetentionCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private MemberRowFixture memberRowFixture;
 
     @Autowired
     private MutableClock clock;
@@ -92,15 +96,8 @@ class CiRetentionCleanupIntegrationTest {
 
     private long insertRow(Instant retainedUntil) {
         String now = DATETIME_UTC.format(clock.instant());
-        jdbc.update(
-                "INSERT INTO member (email, password_hash, nickname, status, role, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, 'ACTIVE', 'USER', ?, ?)",
-                TestSequence.email(),
-                "x".repeat(60),
-                TestSequence.nickname(),
-                now,
-                now);
-        long memberId = jdbc.queryForObject("SELECT MAX(id) FROM member", Long.class);
+        long memberId = memberRowFixture.insert(
+                aMemberRow().passwordHash("x".repeat(60)).createdAt(clock.instant()));
         jdbc.update(
                 "INSERT INTO identity_verification (member_id, ci_hash, provider, verified_at, ci_retained_until,"
                         + " created_at, updated_at) VALUES (?, ?, 'DEMO', ?, ?, ?, ?)",

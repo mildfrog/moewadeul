@@ -1,10 +1,13 @@
 package com.moewadeul.notification.application.retention;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
+import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,9 +28,6 @@ class NotificationRetentionIntegrationTest {
 
     private static final DateTimeFormatter DATETIME_UTC =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
-    private static final String INSERT_SQL =
-            "INSERT INTO notification (member_id, type, title, body, link, dedup_key, read_at, email_status,"
-                    + " created_at) VALUES (?, 'BASECAMP_APPROVED', '합류 승인', '승인됐습니다.', '/basecamps/1', ?, ?, ?, ?)";
     private static final String SELECT_IDS_SQL = "SELECT id FROM notification WHERE read_at < ?"
             + " AND email_status <> 'PENDING' ORDER BY read_at LIMIT 1000";
 
@@ -41,6 +41,9 @@ class NotificationRetentionIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private NotificationRowFixture notificationFixture;
 
     @Autowired
     private MutableClock clock;
@@ -132,24 +135,27 @@ class NotificationRetentionIntegrationTest {
     }
 
     private long insert(Instant readAt, String emailStatus) {
-        jdbc.update(INSERT_SQL, memberId, nextKey(), readAt == null ? null : format(readAt), emailStatus, now());
-        return jdbc.queryForObject("SELECT MAX(id) FROM notification", Long.class);
+        return notificationFixture.insert(notification(readAt, emailStatus));
     }
 
     private void insertMany(int count, Instant readAt) {
-        List<Object[]> rows = new ArrayList<>(count);
+        List<NewNotification> rows = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            rows.add(new Object[] {memberId, nextKey(), format(readAt), "SENT", now()});
+            rows.add(notification(readAt, "SENT"));
         }
-        jdbc.batchUpdate(INSERT_SQL, rows);
+        notificationFixture.insertAll(rows);
+    }
+
+    private NewNotification notification(Instant readAt, String emailStatus) {
+        return aNotification(memberId)
+                .dedupKey(nextKey())
+                .readAt(readAt)
+                .emailStatus(emailStatus)
+                .createdAt(clock.instant());
     }
 
     private String nextKey() {
         return "retention:" + sequence.incrementAndGet();
-    }
-
-    private String now() {
-        return format(clock.instant());
     }
 
     private static String format(Instant instant) {

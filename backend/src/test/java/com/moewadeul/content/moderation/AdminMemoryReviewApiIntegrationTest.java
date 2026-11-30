@@ -1,10 +1,14 @@
 package com.moewadeul.content.moderation;
 
+import static com.moewadeul.common.testsupport.MemoryReportRowFixture.aMemoryReport;
+import static com.moewadeul.common.testsupport.MemoryRowFixture.aMemoryRow;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemoryReportRowFixture;
+import com.moewadeul.common.testsupport.MemoryRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.content.report.ContentReportFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -13,7 +17,6 @@ import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +56,12 @@ class AdminMemoryReviewApiIntegrationTest {
 
     @Autowired
     private ContentReportFixture reportFixture;
+
+    @Autowired
+    private MemoryRowFixture memoryFixture;
+
+    @Autowired
+    private MemoryReportRowFixture memoryReportFixture;
 
     private CompanionReviewFixture fixture;
     private long adminId;
@@ -342,29 +351,20 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     private long insertMemory(String visibility, String status, Instant updatedAt) {
-        jdbc.update(
-                "INSERT INTO memory (member_id, latitude, longitude, visited_date, nights, content, visibility, status,"
-                        + " created_at, updated_at) VALUES (?, 37.56789, 127.12345, ?, 1, ?, ?, ?, ?, ?)",
-                authorId,
-                LocalDate.of(2026, 9, 30),
-                MEMORY_CONTENT,
-                visibility,
-                status,
-                BASE,
-                updatedAt);
-        return jdbc.queryForObject("SELECT MAX(id) FROM memory", Long.class);
+        return memoryFixture.insert(aMemoryRow(authorId)
+                .content(MEMORY_CONTENT)
+                .visibility(visibility)
+                .status(status)
+                .createdAt(BASE)
+                .updatedAt(updatedAt));
     }
 
     private void insertReport(long memoryId, String reason, String content, Instant createdAt, Instant reviewedAt) {
-        jdbc.update(
-                "INSERT INTO memory_report (memory_id, reporter_id, reason, content, created_at, reviewed_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                memoryId,
-                newMemberId(),
-                reason,
-                content,
-                createdAt,
-                reviewedAt);
+        memoryReportFixture.insert(aMemoryReport(memoryId, newMemberId())
+                .reason(reason)
+                .content(content)
+                .createdAt(createdAt)
+                .reviewedAt(reviewedAt));
     }
 
     private long newMemberId() {

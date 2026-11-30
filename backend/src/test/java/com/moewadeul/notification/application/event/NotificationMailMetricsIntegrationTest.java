@@ -1,19 +1,19 @@
 package com.moewadeul.notification.application.event;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.sql.Timestamp;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class NotificationMailMetricsIntegrationTest {
@@ -25,7 +25,7 @@ class NotificationMailMetricsIntegrationTest {
     private MemberJpaRepository memberRepository;
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private NotificationRowFixture notificationFixture;
 
     @Autowired
     private MutableClock clock;
@@ -65,13 +65,10 @@ class NotificationMailMetricsIntegrationTest {
     }
 
     private void insert(long memberId, String dedupKey, String emailStatus) {
-        jdbcTemplate.update(
-                "INSERT INTO notification (member_id, type, title, body, dedup_key, email_status, created_at) "
-                        + "VALUES (?, 'BASECAMP_APPROVED', '합류 승인', '승인됐어요.', ?, ?, ?)",
-                memberId,
-                dedupKey,
-                emailStatus,
-                Timestamp.from(clock.instant()));
+        notificationFixture.insert(aNotification(memberId)
+                .dedupKey(dedupKey)
+                .emailStatus(emailStatus)
+                .createdAt(clock.instant()));
     }
 
     private double mails(String status) {

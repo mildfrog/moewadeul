@@ -1,11 +1,13 @@
 package com.moewadeul.content.report;
 
+import static com.moewadeul.common.testsupport.MemoryReportRowFixture.aMemoryReport;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MemoryReportRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.common.transaction.RowLockWritePermits;
@@ -13,7 +15,6 @@ import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
-import java.sql.Timestamp;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -51,6 +52,9 @@ class MemoryReportApiIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private MemoryReportRowFixture memoryReportFixture;
 
     @Autowired
     private MutableClock clock;
@@ -281,12 +285,12 @@ class MemoryReportApiIntegrationTest {
 
     private void insertReviewPendingReports(long memoryId, int count) {
         for (int i = 0; i < count; i++) {
-            jdbc.update(
-                    "INSERT INTO memory_report (memory_id, reporter_id, reason, content, reviewed_at, created_at)"
-                            + " VALUES (?, ?, 'SPAM', NULL, NULL, ?)",
-                    memoryId,
-                    memberFixture.saveWithPassword(VALID_PASSWORD).getId(),
-                    Timestamp.from(clock.instant()));
+            memoryReportFixture.insert(aMemoryReport(
+                            memoryId,
+                            memberFixture.saveWithPassword(VALID_PASSWORD).getId())
+                    .reason("SPAM")
+                    .content(null)
+                    .createdAt(clock.instant()));
         }
     }
 

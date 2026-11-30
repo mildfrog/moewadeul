@@ -1,9 +1,11 @@
 package com.moewadeul.member.application.verification;
 
+import static com.moewadeul.common.testsupport.EmailVerificationRowFixture.anEmailVerification;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.error.RateLimitedException;
+import com.moewadeul.common.testsupport.EmailVerificationRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.domain.Member;
@@ -39,6 +41,9 @@ class EmailVerificationCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EmailVerificationRowFixture verificationFixture;
 
     @Autowired
     private MutableClock clock;
@@ -173,18 +178,10 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     private long insertRecord(Member member, String requestIp, Instant createdAt) {
-        String at = DATETIME_UTC.format(createdAt);
-        jdbc.update(
-                "INSERT INTO email_verification"
-                        + " (member_id, code_hash, request_ip, attempt_count, expires_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, 0, ?, ?, ?)",
-                member.getId(),
-                "a".repeat(64),
-                requestIp,
-                DATETIME_UTC.format(createdAt.plus(EmailVerificationPolicy.CODE_VALIDITY)),
-                at,
-                at);
-        return jdbc.queryForObject("SELECT MAX(id) FROM email_verification", Long.class);
+        return verificationFixture.insert(
+                anEmailVerification(member.getId(), createdAt.plus(EmailVerificationPolicy.CODE_VALIDITY))
+                        .requestIp(requestIp)
+                        .createdAt(createdAt));
     }
 
     private void insertIpLockRow(String name, Instant lastRequestedAt) {

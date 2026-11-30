@@ -1,5 +1,6 @@
 package com.moewadeul.notification.api.inbox;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,11 +8,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -47,6 +50,9 @@ class NotificationApiIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private NotificationRowFixture notificationFixture;
 
     @Autowired
     private MutableClock clock;
@@ -292,13 +298,10 @@ class NotificationApiIntegrationTest {
     }
 
     private long insert(Member member, String dedupKey, boolean read) {
-        jdbc.update(
-                "INSERT INTO notification (member_id, type, title, body, link, dedup_key, read_at, email_status, created_at) "
-                        + "VALUES (?, 'BASECAMP_APPROVED', '합류 승인', '승인됐습니다.', '/basecamps/1', ?, "
-                        + (read ? "UTC_TIMESTAMP(6)" : "NULL") + ", 'SENT', UTC_TIMESTAMP(6))",
-                member.getId(),
-                dedupKey);
-        return jdbc.queryForObject("SELECT MAX(id) FROM notification", Long.class);
+        return notificationFixture.insert(aNotification(member.getId())
+                .dedupKey(dedupKey)
+                .readAt(read ? Instant.now() : null)
+                .emailStatus("SENT"));
     }
 
     private LocalDateTime readAt(long notificationId) {

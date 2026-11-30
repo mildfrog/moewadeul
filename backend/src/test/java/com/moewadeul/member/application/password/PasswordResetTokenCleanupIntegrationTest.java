@@ -1,16 +1,17 @@
 package com.moewadeul.member.application.password;
 
+import static com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.aPasswordResetToken;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture;
+import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.NewPasswordResetToken;
 import com.moewadeul.member.domain.password.PasswordResetPolicy;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,8 +25,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PasswordResetTokenCleanupIntegrationTest {
 
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
-    private static final DateTimeFormatter DATETIME_UTC =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
 
     private final AtomicInteger hashSequence = new AtomicInteger();
 
@@ -37,6 +36,9 @@ class PasswordResetTokenCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private PasswordResetTokenRowFixture tokenFixture;
 
     @Autowired
     private MutableClock clock;
@@ -112,29 +114,18 @@ class PasswordResetTokenCleanupIntegrationTest {
     }
 
     private long insertToken(Instant expiresAt, boolean used) {
-        String at = DATETIME_UTC.format(expiresAt);
-        jdbc.update(
-                "INSERT INTO password_reset_token (member_id, token_hash, expires_at, used_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                memberId,
-                nextHash(),
-                at,
-                used ? at : null,
-                at,
-                at);
-        return jdbc.queryForObject("SELECT MAX(id) FROM password_reset_token", Long.class);
+        return tokenFixture.insert(aPasswordResetToken(memberId, nextHash(), expiresAt)
+                .usedAt(used ? expiresAt : null)
+                .createdAt(expiresAt));
     }
 
     private void insertExpiredTokens(int count) {
-        String at = DATETIME_UTC.format(cutoff().minus(ONE_SECOND));
-        List<Object[]> rows = new ArrayList<>(count);
+        Instant at = cutoff().minus(ONE_SECOND);
+        List<NewPasswordResetToken> rows = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            rows.add(new Object[] {memberId, nextHash(), at, at, at});
+            rows.add(aPasswordResetToken(memberId, nextHash(), at).createdAt(at));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO password_reset_token (member_id, token_hash, expires_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?)",
-                rows);
+        tokenFixture.insertAll(rows);
     }
 
     private String nextHash() {

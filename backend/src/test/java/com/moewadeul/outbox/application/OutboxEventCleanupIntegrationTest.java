@@ -1,13 +1,13 @@
 package com.moewadeul.outbox.application;
 
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +17,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class OutboxEventCleanupIntegrationTest {
 
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
-    private static final DateTimeFormatter DATETIME_UTC =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
 
     @Autowired
     private OutboxEventCleaner cleaner;
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private OutboxEventRowFixture outboxFixture;
 
     @Autowired
     private MutableClock clock;
@@ -113,14 +114,8 @@ class OutboxEventCleanupIntegrationTest {
     }
 
     private long insertEvent(String status, Instant publishedAt, Instant createdAt) {
-        jdbc.update(
-                "INSERT INTO outbox_event (event_type, aggregate_type, aggregate_id, payload, status, published_at,"
-                        + " created_at, updated_at) VALUES ('TEST_EVENT', 'TEST', 1, '{}', ?, ?, ?, ?)",
-                status,
-                publishedAt == null ? null : DATETIME_UTC.format(publishedAt),
-                DATETIME_UTC.format(createdAt),
-                DATETIME_UTC.format(createdAt));
-        return jdbc.queryForObject("SELECT MAX(id) FROM outbox_event", Long.class);
+        return outboxFixture.insert(
+                anOutboxEvent().status(status).publishedAt(publishedAt).createdAt(createdAt));
     }
 
     private boolean exists(long id) {

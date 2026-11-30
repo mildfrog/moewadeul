@@ -1,5 +1,6 @@
 package com.moewadeul.member.application.verification;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -10,6 +11,8 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
+import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.signup.MemberSignupService;
 import com.moewadeul.member.application.signup.SignupCommand;
@@ -22,6 +25,7 @@ import com.moewadeul.outbox.application.OutboxProperties;
 import com.moewadeul.outbox.application.OutboxPublisher;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +69,9 @@ class EmailVerificationFlowIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private NotificationRowFixture notificationFixture;
 
     @BeforeEach
     void resetMailSender() {
@@ -317,16 +324,19 @@ class EmailVerificationFlowIntegrationTest {
     void verificationMailIsNotLimitedByNotificationMailCap() {
         // given
         SignupResult signedUp = signUp(TestSequence.email());
-        Timestamp sentAt = Timestamp.from(MutableClock.DEFAULT_INSTANT.minus(Duration.ofHours(1)));
-        List<Object[]> rows = new ArrayList<>();
+        Instant sentAt = MutableClock.DEFAULT_INSTANT.minus(Duration.ofHours(1));
+        List<NewNotification> rows = new ArrayList<>();
         for (int i = 0; i < NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW; i++) {
-            rows.add(new Object[] {signedUp.memberId(), "seed:" + i, sentAt, sentAt});
+            rows.add(aNotification(signedUp.memberId())
+                    .type("BASECAMP_CONFIRMED")
+                    .title("확정")
+                    .body("확정됐어요.")
+                    .dedupKey("seed:" + i)
+                    .emailStatus("SENT")
+                    .emailSentAt(sentAt)
+                    .createdAt(sentAt));
         }
-        jdbcTemplate.batchUpdate(
-                "INSERT INTO notification (member_id, type, title, body, dedup_key, email_status,"
-                        + " email_attempt_count, email_sent_at, created_at)"
-                        + " VALUES (?, 'BASECAMP_CONFIRMED', '확정', '확정됐어요.', ?, 'SENT', 0, ?, ?)",
-                rows);
+        notificationFixture.insertAll(rows);
         Timestamp windowStart =
                 Timestamp.from(MutableClock.DEFAULT_INSTANT.minus(NotificationEventTypes.EMAIL_LIMIT_WINDOW));
         assertThat(jdbcTemplate.queryForObject(

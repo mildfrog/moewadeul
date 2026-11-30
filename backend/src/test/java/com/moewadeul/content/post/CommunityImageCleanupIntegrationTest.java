@@ -1,8 +1,10 @@
 package com.moewadeul.content.post;
 
+import static com.moewadeul.common.testsupport.CommunityImageRowFixture.aCommunityImageRow;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.CommunityImageRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
@@ -10,8 +12,6 @@ import com.moewadeul.content.image.AttachableImage;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,8 +24,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class CommunityImageCleanupIntegrationTest {
 
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
-    private static final DateTimeFormatter DATETIME_UTC =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
 
     @Autowired
     private CommunityImageCleanupService cleanupService;
@@ -41,6 +39,9 @@ class CommunityImageCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private CommunityImageRowFixture imageFixture;
 
     @Autowired
     private MutableClock clock;
@@ -185,13 +186,7 @@ class CommunityImageCleanupIntegrationTest {
 
     private long insertImage(Instant createdAt) {
         String key = "community/" + memberId + "/cleanup-" + (sequence++) + ".jpg";
-        jdbc.update(
-                "INSERT INTO community_image (member_id, post_id, object_key, content_type, size_bytes, display_order, created_at)"
-                        + " VALUES (?, NULL, ?, 'image/jpeg', 1000, NULL, ?)",
-                memberId,
-                key,
-                DATETIME_UTC.format(createdAt));
-        long imageId = jdbc.queryForObject("SELECT MAX(id) FROM community_image", Long.class);
+        long imageId = imageFixture.insert(aCommunityImageRow(memberId, key).createdAt(createdAt));
         keys.put(imageId, key);
         return imageId;
     }
