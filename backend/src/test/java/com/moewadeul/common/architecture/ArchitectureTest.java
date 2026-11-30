@@ -117,7 +117,7 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] public 최상위 클래스는 자기 패키지 밖에서 쓰인다(다른 패키지의 테스트만 쓰는 기존 클래스는 동결)")
+    @DisplayName("[ADR-005] public 최상위 클래스는 자기 패키지 밖에서 쓰인다(기존 위반은 동결)")
     void publicClassesAreUsedOutsideTheirPackage() {
         FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE))
                 .check(productionClasses);
