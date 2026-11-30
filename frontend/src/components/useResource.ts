@@ -14,7 +14,7 @@ export interface ResourceHandle<T> {
   update: (change: (data: T) => T) => void;
 }
 
-type Settled<T> = { key: string; resetEpoch: number; value: Exclude<Resource<T>, { status: 'loading' }> };
+type Settled<T> = { key: string; value: Exclude<Resource<T>, { status: 'loading' }> };
 
 const LOADING: Resource<never> = { status: 'loading' };
 
@@ -25,40 +25,49 @@ export function useResource<const K extends ResourceKey, T>(
 ): ResourceHandle<T> {
   const keyText = key === null ? null : JSON.stringify(key);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
-  const [resetEpoch, setResetEpoch] = useState(0);
-  const [refreshEpoch, setRefreshEpoch] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [seenKey, setSeenKey] = useState(keyText);
   const loadRef = useRef(load);
   useEffect(() => {
     loadRef.current = load;
   });
+
+  // key가 바뀌면 이전 key의 응답을 버린다. 되돌아와도 새로 불러온다.
+  if (seenKey !== keyText) {
+    setSeenKey(keyText);
+    setSettled(null);
+  }
 
   useEffect(() => {
     if (keyText === null) return;
     const controller = new AbortController();
     loadRef.current(controller.signal, JSON.parse(keyText) as K).then(
       (data) => {
-        if (!controller.signal.aborted) setSettled({ key: keyText, resetEpoch, value: { status: 'ready', data } });
+        if (!controller.signal.aborted) setSettled({ key: keyText, value: { status: 'ready', data } });
       },
       (error: unknown) => {
-        if (!controller.signal.aborted) setSettled({ key: keyText, resetEpoch, value: { status: 'error', error } });
+        if (!controller.signal.aborted) setSettled({ key: keyText, value: { status: 'error', error } });
       },
     );
     return () => controller.abort();
-  }, [keyText, resetEpoch, refreshEpoch]);
+  }, [keyText, attempt]);
 
-  const reload = useCallback(() => setResetEpoch((value) => value + 1), []);
-  const refresh = useCallback(() => setRefreshEpoch((value) => value + 1), []);
+  const reload = useCallback(() => {
+    setSettled(null);
+    setAttempt((value) => value + 1);
+  }, []);
+  const refresh = useCallback(() => setAttempt((value) => value + 1), []);
   const update = useCallback(
     (change: (data: T) => T) => {
       setSettled((previous) =>
         previous !== null && previous.key === keyText && previous.value.status === 'ready'
-          ? { ...previous, value: { status: 'ready', data: change(previous.value.data) } }
+          ? { key: previous.key, value: { status: 'ready', data: change(previous.value.data) } }
           : previous,
       );
     },
     [keyText],
   );
 
-  const current = settled !== null && settled.key === keyText && settled.resetEpoch === resetEpoch ? settled : null;
+  const current = seenKey === keyText && settled !== null && settled.key === keyText ? settled : null;
   return { state: current?.value ?? LOADING, reload, refresh, update };
 }
