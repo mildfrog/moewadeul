@@ -98,7 +98,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         assertAlertNotStranded();
     }
 
-    @Test
+    @org.junit.jupiter.api.RepeatedTest(20)
     @DisplayName("[F-20][PG-07] 취소가 행사 행을 잠근 채 알림 대상을 정하기 전에 알림 신청이 들어와도, 신청은 통보 없이 남지 않는다")
     void subscribeDuringCancelIsNotStranded() throws Exception {
         pauseAfter(Set.of("ProgramRepository.findByIdForUpdate"));
@@ -146,6 +146,13 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         try {
             subscribe.get(60, TimeUnit.SECONDS);
         } catch (ExecutionException e) {
+            if (!(e.getCause() instanceof BusinessException)) {
+                String text = String.valueOf(
+                        jdbc.queryForMap("SHOW ENGINE INNODB STATUS").get("Status"));
+                int at = text.indexOf("LATEST DETECTED DEADLOCK");
+                System.out.println("DIAG-1119 "
+                        + (at < 0 ? "no deadlock section" : text.substring(at, Math.min(text.length(), at + 8000))));
+            }
             assertThat(e.getCause()).isInstanceOf(BusinessException.class);
             assertThat(((BusinessException) e.getCause()).getErrorCode())
                     .isEqualTo(ProgramErrorCode.PROGRAM_SEATS_AVAILABLE);
