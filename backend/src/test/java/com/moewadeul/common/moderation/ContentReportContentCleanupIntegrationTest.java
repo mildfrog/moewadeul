@@ -1,8 +1,10 @@
 package com.moewadeul.common.moderation;
 
+import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.BakjiReportFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SpotFixture;
@@ -34,6 +36,9 @@ class ContentReportContentCleanupIntegrationTest {
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
     private static final DateTimeFormatter DATETIME_UTC =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
+
+    @Autowired
+    private BakjiReportFixture bakjiReportFixture;
 
     @Autowired
     private SpotFixture spotFixture;
@@ -221,7 +226,8 @@ class ContentReportContentCleanupIntegrationTest {
 
     private long contentReport(ContentReportKind kind, long contentId, Instant reviewedAt) {
         long reporterId = fixture.saveVerifiedMember(TestSequence.nickname());
-        String created = DATETIME_UTC.format(cutoff().minus(Duration.ofDays(400)));
+        Instant createdAt = cutoff().minus(Duration.ofDays(400));
+        String created = DATETIME_UTC.format(createdAt);
         String reviewed = reviewedAt == null ? null : DATETIME_UTC.format(reviewedAt);
         switch (kind) {
             case COMMUNITY_POST, COMMUNITY_COMMENT ->
@@ -242,13 +248,11 @@ class ContentReportContentCleanupIntegrationTest {
                         reviewed,
                         created);
             case BAKJI ->
-                jdbc.update(
-                        "INSERT INTO bakji_report (spot_id, reporter_id, reason, content, reviewed_at, created_at)"
-                                + " VALUES (?, ?, 'OTHER', '신고 내용', ?, ?)",
-                        contentId,
-                        reporterId,
-                        reviewed,
-                        created);
+                bakjiReportFixture.insert(aBakjiReport(contentId, reporterId)
+                        .reason("OTHER")
+                        .content("신고 내용")
+                        .createdAt(createdAt)
+                        .reviewedAt(reviewedAt));
         }
         return jdbc.queryForObject("SELECT MAX(id) FROM " + kind.reportTable, Long.class);
     }

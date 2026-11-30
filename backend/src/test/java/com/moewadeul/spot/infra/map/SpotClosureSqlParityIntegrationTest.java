@@ -1,9 +1,11 @@
 package com.moewadeul.spot.infra.map;
 
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.spot.application.PublicSpotOperatingStatus;
 import com.moewadeul.spot.application.SpotClosedNow;
@@ -28,6 +30,9 @@ class SpotClosureSqlParityIntegrationTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 6, 15);
     private static final double LAT = 37.5665;
     private static final double LNG = 126.978;
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
 
     @Autowired
     private SpotFixture spotFixture;
@@ -131,18 +136,12 @@ class SpotClosureSqlParityIntegrationTest {
     private long insertSpot(ClosureCase closureCase) {
         long spotId = spotFixture.insert(aSpot().type(closureCase.type().name()).at(LAT, LNG));
         if (closureCase.hasDetail()) {
-            jdbcTemplate.update(
-                    "INSERT INTO public_spot_detail"
-                            + " (spot_id, source, external_id, operating_status, closed_from, closed_until,"
-                            + " synced_at, created_at, updated_at)"
-                            + " VALUES (?, 'GOCAMPING', ?, ?, ?, ?, NOW(6), NOW(6), NOW(6))",
-                    spotId,
-                    String.valueOf(spotId),
-                    closureCase.operatingStatus() == null
-                            ? null
-                            : closureCase.operatingStatus().name(),
-                    closureCase.closedFrom(),
-                    closureCase.closedUntil());
+            publicSpotDetailFixture.insert(aPublicSpotDetail(spotId)
+                    .operatingStatus(
+                            closureCase.operatingStatus() == null
+                                    ? null
+                                    : closureCase.operatingStatus().name())
+                    .closed(closureCase.closedFrom(), closureCase.closedUntil()));
         }
         return spotId;
     }

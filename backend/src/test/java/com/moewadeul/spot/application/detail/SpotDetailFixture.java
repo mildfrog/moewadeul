@@ -1,10 +1,12 @@
 package com.moewadeul.spot.application.detail;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.MemberStatus;
 import java.time.LocalDate;
@@ -31,19 +33,13 @@ final class SpotDetailFixture {
             String operatingStatus,
             LocalDate closedFrom,
             LocalDate closedUntil) {
-        jdbcTemplate.update(
-                "INSERT INTO public_spot_detail"
-                        + " (spot_id, source, external_id, facilities, source_date, operating_status, closed_from,"
-                        + " closed_until, synced_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(6), NOW(6), NOW(6))",
-                spotId,
-                source,
-                String.valueOf(spotId),
-                facilities,
-                sourceDate,
-                operatingStatus,
-                closedFrom,
-                closedUntil);
+        new PublicSpotDetailFixture(jdbcTemplate)
+                .insert(aPublicSpotDetail(spotId)
+                        .source(source)
+                        .facilitiesJson(facilities)
+                        .sourceDate(sourceDate)
+                        .operatingStatus(operatingStatus)
+                        .closed(closedFrom, closedUntil));
     }
 
     long insertBasecamp(long spotId, String status, String startDate, String endDate) {

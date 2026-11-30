@@ -1,5 +1,7 @@
 package com.moewadeul.spot.application.map;
 
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,9 +11,11 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.paging.PageSlice;
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.MemberStatus;
@@ -44,6 +48,12 @@ class SpotNearbyQueryServiceIntegrationTest {
     private static final Coordinate EAST_9_8_KM = new Coordinate(37.5665, 127.0891);
     private static final Coordinate WEST_9_8_KM = new Coordinate(37.5665, 126.8669);
     private static final Coordinate EAST_10_2_KM = new Coordinate(37.5665, 127.0936);
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -472,37 +482,23 @@ class SpotNearbyQueryServiceIntegrationTest {
 
     private long insertBakji(long reporterId, boolean hasWater, boolean hasToilet) {
         long spotId = insertSpot("BAKJI", TestSequence.unique("박지"), NORTH_2_KM);
-        jdbcTemplate.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, NOW(6), NOW(6))",
-                spotId,
-                reporterId,
-                hasWater,
-                hasToilet);
+        bakjiDetailFixture.insert(
+                aBakjiDetail(spotId, reporterId).hasWater(hasWater).hasToilet(hasToilet));
         return spotId;
     }
 
     private void insertPublicDetail(
             long spotId, String source, String operatingStatus, LocalDate closedFrom, LocalDate closedUntil) {
-        jdbcTemplate.update(
-                "INSERT INTO public_spot_detail"
-                        + " (spot_id, source, external_id, operating_status, closed_from, closed_until,"
-                        + " synced_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, NOW(6), NOW(6), NOW(6))",
-                spotId,
-                source,
-                String.valueOf(spotId),
-                operatingStatus,
-                closedFrom,
-                closedUntil);
+        publicSpotDetailFixture.insert(aPublicSpotDetail(spotId)
+                .source(source)
+                .operatingStatus(operatingStatus)
+                .closed(closedFrom, closedUntil));
     }
 
     private long insertCampsiteWithSettings(String name, Coordinate at, String... settings) {
         long spotId = insertSpot("CAMPSITE", name, at);
         insertPublicDetail(spotId, "GOCAMPING", null, null, null);
-        for (String setting : settings) {
-            jdbcTemplate.update("INSERT INTO public_spot_setting (spot_id, setting) VALUES (?, ?)", spotId, setting);
-        }
+        publicSpotDetailFixture.insertSettings(spotId, settings);
         return spotId;
     }
 

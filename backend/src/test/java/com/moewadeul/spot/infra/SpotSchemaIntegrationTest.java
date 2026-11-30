@@ -1,14 +1,19 @@
 package com.moewadeul.spot.infra;
 
+import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.moewadeul.common.testsupport.BakjiConfirmationFixture;
+import com.moewadeul.common.testsupport.BakjiReportFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.SpotFixture.NewSpot;
 import com.moewadeul.member.domain.MemberStatus;
@@ -24,6 +29,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class SpotSchemaIntegrationTest {
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
+
+    @Autowired
+    private BakjiReportFixture bakjiReportFixture;
+
+    @Autowired
+    private BakjiConfirmationFixture bakjiConfirmationFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -201,27 +215,15 @@ class SpotSchemaIntegrationTest {
     }
 
     private void insertPublicSpotDetail(long spotId, String source, String externalId) {
-        jdbcTemplate.update(
-                "INSERT INTO public_spot_detail (spot_id, source, external_id, synced_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, NOW(6), NOW(6), NOW(6))",
-                spotId,
-                source,
-                externalId);
+        publicSpotDetailFixture.insert(aPublicSpotDetail(spotId).source(source).externalId(externalId));
     }
 
     private void insertBakjiReport(long spotId, long reporterId) {
-        jdbcTemplate.update(
-                "INSERT INTO bakji_report (spot_id, reporter_id, reason, created_at)"
-                        + " VALUES (?, ?, 'FALSE_INFO', NOW(6))",
-                spotId,
-                reporterId);
+        bakjiReportFixture.insert(aBakjiReport(spotId, reporterId));
     }
 
     private void insertBakjiConfirmation(long spotId, long memberId) {
-        jdbcTemplate.update(
-                "INSERT INTO bakji_confirmation (spot_id, member_id, created_at) VALUES (?, ?, NOW(6))",
-                spotId,
-                memberId);
+        bakjiConfirmationFixture.insert(spotId, memberId);
     }
 
     private int count(String table) {

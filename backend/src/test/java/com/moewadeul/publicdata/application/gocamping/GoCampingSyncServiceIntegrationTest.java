@@ -7,6 +7,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.SyncJobRunFixture.aSyncJobRun;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
@@ -15,6 +16,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SyncJobRunFixture;
 import com.moewadeul.publicdata.application.SyncJobRunService;
 import com.moewadeul.publicdata.application.SyncJobStoppedException;
 import com.moewadeul.publicdata.infra.gocamping.GoCampingApiException;
@@ -49,6 +51,9 @@ class GoCampingSyncServiceIntegrationTest {
     private static final int LIVE_COUNT = 6;
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
+    @Autowired
+    private SyncJobRunFixture syncJobRunFixture;
 
     @Autowired
     private GoCampingSyncService goCampingSyncService;
@@ -701,13 +706,8 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     private long insertRunningRun(Instant updatedAt) {
-        jdbcTemplate.update(
-                "INSERT INTO sync_job_run (job_type, status, progress_cursor, processed_count, started_at,"
-                        + " created_at, updated_at) VALUES ('GOCAMPING', 'RUNNING', '1', 2, ?, ?, ?)",
-                updatedAt,
-                updatedAt,
-                updatedAt);
-        return jdbcTemplate.queryForObject("SELECT MAX(id) FROM sync_job_run", Long.class);
+        return syncJobRunFixture.insert(
+                aSyncJobRun("GOCAMPING").progress("1", 2).allTimestamps(updatedAt));
     }
 
     private List<RunRow> runs() {
