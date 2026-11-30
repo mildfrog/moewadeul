@@ -50,7 +50,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       # 우리는 단위·통합·포맷 실패를 한 번에 보려고 --continue를 쓴다
-      - run: ./gradlew check -x concurrencyTest --continue --console=plain
+      - run: |
+          vmstat -t 5 > build-vmstat.log &
+          ./gradlew check -x concurrencyTest --continue --console=plain
 
       # 테스트 프로필은 조건부 빈을 대부분 끈다. 운영 프로필로 컨텍스트를 한 번 띄워 그 빈들의 기동 실패를 여기서 잡는다(#886).
       - name: 운영 프로필 기동 확인
@@ -66,6 +68,7 @@ jobs:
           path: |
             backend/build/reports/tests/
             backend/build/test-results/
+            backend/build-vmstat.log
           retention-days: 14
           if-no-files-found: warn
 
@@ -96,7 +99,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - run: ./gradlew concurrencyTest --console=plain
+      - run: |
+          vmstat -t 5 > build-vmstat.log &
+          ./gradlew concurrencyTest --console=plain
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -105,6 +110,7 @@ jobs:
           path: |
             backend/build/reports/tests/
             backend/build/test-results/
+            backend/build-vmstat.log
           retention-days: 14
           if-no-files-found: warn
 
