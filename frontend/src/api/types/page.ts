@@ -1,16 +1,8 @@
-export interface Page<T> {
-  content: T[];
-  page: number;
-  size: number;
-  hasNext: boolean;
-}
+import type { Schemas, With } from './helpers';
 
-export interface CursorPage<T> {
-  content: T[];
-  size: number;
-  hasNext: boolean;
-  nextCursor: number | null;
-}
+export type Page<T> = With<Schemas['PageResponseCommunityCommentItemResponse'], { content: T[] }>;
+
+export type CursorPage<T> = With<Schemas['CursorResponseCommunityPostItemResponse'], { content: T[] }>;
 
 export interface PageRequest {
   page: number;

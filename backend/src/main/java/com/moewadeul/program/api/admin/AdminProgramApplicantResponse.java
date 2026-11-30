@@ -2,16 +2,17 @@ package com.moewadeul.program.api.admin;
 
 import com.moewadeul.program.application.catalog.ProgramApplicantItem;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record AdminProgramApplicantResponse(
         long applicationId,
         MemberResponse member,
         String status,
-        Instant paymentDueAt,
-        Instant confirmedAt,
-        Instant canceledAt,
-        String cancelReason,
-        Instant reviewRequestedAt,
+        @Nullable Instant paymentDueAt,
+        @Nullable Instant confirmedAt,
+        @Nullable Instant canceledAt,
+        @Nullable String cancelReason,
+        @Nullable Instant reviewRequestedAt,
         Instant createdAt) {
 
     static AdminProgramApplicantResponse from(ProgramApplicantItem item) {

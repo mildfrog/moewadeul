@@ -2133,19 +2133,19 @@ export interface components {
             basecamp: components["schemas"]["AdminMemberReportDetailResponse.BasecampResponse"];
             /** Format: int64 */
             basecampId: number;
-            companionReview: components["schemas"]["AdminMemberReportDetailResponse.CompanionReviewResponse"];
+            companionReview: components["schemas"]["AdminMemberReportDetailResponse.CompanionReviewResponse"] | null;
             content: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
-            handledAt: string;
+            handledAt: string | null;
             /** Format: int64 */
-            handledBy: number;
+            handledBy: number | null;
             kind: string;
             /** Format: int64 */
             reportId: number;
             reporter: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
-            resultNote: string;
+            resultNote: string | null;
             sanctionHistory: components["schemas"]["AdminMemberReportDetailResponse.SanctionHistoryResponse"][];
             status: string;
             target: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
@@ -2161,18 +2161,18 @@ export interface components {
             title: string;
         };
         "AdminMemberReportDetailResponse.CompanionReviewResponse": {
-            comment: string;
+            comment: string | null;
             hidden: boolean;
             rejoinWanted: boolean;
             tags: string[];
         };
         "AdminMemberReportDetailResponse.SanctionHistoryResponse": {
             /** Format: date-time */
-            endsAt: string;
+            endsAt: string | null;
             /** Format: int32 */
-            level: number;
+            level: number | null;
             /** Format: date-time */
-            liftedAt: string;
+            liftedAt: string | null;
             reason: string;
             /** Format: int64 */
             sanctionId: number;
@@ -2184,7 +2184,7 @@ export interface components {
         "AdminMemberReportRequests.ActionRequest": {
             hideReview?: boolean;
             note?: string;
-            sanction?: components["schemas"]["AdminMemberReportRequests.SanctionRequest"];
+            sanction?: components["schemas"]["AdminMemberReportRequests.SanctionRequest"] | null;
         };
         "AdminMemberReportRequests.DismissRequest": {
             note?: string;
@@ -2218,7 +2218,7 @@ export interface components {
             /** Format: double */
             approxLng: number;
             author: components["schemas"]["AdminModerationReports.Member"];
-            content: string;
+            content?: string;
             images: components["schemas"]["AdminMemoryResponse.Image"][];
             /** Format: int64 */
             memoryId: number;
@@ -2247,7 +2247,7 @@ export interface components {
             nickname: string;
         };
         "AdminModerationReports.RecentReport": {
-            content: string;
+            content: string | null;
             /** Format: date-time */
             createdAt: string;
             reason: string;
@@ -2255,18 +2255,18 @@ export interface components {
         AdminProgramApplicantResponse: {
             /** Format: int64 */
             applicationId: number;
-            cancelReason: string;
+            cancelReason: string | null;
             /** Format: date-time */
-            canceledAt: string;
+            canceledAt: string | null;
             /** Format: date-time */
-            confirmedAt: string;
+            confirmedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             member: components["schemas"]["AdminProgramApplicantResponse.MemberResponse"];
             /** Format: date-time */
-            paymentDueAt: string;
+            paymentDueAt: string | null;
             /** Format: date-time */
-            reviewRequestedAt: string;
+            reviewRequestedAt: string | null;
             status: string;
         };
         "AdminProgramApplicantResponse.MemberResponse": {
@@ -2330,7 +2330,7 @@ export interface components {
              * @description 지도 장소와 연결할 때만 보낸다. 지도에 보이는 장소여야 한다.
              * @example 12
              */
-            spotId?: number;
+            spotId?: number | null;
             /**
              * Format: date-time
              * @description 행사 시작 시각(UTC). 현재보다 늦어야 한다.
@@ -2364,7 +2364,7 @@ export interface components {
             /** Format: int32 */
             remainingSeats: number;
             /** Format: int64 */
-            spotId: number;
+            spotId: number | null;
             /** Format: date-time */
             startAt: string;
             status: string;
@@ -2394,7 +2394,7 @@ export interface components {
              * Format: int64
              * @description null로 보내면 지도 장소와의 연결을 끊는다. 값이 있으면 지도에 보이는 장소여야 한다.
              */
-            spotId?: number;
+            spotId?: number | null;
             /** Format: date-time */
             startAt?: string;
             title?: string;
@@ -2412,7 +2412,7 @@ export interface components {
             recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
-            reporter: components["schemas"]["AdminModerationReports.Member"];
+            reporter: components["schemas"]["AdminModerationReports.Member"] | null;
             /** Format: int64 */
             spotId: number;
             status: string;
@@ -2434,7 +2434,7 @@ export interface components {
             region?: string;
             settings?: string[];
             types?: string[];
-            unparsed?: string[];
+            unparsed: string[];
         };
         AuditLogResponse: {
             /** @enum {string} */
@@ -2445,7 +2445,9 @@ export interface components {
             auditLogId: number;
             /** Format: date-time */
             createdAt: string;
-            detail: components["schemas"]["JsonNode"];
+            detail: {
+                [key: string]: unknown;
+            } | null;
             /** Format: int64 */
             targetId: number;
             targetType: string;
@@ -2485,19 +2487,19 @@ export interface components {
         BakjiSubmissionResponse: {
             duplicateCandidates: components["schemas"]["DuplicateCandidateResponse"][];
             guide: string;
-            notice: string;
+            notice?: string;
             parkWarning: components["schemas"]["ParkWarningResponse"];
             /** Format: int64 */
             spotId: number;
         };
         BakjiUpdateRequest: {
             /** @description null로 보내면 지운다. */
-            description?: string;
+            description?: string | null;
             /**
              * @description 바닥 유형. null로 보내면 지운다.
-             * @enum {string}
+             * @enum {string|null}
              */
-            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK";
+            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK" | null;
             /** @description null로 보내면 400이다. */
             hasToilet?: boolean;
             /** @description null로 보내면 400이다. */
@@ -2516,9 +2518,9 @@ export interface components {
             name?: string;
             /**
              * @description 통신 상태. null로 보내면 지운다.
-             * @enum {string}
+             * @enum {string|null}
              */
-            signalLevel?: "NONE" | "WEAK" | "GOOD";
+            signalLevel?: "NONE" | "WEAK" | "GOOD" | null;
         };
         BasecampApplicationResponse: {
             applicant: components["schemas"]["BasecampApplicationResponse.ApplicantEntry"];
@@ -2526,18 +2528,18 @@ export interface components {
             applicationId: number;
             /** Format: date-time */
             appliedAt: string;
-            message: string;
+            message: string | null;
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
         };
         "BasecampApplicationResponse.ApplicantEntry": {
-            /** @enum {string} */
-            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            /** @enum {string|null} */
+            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS" | null;
             ageGroupVerified: boolean;
             /** Format: int32 */
             completedCompanions: number;
-            /** @enum {string} */
-            gender: "FEMALE" | "MALE";
+            /** @enum {string|null} */
+            gender: "FEMALE" | "MALE" | null;
             genderVerified: boolean;
             /** Format: int64 */
             memberId: number;
@@ -2571,26 +2573,26 @@ export interface components {
         BasecampDetailResponse: unknown;
         "BasecampDetailResponse.Anonymous": components["schemas"]["BasecampDetailResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
+            basecampId: number;
             /** Format: int32 */
-            capacity?: number;
-            description?: string;
+            capacity: number;
+            description: string;
             /** Format: date */
-            endDate?: string;
+            endDate: string;
             /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["JoinConditionSummary"];
-            leader?: components["schemas"]["BasecampDetailResponse.AnonymousLeader"];
-            members?: components["schemas"]["BasecampDetailResponse.AnonymousMemberEntry"][];
+            headcount: number;
+            joinCondition: components["schemas"]["JoinConditionSummary"];
+            leader: components["schemas"]["BasecampDetailResponse.AnonymousLeader"];
+            members: components["schemas"]["BasecampDetailResponse.AnonymousMemberEntry"][];
             /** @enum {string} */
-            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
-            safetyNotice?: string;
+            myRelation: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
+            safetyNotice: string;
             spot?: components["schemas"]["BasecampDetailResponse.SpotResponse"];
             /** Format: date */
-            startDate?: string;
+            startDate: string;
             /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title: string;
         };
         "BasecampDetailResponse.AnonymousLeader": {
             /** Format: int64 */
@@ -2613,38 +2615,38 @@ export interface components {
         };
         "BasecampDetailResponse.Member": components["schemas"]["BasecampDetailResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
+            basecampId: number;
             canApply?: boolean;
             /** Format: int32 */
-            capacity?: number;
+            capacity: number;
             contactInfo?: string;
-            description?: string;
+            description: string;
             /** Format: date */
-            endDate?: string;
+            endDate: string;
             /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["JoinConditionSummary"];
-            leader?: components["schemas"]["BasecampDetailResponse.LeaderEntry"];
-            members?: components["schemas"]["BasecampDetailResponse.MemberEntry"][];
+            headcount: number;
+            joinCondition: components["schemas"]["JoinConditionSummary"];
+            leader: components["schemas"]["BasecampDetailResponse.LeaderEntry"];
+            members: components["schemas"]["BasecampDetailResponse.MemberEntry"][];
             /** @enum {string} */
-            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
-            safetyNotice?: string;
+            myRelation: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
+            safetyNotice: string;
             spot?: components["schemas"]["BasecampDetailResponse.SpotResponse"];
             /** Format: date */
-            startDate?: string;
+            startDate: string;
             /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title: string;
             unmetReasons?: string[];
         };
         "BasecampDetailResponse.MemberEntry": {
-            /** @enum {string} */
-            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            /** @enum {string|null} */
+            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS" | null;
             ageGroupVerified: boolean;
             /** Format: int32 */
             completedCompanions: number;
-            /** @enum {string} */
-            gender: "FEMALE" | "MALE";
+            /** @enum {string|null} */
+            gender: "FEMALE" | "MALE" | null;
             genderVerified: boolean;
             /** Format: int64 */
             memberId: number;
@@ -2703,19 +2705,19 @@ export interface components {
              * @description 연령대 상한. 20~60의 십 단위이고 60은 60대 이상이다.
              * @example 30
              */
-            ageGroupMax?: number;
+            ageGroupMax?: number | null;
             /**
              * Format: int32
              * @description 연령대 하한. 20~60의 십 단위이고, 상한과 함께 보내거나 함께 생략한다.
              * @example 20
              */
-            ageGroupMin?: number;
+            ageGroupMin?: number | null;
             /**
              * Format: int32
              * @description 최소 신뢰 단계. 1 또는 2다.
              * @example 1
              */
-            minTrustLevel?: number;
+            minTrustLevel?: number | null;
             /**
              * @description true이면 캠프 리더와 같은 성별(본인확인 값)만 받는다. 보내지 않으면 false다.
              * @example false
@@ -2749,39 +2751,39 @@ export interface components {
         BasecampSearchItemResponse: unknown;
         "BasecampSearchItemResponse.Anonymous": components["schemas"]["BasecampSearchItemResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
+            basecampId: number;
             /** Format: int32 */
-            capacity?: number;
+            capacity: number;
             /** Format: date */
-            endDate?: string;
+            endDate: string;
             /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["JoinConditionSummary"];
-            spot?: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
+            headcount: number;
+            joinCondition: components["schemas"]["JoinConditionSummary"];
+            spot: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
             /** Format: date */
-            startDate?: string;
+            startDate: string;
             /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title: string;
         };
         "BasecampSearchItemResponse.Member": components["schemas"]["BasecampSearchItemResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
-            canApply?: boolean;
+            basecampId: number;
+            canApply: boolean;
             /** Format: int32 */
-            capacity?: number;
+            capacity: number;
             /** Format: date */
-            endDate?: string;
+            endDate: string;
             /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["JoinConditionSummary"];
-            spot?: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
+            headcount: number;
+            joinCondition: components["schemas"]["JoinConditionSummary"];
+            spot: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
             /** Format: date */
-            startDate?: string;
+            startDate: string;
             /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
-            unmetReasons?: ("TRUST_LEVEL" | "AGE_GROUP" | "GENDER" | "DATE_CONFLICT" | "ALREADY_JOINED" | "REAPPLY_NOT_ALLOWED")[];
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title: string;
+            unmetReasons: ("TRUST_LEVEL" | "AGE_GROUP" | "GENDER" | "DATE_CONFLICT" | "ALREADY_JOINED" | "REAPPLY_NOT_ALLOWED")[];
         };
         "BasecampSearchItemResponse.SpotResponse": {
             /** Format: double */
@@ -2813,17 +2815,17 @@ export interface components {
             commentId: number;
         };
         CommunityCommentItemResponse: {
-            author: components["schemas"]["CommunityCommentItemResponse.Author"];
+            author?: components["schemas"]["CommunityCommentItemResponse.Author"];
             /** Format: int64 */
             commentId: number;
-            content: string;
+            content?: string;
             /** Format: date-time */
-            createdAt: string;
+            createdAt?: string;
             deleted: boolean;
             replies: components["schemas"]["CommunityCommentItemResponse"][];
-            replyTo: components["schemas"]["CommunityCommentItemResponse.Author"];
+            replyTo?: components["schemas"]["CommunityCommentItemResponse.Author"];
             /** Format: date-time */
-            updatedAt: string;
+            updatedAt?: string;
         };
         "CommunityCommentItemResponse.Author": {
             /** Format: int64 */
@@ -2854,7 +2856,7 @@ export interface components {
             /** Format: int64 */
             imageId: number;
             method: string;
-            thumbnailUpload: components["schemas"]["CommunityImageUploadResponse.ThumbnailUpload"];
+            thumbnailUpload?: components["schemas"]["CommunityImageUploadResponse.ThumbnailUpload"];
             uploadUrl: string;
         };
         "CommunityImageUploadResponse.ThumbnailUpload": {
@@ -2891,10 +2893,10 @@ export interface components {
             images: components["schemas"]["CommunityPostDetailResponse.Image"][];
             /** Format: int64 */
             likeCount: number;
-            likedByMe: boolean;
+            likedByMe?: boolean;
             /** Format: int64 */
             postId: number;
-            spot: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
+            spot?: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -2919,8 +2921,8 @@ export interface components {
             likeCount: number;
             /** Format: int64 */
             postId: number;
-            spot: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
-            thumbnailUrl: string;
+            spot?: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
+            thumbnailUrl?: string;
             title: string;
             /** Format: int64 */
             viewCount: number;
@@ -2954,7 +2956,7 @@ export interface components {
              * Format: int64
              * @description 연결할 장소 ID. null로 보내면 장소 연결을 끊는다.
              */
-            spotId?: number;
+            spotId?: number | null;
             /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
             title?: string;
         };
@@ -2978,28 +2980,28 @@ export interface components {
             tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
         };
         CursorResponseCommunityPostItemResponse: {
-            content?: components["schemas"]["CommunityPostItemResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["CommunityPostItemResponse"][];
+            hasNext: boolean;
             /** Format: int64 */
-            nextCursor?: number;
+            nextCursor: number | null;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         CursorResponseMemoryFeedItemResponse: {
-            content?: components["schemas"]["MemoryFeedItemResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["MemoryFeedItemResponse"][];
+            hasNext: boolean;
             /** Format: int64 */
-            nextCursor?: number;
+            nextCursor: number | null;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         CursorResponseNotificationResponse: {
-            content?: components["schemas"]["NotificationResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["NotificationResponse"][];
+            hasNext: boolean;
             /** Format: int64 */
-            nextCursor?: number;
+            nextCursor: number | null;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         DisposableEmailDomainAdminRequest: {
             domain: string;
@@ -3051,40 +3053,12 @@ export interface components {
         };
         JoinConditionSummary: {
             /** Format: int32 */
-            ageGroupMax: number;
+            ageGroupMax: number | null;
             /** Format: int32 */
-            ageGroupMin: number;
+            ageGroupMin: number | null;
             /** Format: int32 */
-            minTrustLevel: number;
+            minTrustLevel: number | null;
             sameGenderOnly: boolean;
-        };
-        JsonNode: {
-            array?: boolean;
-            bigDecimal?: boolean;
-            bigInteger?: boolean;
-            binary?: boolean;
-            boolean?: boolean;
-            container?: boolean;
-            double?: boolean;
-            embeddedValue?: boolean;
-            empty?: boolean;
-            float?: boolean;
-            floatingPointNumber?: boolean;
-            int?: boolean;
-            integralNumber?: boolean;
-            long?: boolean;
-            missingNode?: boolean;
-            /** @enum {string} */
-            nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
-            null?: boolean;
-            number?: boolean;
-            object?: boolean;
-            pojo?: boolean;
-            short?: boolean;
-            string?: boolean;
-            /** @deprecated */
-            textual?: boolean;
-            valueNode?: boolean;
         };
         LoginRequest: {
             /** Format: email */
@@ -3107,10 +3081,10 @@ export interface components {
             memberId: number;
             nickname: string;
             role: string;
-            /** @enum {string} */
-            selfAgeGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            /** @enum {string} */
-            selfGender: "FEMALE" | "MALE";
+            /** @enum {string|null} */
+            selfAgeGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS" | null;
+            /** @enum {string|null} */
+            selfGender: "FEMALE" | "MALE" | null;
             status: string;
             /** Format: int32 */
             trustLevel: number;
@@ -3120,47 +3094,47 @@ export interface components {
             nickname?: string;
             /**
              * @description 자기 신고 연령대. null로 보내면 지운다.
-             * @enum {string}
+             * @enum {string|null}
              */
-            selfAgeGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            selfAgeGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS" | null;
             /**
              * @description 자기 신고 성별. null로 보내면 지운다.
-             * @enum {string}
+             * @enum {string|null}
              */
-            selfGender?: "FEMALE" | "MALE";
+            selfGender?: "FEMALE" | "MALE" | null;
         };
         MemberProfileResponse: unknown;
         "MemberProfileResponse.Anonymous": components["schemas"]["MemberProfileResponse"] & {
             /** Format: int64 */
-            memberId?: number;
-            nickname?: string;
+            memberId: number;
+            nickname: string;
         };
         "MemberProfileResponse.CompanionReviewSummary": {
             /** Format: int32 */
-            rejoinRate: number;
+            rejoinRate: number | null;
             topTags: string[];
         };
         "MemberProfileResponse.Member": components["schemas"]["MemberProfileResponse"] & {
-            /** @enum {string} */
-            ageGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            ageGroupVerified?: boolean;
-            companionReviewSummary?: components["schemas"]["MemberProfileResponse.CompanionReviewSummary"];
+            /** @enum {string|null} */
+            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS" | null;
+            ageGroupVerified: boolean;
+            companionReviewSummary: components["schemas"]["MemberProfileResponse.CompanionReviewSummary"];
             /** Format: int32 */
-            completedCompanions?: number;
-            /** @enum {string} */
-            gender?: "FEMALE" | "MALE";
-            genderVerified?: boolean;
+            completedCompanions: number;
+            /** @enum {string|null} */
+            gender: "FEMALE" | "MALE" | null;
+            genderVerified: boolean;
             /** Format: int64 */
-            memberId?: number;
-            nickname?: string;
+            memberId: number;
+            nickname: string;
             /** Format: int32 */
-            trustLevel?: number;
+            trustLevel: number;
         };
         MemberReportActionResponse: {
             /** Format: int64 */
             reportId: number;
             /** Format: int64 */
-            sanctionId: number;
+            sanctionId: number | null;
             status: string;
         };
         MemberReportCreatedResponse: {
@@ -3221,28 +3195,28 @@ export interface components {
         };
         MemoryDetailResponse: {
             /** Format: double */
-            approxLat: number;
+            approxLat?: number;
             /** Format: double */
-            approxLng: number;
+            approxLng?: number;
             author: components["schemas"]["MemoryDetailResponse.Author"];
-            content: string;
+            content?: string;
             /** Format: date-time */
             createdAt: string;
             images: components["schemas"]["MemoryDetailResponse.Image"][];
             /** Format: double */
-            lat: number;
+            lat?: number;
             /** Format: int64 */
             likeCount: number;
-            likedByMe: boolean;
+            likedByMe?: boolean;
             /** Format: double */
-            lng: number;
+            lng?: number;
             /** Format: int64 */
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
+            spot?: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
             /** @enum {string} */
-            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN";
+            status?: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN";
             /** Format: date-time */
             updatedAt: string;
             /** @enum {string} */
@@ -3273,18 +3247,18 @@ export interface components {
             author: components["schemas"]["MemoryDetailResponse.Author"];
             /** Format: date-time */
             createdAt: string;
-            excerpt: string;
+            excerpt?: string;
             /** Format: int64 */
             imageCount: number;
             /** Format: int64 */
             likeCount: number;
-            likedByMe: boolean;
+            likedByMe?: boolean;
             /** Format: int64 */
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
-            thumbnailUrl: string;
+            spot?: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
+            thumbnailUrl?: string;
             /** Format: date */
             visitedDate: string;
         };
@@ -3313,7 +3287,7 @@ export interface components {
             /** Format: int64 */
             imageId: number;
             method: string;
-            thumbnailUpload: components["schemas"]["MemoryImageUploadResponse.ThumbnailUpload"];
+            thumbnailUpload?: components["schemas"]["MemoryImageUploadResponse.ThumbnailUpload"];
             uploadUrl: string;
         };
         "MemoryImageUploadResponse.ThumbnailUpload": {
@@ -3346,7 +3320,7 @@ export interface components {
         MemorySummaryResponse: {
             /** Format: date-time */
             createdAt: string;
-            excerpt: string;
+            excerpt?: string;
             /** Format: int64 */
             imageCount: number;
             /** Format: double */
@@ -3357,10 +3331,10 @@ export interface components {
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
+            spot?: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
             /** @enum {string} */
             status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN";
-            thumbnailUrl: string;
+            thumbnailUrl?: string;
             /** @enum {string} */
             visibility: "PRIVATE" | "PUBLIC";
             /** Format: date */
@@ -3368,7 +3342,7 @@ export interface components {
         };
         MemoryUpdateRequest: {
             /** @description 글. 공백뿐일 수 없고 2000자 이하다. null로 보내면 글을 지운다. */
-            content?: string;
+            content?: string | null;
             /** @description 붙일 사진 ID. 보내면 기록의 사진을 배열 순서대로 통째로 바꾸고, 빈 배열은 사진을 모두 뗀다. null로 보내면 400이다. */
             imageIds?: number[];
             /**
@@ -3390,7 +3364,7 @@ export interface components {
              * Format: int64
              * @description 연결할 장소 ID. null로 보내면 장소 연결을 끊는다.
              */
-            spotId?: number;
+            spotId?: number | null;
             /**
              * @description 공개 범위
              * @enum {string}
@@ -3430,16 +3404,16 @@ export interface components {
         MyProgramApplicationResponse: {
             /** Format: int64 */
             applicationId: number;
-            /** @enum {string} */
-            cancelReason: "USER" | "EXPIRED" | "SANCTIONED" | "WITHDRAWN" | "PROGRAM_CANCELED";
+            /** @enum {string|null} */
+            cancelReason: "USER" | "EXPIRED" | "SANCTIONED" | "WITHDRAWN" | "PROGRAM_CANCELED" | null;
             /** Format: date-time */
-            canceledAt: string;
+            canceledAt: string | null;
             /** Format: date-time */
-            confirmedAt: string;
+            confirmedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
-            paymentDueAt: string;
+            paymentDueAt: string | null;
             program: components["schemas"]["MyProgramApplicationResponse.ProgramResponse"];
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
@@ -3460,7 +3434,7 @@ export interface components {
         };
         MyTrustResponse: {
             identityVerified: boolean;
-            nextLevel: components["schemas"]["MyTrustResponse.NextLevel"];
+            nextLevel?: components["schemas"]["MyTrustResponse.NextLevel"];
             /** Format: int32 */
             trustLevel: number;
         };
@@ -3486,7 +3460,7 @@ export interface components {
         };
         "MyTrustResponse.RateProgress": {
             /** Format: int32 */
-            current: number;
+            current: number | null;
             /** Format: int32 */
             required: number;
         };
@@ -3494,11 +3468,11 @@ export interface components {
             body: string;
             /** Format: date-time */
             createdAt: string;
-            link: string;
+            link: string | null;
             /** Format: int64 */
             notificationId: number;
             /** Format: date-time */
-            readAt: string;
+            readAt: string | null;
             title: string;
             type: string;
         };
@@ -3511,140 +3485,140 @@ export interface components {
             type: string;
         };
         PageResponseAdminCommunityCommentResponse: {
-            content?: components["schemas"]["AdminCommunityCommentResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminCommunityCommentResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAdminCommunityPostResponse: {
-            content?: components["schemas"]["AdminCommunityPostResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminCommunityPostResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAdminMemberReportSummaryResponse: {
-            content?: components["schemas"]["AdminMemberReportSummaryResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminMemberReportSummaryResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAdminMemoryResponse: {
-            content?: components["schemas"]["AdminMemoryResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminMemoryResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAdminProgramApplicantResponse: {
-            content?: components["schemas"]["AdminProgramApplicantResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminProgramApplicantResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAdminSpotSummaryResponse: {
-            content?: components["schemas"]["AdminSpotSummaryResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AdminSpotSummaryResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseAuditLogResponse: {
-            content?: components["schemas"]["AuditLogResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["AuditLogResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseBasecampApplicationResponse: {
-            content?: components["schemas"]["BasecampApplicationResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["BasecampApplicationResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseBasecampSearchItemResponse: {
-            content?: (components["schemas"]["BasecampSearchItemResponse.Anonymous"] | components["schemas"]["BasecampSearchItemResponse.Member"])[];
-            hasNext?: boolean;
+            content: (components["schemas"]["BasecampSearchItemResponse.Anonymous"] | components["schemas"]["BasecampSearchItemResponse.Member"])[];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseCommunityCommentItemResponse: {
-            content?: components["schemas"]["CommunityCommentItemResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["CommunityCommentItemResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseMyBasecampResponse: {
-            content?: components["schemas"]["MyBasecampResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["MyBasecampResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseMyProgramApplicationResponse: {
-            content?: components["schemas"]["MyProgramApplicationResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["MyProgramApplicationResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponsePublicCompanionReviewResponse: {
-            content?: components["schemas"]["PublicCompanionReviewResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["PublicCompanionReviewResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseReceivedCompanionReviewResponse: {
-            content?: (components["schemas"]["ReceivedCompanionReviewResponse.Revealed"] | components["schemas"]["ReceivedCompanionReviewResponse.Sealed"])[];
-            hasNext?: boolean;
+            content: (components["schemas"]["ReceivedCompanionReviewResponse.Revealed"] | components["schemas"]["ReceivedCompanionReviewResponse.Sealed"])[];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseSpotNearbyItemResponse: {
-            content?: components["schemas"]["SpotNearbyItemResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["SpotNearbyItemResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseSpotReviewItemResponse: {
-            content?: components["schemas"]["SpotReviewItemResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["SpotReviewItemResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         PageResponseSyncJobRunResponse: {
-            content?: components["schemas"]["SyncJobRunResponse"][];
-            hasNext?: boolean;
+            content: components["schemas"]["SyncJobRunResponse"][];
+            hasNext: boolean;
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
         };
         ParkWarningResponse: {
             areaName?: string;
@@ -3713,7 +3687,7 @@ export interface components {
             /** Format: int32 */
             fee: number;
             locationText: string;
-            myApplication: components["schemas"]["ProgramDetailResponse.MyApplicationResponse"];
+            myApplication?: components["schemas"]["ProgramDetailResponse.MyApplicationResponse"];
             overnight: boolean;
             /** Format: int32 */
             paymentDeadlineMinutes: number;
@@ -3722,25 +3696,25 @@ export interface components {
             /** Format: int32 */
             remainingSeats: number;
             /** Format: int64 */
-            spotId: number;
+            spotId: number | null;
             /** Format: date-time */
             startAt: string;
             status: string;
             title: string;
-            vacancyAlertSubscribed: boolean;
+            vacancyAlertSubscribed?: boolean;
         };
         "ProgramDetailResponse.MyApplicationResponse": {
             /** Format: int64 */
             applicationId: number;
             /** Format: date-time */
-            paymentDueAt: string;
+            paymentDueAt: string | null;
             status: string;
         };
         ProgramPageResponse: {
             content: components["schemas"]["ProgramPageResponse.ProgramSummaryResponse"][];
             hasNext: boolean;
             /** Format: date-time */
-            nextApplyOpenAt: string;
+            nextApplyOpenAt?: string;
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -3764,7 +3738,7 @@ export interface components {
             /** Format: int32 */
             remainingSeats: number;
             /** Format: int64 */
-            spotId: number;
+            spotId: number | null;
             /** Format: date-time */
             startAt: string;
             /** @enum {string} */
@@ -3784,7 +3758,7 @@ export interface components {
             status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
         };
         PublicCompanionReviewResponse: {
-            comment: string;
+            comment: string | null;
             /** Format: date-time */
             createdAt: string;
             tags: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
@@ -3796,7 +3770,7 @@ export interface components {
             approxLng: number;
             /** Format: date-time */
             createdAt: string;
-            excerpt: string;
+            excerpt?: string;
             /** Format: int64 */
             imageCount: number;
             /** Format: int64 */
@@ -3805,25 +3779,25 @@ export interface components {
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
-            thumbnailUrl: string;
+            spot?: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
+            thumbnailUrl?: string;
             /** Format: date */
             visitedDate: string;
         };
         ReceivedCompanionReviewResponse: unknown;
         "ReceivedCompanionReviewResponse.Revealed": components["schemas"]["ReceivedCompanionReviewResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
-            basecampTitle?: string;
-            comment?: string;
+            basecampId: number;
+            basecampTitle: string;
+            comment: string | null;
             /** Format: date-time */
-            createdAt?: string;
-            rejoinWanted?: boolean;
-            revealed?: boolean;
+            createdAt: string;
+            rejoinWanted: boolean;
+            revealed: boolean;
             /** Format: int64 */
-            reviewId?: number;
-            reviewer?: components["schemas"]["ReceivedCompanionReviewResponse.ReviewerResponse"];
-            tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
+            reviewId: number;
+            reviewer: components["schemas"]["ReceivedCompanionReviewResponse.ReviewerResponse"];
+            tags: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
         };
         "ReceivedCompanionReviewResponse.ReviewerResponse": {
             /** Format: int64 */
@@ -3832,8 +3806,8 @@ export interface components {
         };
         "ReceivedCompanionReviewResponse.Sealed": components["schemas"]["ReceivedCompanionReviewResponse"] & {
             /** Format: int64 */
-            basecampId?: number;
-            revealed?: boolean;
+            basecampId: number;
+            revealed: boolean;
         };
         ReviewImageUploadRequest: {
             contentType: string;
@@ -3851,7 +3825,7 @@ export interface components {
             /** Format: int64 */
             imageId: number;
             method: string;
-            thumbnailUpload: components["schemas"]["ReviewImageUploadResponse.ThumbnailUpload"];
+            thumbnailUpload?: components["schemas"]["ReviewImageUploadResponse.ThumbnailUpload"];
             uploadUrl: string;
         };
         "ReviewImageUploadResponse.ThumbnailUpload": {
@@ -3937,8 +3911,8 @@ export interface components {
             lng: number;
         };
         SpotDetailResponse: {
-            address: string;
-            bakji: components["schemas"]["SpotDetailResponse.Bakji"];
+            address: string | null;
+            bakji: components["schemas"]["SpotDetailResponse.Bakji"] | null;
             expectedPeople: components["schemas"]["SpotDetailResponse.ExpectedPeople"][];
             /** Format: double */
             lat: number;
@@ -3946,7 +3920,7 @@ export interface components {
             lng: number;
             name: string;
             parkWarning: components["schemas"]["ParkWarningResponse"];
-            publicDetail: components["schemas"]["SpotDetailResponse.PublicDetail"];
+            publicDetail: components["schemas"]["SpotDetailResponse.PublicDetail"] | null;
             rating: components["schemas"]["SpotDetailResponse.Rating"];
             recentReviews: components["schemas"]["SpotDetailResponse.RecentReview"][];
             recruitingBasecamps: components["schemas"]["SpotDetailResponse.RecruitingBasecamp"][];
@@ -3963,13 +3937,13 @@ export interface components {
         "SpotDetailResponse.Bakji": {
             /** Format: int64 */
             confirmationCount: number;
-            description: string;
+            description: string | null;
             hasToilet: boolean;
             hasWater: boolean;
-            notice: string;
+            notice?: string;
             reporter: components["schemas"]["SpotDetailResponse.Reporter"];
-            /** @enum {string} */
-            signalLevel: "NONE" | "WEAK" | "GOOD";
+            /** @enum {string|null} */
+            signalLevel: "NONE" | "WEAK" | "GOOD" | null;
         };
         "SpotDetailResponse.ExpectedPeople": {
             /** Format: int32 */
@@ -3978,47 +3952,47 @@ export interface components {
             date: string;
         };
         "SpotDetailResponse.Facilities": {
-            amenities: string;
-            amenitiesEtc: string;
-            brazier: string;
-            nearbyFacilities: string;
-            nearbyFacilitiesEtc: string;
-            petPolicy: string;
-            showerCount: string;
-            sinkCount: string;
-            toiletCount: string;
+            amenities: string | null;
+            amenitiesEtc: string | null;
+            brazier: string | null;
+            nearbyFacilities: string | null;
+            nearbyFacilitiesEtc: string | null;
+            petPolicy: string | null;
+            showerCount: string | null;
+            sinkCount: string | null;
+            toiletCount: string | null;
         };
         "SpotDetailResponse.JoinCondition": {
             /** Format: int32 */
-            ageGroupMax: number;
+            ageGroupMax: number | null;
             /** Format: int32 */
-            ageGroupMin: number;
+            ageGroupMin: number | null;
             /** Format: int32 */
-            minTrustLevel: number;
+            minTrustLevel: number | null;
             sameGenderOnly: boolean;
         };
         "SpotDetailResponse.PublicDetail": {
-            category: string;
+            category: string | null;
             /** Format: date-time */
-            checkedAt: string;
+            checkedAt: string | null;
             /** Format: date */
-            closedFrom: string;
+            closedFrom: string | null;
             closedNow: boolean;
             /** Format: date */
-            closedUntil: string;
-            facilities: components["schemas"]["SpotDetailResponse.Facilities"];
-            homepage: string;
-            /** @enum {string} */
-            operatingStatus: "OPERATING" | "TEMPORARILY_CLOSED" | "PERMANENTLY_CLOSED";
-            phone: string;
+            closedUntil: string | null;
+            facilities: components["schemas"]["SpotDetailResponse.Facilities"] | null;
+            homepage: string | null;
+            /** @enum {string|null} */
+            operatingStatus: "OPERATING" | "TEMPORARILY_CLOSED" | "PERMANENTLY_CLOSED" | null;
+            phone: string | null;
             /** @enum {string} */
             source: "GOCAMPING" | "FOREST" | "FOREST_STANDARD";
             /** Format: date */
-            sourceDate: string;
+            sourceDate: string | null;
         };
         "SpotDetailResponse.Rating": {
             /** Format: double */
-            average: number;
+            average: number | null;
             /** Format: int64 */
             count: number;
         };
@@ -4140,31 +4114,31 @@ export interface components {
             status: string;
         };
         SpotWeatherResponse: {
-            weather: components["schemas"]["SpotWeatherResponse.Weather"];
+            weather: components["schemas"]["SpotWeatherResponse.Weather"] | null;
         };
         "SpotWeatherResponse.MidTerm": {
             /** Format: int32 */
-            amPrecipitationProbability: number;
-            amSky: string;
+            amPrecipitationProbability: number | null;
+            amSky: string | null;
             /** Format: date */
             date: string;
             /** Format: int32 */
-            maxTemperature: number;
+            maxTemperature: number | null;
             /** Format: int32 */
-            minTemperature: number;
+            minTemperature: number | null;
             /** Format: int32 */
-            pmPrecipitationProbability: number;
-            pmSky: string;
+            pmPrecipitationProbability: number | null;
+            pmSky: string | null;
         };
         "SpotWeatherResponse.ShortTerm": {
             /** Format: date-time */
             at: string;
             /** Format: int32 */
-            precipitationProbability: number;
+            precipitationProbability: number | null;
             /** Format: int32 */
-            temperature: number;
+            temperature: number | null;
             /** Format: double */
-            windSpeed: number;
+            windSpeed: number | null;
         };
         "SpotWeatherResponse.Sun": {
             /** Format: time-local */
@@ -4180,7 +4154,7 @@ export interface components {
             midTerm: components["schemas"]["SpotWeatherResponse.MidTerm"][];
             shortTerm: components["schemas"]["SpotWeatherResponse.ShortTerm"][];
             source: string;
-            sun: components["schemas"]["SpotWeatherResponse.Sun"];
+            sun: components["schemas"]["SpotWeatherResponse.Sun"] | null;
         };
         SyncJobLaunchRequest: {
             /** @enum {string} */
@@ -4191,9 +4165,9 @@ export interface components {
             jobRunId: number;
         };
         SyncJobRunResponse: {
-            errorMessage: string;
+            errorMessage: string | null;
             /** Format: date-time */
-            finishedAt: string;
+            finishedAt: string | null;
             /** Format: int64 */
             jobRunId: number;
             /** @enum {string} */

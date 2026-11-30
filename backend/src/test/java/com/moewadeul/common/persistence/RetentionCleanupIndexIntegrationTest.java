@@ -1,10 +1,12 @@
 package com.moewadeul.common.persistence;
 
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.member.infra.password.PasswordResetTokenMapper;
 import com.moewadeul.member.infra.verification.EmailVerificationCleanupMapper;
@@ -205,20 +207,19 @@ class RetentionCleanupIndexIntegrationTest {
     @DisplayName("[F-01] 제재 만료 처리는 (status, ends_at) 인덱스로 기한이 지난 활성 제재만 읽고 만료시킨다")
     void sanctionExpiryUsesStatusEndsAtIndex() {
         // given
-        List<Object[]> rows = new ArrayList<>();
-        for (long memberId : memberIds) {
-            rows.add(new Object[] {memberId, utc(PAST), utc(FUTURE)});
-        }
-        jdbc.batchUpdate(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, ends_at, status, created_at,"
-                        + " updated_at) VALUES (?, 'SUSPEND_7D', 1, '테스트', ?, ?, 'ACTIVE', NOW(6), NOW(6))",
-                rows);
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, ends_at, status, created_at,"
-                        + " updated_at) VALUES (?, 'SUSPEND_7D', 1, '테스트', ?, ?, 'ACTIVE', NOW(6), NOW(6))",
-                dueMemberId,
-                utc(PAST),
-                utc(PAST));
+        SanctionRowFixture sanctions = new SanctionRowFixture(jdbc);
+        sanctions.insertAll(memberIds.stream()
+                .map(memberId -> aSanction(memberId)
+                        .type("SUSPEND_7D")
+                        .level(1)
+                        .startsAt(PAST)
+                        .endsAt(FUTURE))
+                .toList());
+        sanctions.insert(aSanction(dueMemberId)
+                .type("SUSPEND_7D")
+                .level(1)
+                .startsAt(PAST)
+                .endsAt(PAST));
         jdbc.execute("ANALYZE TABLE sanction");
 
         // when

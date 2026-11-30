@@ -11,6 +11,7 @@ import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 sealed interface BasecampDetailResponse {
 
@@ -126,9 +127,9 @@ sealed interface BasecampDetailResponse {
             long memberId,
             String nickname,
             BasecampMemberRole role,
-            AgeGroup ageGroup,
+            @Nullable AgeGroup ageGroup,
             boolean ageGroupVerified,
-            Gender gender,
+            @Nullable Gender gender,
             boolean genderVerified,
             int trustLevel,
             int completedCompanions) {

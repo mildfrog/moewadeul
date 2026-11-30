@@ -1,5 +1,6 @@
 package com.moewadeul.trust.application.sanction;
 
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -8,6 +9,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.MemberSessionCleanup;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -198,13 +200,8 @@ class SanctionConfirmIntegrationTest {
     }
 
     private void insertSanction(String type, Integer level, String status) {
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, status, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, '테스트', NOW(6), ?, NOW(6), NOW(6))",
-                targetId,
-                type,
-                level,
-                status);
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(targetId).type(type).level(level).status(status));
     }
 
     private int countEvents(String eventType) {

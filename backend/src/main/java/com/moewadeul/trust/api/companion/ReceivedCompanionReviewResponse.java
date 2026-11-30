@@ -4,6 +4,7 @@ import com.moewadeul.trust.application.companion.ReceivedCompanionReview;
 import com.moewadeul.trust.domain.companion.CompanionReviewTag;
 import java.time.Instant;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 sealed interface ReceivedCompanionReviewResponse {
 
@@ -14,7 +15,7 @@ sealed interface ReceivedCompanionReviewResponse {
             ReviewerResponse reviewer,
             boolean rejoinWanted,
             List<CompanionReviewTag> tags,
-            String comment,
+            @Nullable String comment,
             Instant createdAt,
             boolean revealed)
             implements ReceivedCompanionReviewResponse {}

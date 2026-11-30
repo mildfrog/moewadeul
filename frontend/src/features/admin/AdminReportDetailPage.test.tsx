@@ -56,7 +56,7 @@ function detail(sanctionHistory: AdminSanctionHistoryItem[]): AdminReportDetail 
     resultNote: null,
     handledBy: 1,
     handledAt: '2026-10-02T00:00:00Z',
-    basecamp: null,
+    basecamp: null as unknown as AdminReportDetail['basecamp'],
     companionReview: null,
     sanctionHistory,
   };

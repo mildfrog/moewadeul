@@ -1,11 +1,15 @@
 package com.moewadeul.moderation.cleanup;
 
 import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
+import static com.moewadeul.common.testsupport.CommunityReportRowFixture.aCommunityReport;
+import static com.moewadeul.common.testsupport.MemoryReportRowFixture.aMemoryReport;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.BakjiReportFixture;
+import com.moewadeul.common.testsupport.CommunityReportRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemoryReportRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
@@ -214,26 +218,20 @@ class ContentReportContentCleanupIntegrationTest {
     private long contentReport(ContentReportKind kind, long contentId, Instant reviewedAt) {
         long reporterId = fixture.saveVerifiedMember(TestSequence.nickname());
         Instant createdAt = cutoff().minus(Duration.ofDays(400));
-        String created = DATETIME_UTC.format(createdAt);
-        String reviewed = reviewedAt == null ? null : DATETIME_UTC.format(reviewedAt);
         switch (kind) {
             case COMMUNITY_POST, COMMUNITY_COMMENT ->
-                jdbc.update(
-                        "INSERT INTO community_report (target_type, target_id, reporter_id, reason, content, reviewed_at,"
-                                + " created_at) VALUES (?, ?, ?, 'OTHER', '신고 내용', ?, ?)",
-                        kind == ContentReportKind.COMMUNITY_POST ? "POST" : "COMMENT",
-                        contentId,
-                        reporterId,
-                        reviewed,
-                        created);
+                new CommunityReportRowFixture(jdbc)
+                        .insert(aCommunityReport(
+                                        kind == ContentReportKind.COMMUNITY_POST ? "POST" : "COMMENT",
+                                        contentId,
+                                        reporterId)
+                                .reviewedAt(reviewedAt)
+                                .createdAt(createdAt));
             case MEMORY ->
-                jdbc.update(
-                        "INSERT INTO memory_report (memory_id, reporter_id, reason, content, reviewed_at, created_at)"
-                                + " VALUES (?, ?, 'OTHER', '신고 내용', ?, ?)",
-                        contentId,
-                        reporterId,
-                        reviewed,
-                        created);
+                new MemoryReportRowFixture(jdbc)
+                        .insert(aMemoryReport(contentId, reporterId)
+                                .reviewedAt(reviewedAt)
+                                .createdAt(createdAt));
             case BAKJI ->
                 bakjiReportFixture.insert(aBakjiReport(contentId, reporterId)
                         .reason("OTHER")

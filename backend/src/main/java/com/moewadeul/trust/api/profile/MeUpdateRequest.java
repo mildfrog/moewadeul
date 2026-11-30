@@ -3,6 +3,7 @@ package com.moewadeul.trust.api.profile;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 record MeUpdateRequest(
         @Schema(
@@ -16,12 +17,14 @@ record MeUpdateRequest(
                 implementation = String.class,
                 description = "자기 신고 연령대. null로 보내면 지운다.",
                 allowableValues = {"TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS"})
+        @Nullable
         PatchField<String> selfAgeGroup,
 
         @Schema(
                 implementation = String.class,
                 description = "자기 신고 성별. null로 보내면 지운다.",
                 allowableValues = {"FEMALE", "MALE"})
+        @Nullable
         PatchField<String> selfGender) {
 
     public MeUpdateRequest {

@@ -64,15 +64,27 @@ public class BasecampFixture {
 
     public void insertMember(
             long basecampId, long memberId, String role, String status, Instant joinedAt, Instant leftAt) {
+        insertMember(basecampId, memberId, role, status, joinedAt, leftAt, false);
+    }
+
+    public void insertMember(
+            long basecampId,
+            long memberId,
+            String role,
+            String status,
+            Instant joinedAt,
+            Instant leftAt,
+            boolean earlyLeave) {
         jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, left_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, left_at, early_leave,"
+                        + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 basecampId,
                 memberId,
                 role,
                 status,
                 timestamp(joinedAt),
                 timestamp(leftAt),
+                earlyLeave,
                 timestamp(joinedAt),
                 timestamp(joinedAt));
     }

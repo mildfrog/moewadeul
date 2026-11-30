@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record AdminProgramCreateRequest(
         @NotBlank(message = "제목을 입력해 주세요.") @Size(max = ProgramLimits.TITLE_MAX_LENGTH, message = "제목은 100자 이하여야 해요.")
@@ -18,7 +19,7 @@ record AdminProgramCreateRequest(
         @Size(max = ProgramLimits.DESCRIPTION_MAX_LENGTH, message = "설명은 5000자 이하여야 해요.")
         String description,
 
-        @Schema(description = "지도 장소와 연결할 때만 보낸다. 지도에 보이는 장소여야 한다.", example = "12")
+        @Schema(description = "지도 장소와 연결할 때만 보낸다. 지도에 보이는 장소여야 한다.", example = "12") @Nullable
         Long spotId,
 
         @NotBlank(message = "장소 설명을 입력해 주세요.")

@@ -4,9 +4,10 @@ import com.moewadeul.common.patch.PatchField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 record MemoryUpdateRequest(
-        @Schema(implementation = Long.class, description = "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.")
+        @Schema(implementation = Long.class, description = "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.") @Nullable
         PatchField<Long> spotId,
 
         @Schema(implementation = Double.class, description = "위도 -90~90. lng와 함께 보낸다.")
@@ -21,7 +22,7 @@ record MemoryUpdateRequest(
         @Schema(implementation = Integer.class, description = "박 수 0~30")
         PatchField<Integer> nights,
 
-        @Schema(implementation = String.class, description = "글. 공백뿐일 수 없고 2000자 이하다. null로 보내면 글을 지운다.")
+        @Schema(implementation = String.class, description = "글. 공백뿐일 수 없고 2000자 이하다. null로 보내면 글을 지운다.") @Nullable
         PatchField<String> content,
 
         @Schema(

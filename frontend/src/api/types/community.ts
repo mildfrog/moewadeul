@@ -1,82 +1,30 @@
-export type CommunitySearchType = 'TITLE_CONTENT' | 'TITLE' | 'CONTENT' | 'AUTHOR';
+import type { paths } from '../generated/schema';
+import type { Schemas } from './helpers';
 
-export type CommunityReportReason = 'SPAM' | 'ABUSE' | 'ILLEGAL_CAMPING' | 'PRIVACY' | 'MONEY_SCAM' | 'OTHER';
+export type CommunitySearchType = NonNullable<
+  NonNullable<paths['/api/community/posts']['get']['parameters']['query']>['searchType']
+>;
 
-export interface CommunityAuthor {
-  memberId: number;
-  nickname: string;
-}
+export type CommunityReportReason = Schemas['CommunityReportRequest']['reason'];
 
-export interface CommunityPostSpot {
-  spotId: number;
-  name: string;
-}
+export type CommunityAuthor = Schemas['CommunityPostItemResponse.Author'];
 
-interface CommunityPostBase {
-  postId: number;
-  title: string;
-  author: CommunityAuthor;
-  spot?: CommunityPostSpot;
-  likeCount: number;
-  commentCount: number;
-  viewCount: number;
-  createdAt: string;
-}
+export type CommunityPostSpot = Schemas['CommunityPostItemResponse.LinkedSpot'];
 
-export interface CommunityPostSummary extends CommunityPostBase {
-  excerpt: string;
-  thumbnailUrl?: string;
-  imageCount: number;
-}
+export type CommunityPostSummary = Schemas['CommunityPostItemResponse'];
 
-export interface CommunityPostImage {
-  imageId: number;
-  url: string;
-}
+export type CommunityPostImage = Schemas['CommunityPostDetailResponse.Image'];
 
-export interface CommunityPostDetail extends CommunityPostBase {
-  content: string;
-  images: CommunityPostImage[];
-  updatedAt: string;
-  likedByMe?: boolean;
-}
+export type CommunityPostDetail = Schemas['CommunityPostDetailResponse'];
 
-export interface CommunityPostCreateRequest {
-  title: string;
-  content: string;
-  spotId?: number;
-  imageIds: number[];
-}
+export type CommunityPostCreateRequest = Schemas['CommunityPostCreateRequest'];
 
-export interface CommunityPostUpdateRequest {
-  title?: string;
-  content?: string;
-  spotId?: number | null;
-  imageIds?: number[];
-}
+export type CommunityPostUpdateRequest = Schemas['CommunityPostUpdateRequest'];
 
-export interface CommunityComment {
-  commentId: number;
-  author?: CommunityAuthor;
-  replyTo?: CommunityAuthor;
-  content?: string;
-  deleted: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  replies: CommunityComment[];
-}
+export type CommunityComment = Schemas['CommunityCommentItemResponse'];
 
-export interface CommunityCommentCreateRequest {
-  content: string;
-  parentId?: number;
-}
+export type CommunityCommentCreateRequest = Schemas['CommunityCommentCreateRequest'];
 
-export interface CommunityLikeResponse {
-  liked: boolean;
-  likeCount: number;
-}
+export type CommunityLikeResponse = Schemas['CommunityPostLikeResponse'];
 
-export interface CommunityReportRequest {
-  reason: CommunityReportReason;
-  content?: string;
-}
+export type CommunityReportRequest = Schemas['CommunityReportRequest'];

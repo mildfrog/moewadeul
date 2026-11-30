@@ -5,14 +5,15 @@ import com.moewadeul.program.domain.ProgramApplicationStatus;
 import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.program.domain.ProgramPhase;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record MyProgramApplicationResponse(
         long applicationId,
         ProgramApplicationStatus status,
-        Instant paymentDueAt,
-        Instant confirmedAt,
-        Instant canceledAt,
-        ProgramCancelReason cancelReason,
+        @Nullable Instant paymentDueAt,
+        @Nullable Instant confirmedAt,
+        @Nullable Instant canceledAt,
+        @Nullable ProgramCancelReason cancelReason,
         Instant createdAt,
         ProgramResponse program) {
 
