@@ -1,3 +1,6 @@
+import type { Schemas, With } from './helpers';
+
+// 백엔드는 알림 종류를 문자열로 내려서 명세에 값 목록이 없다.
 export type NotificationType =
   | 'BASECAMP_APPLIED'
   | 'BASECAMP_APPROVED'
@@ -14,17 +17,6 @@ export type NotificationType =
   | 'PROGRAM_APPLICATION_EXPIRED'
   | 'PROGRAM_SEAT_RELEASED';
 
-export interface NotificationItem {
-  notificationId: number;
-  type: NotificationType;
-  title: string;
-  body: string;
-  link: string | null;
-  readAt: string | null;
-  createdAt: string;
-}
+export type NotificationItem = With<Schemas['NotificationResponse'], { type: NotificationType }>;
 
-export interface NotificationSetting {
-  type: NotificationType;
-  emailEnabled: boolean;
-}
+export type NotificationSetting = With<Schemas['NotificationSettingResponse'], { type: NotificationType }>;

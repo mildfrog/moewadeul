@@ -120,7 +120,11 @@
             "type" : "integer"
           },
           "companionReview" : {
-            "$ref" : "#/components/schemas/AdminMemberReportDetailResponse.CompanionReviewResponse"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdminMemberReportDetailResponse.CompanionReviewResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "content" : {
             "type" : "string"
@@ -131,11 +135,11 @@
           },
           "handledAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "handledBy" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "kind" : {
             "type" : "string"
@@ -148,7 +152,7 @@
             "$ref" : "#/components/schemas/AdminMemberReportSummaryResponse.MemberRef"
           },
           "resultNote" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "sanctionHistory" : {
             "items" : {
@@ -217,15 +221,15 @@
         "properties" : {
           "endsAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "level" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "liftedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reason" : {
             "type" : "string"
@@ -259,7 +263,11 @@
             "type" : "string"
           },
           "sanction" : {
-            "$ref" : "#/components/schemas/AdminMemberReportRequests.SanctionRequest"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdminMemberReportRequests.SanctionRequest"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "type" : "object"
@@ -397,7 +405,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "approxLat", "approxLng", "author", "content", "images", "memoryId", "nights", "reasonCounts", "recentReports", "reportCount", "status", "statusChangedAt", "visitedDate" ],
+        "required" : [ "approxLat", "approxLng", "author", "images", "memoryId", "nights", "reasonCounts", "recentReports", "reportCount", "status", "statusChangedAt", "visitedDate" ],
         "type" : "object"
       },
       "AdminMemoryResponse.Image" : {
@@ -429,7 +437,7 @@
       "AdminModerationReports.RecentReport" : {
         "properties" : {
           "content" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -449,15 +457,15 @@
             "type" : "integer"
           },
           "cancelReason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "canceledAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "confirmedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -468,11 +476,11 @@
           },
           "paymentDueAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewRequestedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -574,7 +582,7 @@
             "description" : "지도 장소와 연결할 때만 보낸다. 지도에 보이는 장소여야 한다.",
             "example" : 12,
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "startAt" : {
             "description" : "행사 시작 시각(UTC). 현재보다 늦어야 한다.",
@@ -646,7 +654,7 @@
           },
           "spotId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "startAt" : {
             "format" : "date-time",
@@ -714,7 +722,7 @@
           "spotId" : {
             "description" : "null로 보내면 지도 장소와의 연결을 끊는다. 값이 있으면 지도에 보이는 장소여야 한다.",
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "startAt" : {
             "format" : "date-time",
@@ -763,7 +771,11 @@
             "type" : "integer"
           },
           "reporter" : {
-            "$ref" : "#/components/schemas/AdminModerationReports.Member"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdminModerationReports.Member"
+            }, {
+              "type" : "null"
+            } ]
           },
           "spotId" : {
             "format" : "int64",
@@ -832,6 +844,7 @@
             "type" : "array"
           }
         },
+        "required" : [ "unparsed" ],
         "type" : "object"
       },
       "AuditLogResponse" : {
@@ -853,7 +866,8 @@
             "type" : "string"
           },
           "detail" : {
-            "$ref" : "#/components/schemas/JsonNode"
+            "additionalProperties" : { },
+            "type" : [ "object", "null" ]
           },
           "targetId" : {
             "format" : "int64",
@@ -958,7 +972,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "duplicateCandidates", "guide", "notice", "parkWarning", "spotId" ],
+        "required" : [ "duplicateCandidates", "guide", "parkWarning", "spotId" ],
         "type" : "object"
       },
       "BakjiUpdateRequest" : {
@@ -966,12 +980,12 @@
           "description" : {
             "description" : "null로 보내면 지운다.",
             "maxLength" : 2000,
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "groundType" : {
             "description" : "바닥 유형. null로 보내면 지운다.",
             "enum" : [ "SOIL", "GRASS", "GRAVEL", "SAND", "ROCK", "DECK" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "hasToilet" : {
             "description" : "null로 보내면 400이다.",
@@ -1003,7 +1017,7 @@
           "signalLevel" : {
             "description" : "통신 상태. null로 보내면 지운다.",
             "enum" : [ "NONE", "WEAK", "GOOD" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "type" : "object"
@@ -1022,7 +1036,7 @@
             "type" : "string"
           },
           "message" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "enum" : [ "PENDING", "APPROVED", "REJECTED", "CANCELED", "EXPIRED" ],
@@ -1036,7 +1050,7 @@
         "properties" : {
           "ageGroup" : {
             "enum" : [ "TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "ageGroupVerified" : {
             "type" : "boolean"
@@ -1047,7 +1061,7 @@
           },
           "gender" : {
             "enum" : [ "FEMALE", "MALE" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "genderVerified" : {
             "type" : "boolean"
@@ -1178,6 +1192,7 @@
               "type" : "string"
             }
           },
+          "required" : [ "basecampId", "capacity", "description", "endDate", "headcount", "joinCondition", "leader", "members", "myRelation", "safetyNotice", "startDate", "status", "title" ],
           "type" : "object"
         } ]
       },
@@ -1298,6 +1313,7 @@
               "type" : "array"
             }
           },
+          "required" : [ "basecampId", "capacity", "description", "endDate", "headcount", "joinCondition", "leader", "members", "myRelation", "safetyNotice", "startDate", "status", "title" ],
           "type" : "object"
         } ]
       },
@@ -1305,7 +1321,7 @@
         "properties" : {
           "ageGroup" : {
             "enum" : [ "TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "ageGroupVerified" : {
             "type" : "boolean"
@@ -1316,7 +1332,7 @@
           },
           "gender" : {
             "enum" : [ "FEMALE", "MALE" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "genderVerified" : {
             "type" : "boolean"
@@ -1423,19 +1439,19 @@
             "description" : "연령대 상한. 20~60의 십 단위이고 60은 60대 이상이다.",
             "example" : 30,
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "ageGroupMin" : {
             "description" : "연령대 하한. 20~60의 십 단위이고, 상한과 함께 보내거나 함께 생략한다.",
             "example" : 20,
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "minTrustLevel" : {
             "description" : "최소 신뢰 단계. 1 또는 2다.",
             "example" : 1,
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "sameGenderOnly" : {
             "description" : "true이면 캠프 리더와 같은 성별(본인확인 값)만 받는다. 보내지 않으면 false다.",
@@ -1540,6 +1556,7 @@
               "type" : "string"
             }
           },
+          "required" : [ "basecampId", "capacity", "endDate", "headcount", "joinCondition", "spot", "startDate", "status", "title" ],
           "type" : "object"
         } ]
       },
@@ -1592,6 +1609,7 @@
               "type" : "array"
             }
           },
+          "required" : [ "basecampId", "canApply", "capacity", "endDate", "headcount", "joinCondition", "spot", "startDate", "status", "title", "unmetReasons" ],
           "type" : "object"
         } ]
       },
@@ -1693,7 +1711,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "author", "commentId", "content", "createdAt", "deleted", "replies", "replyTo", "updatedAt" ],
+        "required" : [ "commentId", "deleted", "replies" ],
         "type" : "object"
       },
       "CommunityCommentItemResponse.Author" : {
@@ -1781,7 +1799,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "expiresAt", "headers", "imageId", "method", "thumbnailUpload", "uploadUrl" ],
+        "required" : [ "expiresAt", "headers", "imageId", "method", "uploadUrl" ],
         "type" : "object"
       },
       "CommunityImageUploadResponse.ThumbnailUpload" : {
@@ -1893,7 +1911,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "author", "commentCount", "content", "createdAt", "images", "likeCount", "likedByMe", "postId", "spot", "title", "updatedAt", "viewCount" ],
+        "required" : [ "author", "commentCount", "content", "createdAt", "images", "likeCount", "postId", "title", "updatedAt", "viewCount" ],
         "type" : "object"
       },
       "CommunityPostDetailResponse.Image" : {
@@ -1951,7 +1969,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "author", "commentCount", "createdAt", "excerpt", "imageCount", "likeCount", "postId", "spot", "thumbnailUrl", "title", "viewCount" ],
+        "required" : [ "author", "commentCount", "createdAt", "excerpt", "imageCount", "likeCount", "postId", "title", "viewCount" ],
         "type" : "object"
       },
       "CommunityPostItemResponse.Author" : {
@@ -2024,7 +2042,7 @@
           "spotId" : {
             "description" : "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.",
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "title" : {
             "description" : "공백뿐인 값은 쓸 수 없다. null로 보내면 400이다.",
@@ -2101,13 +2119,14 @@
           },
           "nextCursor" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "size" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "CursorResponseMemoryFeedItemResponse" : {
@@ -2123,13 +2142,14 @@
           },
           "nextCursor" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "size" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "CursorResponseNotificationResponse" : {
@@ -2145,13 +2165,14 @@
           },
           "nextCursor" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "size" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "DisposableEmailDomainAdminRequest" : {
@@ -2264,100 +2285,21 @@
         "properties" : {
           "ageGroupMax" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "ageGroupMin" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "minTrustLevel" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "sameGenderOnly" : {
             "type" : "boolean"
           }
         },
         "required" : [ "ageGroupMax", "ageGroupMin", "minTrustLevel", "sameGenderOnly" ],
-        "type" : "object"
-      },
-      "JsonNode" : {
-        "properties" : {
-          "array" : {
-            "type" : "boolean"
-          },
-          "bigDecimal" : {
-            "type" : "boolean"
-          },
-          "bigInteger" : {
-            "type" : "boolean"
-          },
-          "binary" : {
-            "type" : "boolean"
-          },
-          "boolean" : {
-            "type" : "boolean"
-          },
-          "container" : {
-            "type" : "boolean"
-          },
-          "double" : {
-            "type" : "boolean"
-          },
-          "embeddedValue" : {
-            "type" : "boolean"
-          },
-          "empty" : {
-            "type" : "boolean"
-          },
-          "float" : {
-            "type" : "boolean"
-          },
-          "floatingPointNumber" : {
-            "type" : "boolean"
-          },
-          "int" : {
-            "type" : "boolean"
-          },
-          "integralNumber" : {
-            "type" : "boolean"
-          },
-          "long" : {
-            "type" : "boolean"
-          },
-          "missingNode" : {
-            "type" : "boolean"
-          },
-          "nodeType" : {
-            "enum" : [ "ARRAY", "BINARY", "BOOLEAN", "MISSING", "NULL", "NUMBER", "OBJECT", "POJO", "STRING" ],
-            "type" : "string"
-          },
-          "null" : {
-            "type" : "boolean"
-          },
-          "number" : {
-            "type" : "boolean"
-          },
-          "object" : {
-            "type" : "boolean"
-          },
-          "pojo" : {
-            "type" : "boolean"
-          },
-          "short" : {
-            "type" : "boolean"
-          },
-          "string" : {
-            "type" : "boolean"
-          },
-          "textual" : {
-            "deprecated" : true,
-            "type" : "boolean"
-          },
-          "valueNode" : {
-            "type" : "boolean"
-          }
-        },
         "type" : "object"
       },
       "LoginRequest" : {
@@ -2417,11 +2359,11 @@
           },
           "selfAgeGroup" : {
             "enum" : [ "TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "selfGender" : {
             "enum" : [ "FEMALE", "MALE" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -2445,12 +2387,12 @@
           "selfAgeGroup" : {
             "description" : "자기 신고 연령대. null로 보내면 지운다.",
             "enum" : [ "TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "selfGender" : {
             "description" : "자기 신고 성별. null로 보내면 지운다.",
             "enum" : [ "FEMALE", "MALE" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "type" : "object"
@@ -2469,6 +2411,7 @@
               "type" : "string"
             }
           },
+          "required" : [ "memberId", "nickname" ],
           "type" : "object"
         } ]
       },
@@ -2476,7 +2419,7 @@
         "properties" : {
           "rejoinRate" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "topTags" : {
             "items" : {
@@ -2495,7 +2438,7 @@
           "properties" : {
             "ageGroup" : {
               "enum" : [ "TWENTIES", "THIRTIES", "FORTIES", "FIFTIES", "SIXTIES_PLUS" ],
-              "type" : "string"
+              "type" : [ "string", "null" ]
             },
             "ageGroupVerified" : {
               "type" : "boolean"
@@ -2509,7 +2452,7 @@
             },
             "gender" : {
               "enum" : [ "FEMALE", "MALE" ],
-              "type" : "string"
+              "type" : [ "string", "null" ]
             },
             "genderVerified" : {
               "type" : "boolean"
@@ -2526,6 +2469,7 @@
               "type" : "integer"
             }
           },
+          "required" : [ "ageGroup", "ageGroupVerified", "companionReviewSummary", "completedCompanions", "gender", "genderVerified", "memberId", "nickname", "trustLevel" ],
           "type" : "object"
         } ]
       },
@@ -2537,7 +2481,7 @@
           },
           "sanctionId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -2741,7 +2685,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "approxLat", "approxLng", "author", "content", "createdAt", "images", "lat", "likeCount", "likedByMe", "lng", "memoryId", "nights", "spot", "status", "updatedAt", "visibility", "visitedDate" ],
+        "required" : [ "author", "createdAt", "images", "likeCount", "memoryId", "nights", "updatedAt", "visibility", "visitedDate" ],
         "type" : "object"
       },
       "MemoryDetailResponse.Author" : {
@@ -2833,7 +2777,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "approxLat", "approxLng", "author", "createdAt", "excerpt", "imageCount", "likeCount", "likedByMe", "memoryId", "nights", "spot", "thumbnailUrl", "visitedDate" ],
+        "required" : [ "approxLat", "approxLng", "author", "createdAt", "imageCount", "likeCount", "memoryId", "nights", "visitedDate" ],
         "type" : "object"
       },
       "MemoryFeedRequest" : {
@@ -2901,7 +2845,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "expiresAt", "headers", "imageId", "method", "thumbnailUpload", "uploadUrl" ],
+        "required" : [ "expiresAt", "headers", "imageId", "method", "uploadUrl" ],
         "type" : "object"
       },
       "MemoryImageUploadResponse.ThumbnailUpload" : {
@@ -3016,14 +2960,14 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "excerpt", "imageCount", "lat", "lng", "memoryId", "nights", "spot", "status", "thumbnailUrl", "visibility", "visitedDate" ],
+        "required" : [ "createdAt", "imageCount", "lat", "lng", "memoryId", "nights", "status", "visibility", "visitedDate" ],
         "type" : "object"
       },
       "MemoryUpdateRequest" : {
         "properties" : {
           "content" : {
             "description" : "글. 공백뿐일 수 없고 2000자 이하다. null로 보내면 글을 지운다.",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "imageIds" : {
             "description" : "붙일 사진 ID. 보내면 기록의 사진을 배열 순서대로 통째로 바꾸고, 빈 배열은 사진을 모두 뗀다. null로 보내면 400이다.",
@@ -3051,7 +2995,7 @@
           "spotId" : {
             "description" : "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.",
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "visibility" : {
             "description" : "공개 범위",
@@ -3131,15 +3075,15 @@
           },
           "cancelReason" : {
             "enum" : [ "USER", "EXPIRED", "SANCTIONED", "WITHDRAWN", "PROGRAM_CANCELED" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "canceledAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "confirmedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -3147,7 +3091,7 @@
           },
           "paymentDueAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "program" : {
             "$ref" : "#/components/schemas/MyProgramApplicationResponse.ProgramResponse"
@@ -3205,7 +3149,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "identityVerified", "nextLevel", "trustLevel" ],
+        "required" : [ "identityVerified", "trustLevel" ],
         "type" : "object"
       },
       "MyTrustResponse.Limit" : {
@@ -3262,7 +3206,7 @@
         "properties" : {
           "current" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "required" : {
             "format" : "int32",
@@ -3282,7 +3226,7 @@
             "type" : "string"
           },
           "link" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "notificationId" : {
             "format" : "int64",
@@ -3290,7 +3234,7 @@
           },
           "readAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "title" : {
             "type" : "string"
@@ -3347,6 +3291,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAdminCommunityPostResponse" : {
@@ -3369,6 +3314,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAdminMemberReportSummaryResponse" : {
@@ -3391,6 +3337,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAdminMemoryResponse" : {
@@ -3413,6 +3360,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAdminProgramApplicantResponse" : {
@@ -3435,6 +3383,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAdminSpotSummaryResponse" : {
@@ -3457,6 +3406,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseAuditLogResponse" : {
@@ -3479,6 +3429,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseBasecampApplicationResponse" : {
@@ -3501,6 +3452,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseBasecampSearchItemResponse" : {
@@ -3527,6 +3479,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseCommunityCommentItemResponse" : {
@@ -3549,6 +3502,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseMyBasecampResponse" : {
@@ -3571,6 +3525,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseMyProgramApplicationResponse" : {
@@ -3593,6 +3548,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponsePublicCompanionReviewResponse" : {
@@ -3615,6 +3571,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseReceivedCompanionReviewResponse" : {
@@ -3641,6 +3598,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseSpotNearbyItemResponse" : {
@@ -3663,6 +3621,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseSpotReviewItemResponse" : {
@@ -3685,6 +3644,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "PageResponseSyncJobRunResponse" : {
@@ -3707,6 +3667,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "ParkWarningResponse" : {
@@ -3912,7 +3873,7 @@
           },
           "spotId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "startAt" : {
             "format" : "date-time",
@@ -3928,7 +3889,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "applyCloseAt", "applyOpenAt", "capacity", "description", "endAt", "fee", "locationText", "myApplication", "overnight", "paymentDeadlineMinutes", "programId", "remainingSeats", "spotId", "startAt", "status", "title", "vacancyAlertSubscribed" ],
+        "required" : [ "applyCloseAt", "applyOpenAt", "capacity", "description", "endAt", "fee", "locationText", "overnight", "paymentDeadlineMinutes", "programId", "remainingSeats", "spotId", "startAt", "status", "title" ],
         "type" : "object"
       },
       "ProgramDetailResponse.MyApplicationResponse" : {
@@ -3939,7 +3900,7 @@
           },
           "paymentDueAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -3972,7 +3933,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "content", "hasNext", "nextApplyOpenAt", "page", "size" ],
+        "required" : [ "content", "hasNext", "page", "size" ],
         "type" : "object"
       },
       "ProgramPageResponse.ProgramSummaryResponse" : {
@@ -4013,7 +3974,7 @@
           },
           "spotId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "startAt" : {
             "format" : "date-time",
@@ -4061,7 +4022,7 @@
       "PublicCompanionReviewResponse" : {
         "properties" : {
           "comment" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -4122,7 +4083,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "approxLat", "approxLng", "createdAt", "excerpt", "imageCount", "likeCount", "memoryId", "nights", "spot", "thumbnailUrl", "visitedDate" ],
+        "required" : [ "approxLat", "approxLng", "createdAt", "imageCount", "likeCount", "memoryId", "nights", "visitedDate" ],
         "type" : "object"
       },
       "ReceivedCompanionReviewResponse" : { },
@@ -4139,7 +4100,7 @@
               "type" : "string"
             },
             "comment" : {
-              "type" : "string"
+              "type" : [ "string", "null" ]
             },
             "createdAt" : {
               "format" : "date-time",
@@ -4166,6 +4127,7 @@
               "type" : "array"
             }
           },
+          "required" : [ "basecampId", "basecampTitle", "comment", "createdAt", "rejoinWanted", "revealed", "reviewId", "reviewer", "tags" ],
           "type" : "object"
         } ]
       },
@@ -4195,6 +4157,7 @@
               "type" : "boolean"
             }
           },
+          "required" : [ "basecampId", "revealed" ],
           "type" : "object"
         } ]
       },
@@ -4246,7 +4209,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "expiresAt", "headers", "imageId", "method", "thumbnailUpload", "uploadUrl" ],
+        "required" : [ "expiresAt", "headers", "imageId", "method", "uploadUrl" ],
         "type" : "object"
       },
       "ReviewImageUploadResponse.ThumbnailUpload" : {
@@ -4443,10 +4406,14 @@
       "SpotDetailResponse" : {
         "properties" : {
           "address" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "bakji" : {
-            "$ref" : "#/components/schemas/SpotDetailResponse.Bakji"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpotDetailResponse.Bakji"
+            }, {
+              "type" : "null"
+            } ]
           },
           "expectedPeople" : {
             "items" : {
@@ -4469,7 +4436,11 @@
             "$ref" : "#/components/schemas/ParkWarningResponse"
           },
           "publicDetail" : {
-            "$ref" : "#/components/schemas/SpotDetailResponse.PublicDetail"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpotDetailResponse.PublicDetail"
+            }, {
+              "type" : "null"
+            } ]
           },
           "rating" : {
             "$ref" : "#/components/schemas/SpotDetailResponse.Rating"
@@ -4518,7 +4489,7 @@
             "type" : "integer"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "hasToilet" : {
             "type" : "boolean"
@@ -4534,10 +4505,10 @@
           },
           "signalLevel" : {
             "enum" : [ "NONE", "WEAK", "GOOD" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "confirmationCount", "description", "hasToilet", "hasWater", "notice", "reporter", "signalLevel" ],
+        "required" : [ "confirmationCount", "description", "hasToilet", "hasWater", "reporter", "signalLevel" ],
         "type" : "object"
       },
       "SpotDetailResponse.ExpectedPeople" : {
@@ -4557,31 +4528,31 @@
       "SpotDetailResponse.Facilities" : {
         "properties" : {
           "amenities" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "amenitiesEtc" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "brazier" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "nearbyFacilities" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "nearbyFacilitiesEtc" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "petPolicy" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "showerCount" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "sinkCount" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "toiletCount" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "amenities", "amenitiesEtc", "brazier", "nearbyFacilities", "nearbyFacilitiesEtc", "petPolicy", "showerCount", "sinkCount", "toiletCount" ],
@@ -4591,15 +4562,15 @@
         "properties" : {
           "ageGroupMax" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "ageGroupMin" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "minTrustLevel" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "sameGenderOnly" : {
             "type" : "boolean"
@@ -4611,35 +4582,39 @@
       "SpotDetailResponse.PublicDetail" : {
         "properties" : {
           "category" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "checkedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "closedFrom" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "closedNow" : {
             "type" : "boolean"
           },
           "closedUntil" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "facilities" : {
-            "$ref" : "#/components/schemas/SpotDetailResponse.Facilities"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpotDetailResponse.Facilities"
+            }, {
+              "type" : "null"
+            } ]
           },
           "homepage" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "operatingStatus" : {
             "enum" : [ "OPERATING", "TEMPORARILY_CLOSED", "PERMANENTLY_CLOSED" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "source" : {
             "enum" : [ "GOCAMPING", "FOREST", "FOREST_STANDARD" ],
@@ -4647,7 +4622,7 @@
           },
           "sourceDate" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "category", "checkedAt", "closedFrom", "closedNow", "closedUntil", "facilities", "homepage", "operatingStatus", "phone", "source", "sourceDate" ],
@@ -4657,7 +4632,7 @@
         "properties" : {
           "average" : {
             "format" : "double",
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "count" : {
             "format" : "int64",
@@ -4967,7 +4942,11 @@
       "SpotWeatherResponse" : {
         "properties" : {
           "weather" : {
-            "$ref" : "#/components/schemas/SpotWeatherResponse.Weather"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpotWeatherResponse.Weather"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "weather" ],
@@ -4977,10 +4956,10 @@
         "properties" : {
           "amPrecipitationProbability" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "amSky" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "date" : {
             "format" : "date",
@@ -4988,18 +4967,18 @@
           },
           "maxTemperature" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "minTemperature" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "pmPrecipitationProbability" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "pmSky" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "amPrecipitationProbability", "amSky", "date", "maxTemperature", "minTemperature", "pmPrecipitationProbability", "pmSky" ],
@@ -5013,15 +4992,15 @@
           },
           "precipitationProbability" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "temperature" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "windSpeed" : {
             "format" : "double",
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
         "required" : [ "at", "precipitationProbability", "temperature", "windSpeed" ],
@@ -5067,7 +5046,11 @@
             "type" : "string"
           },
           "sun" : {
-            "$ref" : "#/components/schemas/SpotWeatherResponse.Sun"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpotWeatherResponse.Sun"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "midTerm", "shortTerm", "source", "sun" ],
@@ -5096,11 +5079,11 @@
       "SyncJobRunResponse" : {
         "properties" : {
           "errorMessage" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "finishedAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "jobRunId" : {
             "format" : "int64",

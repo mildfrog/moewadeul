@@ -1,32 +1,18 @@
-export type ReportKind = 'MEMBER' | 'REVIEW';
+import type { Schemas } from './helpers';
 
-export type ReportType =
-  | 'NO_SHOW'
-  | 'MONEY_REQUEST'
-  | 'HARASSMENT_OR_THREAT'
-  | 'OFFENSIVE_BEHAVIOR'
-  | 'FAKE_PROFILE'
-  | 'ILLEGAL_CAMPING_INDUCEMENT'
-  | 'INAPPROPRIATE_REVIEW';
+export type ReportKind = Schemas['MemberReportRequest']['kind'];
 
-export type ReportStatus = 'RECEIVED' | 'IN_REVIEW' | 'ACTIONED' | 'DISMISSED';
+export type ReportType = Schemas['MemberReportRequest']['type'];
 
+export type ReportStatus = Schemas['MemberReportCreatedResponse']['status'];
+
+// 제재 종류와 상태는 백엔드가 문자열로 내려서 명세에 값 목록이 없다.
 export type SanctionType = 'WARNING' | 'SUSPEND_7D' | 'SUSPEND_30D' | 'PERMANENT' | 'TEMPORARY_72H';
 
 export type SanctionStatus = 'ACTIVE' | 'EXPIRED' | 'ENDED_EARLY' | 'REVOKED';
 
 export type SanctionLiftReason = 'END_EARLY' | 'REVOKE';
 
-export interface MemberReportCreateRequest {
-  targetMemberId: number;
-  basecampId: number;
-  kind: ReportKind;
-  companionReviewId?: number;
-  type: ReportType;
-  content: string;
-}
+export type MemberReportCreateRequest = Schemas['MemberReportRequest'];
 
-export interface MemberReportCreateResponse {
-  reportId: number;
-  status: ReportStatus;
-}
+export type MemberReportCreateResponse = Schemas['MemberReportCreatedResponse'];

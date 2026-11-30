@@ -1,202 +1,113 @@
-import type { SpotType } from './spot';
+import type { Schemas, With } from './helpers';
 import type { BakjiReportReason } from './bakji';
 import type { BasecampStatus } from './basecamp';
 import type { CommunityReportReason } from './community';
-import type { ProgramApplicationStatus, ProgramCancelReason, ProgramDetail } from './program';
+import type { ProgramApplicationStatus, ProgramCancelReason, ProgramStatus } from './program';
 import type { ReportKind, ReportStatus, ReportType, SanctionStatus, SanctionType } from './report';
+import type { SpotType } from './spot';
 
-export interface AdminMemberRef {
-  memberId: number;
-  nickname: string;
-}
+export type AdminMemberRef = Schemas['AdminMemberReportSummaryResponse.MemberRef'];
 
-export interface AdminReportSummary {
-  reportId: number;
-  kind: ReportKind;
-  type: ReportType;
-  urgent: boolean;
-  status: ReportStatus;
-  reporter: AdminMemberRef;
-  target: AdminMemberRef;
-  basecampId: number;
-  createdAt: string;
-}
+export type AdminReportSummary = With<
+  Schemas['AdminMemberReportSummaryResponse'],
+  { kind: ReportKind; type: ReportType; status: ReportStatus }
+>;
 
-export interface AdminReportBasecamp {
-  basecampId: number;
-  title: string;
-  status: BasecampStatus;
-  startDate: string;
-}
+export type AdminReportBasecamp = With<
+  Schemas['AdminMemberReportDetailResponse.BasecampResponse'],
+  { status: BasecampStatus }
+>;
 
-export interface AdminReportReview {
-  comment: string;
-  tags: string[];
-  rejoinWanted: boolean;
-  hidden: boolean;
-}
+export type AdminReportReview = Schemas['AdminMemberReportDetailResponse.CompanionReviewResponse'];
 
-export interface AdminSanctionHistoryItem {
-  sanctionId: number;
-  type: SanctionType;
-  level: number | null;
-  status: SanctionStatus;
-  reason: string;
-  startsAt: string;
-  endsAt: string | null;
-  liftedAt: string | null;
-}
+export type AdminSanctionHistoryItem = With<
+  Schemas['AdminMemberReportDetailResponse.SanctionHistoryResponse'],
+  { type: SanctionType; status: SanctionStatus }
+>;
 
-export interface AdminReportDetail extends AdminReportSummary {
-  content: string;
-  resultNote: string | null;
-  handledBy: number | null;
-  handledAt: string | null;
-  basecamp: AdminReportBasecamp | null;
-  companionReview: AdminReportReview | null;
-  sanctionHistory: AdminSanctionHistoryItem[];
-}
+export type AdminReportDetail = With<
+  Schemas['AdminMemberReportDetailResponse'],
+  {
+    kind: ReportKind;
+    type: ReportType;
+    status: ReportStatus;
+    basecamp: AdminReportBasecamp;
+    sanctionHistory: AdminSanctionHistoryItem[];
+  }
+>;
 
 export type ConfirmableSanctionType = Exclude<SanctionType, 'TEMPORARY_72H'>;
 
-export interface AdminReportActionRequest {
-  sanction: { type: ConfirmableSanctionType; reason: string } | null;
-  hideReview: boolean;
-  note?: string;
-}
+export type AdminReportActionRequest = With<
+  Schemas['AdminMemberReportRequests.ActionRequest'],
+  { sanction: With<Schemas['AdminMemberReportRequests.SanctionRequest'], { type: ConfirmableSanctionType }> | null }
+>;
 
-export interface AdminReportActionResponse {
-  reportId: number;
-  status: ReportStatus;
-  sanctionId: number | null;
-}
+export type AdminReportActionResponse = With<Schemas['MemberReportActionResponse'], { status: ReportStatus }>;
 
 export type AdminSpotStatus = 'PENDING_REVIEW' | 'HIDDEN';
 
-export interface AdminSpotSummary {
-  spotId: number;
-  type: SpotType;
-  name: string;
-  status: string;
-  lat: number;
-  lng: number;
-  parkWarning: boolean;
-  reporter: { memberId: number; nickname: string } | null;
-  reportCount: number;
-  reasonCounts: Record<BakjiReportReason, number>;
-  recentReports: { reason: BakjiReportReason; content: string | null; createdAt: string }[];
-  statusChangedAt: string;
-}
+export type AdminSpotSummary = With<
+  Schemas['AdminSpotSummaryResponse'],
+  {
+    type: SpotType;
+    reasonCounts: Record<BakjiReportReason, number>;
+    recentReports: With<Schemas['AdminModerationReports.RecentReport'], { reason: BakjiReportReason }>[];
+  }
+>;
 
-export type SyncJobType = 'GOCAMPING' | 'FOREST' | 'FOREST_STANDARD' | 'PARK_BOUNDARY' | 'BAKJI_REJUDGE';
+export type SyncJobType = Schemas['SyncJobRunResponse']['jobType'];
 
-export type SyncJobStatus = 'RUNNING' | 'COMPLETED' | 'FAILED';
+export type SyncJobStatus = Schemas['SyncJobRunResponse']['status'];
 
-export interface SyncJobRun {
-  jobRunId: number;
-  jobType: SyncJobType;
-  status: SyncJobStatus;
-  processedCount: number;
-  skippedCount: number;
-  errorMessage: string | null;
-  startedAt: string;
-  finishedAt: string | null;
-}
+export type SyncJobRun = Schemas['SyncJobRunResponse'];
 
 export type AdminCommunityStatus = 'PENDING_REVIEW' | 'HIDDEN';
 
 export type AdminModerationResultStatus = 'ACTIVE' | 'HIDDEN';
 
-export interface AdminCommunityRecentReport {
-  reason: CommunityReportReason;
-  content: string | null;
-  createdAt: string;
-}
+export type AdminCommunityRecentReport = With<
+  Schemas['AdminModerationReports.RecentReport'],
+  { reason: CommunityReportReason }
+>;
 
-interface AdminCommunityItemBase {
-  author: AdminMemberRef;
-  status: AdminCommunityStatus;
-  reportCount: number;
-  reasonCounts: Partial<Record<CommunityReportReason, number>>;
-  recentReports: AdminCommunityRecentReport[];
-  statusChangedAt: string;
-}
+export type AdminCommunityImage = Schemas['AdminCommunityPostResponse.Image'];
 
-export interface AdminCommunityImage {
-  imageId: number;
-  url: string;
-}
-
-export interface AdminCommunityPost extends AdminCommunityItemBase {
-  postId: number;
-  title: string;
-  content: string;
-  images: AdminCommunityImage[];
-}
+export type AdminCommunityPost = With<
+  Schemas['AdminCommunityPostResponse'],
+  {
+    status: AdminCommunityStatus;
+    reasonCounts: Partial<Record<CommunityReportReason, number>>;
+    recentReports: AdminCommunityRecentReport[];
+  }
+>;
 
 export type AdminCommentPostStatus = 'ACTIVE' | 'PENDING_REVIEW' | 'HIDDEN' | 'DELETED';
 
-export interface AdminCommunityComment extends AdminCommunityItemBase {
-  commentId: number;
-  postId: number;
-  postStatus: AdminCommentPostStatus;
-  content: string;
-}
+export type AdminCommunityComment = With<
+  Schemas['AdminCommunityCommentResponse'],
+  {
+    postStatus: AdminCommentPostStatus;
+    status: AdminCommunityStatus;
+    reasonCounts: Partial<Record<CommunityReportReason, number>>;
+    recentReports: AdminCommunityRecentReport[];
+  }
+>;
 
-export interface AdminProgramCreateRequest {
-  title: string;
-  description: string;
-  spotId?: number | null;
-  locationText: string;
-  startAt: string;
-  endAt: string;
-  capacity: number;
-  fee: number;
-  applyOpenAt: string;
-  applyCloseAt: string;
-  paymentDeadlineMinutes?: number;
-  overnight: boolean;
-}
+export type AdminProgramCreateRequest = Schemas['AdminProgramCreateRequest'];
 
-export type AdminProgramReviseRequest = Partial<AdminProgramCreateRequest>;
+export type AdminProgramReviseRequest = Schemas['AdminProgramReviseRequest'];
 
-export type AdminProgramDetail = Omit<ProgramDetail, 'myApplication' | 'vacancyAlertSubscribed'>;
+export type AdminProgramDetail = With<Schemas['AdminProgramDetailResponse'], { status: ProgramStatus }>;
 
-export interface AdminProgramCancelResponse {
-  programId: number;
-  status: 'CANCELED';
-  canceledApplicationCount: number;
-}
+export type AdminProgramCancelResponse = Schemas['AdminProgramCancelResponse'];
 
-export interface AdminProgramApplicant {
-  applicationId: number;
-  member: AdminMemberRef;
-  status: ProgramApplicationStatus;
-  paymentDueAt: string | null;
-  confirmedAt: string | null;
-  canceledAt: string | null;
-  cancelReason: ProgramCancelReason | null;
-  reviewRequestedAt: string | null;
-  createdAt: string;
-}
+export type AdminProgramApplicant = With<
+  Schemas['AdminProgramApplicantResponse'],
+  { status: ProgramApplicationStatus; cancelReason: ProgramCancelReason | null }
+>;
 
-export type AdminAuditAction =
-  | 'REPORT_START_REVIEW'
-  | 'REPORT_ACTION'
-  | 'REPORT_DISMISS'
-  | 'SANCTION_LIFT'
-  | 'SPOT_HIDE'
-  | 'SPOT_RESTORE'
-  | 'COMMUNITY_HIDE'
-  | 'COMMUNITY_RESTORE'
-  | 'MEMORY_HIDE'
-  | 'MEMORY_RESTORE'
-  | 'SYNC_JOB_RUN'
-  | 'PROGRAM_CREATE'
-  | 'PROGRAM_UPDATE'
-  | 'PROGRAM_CANCEL'
-  | 'DISPOSABLE_DOMAIN_ADD'
-  | 'DISPOSABLE_DOMAIN_DELETE';
+export type AdminAuditAction = Schemas['AuditLogResponse']['action'];
 
 export type AdminAuditTargetType =
   | 'MEMBER_REPORT'
@@ -209,18 +120,6 @@ export type AdminAuditTargetType =
   | 'SYNC_JOB_RUN'
   | 'DISPOSABLE_EMAIL_DOMAIN';
 
-export interface AdminAuditLog {
-  auditLogId: number;
-  adminId: number;
-  action: AdminAuditAction;
-  targetType: AdminAuditTargetType;
-  targetId: number;
-  detail: Record<string, unknown> | null;
-  createdAt: string;
-}
+export type AdminAuditLog = With<Schemas['AuditLogResponse'], { targetType: AdminAuditTargetType }>;
 
-export interface AdminDisposableEmailDomain {
-  id: number;
-  domain: string;
-  createdAt: string;
-}
+export type AdminDisposableEmailDomain = Schemas['DisposableEmailDomainAdminResponse'];

@@ -1,171 +1,49 @@
-import type { BakjiDetail } from './bakji';
-import type { SpotReview } from './review';
+import type { paths } from '../generated/schema';
+import type { Schemas, With } from './helpers';
 
-export type SpotType = 'CAMPSITE' | 'FOREST' | 'BAKJI';
+export type SpotType = Schemas['SpotDetailResponse']['type'];
 
-export interface SpotMarker {
-  spotId: number;
-  type: SpotType;
-  name: string;
-  lat: number;
-  lng: number;
-  parkWarning: boolean;
-  closedNow: boolean;
-}
+export type SpotMarker = Schemas['SpotMarkerResponse'];
 
-export interface SpotCluster {
-  lat: number;
-  lng: number;
-  count: number;
-}
+export type SpotCluster = Schemas['SpotClusterResponse'];
 
-export interface SpotAreaResponse {
-  markers: SpotMarker[];
-  clusters: SpotCluster[];
-}
+export type SpotAreaResponse = Schemas['SpotAreaResponse'];
 
-export interface NearbySpot extends SpotMarker {
-  distanceKm: number;
-}
+export type NearbySpot = Schemas['SpotNearbyItemResponse'];
 
-export type SpotSetting = 'MOUNTAIN' | 'FOREST' | 'VALLEY' | 'BEACH' | 'ISLAND' | 'RIVER' | 'LAKE' | 'CITY';
+export type SpotNearbyQuery = NonNullable<paths['/api/spots/nearby']['get']['parameters']['query']>;
 
-export interface SpotNearbyQuery {
-  lat: number;
-  lng: number;
-  radiusKm: number;
-  types?: SpotType[];
-  settings?: SpotSetting[];
-  hasWater?: boolean;
-  hasToilet?: boolean;
-  excludeWarning?: boolean;
-  hideClosed?: boolean;
-  page?: number;
-  size?: number;
-}
+export type SpotSetting = NonNullable<SpotNearbyQuery['settings']>[number];
 
-export interface AiInterpretResponse {
-  region?: string;
-  radiusKm?: number;
-  types?: SpotType[];
-  hasWater?: boolean;
-  hasToilet?: boolean;
-  excludeWarning?: boolean;
-  hideClosed?: boolean;
-  settings?: SpotSetting[];
-  unparsed: string[];
-}
+export type SpotAreaQuery = NonNullable<paths['/api/spots']['get']['parameters']['query']>;
 
-export interface SpotAreaQuery {
-  swLat: number;
-  swLng: number;
-  neLat: number;
-  neLng: number;
-  zoom: number;
-  types?: SpotType[];
-  settings?: SpotSetting[];
-  hasWater?: boolean;
-  hasToilet?: boolean;
-  excludeWarning?: boolean;
-  hideClosed?: boolean;
-}
+export type AiInterpretResponse = With<
+  Schemas['AiInterpretResponse'],
+  { types?: SpotType[]; settings?: SpotSetting[] }
+>;
 
-export interface PublicFacilities {
-  toiletCount: string | null;
-  showerCount: string | null;
-  sinkCount: string | null;
-  brazier: string | null;
-  amenities: string | null;
-  amenitiesEtc: string | null;
-  nearbyFacilities: string | null;
-  nearbyFacilitiesEtc: string | null;
-  petPolicy: string | null;
-}
+export type PublicFacilities = Schemas['SpotDetailResponse.Facilities'];
 
-export type PublicSpotSource = 'GOCAMPING' | 'FOREST' | 'FOREST_STANDARD';
+export type PublicDetail = Schemas['SpotDetailResponse.PublicDetail'];
 
-export type OperatingStatus = 'OPERATING' | 'TEMPORARILY_CLOSED' | 'PERMANENTLY_CLOSED';
+export type PublicSpotSource = PublicDetail['source'];
 
-export interface PublicDetail {
-  source: PublicSpotSource;
-  category: string | null;
-  facilities: PublicFacilities | null;
-  phone: string | null;
-  homepage: string | null;
-  sourceDate: string | null;
-  checkedAt: string | null;
-  operatingStatus: OperatingStatus | null;
-  closedFrom: string | null;
-  closedUntil: string | null;
-  closedNow: boolean;
-}
+export type OperatingStatus = NonNullable<PublicDetail['operatingStatus']>;
 
-export interface ParkWarning {
-  warned: boolean;
-  areaName?: string;
-  source?: string;
-  sourceDate?: string;
-  notice?: string;
-  guide?: string;
-}
+export type ParkWarning = Schemas['ParkWarningResponse'];
 
-export interface SpotRating {
-  average: number | null;
-  count: number;
-}
+export type SpotRating = Schemas['SpotDetailResponse.Rating'];
 
-export interface ExpectedPeople {
-  date: string;
-  count: number;
-}
+export type ExpectedPeople = Schemas['SpotDetailResponse.ExpectedPeople'];
 
-export interface ShortTermForecast {
-  at: string;
-  temperature: number | null;
-  precipitationProbability: number | null;
-  windSpeed: number | null;
-}
+export type ShortTermForecast = Schemas['SpotWeatherResponse.ShortTerm'];
 
-export interface MidTermForecast {
-  date: string;
-  minTemperature: number | null;
-  maxTemperature: number | null;
-  amSky: string | null;
-  pmSky: string | null;
-  amPrecipitationProbability: number | null;
-  pmPrecipitationProbability: number | null;
-}
+export type MidTermForecast = Schemas['SpotWeatherResponse.MidTerm'];
 
-export interface SunInfo {
-  date: string;
-  sunrise: string;
-  sunset: string;
-  civilTwilightEnd: string;
-}
+export type SunInfo = Schemas['SpotWeatherResponse.Sun'];
 
-export interface Weather {
-  source: string;
-  shortTerm: ShortTermForecast[];
-  midTerm: MidTermForecast[];
-  sun: SunInfo | null;
-}
+export type Weather = Schemas['SpotWeatherResponse.Weather'];
 
-export interface SpotDetail {
-  spotId: number;
-  type: SpotType;
-  name: string;
-  lat: number;
-  lng: number;
-  address: string | null;
-  bakji: BakjiDetail | null;
-  publicDetail: PublicDetail | null;
-  parkWarning: ParkWarning;
-  rating: SpotRating;
-  recentReviews: SpotReview[];
-  expectedPeople: ExpectedPeople[];
-  recruitingBasecamps: unknown[];
-}
+export type SpotDetail = Schemas['SpotDetailResponse'];
 
-export interface SpotWeatherResponse {
-  weather: Weather | null;
-}
+export type SpotWeatherResponse = Schemas['SpotWeatherResponse'];

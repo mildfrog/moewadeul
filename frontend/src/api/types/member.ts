@@ -1,115 +1,41 @@
-export type MemberStatus = 'UNVERIFIED' | 'ACTIVE' | 'SUSPENDED' | 'WITHDRAWN';
+import type { Merged, Schemas, With } from './helpers';
 
-export type MemberRole = 'USER' | 'ADMIN';
+export type MemberStatus = Schemas['LoginResponse']['status'];
 
-export type SelfAgeGroup = 'TWENTIES' | 'THIRTIES' | 'FORTIES' | 'FIFTIES' | 'SIXTIES_PLUS';
+export type MemberRole = Schemas['LoginResponse']['role'];
 
-export type SelfGender = 'FEMALE' | 'MALE';
+export type SelfAgeGroup = NonNullable<Schemas['MeResponse']['selfAgeGroup']>;
 
-export interface SignupRequest {
-  email: string;
-  password: string;
-  passwordConfirm: string;
-  nickname: string;
-  ageConfirmed: boolean;
-}
+export type SelfGender = NonNullable<Schemas['MeResponse']['selfGender']>;
 
-export interface SignupResponse {
-  memberId: number;
-  status: MemberStatus;
-}
+export type SignupRequest = Schemas['SignupRequest'];
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+export type SignupResponse = Schemas['SignupResponse'];
 
-export interface LoginResponse {
-  memberId: number;
-  nickname: string;
-  status: MemberStatus;
-  role: MemberRole;
-}
+export type LoginRequest = Schemas['LoginRequest'];
 
-export interface Me {
-  memberId: number;
-  email: string;
-  nickname: string;
-  status: MemberStatus;
-  role: MemberRole;
-  selfAgeGroup: SelfAgeGroup | null;
-  selfGender: SelfGender | null;
-  identityVerified: boolean;
-  trustLevel: number;
-}
+export type LoginResponse = Schemas['LoginResponse'];
 
-export interface IdentityVerificationRequest {
-  birthYear: number;
-  gender: SelfGender;
-  demoIdentityKey: string;
-}
+export type Me = With<Schemas['MeResponse'], { status: MemberStatus; role: MemberRole }>;
 
-export interface IdentityVerificationResponse {
-  identityVerified: boolean;
-  adult: boolean;
-  trustLevel: number;
-}
+export type IdentityVerificationRequest = Schemas['IdentityVerificationRequest'];
 
-export interface MeUpdateRequest {
-  nickname?: string;
-  selfAgeGroup?: SelfAgeGroup | null;
-  selfGender?: SelfGender | null;
-}
+export type IdentityVerificationResponse = Schemas['IdentityVerificationResponse'];
 
-export interface PasswordChangeRequest {
-  currentPassword: string;
-  newPassword: string;
-  newPasswordConfirm: string;
-}
+export type MeUpdateRequest = Schemas['MeUpdateRequest'];
 
-export interface PasswordResetConfirmRequest {
-  token: string;
-  newPassword: string;
-  newPasswordConfirm: string;
-}
+export type PasswordChangeRequest = Schemas['PasswordChangeRequest'];
 
-export interface TrustProgress {
-  current: number | null;
-  required: number;
-}
+export type PasswordResetConfirmRequest = Schemas['PasswordResetConfirmRequest'];
 
-export interface TrustLimit {
-  current: number;
-  limit: number;
-}
+export type TrustProgress = Schemas['MyTrustResponse.RateProgress'];
 
-export interface NextTrustLevel {
-  level: number;
-  completedCompanions: TrustProgress;
-  rejoinRate: TrustProgress;
-  recentEarlyLeaves: TrustLimit;
-  noRecentSanction: boolean;
-}
+export type TrustLimit = Schemas['MyTrustResponse.Limit'];
 
-export interface MyTrust {
-  trustLevel: number;
-  identityVerified: boolean;
-  nextLevel?: NextTrustLevel;
-}
+export type NextTrustLevel = Schemas['MyTrustResponse.NextLevel'];
 
-export interface CompanionReviewSummary {
-  rejoinRate: number | null;
-  topTags: string[];
-}
+export type MyTrust = Schemas['MyTrustResponse'];
 
-export interface MemberProfile {
-  memberId: number;
-  nickname: string;
-  ageGroup?: SelfAgeGroup | null;
-  ageGroupVerified?: boolean;
-  gender?: SelfGender | null;
-  genderVerified?: boolean;
-  trustLevel?: number;
-  completedCompanions?: number;
-  companionReviewSummary?: CompanionReviewSummary;
-}
+export type CompanionReviewSummary = Schemas['MemberProfileResponse.CompanionReviewSummary'];
+
+export type MemberProfile = Merged<Schemas['MemberProfileResponse.Member'], Schemas['MemberProfileResponse.Anonymous']>;

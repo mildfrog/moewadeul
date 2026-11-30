@@ -6,6 +6,7 @@ import {
   fetchReceivedCompanionReviews,
 } from '../../api/companionReviews';
 import type {
+  CompanionReviewTag,
   PageRequest,
   PendingCompanionReview,
   PendingCompanionTarget,
@@ -214,13 +215,13 @@ function WriteDialog({
   onSubmitted: () => void;
 }) {
   const [rejoin, setRejoin] = useState<'YES' | 'NO' | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<CompanionReviewTag[]>([]);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<{ cause: unknown } | null>(null);
   const [commentError, setCommentError] = useState<string | undefined>();
 
-  function toggleTag(tag: string, checked: boolean) {
+  function toggleTag(tag: CompanionReviewTag, checked: boolean) {
     setTags((previous) => (checked ? [...previous, tag] : previous.filter((item) => item !== tag)));
   }
 
