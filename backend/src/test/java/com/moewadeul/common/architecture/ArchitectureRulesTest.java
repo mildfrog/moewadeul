@@ -500,7 +500,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드에 public 이 아닌 타입이 있으면 R15 위반이다")
+    @DisplayName("[ADR-005] public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
     void proxiedInterfaceRuleRejectsNonPublicTypesInPublicProxiedInterfaces() {
         String root = C_FIXTURE_PACKAGE + ".violation.r15.proxy";
         assertOnlyRuleFailsInFeatureLayout(
