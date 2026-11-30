@@ -19,6 +19,8 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.trust.profile.TrustErrorCode;
+import com.moewadeul.trust.sanction.SanctionStatus;
+import com.moewadeul.trust.sanction.SanctionType;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -157,7 +159,7 @@ class AdminMemberControllersTest {
                 new AdminMemberReportDetailView.Basecamp(3L, "굴업도 1박", "COMPLETED", LocalDate.parse("2026-09-20")),
                 null,
                 List.of(new AdminMemberReportDetailView.SanctionHistory(
-                        8L, "WARNING", 1, "ACTIVE", "욕설", AT, null, null)));
+                        8L, SanctionType.WARNING, 1, SanctionStatus.ACTIVE, "욕설", AT, null, null)));
         when(queryService.detail(5L)).thenReturn(detail);
 
         MvcTestResult result = mvc.get().uri(REPORTS + "/5").with(admin()).exchange();
@@ -227,7 +229,8 @@ class AdminMemberControllersTest {
         assertThat(result).bodyJson().extractingPath("$.sanctionId").isEqualTo(8);
         assertThat(result).bodyJson().extractingPath("$.status").isEqualTo("ACTIONED");
         assertThat(result).bodyJson().doesNotHavePath("$.targetMemberId");
-        verify(actionService).act(new MemberReportActionCommand(5L, ADMIN_ID, "SUSPEND_7D", "반복 위반", false, "메모"));
+        verify(actionService)
+                .act(new MemberReportActionCommand(5L, ADMIN_ID, SanctionType.SUSPEND_7D, "반복 위반", false, "메모"));
     }
 
     @Test
@@ -253,18 +256,19 @@ class AdminMemberControllersTest {
                 post(admin(), REPORTS + "/5/action", "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"욕설\"}}");
 
         assertThat(result).hasStatus(HttpStatus.OK);
-        verify(actionService).act(new MemberReportActionCommand(5L, ADMIN_ID, "WARNING", "욕설", false, null));
+        verify(actionService).act(new MemberReportActionCommand(5L, ADMIN_ID, SanctionType.WARNING, "욕설", false, null));
     }
 
     @Test
-    @DisplayName("[SN-04] 조치 요청의 사유가 비었거나 500자를 넘고 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
+    @DisplayName("[SN-04] 조치 요청의 사유가 비었거나 500자를 넘고 제재 종류가 없거나 모르는 값이고 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
     void actionRejectsInvalidBody() {
         String blankReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\" \"},\"hideReview\":false}";
         String longReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"" + "가".repeat(501) + "\"}}";
         String missingType = "{\"sanction\":{\"reason\":\"사유\"}}";
+        String unknownType = "{\"sanction\":{\"type\":\"BANISH\",\"reason\":\"사유\"}}";
         String longNote = "{\"hideReview\":true,\"note\":\"" + "가".repeat(1001) + "\"}";
 
-        for (String body : List.of(blankReason, longReason, missingType, longNote)) {
+        for (String body : List.of(blankReason, longReason, missingType, unknownType, longNote)) {
             MvcTestResult result = post(admin(), REPORTS + "/5/action", body);
 
             assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);

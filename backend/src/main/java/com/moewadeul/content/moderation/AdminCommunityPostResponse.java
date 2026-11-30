@@ -1,6 +1,7 @@
 package com.moewadeul.content.moderation;
 
 import com.moewadeul.common.moderation.AdminModerationReports;
+import com.moewadeul.content.post.CommunityPostStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ record AdminCommunityPostResponse(
         String content,
         AdminModerationReports.Member author,
         List<Image> images,
-        String status,
+        CommunityPostStatus status,
         long reportCount,
         Map<String, Long> reasonCounts,
         List<AdminModerationReports.RecentReport> recentReports,

@@ -1,8 +1,10 @@
 package com.moewadeul.notification.setting;
 
-record NotificationSettingResponse(String type, boolean emailEnabled) {
+import com.moewadeul.notification.event.NotificationType;
+
+record NotificationSettingResponse(NotificationType type, boolean emailEnabled) {
 
     static NotificationSettingResponse from(NotificationSettingItem item) {
-        return new NotificationSettingResponse(item.type(), item.emailEnabled());
+        return new NotificationSettingResponse(NotificationType.valueOf(item.type()), item.emailEnabled());
     }
 }

@@ -1,6 +1,7 @@
 package com.moewadeul.spot.moderation;
 
 import com.moewadeul.common.moderation.AdminModerationReports;
+import com.moewadeul.spot.place.SpotStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +11,7 @@ record AdminSpotSummaryResponse(
         long spotId,
         String type,
         String name,
-        String status,
+        SpotStatus status,
         double lat,
         double lng,
         boolean parkWarning,

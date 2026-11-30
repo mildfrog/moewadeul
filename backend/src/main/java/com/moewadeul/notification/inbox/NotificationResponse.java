@@ -1,11 +1,12 @@
 package com.moewadeul.notification.inbox;
 
+import com.moewadeul.notification.event.NotificationType;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
 record NotificationResponse(
         long notificationId,
-        String type,
+        NotificationType type,
         String title,
         String body,
         @Nullable String link,
@@ -15,7 +16,7 @@ record NotificationResponse(
     static NotificationResponse from(NotificationItem item) {
         return new NotificationResponse(
                 item.notificationId(),
-                item.type(),
+                NotificationType.valueOf(item.type()),
                 item.title(),
                 item.body(),
                 item.link(),

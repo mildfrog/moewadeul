@@ -20,7 +20,9 @@ import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
+import com.moewadeul.content.comment.CommunityCommentStatus;
 import com.moewadeul.content.post.CommunityErrorCode;
+import com.moewadeul.content.post.CommunityPostStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +85,7 @@ class AdminCommunityControllerTest {
                 "본문 전체",
                 new AdminCommunityAuthor(4L, "작성자"),
                 List.of(new ImageView(31L, "https://img.test/31.jpg")),
-                "PENDING_REVIEW",
+                CommunityPostStatus.PENDING_REVIEW,
                 5L,
                 Map.of("SPAM", 2L, "ABUSE", 1L, "ILLEGAL_CAMPING", 0L, "PRIVACY", 0L, "MONEY_SCAM", 1L, "OTHER", 1L),
                 List.of(new RecentReport("MONEY_SCAM", "돈을 요구한다", AT)),
@@ -119,10 +121,10 @@ class AdminCommunityControllerTest {
         var summary = new AdminCommunityCommentSummary(
                 12L,
                 9L,
-                "ACTIVE",
+                CommunityPostStatus.ACTIVE,
                 null,
                 new AdminCommunityAuthor(4L, "작성자"),
-                "HIDDEN",
+                CommunityCommentStatus.HIDDEN,
                 0L,
                 Map.of("SPAM", 0L, "ABUSE", 0L, "ILLEGAL_CAMPING", 0L, "PRIVACY", 0L, "MONEY_SCAM", 0L, "OTHER", 0L),
                 List.of(),

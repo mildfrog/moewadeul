@@ -1,6 +1,8 @@
 package com.moewadeul.trust.report;
 
 import com.moewadeul.trust.report.AdminMemberReportSummaryResponse.MemberRef;
+import com.moewadeul.trust.sanction.SanctionStatus;
+import com.moewadeul.trust.sanction.SanctionType;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -31,9 +33,9 @@ record AdminMemberReportDetailResponse(
 
     public record SanctionHistoryResponse(
             long sanctionId,
-            String type,
+            SanctionType type,
             @Nullable Integer level,
-            String status,
+            SanctionStatus status,
             String reason,
             Instant startsAt,
             @Nullable Instant endsAt,

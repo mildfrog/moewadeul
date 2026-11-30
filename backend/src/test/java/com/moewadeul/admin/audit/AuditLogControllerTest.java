@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import com.moewadeul.common.audit.AdminAuditAction;
+import com.moewadeul.common.audit.AdminAuditTargetType;
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.security.LoginMember;
@@ -55,7 +56,7 @@ class AuditLogControllerTest {
                 1L,
                 ADMIN_ID,
                 AdminAuditAction.REPORT_ACTION,
-                "MEMBER_REPORT",
+                AdminAuditTargetType.MEMBER_REPORT,
                 5L,
                 jsonMapper.readTree("{\"hideReview\":true}"),
                 AT);

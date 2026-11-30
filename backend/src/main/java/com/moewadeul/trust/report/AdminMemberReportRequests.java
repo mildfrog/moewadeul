@@ -1,7 +1,9 @@
 package com.moewadeul.trust.report;
 
+import com.moewadeul.trust.sanction.SanctionType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +22,7 @@ final class AdminMemberReportRequests {
     }
 
     public record SanctionRequest(
-            @NotBlank String type,
+            @NotNull SanctionType type,
             @NotBlank @Size(max = 500) String reason) {}
 
     public record DismissRequest(@Size(max = 1000) String note) {}

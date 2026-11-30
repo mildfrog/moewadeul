@@ -88,9 +88,9 @@ class AdminMemberReportQueryService {
     private static AdminMemberReportDetailView.SanctionHistory toHistory(AdminSanctionHistoryRow row) {
         return new AdminMemberReportDetailView.SanctionHistory(
                 row.sanctionId(),
-                row.type().name(),
+                row.type(),
                 row.level(),
-                row.status().name(),
+                row.status(),
                 row.reason(),
                 row.startsAt(),
                 row.endsAt(),

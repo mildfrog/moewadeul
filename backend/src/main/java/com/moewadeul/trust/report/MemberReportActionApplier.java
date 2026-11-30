@@ -13,7 +13,6 @@ import com.moewadeul.trust.sanction.SanctionConfirmCommand;
 import com.moewadeul.trust.sanction.SanctionConfirmResult;
 import com.moewadeul.trust.sanction.SanctionConfirmWriter;
 import com.moewadeul.trust.sanction.SanctionRepository;
-import com.moewadeul.trust.sanction.SanctionType;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -33,13 +32,13 @@ class MemberReportActionApplier {
     private final Clock clock;
 
     @Transactional
-    MemberReportActionResult apply(MemberReportActionCommand command, SanctionType sanctionType) {
+    MemberReportActionResult apply(MemberReportActionCommand command) {
         MemberReport report =
                 memberReportRepository.findByIdForUpdate(command.reportId()).orElseThrow(BusinessException::notFound);
         report.requireInReview();
-        requireConsistentRequest(report, command, sanctionType);
+        requireConsistentRequest(report, command);
         Instant now = clock.instant();
-        SanctionConfirmResult confirmed = sanctionType == null ? null : confirmSanction(report, command, sanctionType);
+        SanctionConfirmResult confirmed = command.sanctionType() == null ? null : confirmSanction(report, command);
         if (command.hideReview()) {
             hideReview(report, now);
         }
@@ -56,9 +55,8 @@ class MemberReportActionApplier {
                 confirmed != null && confirmed.suspended());
     }
 
-    private static void requireConsistentRequest(
-            MemberReport report, MemberReportActionCommand command, SanctionType sanctionType) {
-        if (sanctionType == null && !command.hideReview()) {
+    private static void requireConsistentRequest(MemberReport report, MemberReportActionCommand command) {
+        if (command.sanctionType() == null && !command.hideReview()) {
             throw new BusinessException(CommonErrorCode.INVALID_INPUT, "제재를 내리거나 후기를 숨기는 요청이 하나는 있어야 해요.");
         }
         if (command.hideReview() && report.getKind() != ReportKind.REVIEW) {
@@ -66,10 +64,13 @@ class MemberReportActionApplier {
         }
     }
 
-    private SanctionConfirmResult confirmSanction(
-            MemberReport report, MemberReportActionCommand command, SanctionType sanctionType) {
+    private SanctionConfirmResult confirmSanction(MemberReport report, MemberReportActionCommand command) {
         return sanctionConfirmWriter.confirm(new SanctionConfirmCommand(
-                report.getTargetMemberId(), report.getId(), sanctionType, command.sanctionReason(), command.adminId()));
+                report.getTargetMemberId(),
+                report.getId(),
+                command.sanctionType(),
+                command.sanctionReason(),
+                command.adminId()));
     }
 
     private void hideReview(MemberReport report, Instant now) {
