@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MemoryImageJpaRepository extends JpaRepository<MemoryImage, Long>, MemoryImageRepository {
+interface MemoryImageJpaRepository extends JpaRepository<MemoryImage, Long>, MemoryImageRepository {
 
     @Override
     MemoryImage saveAndFlush(MemoryImage image);

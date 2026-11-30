@@ -263,26 +263,26 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof MemoryRepository) {
-                        return wrap(bean, "MemoryRepository");
+                        return wrap(bean, MemoryRepository.class);
                     }
                     if (bean instanceof MemoryImageRepository) {
-                        return wrap(bean, "MemoryImageRepository");
+                        return wrap(bean, MemoryImageRepository.class);
                     }
                     return bean;
                 }
             };
         }
 
-        private static Object wrap(Object target, String name) {
+        private static Object wrap(Object target, Class<?> port) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), target.getClass().getInterfaces(), (proxy, method, args) -> {
+                    target.getClass().getClassLoader(), new Class<?>[] {port}, (proxy, method, args) -> {
                         Object result;
                         try {
                             result = method.invoke(target, args);
                         } catch (InvocationTargetException e) {
                             throw e.getCause();
                         }
-                        PauseHooks.after(name + "." + method.getName());
+                        PauseHooks.after(port.getSimpleName() + "." + method.getName());
                         return result;
                     });
         }

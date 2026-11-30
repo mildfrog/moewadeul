@@ -49,6 +49,21 @@ class TestCodeConventionTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] 테스트의 JDK 프록시는 빈의 인터페이스를 모두 감싸지 않고 고른 도메인 포트만 감싼다")
+    void testProxiesDoNotWrapEveryInterfaceOfBean() {
+        JavaClasses testClasses = new ClassFileImporter()
+                .withImportOption(new ImportOption.OnlyIncludeTests())
+                .importPackages("com.moewadeul");
+
+        noClasses()
+                .should()
+                .callMethod(Class.class, "getInterfaces")
+                .because("package-private JpaRepository까지 감싸면 프록시의 method.invoke가 IllegalAccessException으로 실패하는데,"
+                        + " 바이트코드 검사로는 드러나지 않고 동시성 테스트를 돌려야 보인다")
+                .check(testClasses);
+    }
+
+    @Test
     @DisplayName("[NFR-08] 스레드를 여럿 띄우는 통합 테스트는 concurrency 태그를 달아 병렬 포크가 아닌 순차 실행에 둔다")
     void integrationTestsStartingThreadsAreTaggedConcurrency() {
         JavaClasses testClasses = new ClassFileImporter()
