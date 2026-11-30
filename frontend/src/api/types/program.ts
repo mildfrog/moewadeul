@@ -1,77 +1,29 @@
-import type { Page } from './page';
+import type { Schemas, With } from './helpers';
 
-export type ProgramStatus = 'UPCOMING' | 'OPEN' | 'CLOSED' | 'CANCELED';
+export type ProgramStatus = Schemas['ProgramPageResponse.ProgramSummaryResponse']['status'];
 
-export interface ProgramSummary {
-  programId: number;
-  title: string;
-  locationText: string;
-  spotId: number | null;
-  startAt: string;
-  endAt: string;
-  applyOpenAt: string;
-  applyCloseAt: string;
-  capacity: number;
-  remainingSeats: number;
-  fee: number;
-  overnight: boolean;
-  status: ProgramStatus;
-}
+export type ProgramSummary = Schemas['ProgramPageResponse.ProgramSummaryResponse'];
 
-export interface ProgramPage extends Page<ProgramSummary> {
-  nextApplyOpenAt?: string;
-}
+export type ProgramPage = Schemas['ProgramPageResponse'];
 
-export type ProgramApplicationStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'CANCELED' | 'EXPIRED';
+export type ProgramApplicationStatus = Schemas['ProgramApplyResponse']['status'];
 
-export interface ProgramMyApplication {
-  applicationId: number;
-  status: ProgramApplicationStatus;
-  paymentDueAt: string | null;
-}
+export type ProgramMyApplication = With<
+  Schemas['ProgramDetailResponse.MyApplicationResponse'],
+  { status: ProgramApplicationStatus }
+>;
 
-export interface ProgramDetail extends ProgramSummary {
-  description: string;
-  paymentDeadlineMinutes: number;
-  myApplication?: ProgramMyApplication;
-  vacancyAlertSubscribed?: boolean;
-}
+export type ProgramDetail = With<
+  Schemas['ProgramDetailResponse'],
+  { status: ProgramStatus; myApplication?: ProgramMyApplication }
+>;
 
-export interface ProgramApplyResponse {
-  applicationId: number;
-  status: ProgramApplicationStatus;
-  paymentDueAt: string;
-  amount: number;
-}
+export type ProgramApplyResponse = Schemas['ProgramApplyResponse'];
 
-export interface ProgramPayResponse {
-  applicationId: number;
-  status: ProgramApplicationStatus;
-  paidAt: string;
-}
+export type ProgramPayResponse = Schemas['ProgramPayResponse'];
 
-export interface ProgramCancelResponse {
-  status: ProgramApplicationStatus;
-  refunded: boolean;
-}
+export type ProgramCancelResponse = Schemas['ProgramApplicationCancelResponse'];
 
-export type ProgramCancelReason = 'USER' | 'EXPIRED' | 'SANCTIONED' | 'PROGRAM_CANCELED' | 'WITHDRAWN';
+export type ProgramCancelReason = NonNullable<Schemas['MyProgramApplicationResponse']['cancelReason']>;
 
-export interface MyProgramApplicationItem {
-  applicationId: number;
-  status: ProgramApplicationStatus;
-  paymentDueAt: string | null;
-  confirmedAt: string | null;
-  canceledAt: string | null;
-  cancelReason: ProgramCancelReason | null;
-  createdAt: string;
-  program: {
-    programId: number;
-    title: string;
-    locationText: string;
-    startAt: string;
-    endAt: string;
-    fee: number;
-    status: ProgramStatus;
-  };
-}
+export type MyProgramApplicationItem = Schemas['MyProgramApplicationResponse'];

@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record AdminProgramReviseRequest(
         @Size(max = ProgramLimits.TITLE_MAX_LENGTH, message = "제목은 100자 이하여야 해요.")
@@ -21,6 +22,7 @@ record AdminProgramReviseRequest(
         String description,
 
         @Schema(implementation = Long.class, description = "null로 보내면 지도 장소와의 연결을 끊는다. 값이 있으면 지도에 보이는 장소여야 한다.")
+        @Nullable
         PatchField<Long> spotId,
 
         @Size(max = ProgramLimits.LOCATION_TEXT_MAX_LENGTH, message = "장소 설명은 255자 이하여야 해요.")

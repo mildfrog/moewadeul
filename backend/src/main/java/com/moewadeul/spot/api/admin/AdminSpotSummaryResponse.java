@@ -5,6 +5,7 @@ import com.moewadeul.spot.application.moderation.AdminSpotSummary;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 record AdminSpotSummaryResponse(
         long spotId,
@@ -14,7 +15,7 @@ record AdminSpotSummaryResponse(
         double lat,
         double lng,
         boolean parkWarning,
-        AdminModerationReports.Member reporter,
+        AdminModerationReports.@Nullable Member reporter,
         long reportCount,
         Map<String, Long> reasonCounts,
         List<AdminModerationReports.RecentReport> recentReports,

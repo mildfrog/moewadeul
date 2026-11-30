@@ -5,6 +5,7 @@ import com.moewadeul.community.application.post.CommunityPostReviseCommand;
 import com.moewadeul.community.domain.post.CommunityPost;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 record CommunityPostUpdateRequest(
         @Schema(
@@ -19,7 +20,7 @@ record CommunityPostUpdateRequest(
                 description = "공백뿐인 값은 쓸 수 없다. null로 보내면 400이다.")
         PatchField<String> content,
 
-        @Schema(implementation = Long.class, description = "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.")
+        @Schema(implementation = Long.class, description = "연결할 장소 ID. null로 보내면 장소 연결을 끊는다.") @Nullable
         PatchField<Long> spotId,
 
         @Schema(

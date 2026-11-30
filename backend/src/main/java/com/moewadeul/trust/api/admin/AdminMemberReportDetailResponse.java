@@ -5,6 +5,7 @@ import com.moewadeul.trust.application.report.AdminMemberReportDetail;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 record AdminMemberReportDetailResponse(
         long reportId,
@@ -17,26 +18,27 @@ record AdminMemberReportDetailResponse(
         long basecampId,
         Instant createdAt,
         String content,
-        String resultNote,
-        Long handledBy,
-        Instant handledAt,
+        @Nullable String resultNote,
+        @Nullable Long handledBy,
+        @Nullable Instant handledAt,
         BasecampResponse basecamp,
-        CompanionReviewResponse companionReview,
+        @Nullable CompanionReviewResponse companionReview,
         List<SanctionHistoryResponse> sanctionHistory) {
 
     public record BasecampResponse(long basecampId, String title, String status, LocalDate startDate) {}
 
-    public record CompanionReviewResponse(String comment, List<String> tags, boolean rejoinWanted, boolean hidden) {}
+    public record CompanionReviewResponse(
+            @Nullable String comment, List<String> tags, boolean rejoinWanted, boolean hidden) {}
 
     public record SanctionHistoryResponse(
             long sanctionId,
             String type,
-            Integer level,
+            @Nullable Integer level,
             String status,
             String reason,
             Instant startsAt,
-            Instant endsAt,
-            Instant liftedAt) {}
+            @Nullable Instant endsAt,
+            @Nullable Instant liftedAt) {}
 
     static AdminMemberReportDetailResponse from(AdminMemberReportDetail detail) {
         var summary = detail.summary();

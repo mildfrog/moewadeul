@@ -15,7 +15,7 @@ record AiInterpretResponse(
         Boolean excludeWarning,
         Boolean hideClosed,
         List<String> settings,
-        List<String> unparsed) {
+        @JsonInclude(JsonInclude.Include.ALWAYS) List<String> unparsed) {
 
     static AiInterpretResponse from(SpotQueryConditions conditions) {
         return new AiInterpretResponse(

@@ -4,6 +4,7 @@ import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.trust.application.profile.MemberTrustProfile;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 sealed interface MemberProfileResponse {
 
@@ -12,9 +13,9 @@ sealed interface MemberProfileResponse {
     record Member(
             long memberId,
             String nickname,
-            AgeGroup ageGroup,
+            @Nullable AgeGroup ageGroup,
             boolean ageGroupVerified,
-            Gender gender,
+            @Nullable Gender gender,
             boolean genderVerified,
             int trustLevel,
             int completedCompanions,
@@ -35,5 +36,5 @@ sealed interface MemberProfileResponse {
         }
     }
 
-    record CompanionReviewSummary(Integer rejoinRate, List<String> topTags) {}
+    record CompanionReviewSummary(@Nullable Integer rejoinRate, List<String> topTags) {}
 }

@@ -8,14 +8,19 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
-record SpotWeatherResponse(Weather weather) {
+record SpotWeatherResponse(@Nullable Weather weather) {
 
     static SpotWeatherResponse from(SpotWeather weather) {
         return new SpotWeatherResponse(weather == null ? null : Weather.from(weather));
     }
 
-    public record Weather(String source, List<ShortTerm> shortTerm, List<MidTerm> midTerm, Sun sun) {
+    public record Weather(
+            String source,
+            List<ShortTerm> shortTerm,
+            List<MidTerm> midTerm,
+            @Nullable Sun sun) {
 
         static Weather from(SpotWeather weather) {
             WeatherForecast forecast = weather.forecast();
@@ -27,7 +32,11 @@ record SpotWeatherResponse(Weather weather) {
         }
     }
 
-    public record ShortTerm(Instant at, Integer temperature, Integer precipitationProbability, Double windSpeed) {
+    public record ShortTerm(
+            Instant at,
+            @Nullable Integer temperature,
+            @Nullable Integer precipitationProbability,
+            @Nullable Double windSpeed) {
 
         static ShortTerm from(WeatherForecast.ShortTermForecast forecast) {
             return new ShortTerm(
@@ -37,12 +46,12 @@ record SpotWeatherResponse(Weather weather) {
 
     public record MidTerm(
             LocalDate date,
-            Integer minTemperature,
-            Integer maxTemperature,
-            String amSky,
-            String pmSky,
-            Integer amPrecipitationProbability,
-            Integer pmPrecipitationProbability) {
+            @Nullable Integer minTemperature,
+            @Nullable Integer maxTemperature,
+            @Nullable String amSky,
+            @Nullable String pmSky,
+            @Nullable Integer amPrecipitationProbability,
+            @Nullable Integer pmPrecipitationProbability) {
 
         static MidTerm from(WeatherForecast.MidTermForecast forecast) {
             return new MidTerm(

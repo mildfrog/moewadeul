@@ -1,132 +1,39 @@
-import type { CommunityReportReason, CommunityReportRequest } from './community';
+import type { CommunityReportReason } from './community';
+import type { Schemas, With } from './helpers';
 
-export type MemoryVisibility = 'PRIVATE' | 'PUBLIC';
+export type MemoryVisibility = NonNullable<Schemas['MemoryDetailResponse']['visibility']>;
 
-export type MemoryStatus = 'ACTIVE' | 'PENDING_REVIEW' | 'HIDDEN';
+export type MemoryStatus = Schemas['MemorySummaryResponse']['status'];
 
-export type MemoryReportRequest = CommunityReportRequest;
+export type MemoryReportRequest = Schemas['MemoryReportRequest'];
 
-export type AdminMemoryStatus = 'PENDING_REVIEW' | 'HIDDEN';
+export type AdminMemoryStatus = Exclude<MemoryStatus, 'ACTIVE'>;
 
-export interface AdminMemorySummary {
-  memoryId: number;
-  author: MemoryAuthor;
-  approxLat: number;
-  approxLng: number;
-  visitedDate: string;
-  nights: number;
-  content?: string;
-  images: MemoryImage[];
-  status: AdminMemoryStatus;
-  reportCount: number;
-  reasonCounts: Record<CommunityReportReason, number>;
-  recentReports: { reason: CommunityReportReason; content: string | null; createdAt: string }[];
-  statusChangedAt: string;
-}
+export type AdminMemorySummary = With<
+  Schemas['AdminMemoryResponse'],
+  {
+    status: AdminMemoryStatus;
+    reasonCounts: Record<CommunityReportReason, number>;
+    recentReports: With<Schemas['AdminModerationReports.RecentReport'], { reason: CommunityReportReason }>[];
+  }
+>;
 
-export interface MemoryAuthor {
-  memberId: number;
-  nickname: string;
-}
+export type MemoryAuthor = Schemas['MemoryDetailResponse.Author'];
 
-export interface MemoryLinkedSpot {
-  spotId: number;
-  name: string;
-}
+export type MemoryLinkedSpot = Schemas['MemoryDetailResponse.LinkedSpot'];
 
-export interface MemoryImage {
-  imageId: number;
-  url: string;
-}
+export type MemoryImage = Schemas['MemoryDetailResponse.Image'];
 
-export interface MemoryDetail {
-  memoryId: number;
-  author: MemoryAuthor;
-  spot?: MemoryLinkedSpot;
-  lat?: number;
-  lng?: number;
-  approxLat?: number;
-  approxLng?: number;
-  visitedDate: string;
-  nights: number;
-  content?: string;
-  visibility: MemoryVisibility;
-  status?: MemoryStatus;
-  images: MemoryImage[];
-  likeCount: number;
-  likedByMe?: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+export type MemoryDetail = Schemas['MemoryDetailResponse'];
 
-export interface MemorySummary {
-  memoryId: number;
-  spot?: MemoryLinkedSpot;
-  lat: number;
-  lng: number;
-  visitedDate: string;
-  nights: number;
-  excerpt?: string;
-  visibility: MemoryVisibility;
-  status: MemoryStatus;
-  thumbnailUrl?: string;
-  imageCount: number;
-  createdAt: string;
-}
+export type MemorySummary = Schemas['MemorySummaryResponse'];
 
-export interface MemoryFeedItem {
-  memoryId: number;
-  author: MemoryAuthor;
-  spot?: MemoryLinkedSpot;
-  approxLat: number;
-  approxLng: number;
-  visitedDate: string;
-  nights: number;
-  excerpt?: string;
-  thumbnailUrl?: string;
-  imageCount: number;
-  likeCount: number;
-  likedByMe?: boolean;
-  createdAt: string;
-}
+export type MemoryFeedItem = Schemas['MemoryFeedItemResponse'];
 
-export interface MemberMemorySummary {
-  memoryId: number;
-  spot?: MemoryLinkedSpot;
-  approxLat: number;
-  approxLng: number;
-  visitedDate: string;
-  nights: number;
-  excerpt?: string;
-  thumbnailUrl?: string;
-  imageCount: number;
-  likeCount: number;
-  createdAt: string;
-}
+export type MemberMemorySummary = Schemas['PublicMemorySummaryResponse'];
 
-export interface MemoryLikeResponse {
-  liked: boolean;
-  likeCount: number;
-}
+export type MemoryLikeResponse = Schemas['MemoryLikeResponse'];
 
-export interface MemoryCreateRequest {
-  lat: number;
-  lng: number;
-  visitedDate: string;
-  nights: number;
-  content?: string;
-  visibility?: MemoryVisibility;
-  spotId?: number;
-  imageIds?: number[];
-}
+export type MemoryCreateRequest = Schemas['MemoryCreateRequest'];
 
-export interface MemoryUpdateRequest {
-  lat?: number;
-  lng?: number;
-  visitedDate?: string;
-  nights?: number;
-  content?: string | null;
-  visibility?: MemoryVisibility;
-  spotId?: number | null;
-  imageIds?: number[];
-}
+export type MemoryUpdateRequest = Schemas['MemoryUpdateRequest'];

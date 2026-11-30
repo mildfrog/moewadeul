@@ -4,6 +4,7 @@ import com.moewadeul.publicdata.application.SyncJobRunView;
 import com.moewadeul.publicdata.domain.SyncJobStatus;
 import com.moewadeul.publicdata.domain.SyncJobType;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record SyncJobRunResponse(
         long jobRunId,
@@ -11,9 +12,9 @@ record SyncJobRunResponse(
         SyncJobStatus status,
         int processedCount,
         int skippedCount,
-        String errorMessage,
+        @Nullable String errorMessage,
         Instant startedAt,
-        Instant finishedAt) {
+        @Nullable Instant finishedAt) {
 
     static SyncJobRunResponse from(SyncJobRunView view) {
         return new SyncJobRunResponse(

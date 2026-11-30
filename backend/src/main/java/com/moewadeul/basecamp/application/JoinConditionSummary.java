@@ -1,4 +1,9 @@
 package com.moewadeul.basecamp.application;
 
+import org.jspecify.annotations.Nullable;
+
 public record JoinConditionSummary(
-        Integer minTrustLevel, Integer ageGroupMin, Integer ageGroupMax, boolean sameGenderOnly) {}
+        @Nullable Integer minTrustLevel,
+        @Nullable Integer ageGroupMin,
+        @Nullable Integer ageGroupMax,
+        boolean sameGenderOnly) {}

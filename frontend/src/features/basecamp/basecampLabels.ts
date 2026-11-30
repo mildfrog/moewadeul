@@ -84,7 +84,7 @@ export function headcountText(headcount: number, capacity: number): string {
   return `${headcount}/${capacity}`;
 }
 
-export function profileSummary(profile: Omit<BasecampApplicant, 'memberId' | 'nickname'>): string[] {
+export function profileSummary(profile: Partial<Omit<BasecampApplicant, 'memberId' | 'nickname'>>): string[] {
   const parts: string[] = [];
   if (profile.ageGroup) {
     parts.push(`${AGE_GROUP_LABELS[profile.ageGroup]} ${profile.ageGroupVerified ? '본인확인' : '직접 입력'}`);

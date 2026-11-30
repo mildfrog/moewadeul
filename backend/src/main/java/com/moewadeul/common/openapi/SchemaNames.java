@@ -19,7 +19,9 @@ final class SchemaNames extends TypeNameResolver {
     @Override
     public String nameForType(JavaType type, Set<Options> options) {
         String name = super.nameForType(type, options);
-        if (!type.hasGenericTypes() && !type.isPrimitive() && !type.isContainerType()) {
+        if (!type.isPrimitive()
+                && !type.isContainerType()
+                && (!type.hasGenericTypes() || type.getRawClass().isRecord())) {
             register(name, type.getRawClass());
         }
         return name;
@@ -30,6 +32,9 @@ final class SchemaNames extends TypeNameResolver {
         StringBuilder name = new StringBuilder(cls.getSimpleName());
         for (Class<?> outer = cls.getEnclosingClass(); outer != null; outer = outer.getEnclosingClass()) {
             name.insert(0, outer.getSimpleName() + '.');
+        }
+        if (cls.isRecord()) {
+            register(name.toString(), cls);
         }
         return name.toString();
     }

@@ -18,6 +18,7 @@ import com.moewadeul.spot.domain.bakji.BakjiSignalLevel;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 record SpotDetailResponse(
         long spotId,
@@ -25,9 +26,9 @@ record SpotDetailResponse(
         String name,
         double lat,
         double lng,
-        String address,
-        Bakji bakji,
-        PublicDetail publicDetail,
+        @Nullable String address,
+        @Nullable Bakji bakji,
+        @Nullable PublicDetail publicDetail,
         ParkWarningResponse parkWarning,
         Rating rating,
         List<RecentReview> recentReviews,
@@ -82,7 +83,10 @@ record SpotDetailResponse(
     }
 
     public record JoinCondition(
-            Integer minTrustLevel, Integer ageGroupMin, Integer ageGroupMax, boolean sameGenderOnly) {
+            @Nullable Integer minTrustLevel,
+            @Nullable Integer ageGroupMin,
+            @Nullable Integer ageGroupMax,
+            boolean sameGenderOnly) {
 
         static JoinCondition from(SpotJoinCondition condition) {
             return new JoinCondition(
@@ -94,10 +98,10 @@ record SpotDetailResponse(
     }
 
     public record Bakji(
-            String description,
+            @Nullable String description,
             boolean hasWater,
             boolean hasToilet,
-            BakjiSignalLevel signalLevel,
+            @Nullable BakjiSignalLevel signalLevel,
             long confirmationCount,
             Reporter reporter,
             @JsonInclude(JsonInclude.Include.NON_NULL) String notice) {
@@ -118,15 +122,15 @@ record SpotDetailResponse(
 
     public record PublicDetail(
             PublicSpotSource source,
-            String category,
-            Facilities facilities,
-            String phone,
-            String homepage,
-            LocalDate sourceDate,
-            Instant checkedAt,
-            PublicSpotOperatingStatus operatingStatus,
-            LocalDate closedFrom,
-            LocalDate closedUntil,
+            @Nullable String category,
+            @Nullable Facilities facilities,
+            @Nullable String phone,
+            @Nullable String homepage,
+            @Nullable LocalDate sourceDate,
+            @Nullable Instant checkedAt,
+            @Nullable PublicSpotOperatingStatus operatingStatus,
+            @Nullable LocalDate closedFrom,
+            @Nullable LocalDate closedUntil,
             boolean closedNow) {
 
         static PublicDetail from(SpotPublicDetail detail) {
@@ -146,15 +150,15 @@ record SpotDetailResponse(
     }
 
     public record Facilities(
-            String toiletCount,
-            String showerCount,
-            String sinkCount,
-            String brazier,
-            String amenities,
-            String amenitiesEtc,
-            String nearbyFacilities,
-            String nearbyFacilitiesEtc,
-            String petPolicy) {
+            @Nullable String toiletCount,
+            @Nullable String showerCount,
+            @Nullable String sinkCount,
+            @Nullable String brazier,
+            @Nullable String amenities,
+            @Nullable String amenitiesEtc,
+            @Nullable String nearbyFacilities,
+            @Nullable String nearbyFacilitiesEtc,
+            @Nullable String petPolicy) {
 
         static Facilities from(SpotFacilities facilities) {
             return new Facilities(
@@ -170,7 +174,7 @@ record SpotDetailResponse(
         }
     }
 
-    public record Rating(Double average, long count) {
+    public record Rating(@Nullable Double average, long count) {
 
         static Rating from(SpotRating rating) {
             return new Rating(rating.average(), rating.count());

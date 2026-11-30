@@ -42,7 +42,7 @@ function application(id: number): BasecampApplicationItem {
     status: 'PENDING',
     message: null,
     appliedAt: '2026-10-01T00:00:00Z',
-    applicant: { memberId: 100 + id, nickname: `신청자${id}` },
+    applicant: { memberId: 100 + id, nickname: `신청자${id}` } as BasecampApplicationItem['applicant'],
   };
 }
 

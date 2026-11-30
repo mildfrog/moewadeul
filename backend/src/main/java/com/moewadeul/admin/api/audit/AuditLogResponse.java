@@ -2,7 +2,10 @@ package com.moewadeul.admin.api.audit;
 
 import com.moewadeul.admin.application.audit.AuditLogView;
 import com.moewadeul.common.audit.AdminAuditAction;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 record AuditLogResponse(
@@ -11,7 +14,7 @@ record AuditLogResponse(
         AdminAuditAction action,
         String targetType,
         long targetId,
-        JsonNode detail,
+        @Schema(implementation = Map.class) @Nullable JsonNode detail,
         Instant createdAt) {
 
     static AuditLogResponse from(AuditLogView view) {

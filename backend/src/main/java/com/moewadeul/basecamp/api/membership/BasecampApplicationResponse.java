@@ -5,11 +5,12 @@ import com.moewadeul.basecamp.domain.BasecampApplicationStatus;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record BasecampApplicationResponse(
         long applicationId,
         BasecampApplicationStatus status,
-        String message,
+        @Nullable String message,
         Instant appliedAt,
         ApplicantEntry applicant) {
 
@@ -34,9 +35,9 @@ record BasecampApplicationResponse(
     public record ApplicantEntry(
             long memberId,
             String nickname,
-            AgeGroup ageGroup,
+            @Nullable AgeGroup ageGroup,
             boolean ageGroupVerified,
-            Gender gender,
+            @Nullable Gender gender,
             boolean genderVerified,
             int trustLevel,
             int completedCompanions) {}

@@ -1,24 +1,10 @@
-export interface ImageUploadRequest {
-  contentType: string;
-  sizeBytes: number;
-  thumbnailSizeBytes?: number;
-}
+import type { Schemas } from './helpers';
 
-export interface ImageUploadTarget {
-  uploadUrl: string;
-  method: 'PUT';
-  headers: Record<string, string>;
-  expiresAt: string;
-}
+export type ImageUploadRequest = Schemas['CommunityImageUploadRequest'];
 
-export interface ImageUpload {
-  imageId: number;
-  uploadUrl: string;
-  method: 'PUT';
-  headers: Record<string, string>;
-  expiresAt: string;
-  thumbnailUpload?: ImageUploadTarget;
-}
+export type ImageUploadTarget = Schemas['CommunityImageUploadResponse.ThumbnailUpload'];
+
+export type ImageUpload = Schemas['CommunityImageUploadResponse'];
 
 export type CommunityImageUploadRequest = ImageUploadRequest;
 export type CommunityImageUpload = ImageUpload;
