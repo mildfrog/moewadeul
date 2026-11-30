@@ -12,6 +12,7 @@ import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.JavaParameterizedType;
 import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.core.domain.JavaTypeVariable;
 import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
@@ -21,6 +22,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -586,10 +588,16 @@ public final class ArchitectureRules {
                         .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
                         .forEach(type -> methods.addAll(type.getMethods()));
                 for (JavaMethod method : methods) {
+                    if (method.getModifiers().contains(JavaModifier.STATIC)
+                            || method.getModifiers().contains(JavaModifier.PRIVATE)) {
+                        continue;
+                    }
                     List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
                     signature.add(method.getReturnType());
+                    signature.addAll(method.getThrowsClause().getTypes());
                     Set<JavaClass> hidden = new LinkedHashSet<>();
-                    signature.forEach(type -> collectHiddenTypes(type, hidden));
+                    Set<JavaType> visited = new HashSet<>();
+                    signature.forEach(type -> collectHiddenTypes(type, hidden, visited));
                     hidden.forEach(type -> events.add(SimpleConditionEvent.violated(
                             item,
                             "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
@@ -599,17 +607,24 @@ public final class ArchitectureRules {
         };
     }
 
-    private static void collectHiddenTypes(JavaType type, Set<JavaClass> hidden) {
+    private static void collectHiddenTypes(JavaType type, Set<JavaClass> hidden, Set<JavaType> visited) {
+        if (!visited.add(type)) {
+            return;
+        }
         switch (type) {
             case JavaParameterizedType parameterized -> {
-                collectHiddenTypes(parameterized.toErasure(), hidden);
-                parameterized.getActualTypeArguments().forEach(argument -> collectHiddenTypes(argument, hidden));
+                collectHiddenTypes(parameterized.toErasure(), hidden, visited);
+                parameterized
+                        .getActualTypeArguments()
+                        .forEach(argument -> collectHiddenTypes(argument, hidden, visited));
             }
             case JavaWildcardType wildcard -> {
-                wildcard.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden));
-                wildcard.getLowerBounds().forEach(bound -> collectHiddenTypes(bound, hidden));
+                wildcard.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
+                wildcard.getLowerBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
             }
-            case JavaGenericArrayType array -> collectHiddenTypes(array.getComponentType(), hidden);
+            case JavaTypeVariable<?> variable ->
+                variable.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
+            case JavaGenericArrayType array -> collectHiddenTypes(array.getComponentType(), hidden, visited);
             case JavaClass javaClass -> {
                 JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
                 if (!base.isPrimitive() && !isAccessibleEverywhere(base)) {

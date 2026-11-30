@@ -13,5 +13,13 @@ public interface SpotSearchMapper {
 
     Optional<SpotSummaryRow.Badge> selectBadge(long id);
 
+    <L extends SpotLock> L selectLock(long id);
+
+    void lockOrThrow(long id) throws SpotLockedException;
+
     long countAll();
+
+    static long cellOf(SpotCellRow row) {
+        return row.cell();
+    }
 }
