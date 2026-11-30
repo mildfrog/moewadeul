@@ -39,7 +39,7 @@ record AdminMemberReportDetailResponse(
             @Nullable Instant endsAt,
             @Nullable Instant liftedAt) {}
 
-    static AdminMemberReportDetailResponse from(AdminMemberReportDetail detail) {
+    static AdminMemberReportDetailResponse from(AdminMemberReportDetailView detail) {
         var summary = detail.summary();
         return new AdminMemberReportDetailResponse(
                 summary.reportId(),
@@ -62,18 +62,18 @@ record AdminMemberReportDetailResponse(
                         .toList());
     }
 
-    private static BasecampResponse toBasecamp(AdminMemberReportDetail.Basecamp basecamp) {
+    private static BasecampResponse toBasecamp(AdminMemberReportDetailView.Basecamp basecamp) {
         return new BasecampResponse(basecamp.basecampId(), basecamp.title(), basecamp.status(), basecamp.startDate());
     }
 
-    private static CompanionReviewResponse toReview(AdminMemberReportDetail.Review review) {
+    private static CompanionReviewResponse toReview(AdminMemberReportDetailView.Review review) {
         if (review == null) {
             return null;
         }
         return new CompanionReviewResponse(review.comment(), review.tags(), review.rejoinWanted(), review.hidden());
     }
 
-    private static SanctionHistoryResponse toHistory(AdminMemberReportDetail.SanctionHistory history) {
+    private static SanctionHistoryResponse toHistory(AdminMemberReportDetailView.SanctionHistory history) {
         return new SanctionHistoryResponse(
                 history.sanctionId(),
                 history.type(),

@@ -25,30 +25,30 @@ public class AdminMemberReportQueryService {
     }
 
     @Transactional(readOnly = true)
-    public AdminMemberReportDetail detail(long reportId) {
+    public AdminMemberReportDetailView detail(long reportId) {
         AdminMemberReportDetailRow row =
                 adminMemberReportMapper.selectDetail(reportId).orElseThrow(BusinessException::notFound);
-        List<AdminMemberReportDetail.SanctionHistory> history =
+        List<AdminMemberReportDetailView.SanctionHistory> history =
                 adminMemberReportMapper.selectSanctionHistory(row.targetId()).stream()
                         .map(AdminMemberReportQueryService::toHistory)
                         .toList();
-        return new AdminMemberReportDetail(
+        return new AdminMemberReportDetailView(
                 toSummary(row),
                 row.content(),
                 row.resultNote(),
                 row.handledBy(),
                 row.handledAt(),
-                new AdminMemberReportDetail.Basecamp(
+                new AdminMemberReportDetailView.Basecamp(
                         row.basecampId(), row.basecampTitle(), row.basecampStatus(), row.basecampStartDate()),
                 toReview(row),
                 history);
     }
 
-    private AdminMemberReportDetail.Review toReview(AdminMemberReportDetailRow row) {
+    private AdminMemberReportDetailView.Review toReview(AdminMemberReportDetailRow row) {
         if (row.reviewId() == null) {
             return null;
         }
-        return new AdminMemberReportDetail.Review(
+        return new AdminMemberReportDetailView.Review(
                 row.reviewComment(),
                 adminMemberReportMapper.selectReviewTags(row.reviewId()),
                 Boolean.TRUE.equals(row.reviewRejoinWanted()),
@@ -85,8 +85,8 @@ public class AdminMemberReportQueryService {
                 row.createdAt());
     }
 
-    private static AdminMemberReportDetail.SanctionHistory toHistory(AdminSanctionHistoryRow row) {
-        return new AdminMemberReportDetail.SanctionHistory(
+    private static AdminMemberReportDetailView.SanctionHistory toHistory(AdminSanctionHistoryRow row) {
+        return new AdminMemberReportDetailView.SanctionHistory(
                 row.sanctionId(),
                 row.type().name(),
                 row.level(),

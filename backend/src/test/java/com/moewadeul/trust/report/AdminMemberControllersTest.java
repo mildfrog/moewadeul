@@ -19,9 +19,6 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.trust.profile.TrustErrorCode;
-import com.moewadeul.trust.sanction.AdminSanctionController;
-import com.moewadeul.trust.sanction.SanctionLiftResult;
-import com.moewadeul.trust.sanction.SanctionLiftService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -39,12 +36,11 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-@WebMvcTest({AdminMemberReportController.class, AdminSanctionController.class})
+@WebMvcTest(AdminMemberReportController.class)
 @Import({GlobalExceptionHandler.class, TraceIdFilter.class, SecurityConfig.class})
 class AdminMemberControllersTest {
 
     private static final String REPORTS = "/api/admin/member-reports";
-    private static final String SANCTIONS = "/api/admin/sanctions";
     private static final String AUDIT_LOGS = "/api/admin/audit-logs";
     private static final Instant AT = Instant.parse("2026-10-05T03:00:00Z");
     private static final long ADMIN_ID = 1L;
@@ -64,21 +60,17 @@ class AdminMemberControllersTest {
     @MockitoBean
     private MemberReportDismissService dismissService;
 
-    @MockitoBean
-    private SanctionLiftService sanctionLiftService;
-
     @Test
     @DisplayName("[F-21] 로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
     void anonymousIsUnauthorized() {
         MvcTestResult list = mvc.get().uri(REPORTS).exchange();
-        MvcTestResult lift = mvc.post().uri(SANCTIONS + "/3/lift").with(csrf()).exchange();
         MvcTestResult audit = mvc.get().uri(AUDIT_LOGS).exchange();
 
-        for (MvcTestResult result : List.of(list, lift, audit)) {
+        for (MvcTestResult result : List.of(list, audit)) {
             assertThat(result).hasStatus(HttpStatus.UNAUTHORIZED);
             assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("AUTHENTICATION_REQUIRED");
         }
-        verifyNoInteractions(queryService, sanctionLiftService);
+        verifyNoInteractions(queryService);
     }
 
     @Test
@@ -90,14 +82,13 @@ class AdminMemberControllersTest {
         MvcTestResult start = post(member("USER"), REPORTS + "/5/start-review", null);
         MvcTestResult action = post(member("USER"), REPORTS + "/5/action", "{\"hideReview\":true}");
         MvcTestResult dismiss = post(member("USER"), REPORTS + "/5/dismiss", null);
-        MvcTestResult lift = post(member("USER"), SANCTIONS + "/3/lift", null);
         MvcTestResult audit = mvc.get().uri(AUDIT_LOGS).with(member("USER")).exchange();
 
-        for (MvcTestResult result : List.of(list, detail, start, action, dismiss, lift, audit)) {
+        for (MvcTestResult result : List.of(list, detail, start, action, dismiss, audit)) {
             assertThat(result).hasStatus(HttpStatus.FORBIDDEN);
             assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("ACCESS_DENIED");
         }
-        verifyNoInteractions(queryService, reviewService, actionService, dismissService, sanctionLiftService);
+        verifyNoInteractions(queryService, reviewService, actionService, dismissService);
     }
 
     @Test
@@ -157,15 +148,16 @@ class AdminMemberControllersTest {
     @Test
     @DisplayName("[F-21] 신고 상세는 회원 신고이면 companionReview가 null이고 제재 이력을 담는다")
     void detailReturnsHistory() {
-        AdminMemberReportDetail detail = new AdminMemberReportDetail(
+        AdminMemberReportDetailView detail = new AdminMemberReportDetailView(
                 summary(),
                 "신고 내용",
                 null,
                 null,
                 null,
-                new AdminMemberReportDetail.Basecamp(3L, "굴업도 1박", "COMPLETED", LocalDate.parse("2026-09-20")),
+                new AdminMemberReportDetailView.Basecamp(3L, "굴업도 1박", "COMPLETED", LocalDate.parse("2026-09-20")),
                 null,
-                List.of(new AdminMemberReportDetail.SanctionHistory(8L, "WARNING", 1, "ACTIVE", "욕설", AT, null, null)));
+                List.of(new AdminMemberReportDetailView.SanctionHistory(
+                        8L, "WARNING", 1, "ACTIVE", "욕설", AT, null, null)));
         when(queryService.detail(5L)).thenReturn(detail);
 
         MvcTestResult result = mvc.get().uri(REPORTS + "/5").with(admin()).exchange();
@@ -327,41 +319,6 @@ class AdminMemberControllersTest {
         assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
         verifyNoInteractions(dismissService);
-    }
-
-    @Test
-    @DisplayName("[SN-15] 제재 해제는 사유를 서비스에 넘기고 제재 ID와 상태를 응답하며, 적용 중이 아니면 409 SANCTION_INVALID_STATE이다")
-    void liftReturnsStatusOrConflict() {
-        when(sanctionLiftService.lift(3L, "END_EARLY", ADMIN_ID)).thenReturn(new SanctionLiftResult(3L, "ENDED_EARLY"));
-        when(sanctionLiftService.lift(5L, "REVOKE", ADMIN_ID)).thenReturn(new SanctionLiftResult(5L, "REVOKED"));
-        when(sanctionLiftService.lift(4L, "END_EARLY", ADMIN_ID))
-                .thenThrow(new BusinessException(TrustErrorCode.SANCTION_INVALID_STATE));
-
-        MvcTestResult endedEarly = post(admin(), SANCTIONS + "/3/lift", "{\"reason\":\"END_EARLY\"}");
-        MvcTestResult revoked = post(admin(), SANCTIONS + "/5/lift", "{\"reason\":\"REVOKE\"}");
-        MvcTestResult conflict = post(admin(), SANCTIONS + "/4/lift", "{\"reason\":\"END_EARLY\"}");
-
-        assertThat(endedEarly).hasStatus(HttpStatus.OK);
-        assertThat(endedEarly).bodyJson().extractingPath("$.status").isEqualTo("ENDED_EARLY");
-        assertThat(revoked).hasStatus(HttpStatus.OK);
-        assertThat(revoked).bodyJson().extractingPath("$.status").isEqualTo("REVOKED");
-        assertThat(conflict).hasStatus(HttpStatus.CONFLICT);
-        assertThat(conflict).bodyJson().extractingPath("$.code").isEqualTo("SANCTION_INVALID_STATE");
-    }
-
-    @Test
-    @DisplayName("[SN-15] 제재 해제 사유가 없거나 비어 있으면 400 INVALID_INPUT이다")
-    void liftRejectsMissingReason() {
-        MvcTestResult noBody = post(admin(), SANCTIONS + "/3/lift", null);
-        MvcTestResult emptyBody = post(admin(), SANCTIONS + "/3/lift", "{}");
-        MvcTestResult nullReason = post(admin(), SANCTIONS + "/3/lift", "{\"reason\":null}");
-        MvcTestResult blankReason = post(admin(), SANCTIONS + "/3/lift", "{\"reason\":\" \"}");
-
-        for (MvcTestResult result : List.of(noBody, emptyBody, nullReason, blankReason)) {
-            assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
-            assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
-        }
-        verifyNoInteractions(sanctionLiftService);
     }
 
     private static AdminMemberReportSummary summary() {

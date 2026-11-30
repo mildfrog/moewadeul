@@ -19,21 +19,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-final class AdminReportApiFixture {
+public final class AdminReportApiFixture {
 
-    static final String REPORTS = "/api/admin/member-reports";
-    static final String SANCTIONS = "/api/admin/sanctions";
-    static final String AUDIT_LOGS = "/api/admin/audit-logs";
-    static final String SECRET_REASON = "비밀사유가들어간문장";
-    static final Instant BASE = Instant.parse("2026-10-01T00:00:00Z");
+    public static final String REPORTS = "/api/admin/member-reports";
+    public static final String SANCTIONS = "/api/admin/sanctions";
+    public static final String AUDIT_LOGS = "/api/admin/audit-logs";
+    public static final String SECRET_REASON = "비밀사유가들어간문장";
+    public static final Instant BASE = Instant.parse("2026-10-01T00:00:00Z");
     private static final String PASSWORD = "Valid-pass1";
     private static final String REQUEST_IP = "203.0.113.7";
     private static final String SESSION_COOKIE = "SESSION";
 
-    final long adminId;
-    final long reporterId;
-    final long targetId;
-    final long basecampId;
+    public final long adminId;
+    public final long reporterId;
+    public final long targetId;
+    public final long basecampId;
     private final Cookie adminSession;
     private final MockMvcTester mvc;
     private final PasswordEncoder passwordEncoder;
@@ -43,7 +43,7 @@ final class AdminReportApiFixture {
     private final MemberReportService memberReportService;
     private final WithdrawalService withdrawalService;
 
-    AdminReportApiFixture(
+    public AdminReportApiFixture(
             MockMvcTester mvc,
             PasswordEncoder passwordEncoder,
             JdbcTemplate jdbc,
@@ -66,12 +66,12 @@ final class AdminReportApiFixture {
         targetId = fixture.saveVerifiedMember(TestSequence.nickname());
     }
 
-    long insertReport(String type, String status, Instant createdAt) {
+    public long insertReport(String type, String status, Instant createdAt) {
         long newReporter = fixture.saveVerifiedMember(TestSequence.nickname());
         return reportFixture.insertMemberReport(newReporter, targetId, basecampId, type, status, createdAt);
     }
 
-    long urgentReport(long target) {
+    public long urgentReport(long target) {
         long newReporter = fixture.saveVerifiedMember(TestSequence.nickname());
         long newBasecamp = fixture.saveBasecamp("COMPLETED", BASE);
         fixture.insertMember(newBasecamp, newReporter, "MEMBER", "ACTIVE");
@@ -82,20 +82,20 @@ final class AdminReportApiFixture {
                         target, newBasecamp, ReportKind.MEMBER, null, ReportType.HARASSMENT_OR_THREAT, "위협했다"));
     }
 
-    void withdraw(long memberId) {
+    public void withdraw(long memberId) {
         jdbc.update("UPDATE member SET password_hash = ? WHERE id = ?", passwordEncoder.encode(PASSWORD), memberId);
         withdrawalService.withdraw(memberId, PASSWORD, REQUEST_IP);
     }
 
-    MvcTestResult get(String uri) {
+    public MvcTestResult get(String uri) {
         return mvc.get().uri(uri).cookie(adminSession).exchange();
     }
 
-    MvcTestResult lift(long sanctionId, String reason) {
+    public MvcTestResult lift(long sanctionId, String reason) {
         return post(SANCTIONS + "/" + sanctionId + "/lift", "{\"reason\":\"" + reason + "\"}");
     }
 
-    MvcTestResult post(String uri, String body) {
+    public MvcTestResult post(String uri, String body) {
         var request = mvc.post().uri(uri).cookie(adminSession).with(csrf());
         if (body == null) {
             return request.exchange();
@@ -103,13 +103,13 @@ final class AdminReportApiFixture {
         return request.contentType(MediaType.APPLICATION_JSON).content(body).exchange();
     }
 
-    Map<String, Object> resolvedPayload() {
+    public Map<String, Object> resolvedPayload() {
         String payload = jdbc.queryForObject(
                 "SELECT payload FROM outbox_event WHERE event_type = 'MEMBER_REPORT_RESOLVED'", String.class);
         return JsonPath.read(payload, "$");
     }
 
-    void assertAuditRow(String action, long reportId) {
+    public void assertAuditRow(String action, long reportId) {
         assertThat(jdbc.queryForObject(
                         "SELECT CONCAT(admin_id, ':', target_type, ':', target_id) FROM admin_audit_log"
                                 + " WHERE action = ?",
@@ -118,15 +118,15 @@ final class AdminReportApiFixture {
                 .isEqualTo(adminId + ":MEMBER_REPORT:" + reportId);
     }
 
-    int count(String tableAndCondition) {
+    public int count(String tableAndCondition) {
         return jdbc.queryForObject("SELECT COUNT(*) FROM " + tableAndCondition, Integer.class);
     }
 
-    String memberStatus(long memberId) {
+    public String memberStatus(long memberId) {
         return jdbc.queryForObject("SELECT status FROM member WHERE id = ?", String.class, memberId);
     }
 
-    Instant suspendedUntil(long memberId) {
+    public Instant suspendedUntil(long memberId) {
         return jdbc.queryForObject(
                                 "SELECT suspended_until FROM member WHERE id = ?", java.sql.Timestamp.class, memberId)
                         == null
@@ -138,19 +138,19 @@ final class AdminReportApiFixture {
                         .toInstant(java.time.ZoneOffset.UTC);
     }
 
-    List<String> sanctionStatuses(long memberId) {
+    public List<String> sanctionStatuses(long memberId) {
         return jdbc.queryForList("SELECT status FROM sanction WHERE member_id = ? ORDER BY id", String.class, memberId);
     }
 
-    long sanctionOfReport(long reportId) {
+    public long sanctionOfReport(long reportId) {
         return jdbc.queryForObject("SELECT id FROM sanction WHERE report_id = ?", Long.class, reportId);
     }
 
-    String sanctionStatus(long sanctionId) {
+    public String sanctionStatus(long sanctionId) {
         return jdbc.queryForObject("SELECT status FROM sanction WHERE id = ?", String.class, sanctionId);
     }
 
-    Cookie login(long memberId) {
+    public Cookie login(long memberId) {
         MvcTestResult result = loginRequest(memberId);
         assertThat(result).hasStatus(HttpStatus.OK);
         Cookie session = result.getResponse().getCookie(SESSION_COOKIE);
@@ -158,7 +158,7 @@ final class AdminReportApiFixture {
         return session;
     }
 
-    MvcTestResult loginRequest(long memberId) {
+    public MvcTestResult loginRequest(long memberId) {
         jdbc.update("UPDATE member SET password_hash = ? WHERE id = ?", passwordEncoder.encode(PASSWORD), memberId);
         String email = jdbc.queryForObject("SELECT email FROM member WHERE id = ?", String.class, memberId);
         String body = "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD);
@@ -170,11 +170,11 @@ final class AdminReportApiFixture {
                 .exchange();
     }
 
-    static String body(MvcTestResult result) {
+    public static String body(MvcTestResult result) {
         return new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
     }
 
-    static <T> T json(MvcTestResult result, String path) {
+    public static <T> T json(MvcTestResult result, String path) {
         return JsonPath.read(body(result), path);
     }
 }
