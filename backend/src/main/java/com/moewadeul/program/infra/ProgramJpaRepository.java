@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ProgramJpaRepository extends JpaRepository<Program, Long>, ProgramRepository {
+interface ProgramJpaRepository extends JpaRepository<Program, Long>, ProgramRepository {
 
     @Override
     Program saveAndFlush(Program program);
