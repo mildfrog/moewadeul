@@ -2089,33 +2089,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        "com.moewadeul.admin.api.AdminModerationReports.Member": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.admin.api.AdminModerationReports.RecentReport": {
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            reason: string;
-        };
-        "com.moewadeul.admin.api.audit.AuditLogResponse": {
-            /** @enum {string} */
-            action: "REPORT_START_REVIEW" | "REPORT_ACTION" | "REPORT_DISMISS" | "SANCTION_LIFT" | "SPOT_HIDE" | "SPOT_RESTORE" | "COMMUNITY_HIDE" | "COMMUNITY_RESTORE" | "MEMORY_HIDE" | "MEMORY_RESTORE" | "SYNC_JOB_RUN" | "PROGRAM_CREATE" | "PROGRAM_UPDATE" | "PROGRAM_CANCEL" | "DISPOSABLE_DOMAIN_ADD" | "DISPOSABLE_DOMAIN_DELETE";
-            /** Format: int64 */
-            adminId: number;
-            /** Format: int64 */
-            auditLogId: number;
-            /** Format: date-time */
-            createdAt: string;
-            detail: components["schemas"]["tools.jackson.databind.JsonNode"];
-            /** Format: int64 */
-            targetId: number;
-            targetType: string;
-        };
-        "com.moewadeul.admin.api.community.AdminCommunityCommentResponse": {
-            author: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.Member"];
+        AdminCommunityCommentResponse: {
+            author: components["schemas"]["AdminModerationReports.Member"];
             /** Format: int64 */
             commentId: number;
             content: string;
@@ -2125,23 +2100,23 @@ export interface components {
             reasonCounts: {
                 [key: string]: number;
             };
-            recentReports: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.RecentReport"][];
+            recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
             status: string;
             /** Format: date-time */
             statusChangedAt: string;
         };
-        "com.moewadeul.admin.api.community.AdminCommunityPostResponse": {
-            author: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.Member"];
+        AdminCommunityPostResponse: {
+            author: components["schemas"]["AdminModerationReports.Member"];
             content: string;
-            images: components["schemas"]["com.moewadeul.admin.api.community.AdminCommunityPostResponse.Image"][];
+            images: components["schemas"]["AdminCommunityPostResponse.Image"][];
             /** Format: int64 */
             postId: number;
             reasonCounts: {
                 [key: string]: number;
             };
-            recentReports: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.RecentReport"][];
+            recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
             status: string;
@@ -2149,29 +2124,102 @@ export interface components {
             statusChangedAt: string;
             title: string;
         };
-        "com.moewadeul.admin.api.community.AdminCommunityPostResponse.Image": {
+        "AdminCommunityPostResponse.Image": {
             /** Format: int64 */
             imageId: number;
             url: string;
         };
-        "com.moewadeul.admin.api.community.CommunityCommentStatusResponse": {
+        AdminMemberReportDetailResponse: {
+            basecamp: components["schemas"]["AdminMemberReportDetailResponse.BasecampResponse"];
             /** Format: int64 */
-            commentId: number;
-            status: string;
-        };
-        "com.moewadeul.admin.api.community.CommunityPostStatusResponse": {
+            basecampId: number;
+            companionReview: components["schemas"]["AdminMemberReportDetailResponse.CompanionReviewResponse"];
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            handledAt: string;
             /** Format: int64 */
-            postId: number;
+            handledBy: number;
+            kind: string;
+            /** Format: int64 */
+            reportId: number;
+            reporter: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
+            resultNote: string;
+            sanctionHistory: components["schemas"]["AdminMemberReportDetailResponse.SanctionHistoryResponse"][];
             status: string;
+            target: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
+            type: string;
+            urgent: boolean;
         };
-        "com.moewadeul.admin.api.memory.AdminMemoryResponse": {
+        "AdminMemberReportDetailResponse.BasecampResponse": {
+            /** Format: int64 */
+            basecampId: number;
+            /** Format: date */
+            startDate: string;
+            status: string;
+            title: string;
+        };
+        "AdminMemberReportDetailResponse.CompanionReviewResponse": {
+            comment: string;
+            hidden: boolean;
+            rejoinWanted: boolean;
+            tags: string[];
+        };
+        "AdminMemberReportDetailResponse.SanctionHistoryResponse": {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            level: number;
+            /** Format: date-time */
+            liftedAt: string;
+            reason: string;
+            /** Format: int64 */
+            sanctionId: number;
+            /** Format: date-time */
+            startsAt: string;
+            status: string;
+            type: string;
+        };
+        "AdminMemberReportRequests.ActionRequest": {
+            hideReview?: boolean;
+            note?: string;
+            sanction?: components["schemas"]["AdminMemberReportRequests.SanctionRequest"];
+        };
+        "AdminMemberReportRequests.DismissRequest": {
+            note?: string;
+        };
+        "AdminMemberReportRequests.SanctionRequest": {
+            reason: string;
+            type: string;
+        };
+        AdminMemberReportSummaryResponse: {
+            /** Format: int64 */
+            basecampId: number;
+            /** Format: date-time */
+            createdAt: string;
+            kind: string;
+            /** Format: int64 */
+            reportId: number;
+            reporter: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
+            status: string;
+            target: components["schemas"]["AdminMemberReportSummaryResponse.MemberRef"];
+            type: string;
+            urgent: boolean;
+        };
+        "AdminMemberReportSummaryResponse.MemberRef": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        AdminMemoryResponse: {
             /** Format: double */
             approxLat: number;
             /** Format: double */
             approxLng: number;
-            author: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.Member"];
+            author: components["schemas"]["AdminModerationReports.Member"];
             content: string;
-            images: components["schemas"]["com.moewadeul.admin.api.memory.AdminMemoryResponse.Image"][];
+            images: components["schemas"]["AdminMemoryResponse.Image"][];
             /** Format: int64 */
             memoryId: number;
             /** Format: int32 */
@@ -2179,7 +2227,7 @@ export interface components {
             reasonCounts: {
                 [key: string]: number;
             };
-            recentReports: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.RecentReport"][];
+            recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
             status: string;
@@ -2188,17 +2236,23 @@ export interface components {
             /** Format: date */
             visitedDate: string;
         };
-        "com.moewadeul.admin.api.memory.AdminMemoryResponse.Image": {
+        "AdminMemoryResponse.Image": {
             /** Format: int64 */
             imageId: number;
             url: string;
         };
-        "com.moewadeul.admin.api.memory.MemoryStatusResponse": {
+        "AdminModerationReports.Member": {
             /** Format: int64 */
-            memoryId: number;
-            status: string;
+            memberId: number;
+            nickname: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramApplicantResponse": {
+        "AdminModerationReports.RecentReport": {
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            reason: string;
+        };
+        AdminProgramApplicantResponse: {
             /** Format: int64 */
             applicationId: number;
             cancelReason: string;
@@ -2208,26 +2262,26 @@ export interface components {
             confirmedAt: string;
             /** Format: date-time */
             createdAt: string;
-            member: components["schemas"]["com.moewadeul.admin.api.program.AdminProgramApplicantResponse.MemberResponse"];
+            member: components["schemas"]["AdminProgramApplicantResponse.MemberResponse"];
             /** Format: date-time */
             paymentDueAt: string;
             /** Format: date-time */
             reviewRequestedAt: string;
             status: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramApplicantResponse.MemberResponse": {
+        "AdminProgramApplicantResponse.MemberResponse": {
             /** Format: int64 */
             memberId: number;
             nickname: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramCancelResponse": {
+        AdminProgramCancelResponse: {
             /** Format: int32 */
             canceledApplicationCount: number;
             /** Format: int64 */
             programId: number;
             status: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramCreateRequest": {
+        AdminProgramCreateRequest: {
             /**
              * Format: date-time
              * @description 신청 마감 시각(UTC). 신청 시작 시각보다 늦고 행사 시작 시각보다 늦지 않아야 한다.
@@ -2285,11 +2339,11 @@ export interface components {
             startAt: string;
             title: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramCreateResponse": {
+        AdminProgramCreateResponse: {
             /** Format: int64 */
             programId: number;
         };
-        "com.moewadeul.admin.api.program.AdminProgramDetailResponse": {
+        AdminProgramDetailResponse: {
             /** Format: date-time */
             applyCloseAt: string;
             /** Format: date-time */
@@ -2316,7 +2370,7 @@ export interface components {
             status: string;
             title: string;
         };
-        "com.moewadeul.admin.api.program.AdminProgramReviseRequest": {
+        AdminProgramReviseRequest: {
             /** Format: date-time */
             applyCloseAt?: string;
             /** Format: date-time */
@@ -2345,7 +2399,7 @@ export interface components {
             startAt?: string;
             title?: string;
         };
-        "com.moewadeul.admin.api.spot.AdminSpotSummaryResponse": {
+        AdminSpotSummaryResponse: {
             /** Format: double */
             lat: number;
             /** Format: double */
@@ -2355,10 +2409,10 @@ export interface components {
             reasonCounts: {
                 [key: string]: number;
             };
-            recentReports: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.RecentReport"][];
+            recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
-            reporter: components["schemas"]["com.moewadeul.admin.api.AdminModerationReports.Member"];
+            reporter: components["schemas"]["AdminModerationReports.Member"];
             /** Format: int64 */
             spotId: number;
             status: string;
@@ -2366,119 +2420,11 @@ export interface components {
             statusChangedAt: string;
             type: string;
         };
-        "com.moewadeul.admin.api.spot.SpotStatusResponse": {
-            /** Format: int64 */
-            spotId: number;
-            status: string;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse": {
-            basecamp: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.BasecampResponse"];
-            /** Format: int64 */
-            basecampId: number;
-            companionReview: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.CompanionReviewResponse"];
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            handledAt: string;
-            /** Format: int64 */
-            handledBy: number;
-            kind: string;
-            /** Format: int64 */
-            reportId: number;
-            reporter: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse.MemberRef"];
-            resultNote: string;
-            sanctionHistory: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.SanctionHistoryResponse"][];
-            status: string;
-            target: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse.MemberRef"];
-            type: string;
-            urgent: boolean;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.BasecampResponse": {
-            /** Format: int64 */
-            basecampId: number;
-            /** Format: date */
-            startDate: string;
-            status: string;
-            title: string;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.CompanionReviewResponse": {
-            comment: string;
-            hidden: boolean;
-            rejoinWanted: boolean;
-            tags: string[];
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse.SanctionHistoryResponse": {
-            /** Format: date-time */
-            endsAt: string;
-            /** Format: int32 */
-            level: number;
-            /** Format: date-time */
-            liftedAt: string;
-            reason: string;
-            /** Format: int64 */
-            sanctionId: number;
-            /** Format: date-time */
-            startsAt: string;
-            status: string;
-            type: string;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportRequests.ActionRequest": {
-            hideReview?: boolean;
-            note?: string;
-            sanction?: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportRequests.SanctionRequest"];
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportRequests.DismissRequest": {
-            note?: string;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportRequests.SanctionRequest": {
-            reason: string;
-            type: string;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse": {
-            /** Format: int64 */
-            basecampId: number;
-            /** Format: date-time */
-            createdAt: string;
-            kind: string;
-            /** Format: int64 */
-            reportId: number;
-            reporter: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse.MemberRef"];
-            status: string;
-            target: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse.MemberRef"];
-            type: string;
-            urgent: boolean;
-        };
-        "com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse.MemberRef": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.admin.api.trust.MemberReportActionResponse": {
-            /** Format: int64 */
-            reportId: number;
-            /** Format: int64 */
-            sanctionId: number;
-            status: string;
-        };
-        "com.moewadeul.admin.api.trust.MemberReportStatusResponse": {
-            /** Format: int64 */
-            reportId: number;
-            status: string;
-        };
-        "com.moewadeul.admin.api.trust.SanctionLiftRequest": {
-            reason: string;
-        };
-        "com.moewadeul.admin.api.trust.SanctionLiftResponse": {
-            /** Format: int64 */
-            sanctionId: number;
-            status: string;
-        };
-        "com.moewadeul.aisearch.api.AiInterpretRequest": {
+        AiInterpretRequest: {
             /** @description 장소를 찾는 문장. 앞뒤 공백을 뺀 길이가 2~100자여야 한다. */
             query?: string;
         };
-        "com.moewadeul.aisearch.api.AiInterpretResponse": {
+        AiInterpretResponse: {
             excludeWarning?: boolean;
             hasToilet?: boolean;
             hasWater?: boolean;
@@ -2490,14 +2436,243 @@ export interface components {
             types?: string[];
             unparsed?: string[];
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampContactRequest": {
+        AuditLogResponse: {
+            /** @enum {string} */
+            action: "REPORT_START_REVIEW" | "REPORT_ACTION" | "REPORT_DISMISS" | "SANCTION_LIFT" | "SPOT_HIDE" | "SPOT_RESTORE" | "COMMUNITY_HIDE" | "COMMUNITY_RESTORE" | "MEMORY_HIDE" | "MEMORY_RESTORE" | "SYNC_JOB_RUN" | "PROGRAM_CREATE" | "PROGRAM_UPDATE" | "PROGRAM_CANCEL" | "DISPOSABLE_DOMAIN_ADD" | "DISPOSABLE_DOMAIN_DELETE";
+            /** Format: int64 */
+            adminId: number;
+            /** Format: int64 */
+            auditLogId: number;
+            /** Format: date-time */
+            createdAt: string;
+            detail: components["schemas"]["JsonNode"];
+            /** Format: int64 */
+            targetId: number;
+            targetType: string;
+        };
+        BakjiConfirmationResponse: {
+            /** Format: int64 */
+            confirmationCount: number;
+        };
+        BakjiCreateRequest: {
+            description?: string;
+            /**
+             * @description 바닥 유형. 모르면 생략한다.
+             * @enum {string}
+             */
+            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK";
+            hasToilet: boolean;
+            hasWater: boolean;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            name: string;
+            /**
+             * @description 통신 상태. 모르면 생략한다.
+             * @enum {string}
+             */
+            signalLevel?: "NONE" | "WEAK" | "GOOD";
+        };
+        BakjiProblemReportRequest: {
+            content?: string;
+            /**
+             * @description 신고 사유.
+             * @enum {string}
+             */
+            reason: "ILLEGAL_AREA" | "CLOSED" | "FALSE_INFO";
+        };
+        BakjiSubmissionResponse: {
+            duplicateCandidates: components["schemas"]["DuplicateCandidateResponse"][];
+            guide: string;
+            notice: string;
+            parkWarning: components["schemas"]["ParkWarningResponse"];
+            /** Format: int64 */
+            spotId: number;
+        };
+        BakjiUpdateRequest: {
+            /** @description null로 보내면 지운다. */
+            description?: string;
+            /**
+             * @description 바닥 유형. null로 보내면 지운다.
+             * @enum {string}
+             */
+            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK";
+            /** @description null로 보내면 400이다. */
+            hasToilet?: boolean;
+            /** @description null로 보내면 400이다. */
+            hasWater?: boolean;
+            /**
+             * Format: double
+             * @description lng와 함께 보내야 한다. null로 보내면 400이다.
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description lat와 함께 보내야 한다. null로 보내면 400이다.
+             */
+            lng?: number;
+            /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
+            name?: string;
+            /**
+             * @description 통신 상태. null로 보내면 지운다.
+             * @enum {string}
+             */
+            signalLevel?: "NONE" | "WEAK" | "GOOD";
+        };
+        BasecampApplicationResponse: {
+            applicant: components["schemas"]["BasecampApplicationResponse.ApplicantEntry"];
+            /** Format: int64 */
+            applicationId: number;
+            /** Format: date-time */
+            appliedAt: string;
+            message: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
+        };
+        "BasecampApplicationResponse.ApplicantEntry": {
+            /** @enum {string} */
+            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            ageGroupVerified: boolean;
+            /** Format: int32 */
+            completedCompanions: number;
+            /** @enum {string} */
+            gender: "FEMALE" | "MALE";
+            genderVerified: boolean;
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+            /** Format: int32 */
+            trustLevel: number;
+        };
+        BasecampApplyRequest: {
+            /** @description 캠프 리더에게 전하는 말. 생략할 수 있다. */
+            message?: string;
+        };
+        BasecampApplyResponse: {
+            /** Format: int64 */
+            applicationId: number;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
+        };
+        BasecampApproveResponse: {
+            /** Format: int32 */
+            headcount: number;
+            /** @enum {string} */
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+        };
+        BasecampContactRequest: {
             /**
              * @description 오픈채팅 링크 같은 연락 수단. https URL만 받는다.
              * @example https://open.kakao.com/o/example
              */
             contactInfo: string;
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampOpenRequest": {
+        BasecampDetailResponse: unknown;
+        "BasecampDetailResponse.Anonymous": components["schemas"]["BasecampDetailResponse"] & {
+            /** Format: int64 */
+            basecampId?: number;
+            /** Format: int32 */
+            capacity?: number;
+            description?: string;
+            /** Format: date */
+            endDate?: string;
+            /** Format: int32 */
+            headcount?: number;
+            joinCondition?: components["schemas"]["JoinConditionSummary"];
+            leader?: components["schemas"]["BasecampDetailResponse.AnonymousLeader"];
+            members?: components["schemas"]["BasecampDetailResponse.AnonymousMemberEntry"][];
+            /** @enum {string} */
+            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
+            safetyNotice?: string;
+            spot?: components["schemas"]["BasecampDetailResponse.SpotResponse"];
+            /** Format: date */
+            startDate?: string;
+            /** @enum {string} */
+            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title?: string;
+        };
+        "BasecampDetailResponse.AnonymousLeader": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        "BasecampDetailResponse.AnonymousMemberEntry": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+            /** @enum {string} */
+            role: "LEADER" | "MEMBER";
+        };
+        "BasecampDetailResponse.LeaderEntry": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+            /** Format: int32 */
+            trustLevel: number;
+        };
+        "BasecampDetailResponse.Member": components["schemas"]["BasecampDetailResponse"] & {
+            /** Format: int64 */
+            basecampId?: number;
+            canApply?: boolean;
+            /** Format: int32 */
+            capacity?: number;
+            contactInfo?: string;
+            description?: string;
+            /** Format: date */
+            endDate?: string;
+            /** Format: int32 */
+            headcount?: number;
+            joinCondition?: components["schemas"]["JoinConditionSummary"];
+            leader?: components["schemas"]["BasecampDetailResponse.LeaderEntry"];
+            members?: components["schemas"]["BasecampDetailResponse.MemberEntry"][];
+            /** @enum {string} */
+            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
+            safetyNotice?: string;
+            spot?: components["schemas"]["BasecampDetailResponse.SpotResponse"];
+            /** Format: date */
+            startDate?: string;
+            /** @enum {string} */
+            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
+            title?: string;
+            unmetReasons?: string[];
+        };
+        "BasecampDetailResponse.MemberEntry": {
+            /** @enum {string} */
+            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            ageGroupVerified: boolean;
+            /** Format: int32 */
+            completedCompanions: number;
+            /** @enum {string} */
+            gender: "FEMALE" | "MALE";
+            genderVerified: boolean;
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+            /** @enum {string} */
+            role: "LEADER" | "MEMBER";
+            /** Format: int32 */
+            trustLevel: number;
+        };
+        "BasecampDetailResponse.SpotResponse": {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            name: string;
+            /** Format: int64 */
+            spotId: number;
+            /** @enum {string} */
+            type: "CAMPSITE" | "FOREST" | "BAKJI";
+        };
+        BasecampKickRequest: {
+            /**
+             * @description 강퇴 사유.
+             * @enum {string}
+             */
+            reason: "NO_CONTACT" | "CONDITION_MISMATCH" | "INAPPROPRIATE_BEHAVIOR" | "OTHER";
+        };
+        BasecampOpenRequest: {
             /**
              * Format: int32
              * @description 캠프 리더를 포함한 정원. 2~6명이다.
@@ -2511,7 +2686,7 @@ export interface components {
              * @example 2026-10-22
              */
             endDate: string;
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampOpenRequest.JoinConditionRequest"];
+            joinCondition?: components["schemas"]["BasecampOpenRequest.JoinConditionRequest"];
             /** Format: int64 */
             spotId: number;
             /**
@@ -2522,7 +2697,7 @@ export interface components {
             startDate: string;
             title: string;
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampOpenRequest.JoinConditionRequest": {
+        "BasecampOpenRequest.JoinConditionRequest": {
             /**
              * Format: int32
              * @description 연령대 상한. 20~60의 십 단위이고 60은 60대 이상이다.
@@ -2547,13 +2722,19 @@ export interface components {
              */
             sameGenderOnly?: boolean;
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampOpenResponse": {
+        BasecampOpenResponse: {
             /** Format: int64 */
             basecampId: number;
             /** @enum {string} */
             status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampReviseRequest": {
+        BasecampRejectResponse: {
+            /** Format: int64 */
+            applicationId: number;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
+        };
+        BasecampReviseRequest: {
             /**
              * Format: int32
              * @description 캠프 리더를 포함한 정원. 2~6명이고 지금보다 늘리기만 할 수 있다.
@@ -2562,168 +2743,11 @@ export interface components {
             capacity?: number;
             description?: string;
             /** @description 보내면 합류 조건 전체를 바꾼다. 열 때와 같은 규칙이다. */
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampOpenRequest.JoinConditionRequest"];
+            joinCondition?: components["schemas"]["BasecampOpenRequest.JoinConditionRequest"];
             title?: string;
         };
-        "com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse": {
-            /** Format: int64 */
-            basecampId: number;
-            /** @enum {string} */
-            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampApplicationResponse": {
-            applicant: components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampApplicationResponse.ApplicantEntry"];
-            /** Format: int64 */
-            applicationId: number;
-            /** Format: date-time */
-            appliedAt: string;
-            message: string;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampApplicationResponse.ApplicantEntry": {
-            /** @enum {string} */
-            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            ageGroupVerified: boolean;
-            /** Format: int32 */
-            completedCompanions: number;
-            /** @enum {string} */
-            gender: "FEMALE" | "MALE";
-            genderVerified: boolean;
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampApplyRequest": {
-            /** @description 캠프 리더에게 전하는 말. 생략할 수 있다. */
-            message?: string;
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampApplyResponse": {
-            /** Format: int64 */
-            applicationId: number;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampApproveResponse": {
-            /** Format: int32 */
-            headcount: number;
-            /** @enum {string} */
-            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampKickRequest": {
-            /**
-             * @description 강퇴 사유.
-             * @enum {string}
-             */
-            reason: "NO_CONTACT" | "CONDITION_MISMATCH" | "INAPPROPRIATE_BEHAVIOR" | "OTHER";
-        };
-        "com.moewadeul.basecamp.api.membership.BasecampRejectResponse": {
-            /** Format: int64 */
-            applicationId: number;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELED" | "EXPIRED";
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse": unknown;
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.Anonymous": components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse"] & {
-            /** Format: int64 */
-            basecampId?: number;
-            /** Format: int32 */
-            capacity?: number;
-            description?: string;
-            /** Format: date */
-            endDate?: string;
-            /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.application.JoinConditionSummary"];
-            leader?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.AnonymousLeader"];
-            members?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.AnonymousMemberEntry"][];
-            /** @enum {string} */
-            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
-            safetyNotice?: string;
-            spot?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.SpotResponse"];
-            /** Format: date */
-            startDate?: string;
-            /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.AnonymousLeader": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.AnonymousMemberEntry": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-            /** @enum {string} */
-            role: "LEADER" | "MEMBER";
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.LeaderEntry": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.Member": components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse"] & {
-            /** Format: int64 */
-            basecampId?: number;
-            canApply?: boolean;
-            /** Format: int32 */
-            capacity?: number;
-            contactInfo?: string;
-            description?: string;
-            /** Format: date */
-            endDate?: string;
-            /** Format: int32 */
-            headcount?: number;
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.application.JoinConditionSummary"];
-            leader?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.LeaderEntry"];
-            members?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.MemberEntry"][];
-            /** @enum {string} */
-            myRelation?: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
-            safetyNotice?: string;
-            spot?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.SpotResponse"];
-            /** Format: date */
-            startDate?: string;
-            /** @enum {string} */
-            status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title?: string;
-            unmetReasons?: string[];
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.MemberEntry": {
-            /** @enum {string} */
-            ageGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            ageGroupVerified: boolean;
-            /** Format: int32 */
-            completedCompanions: number;
-            /** @enum {string} */
-            gender: "FEMALE" | "MALE";
-            genderVerified: boolean;
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-            /** @enum {string} */
-            role: "LEADER" | "MEMBER";
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.basecamp.api.query.BasecampDetailResponse.SpotResponse": {
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-            name: string;
-            /** Format: int64 */
-            spotId: number;
-            /** @enum {string} */
-            type: "CAMPSITE" | "FOREST" | "BAKJI";
-        };
-        "com.moewadeul.basecamp.api.query.BasecampSearchItemResponse": unknown;
-        "com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.Anonymous": components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse"] & {
+        BasecampSearchItemResponse: unknown;
+        "BasecampSearchItemResponse.Anonymous": components["schemas"]["BasecampSearchItemResponse"] & {
             /** Format: int64 */
             basecampId?: number;
             /** Format: int32 */
@@ -2732,15 +2756,15 @@ export interface components {
             endDate?: string;
             /** Format: int32 */
             headcount?: number;
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.application.JoinConditionSummary"];
-            spot?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.SpotResponse"];
+            joinCondition?: components["schemas"]["JoinConditionSummary"];
+            spot?: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
             /** Format: date */
             startDate?: string;
             /** @enum {string} */
             status?: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
             title?: string;
         };
-        "com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.Member": components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse"] & {
+        "BasecampSearchItemResponse.Member": components["schemas"]["BasecampSearchItemResponse"] & {
             /** Format: int64 */
             basecampId?: number;
             canApply?: boolean;
@@ -2750,8 +2774,8 @@ export interface components {
             endDate?: string;
             /** Format: int32 */
             headcount?: number;
-            joinCondition?: components["schemas"]["com.moewadeul.basecamp.application.JoinConditionSummary"];
-            spot?: components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.SpotResponse"];
+            joinCondition?: components["schemas"]["JoinConditionSummary"];
+            spot?: components["schemas"]["BasecampSearchItemResponse.SpotResponse"];
             /** Format: date */
             startDate?: string;
             /** @enum {string} */
@@ -2759,7 +2783,7 @@ export interface components {
             title?: string;
             unmetReasons?: ("TRUST_LEVEL" | "AGE_GROUP" | "GENDER" | "DATE_CONFLICT" | "ALREADY_JOINED" | "REAPPLY_NOT_ALLOWED")[];
         };
-        "com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.SpotResponse": {
+        "BasecampSearchItemResponse.SpotResponse": {
             /** Format: double */
             lat: number;
             /** Format: double */
@@ -2770,201 +2794,13 @@ export interface components {
             /** @enum {string} */
             type: "CAMPSITE" | "FOREST" | "BAKJI";
         };
-        "com.moewadeul.basecamp.api.query.MyBasecampResponse": {
+        BasecampStatusResponse: {
             /** Format: int64 */
             basecampId: number;
-            /** Format: int32 */
-            capacity: number;
-            /** Format: date */
-            endDate: string;
-            /** Format: int32 */
-            headcount: number;
-            /** @enum {string} */
-            myRelation: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
-            spot: components["schemas"]["com.moewadeul.basecamp.api.query.MyBasecampResponse.SpotEntry"];
-            /** Format: date */
-            startDate: string;
             /** @enum {string} */
             status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
-            title: string;
         };
-        "com.moewadeul.basecamp.api.query.MyBasecampResponse.SpotEntry": {
-            name: string;
-            /** Format: int64 */
-            spotId: number;
-            /** @enum {string} */
-            type: "CAMPSITE" | "FOREST" | "BAKJI";
-        };
-        "com.moewadeul.basecamp.application.JoinConditionSummary": {
-            /** Format: int32 */
-            ageGroupMax: number;
-            /** Format: int32 */
-            ageGroupMin: number;
-            /** Format: int32 */
-            minTrustLevel: number;
-            sameGenderOnly: boolean;
-        };
-        "com.moewadeul.common.web.CursorResponseCom.moewadeul.community.api.post.CommunityPostItemResponse": {
-            content?: components["schemas"]["com.moewadeul.community.api.post.CommunityPostItemResponse"][];
-            hasNext?: boolean;
-            /** Format: int64 */
-            nextCursor?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.CursorResponseCom.moewadeul.memory.api.MemoryFeedItemResponse": {
-            content?: components["schemas"]["com.moewadeul.memory.api.MemoryFeedItemResponse"][];
-            hasNext?: boolean;
-            /** Format: int64 */
-            nextCursor?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.CursorResponseCom.moewadeul.notification.api.inbox.NotificationResponse": {
-            content?: components["schemas"]["com.moewadeul.notification.api.inbox.NotificationResponse"][];
-            hasNext?: boolean;
-            /** Format: int64 */
-            nextCursor?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.audit.AuditLogResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.audit.AuditLogResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.community.AdminCommunityCommentResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.community.AdminCommunityCommentResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.community.AdminCommunityPostResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.community.AdminCommunityPostResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.memory.AdminMemoryResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.memory.AdminMemoryResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.program.AdminProgramApplicantResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.program.AdminProgramApplicantResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.spot.AdminSpotSummaryResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.spot.AdminSpotSummaryResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse": {
-            content?: components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.membership.BasecampApplicationResponse": {
-            content?: components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampApplicationResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.query.BasecampSearchItemResponse": {
-            content?: (components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.Anonymous"] | components["schemas"]["com.moewadeul.basecamp.api.query.BasecampSearchItemResponse.Member"])[];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.query.MyBasecampResponse": {
-            content?: components["schemas"]["com.moewadeul.basecamp.api.query.MyBasecampResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.community.api.comment.CommunityCommentItemResponse": {
-            content?: components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentItemResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.program.api.catalog.MyProgramApplicationResponse": {
-            content?: components["schemas"]["com.moewadeul.program.api.catalog.MyProgramApplicationResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.publicdata.api.SyncJobRunResponse": {
-            content?: components["schemas"]["com.moewadeul.publicdata.api.SyncJobRunResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.review.api.SpotReviewItemResponse": {
-            content?: components["schemas"]["com.moewadeul.review.api.SpotReviewItemResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.spot.api.map.SpotNearbyItemResponse": {
-            content?: components["schemas"]["com.moewadeul.spot.api.map.SpotNearbyItemResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.trust.api.companion.PublicCompanionReviewResponse": {
-            content?: components["schemas"]["com.moewadeul.trust.api.companion.PublicCompanionReviewResponse"][];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.common.web.PageResponseCom.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse": {
-            content?: (components["schemas"]["com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.Revealed"] | components["schemas"]["com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.Sealed"])[];
-            hasNext?: boolean;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
-        "com.moewadeul.community.api.comment.CommunityCommentCreateRequest": {
+        CommunityCommentCreateRequest: {
             content: string;
             /**
              * Format: int64
@@ -2972,39 +2808,44 @@ export interface components {
              */
             parentId?: number;
         };
-        "com.moewadeul.community.api.comment.CommunityCommentCreatedResponse": {
+        CommunityCommentCreatedResponse: {
             /** Format: int64 */
             commentId: number;
         };
-        "com.moewadeul.community.api.comment.CommunityCommentItemResponse": {
-            author: components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentItemResponse.Author"];
+        CommunityCommentItemResponse: {
+            author: components["schemas"]["CommunityCommentItemResponse.Author"];
             /** Format: int64 */
             commentId: number;
             content: string;
             /** Format: date-time */
             createdAt: string;
             deleted: boolean;
-            replies: components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentItemResponse"][];
-            replyTo: components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentItemResponse.Author"];
+            replies: components["schemas"]["CommunityCommentItemResponse"][];
+            replyTo: components["schemas"]["CommunityCommentItemResponse.Author"];
             /** Format: date-time */
             updatedAt: string;
         };
-        "com.moewadeul.community.api.comment.CommunityCommentItemResponse.Author": {
+        "CommunityCommentItemResponse.Author": {
             /** Format: int64 */
             memberId: number;
             nickname: string;
         };
-        "com.moewadeul.community.api.comment.CommunityCommentUpdateRequest": {
+        CommunityCommentStatusResponse: {
+            /** Format: int64 */
+            commentId: number;
+            status: string;
+        };
+        CommunityCommentUpdateRequest: {
             content: string;
         };
-        "com.moewadeul.community.api.image.CommunityImageUploadRequest": {
+        CommunityImageUploadRequest: {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
             /** Format: int64 */
             thumbnailSizeBytes?: number;
         };
-        "com.moewadeul.community.api.image.CommunityImageUploadResponse": {
+        CommunityImageUploadResponse: {
             /** Format: date-time */
             expiresAt: string;
             headers: {
@@ -3013,10 +2854,10 @@ export interface components {
             /** Format: int64 */
             imageId: number;
             method: string;
-            thumbnailUpload: components["schemas"]["com.moewadeul.community.api.image.CommunityImageUploadResponse.ThumbnailUpload"];
+            thumbnailUpload: components["schemas"]["CommunityImageUploadResponse.ThumbnailUpload"];
             uploadUrl: string;
         };
-        "com.moewadeul.community.api.image.CommunityImageUploadResponse.ThumbnailUpload": {
+        "CommunityImageUploadResponse.ThumbnailUpload": {
             /** Format: date-time */
             expiresAt: string;
             headers: {
@@ -3025,12 +2866,7 @@ export interface components {
             method: string;
             uploadUrl: string;
         };
-        "com.moewadeul.community.api.like.CommunityPostLikeResponse": {
-            /** Format: int64 */
-            likeCount: number;
-            liked: boolean;
-        };
-        "com.moewadeul.community.api.post.CommunityPostCreateRequest": {
+        CommunityPostCreateRequest: {
             content: string;
             /** @description 붙일 이미지 ID. 최대 5개이고 배열 순서가 글 안 순서다. 붙이지 않으면 보내지 않는다. */
             imageIds?: number[];
@@ -3041,37 +2877,37 @@ export interface components {
             spotId?: number;
             title: string;
         };
-        "com.moewadeul.community.api.post.CommunityPostCreatedResponse": {
+        CommunityPostCreatedResponse: {
             /** Format: int64 */
             postId: number;
         };
-        "com.moewadeul.community.api.post.CommunityPostDetailResponse": {
-            author: components["schemas"]["com.moewadeul.community.api.post.CommunityPostItemResponse.Author"];
+        CommunityPostDetailResponse: {
+            author: components["schemas"]["CommunityPostItemResponse.Author"];
             /** Format: int64 */
             commentCount: number;
             content: string;
             /** Format: date-time */
             createdAt: string;
-            images: components["schemas"]["com.moewadeul.community.api.post.CommunityPostDetailResponse.Image"][];
+            images: components["schemas"]["CommunityPostDetailResponse.Image"][];
             /** Format: int64 */
             likeCount: number;
             likedByMe: boolean;
             /** Format: int64 */
             postId: number;
-            spot: components["schemas"]["com.moewadeul.community.api.post.CommunityPostItemResponse.LinkedSpot"];
+            spot: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
             title: string;
             /** Format: date-time */
             updatedAt: string;
             /** Format: int64 */
             viewCount: number;
         };
-        "com.moewadeul.community.api.post.CommunityPostDetailResponse.Image": {
+        "CommunityPostDetailResponse.Image": {
             /** Format: int64 */
             imageId: number;
             url: string;
         };
-        "com.moewadeul.community.api.post.CommunityPostItemResponse": {
-            author: components["schemas"]["com.moewadeul.community.api.post.CommunityPostItemResponse.Author"];
+        CommunityPostItemResponse: {
+            author: components["schemas"]["CommunityPostItemResponse.Author"];
             /** Format: int64 */
             commentCount: number;
             /** Format: date-time */
@@ -3083,23 +2919,33 @@ export interface components {
             likeCount: number;
             /** Format: int64 */
             postId: number;
-            spot: components["schemas"]["com.moewadeul.community.api.post.CommunityPostItemResponse.LinkedSpot"];
+            spot: components["schemas"]["CommunityPostItemResponse.LinkedSpot"];
             thumbnailUrl: string;
             title: string;
             /** Format: int64 */
             viewCount: number;
         };
-        "com.moewadeul.community.api.post.CommunityPostItemResponse.Author": {
+        "CommunityPostItemResponse.Author": {
             /** Format: int64 */
             memberId: number;
             nickname: string;
         };
-        "com.moewadeul.community.api.post.CommunityPostItemResponse.LinkedSpot": {
+        "CommunityPostItemResponse.LinkedSpot": {
             name: string;
             /** Format: int64 */
             spotId: number;
         };
-        "com.moewadeul.community.api.post.CommunityPostUpdateRequest": {
+        CommunityPostLikeResponse: {
+            /** Format: int64 */
+            likeCount: number;
+            liked: boolean;
+        };
+        CommunityPostStatusResponse: {
+            /** Format: int64 */
+            postId: number;
+            status: string;
+        };
+        CommunityPostUpdateRequest: {
             /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
             content?: string;
             /** @description 붙일 이미지 ID. 보내면 글의 이미지를 배열 순서대로 통째로 바꾸고, 빈 배열은 이미지를 모두 뗀다. null로 보내면 400이다. */
@@ -3112,7 +2958,7 @@ export interface components {
             /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
             title?: string;
         };
-        "com.moewadeul.community.api.report.CommunityReportRequest": {
+        CommunityReportRequest: {
             content?: string;
             /**
              * @description 신고 사유.
@@ -3120,12 +2966,132 @@ export interface components {
              */
             reason: "SPAM" | "ABUSE" | "ILLEGAL_CAMPING" | "PRIVACY" | "MONEY_SCAM" | "OTHER";
         };
-        "com.moewadeul.member.api.login.LoginRequest": {
+        CompanionReviewCreatedResponse: {
+            /** Format: int64 */
+            reviewId: number;
+        };
+        CompanionReviewWriteRequest: {
+            comment?: string;
+            rejoinWanted: boolean;
+            /** Format: int64 */
+            revieweeId: number;
+            tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
+        };
+        CursorResponseCommunityPostItemResponse: {
+            content?: components["schemas"]["CommunityPostItemResponse"][];
+            hasNext?: boolean;
+            /** Format: int64 */
+            nextCursor?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        CursorResponseMemoryFeedItemResponse: {
+            content?: components["schemas"]["MemoryFeedItemResponse"][];
+            hasNext?: boolean;
+            /** Format: int64 */
+            nextCursor?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        CursorResponseNotificationResponse: {
+            content?: components["schemas"]["NotificationResponse"][];
+            hasNext?: boolean;
+            /** Format: int64 */
+            nextCursor?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        DisposableEmailDomainAdminRequest: {
+            domain: string;
+        };
+        DisposableEmailDomainAdminResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            domain: string;
+            /** Format: int64 */
+            id: number;
+        };
+        DuplicateCandidateResponse: {
+            /** Format: int32 */
+            distanceM: number;
+            name: string;
+            /** Format: int64 */
+            spotId: number;
+        };
+        EmailVerificationRequest: {
+            code: string;
+        };
+        EmailVerificationResponse: {
+            /** @enum {string} */
+            status: "UNVERIFIED" | "ACTIVE" | "SUSPENDED" | "WITHDRAWN";
+        };
+        IdentityVerificationRequest: {
+            /**
+             * Format: int32
+             * @description 출생연도. 1900년부터 올해(한국 시각)까지.
+             * @example 1995
+             */
+            birthYear: number;
+            /**
+             * @description 시연용 식별 문자열. 같은 값이면 같은 사람으로 본다.
+             * @example demo-person-1
+             */
+            demoIdentityKey: string;
+            /**
+             * @description 성별. MALE 또는 FEMALE.
+             * @enum {string}
+             */
+            gender: "FEMALE" | "MALE";
+        };
+        IdentityVerificationResponse: {
+            adult: boolean;
+            identityVerified: boolean;
+            /** Format: int32 */
+            trustLevel: number;
+        };
+        JoinConditionSummary: {
+            /** Format: int32 */
+            ageGroupMax: number;
+            /** Format: int32 */
+            ageGroupMin: number;
+            /** Format: int32 */
+            minTrustLevel: number;
+            sameGenderOnly: boolean;
+        };
+        JsonNode: {
+            array?: boolean;
+            bigDecimal?: boolean;
+            bigInteger?: boolean;
+            binary?: boolean;
+            boolean?: boolean;
+            container?: boolean;
+            double?: boolean;
+            embeddedValue?: boolean;
+            empty?: boolean;
+            float?: boolean;
+            floatingPointNumber?: boolean;
+            int?: boolean;
+            integralNumber?: boolean;
+            long?: boolean;
+            missingNode?: boolean;
+            /** @enum {string} */
+            nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
+            null?: boolean;
+            number?: boolean;
+            object?: boolean;
+            pojo?: boolean;
+            short?: boolean;
+            string?: boolean;
+            /** @deprecated */
+            textual?: boolean;
+            valueNode?: boolean;
+        };
+        LoginRequest: {
             /** Format: email */
             email: string;
             password: string;
         };
-        "com.moewadeul.member.api.login.LoginResponse": {
+        LoginResponse: {
             /** Format: int64 */
             memberId: number;
             nickname: string;
@@ -3134,52 +3100,94 @@ export interface components {
             /** @enum {string} */
             status: "UNVERIFIED" | "ACTIVE" | "SUSPENDED" | "WITHDRAWN";
         };
-        "com.moewadeul.member.api.password.PasswordChangeRequest": {
-            currentPassword: string;
-            newPassword: string;
-            newPasswordConfirm: string;
-        };
-        "com.moewadeul.member.api.password.PasswordResetConfirmRequest": {
-            newPassword: string;
-            newPasswordConfirm: string;
-            token: string;
-        };
-        "com.moewadeul.member.api.password.PasswordResetRequest": {
-            /** Format: email */
+        MeResponse: {
             email: string;
-        };
-        "com.moewadeul.member.api.signup.DisposableEmailDomainAdminRequest": {
-            domain: string;
-        };
-        "com.moewadeul.member.api.signup.DisposableEmailDomainAdminResponse": {
-            /** Format: date-time */
-            createdAt: string;
-            domain: string;
-            /** Format: int64 */
-            id: number;
-        };
-        "com.moewadeul.member.api.signup.SignupRequest": {
-            ageConfirmed: boolean;
-            /** Format: email */
-            email: string;
-            nickname: string;
-            password: string;
-            passwordConfirm: string;
-        };
-        "com.moewadeul.member.api.signup.SignupResponse": {
+            identityVerified: boolean;
             /** Format: int64 */
             memberId: number;
+            nickname: string;
+            role: string;
             /** @enum {string} */
-            status: "UNVERIFIED" | "ACTIVE" | "SUSPENDED" | "WITHDRAWN";
-        };
-        "com.moewadeul.member.api.verification.EmailVerificationRequest": {
-            code: string;
-        };
-        "com.moewadeul.member.api.verification.EmailVerificationResponse": {
+            selfAgeGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
             /** @enum {string} */
-            status: "UNVERIFIED" | "ACTIVE" | "SUSPENDED" | "WITHDRAWN";
+            selfGender: "FEMALE" | "MALE";
+            status: string;
+            /** Format: int32 */
+            trustLevel: number;
         };
-        "com.moewadeul.memory.api.MemoryCreateRequest": {
+        MeUpdateRequest: {
+            /** @description 앞뒤 공백, 연속 공백, 보이지 않는 문자는 쓸 수 없다. null로 보내면 400이다. */
+            nickname?: string;
+            /**
+             * @description 자기 신고 연령대. null로 보내면 지운다.
+             * @enum {string}
+             */
+            selfAgeGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            /**
+             * @description 자기 신고 성별. null로 보내면 지운다.
+             * @enum {string}
+             */
+            selfGender?: "FEMALE" | "MALE";
+        };
+        MemberProfileResponse: unknown;
+        "MemberProfileResponse.Anonymous": components["schemas"]["MemberProfileResponse"] & {
+            /** Format: int64 */
+            memberId?: number;
+            nickname?: string;
+        };
+        "MemberProfileResponse.CompanionReviewSummary": {
+            /** Format: int32 */
+            rejoinRate: number;
+            topTags: string[];
+        };
+        "MemberProfileResponse.Member": components["schemas"]["MemberProfileResponse"] & {
+            /** @enum {string} */
+            ageGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
+            ageGroupVerified?: boolean;
+            companionReviewSummary?: components["schemas"]["MemberProfileResponse.CompanionReviewSummary"];
+            /** Format: int32 */
+            completedCompanions?: number;
+            /** @enum {string} */
+            gender?: "FEMALE" | "MALE";
+            genderVerified?: boolean;
+            /** Format: int64 */
+            memberId?: number;
+            nickname?: string;
+            /** Format: int32 */
+            trustLevel?: number;
+        };
+        MemberReportActionResponse: {
+            /** Format: int64 */
+            reportId: number;
+            /** Format: int64 */
+            sanctionId: number;
+            status: string;
+        };
+        MemberReportCreatedResponse: {
+            /** Format: int64 */
+            reportId: number;
+            /** @enum {string} */
+            status: "RECEIVED" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+        };
+        MemberReportRequest: {
+            /** Format: int64 */
+            basecampId: number;
+            /** Format: int64 */
+            companionReviewId?: number;
+            content: string;
+            /** @enum {string} */
+            kind: "MEMBER" | "REVIEW";
+            /** Format: int64 */
+            targetMemberId: number;
+            /** @enum {string} */
+            type: "NO_SHOW" | "MONEY_REQUEST" | "HARASSMENT_OR_THREAT" | "OFFENSIVE_BEHAVIOR" | "FAKE_PROFILE" | "ILLEGAL_CAMPING_INDUCEMENT" | "INAPPROPRIATE_REVIEW";
+        };
+        MemberReportStatusResponse: {
+            /** Format: int64 */
+            reportId: number;
+            status: string;
+        };
+        MemoryCreateRequest: {
             /** @description 글(선택). 보내면 공백뿐일 수 없다. */
             content?: string;
             /** @description 붙일 사진 ID. 최대 10개이고 배열 순서가 기록 안 순서다. 없으면 사진 없이 쓴다. */
@@ -3207,20 +3215,20 @@ export interface components {
              */
             visitedDate: string;
         };
-        "com.moewadeul.memory.api.MemoryCreatedResponse": {
+        MemoryCreatedResponse: {
             /** Format: int64 */
             memoryId: number;
         };
-        "com.moewadeul.memory.api.MemoryDetailResponse": {
+        MemoryDetailResponse: {
             /** Format: double */
             approxLat: number;
             /** Format: double */
             approxLng: number;
-            author: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.Author"];
+            author: components["schemas"]["MemoryDetailResponse.Author"];
             content: string;
             /** Format: date-time */
             createdAt: string;
-            images: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.Image"][];
+            images: components["schemas"]["MemoryDetailResponse.Image"][];
             /** Format: double */
             lat: number;
             /** Format: int64 */
@@ -3232,7 +3240,7 @@ export interface components {
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.LinkedSpot"];
+            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
             /** @enum {string} */
             status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN";
             /** Format: date-time */
@@ -3242,27 +3250,27 @@ export interface components {
             /** Format: date */
             visitedDate: string;
         };
-        "com.moewadeul.memory.api.MemoryDetailResponse.Author": {
+        "MemoryDetailResponse.Author": {
             /** Format: int64 */
             memberId: number;
             nickname: string;
         };
-        "com.moewadeul.memory.api.MemoryDetailResponse.Image": {
+        "MemoryDetailResponse.Image": {
             /** Format: int64 */
             imageId: number;
             url: string;
         };
-        "com.moewadeul.memory.api.MemoryDetailResponse.LinkedSpot": {
+        "MemoryDetailResponse.LinkedSpot": {
             name: string;
             /** Format: int64 */
             spotId: number;
         };
-        "com.moewadeul.memory.api.MemoryFeedItemResponse": {
+        MemoryFeedItemResponse: {
             /** Format: double */
             approxLat: number;
             /** Format: double */
             approxLng: number;
-            author: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.Author"];
+            author: components["schemas"]["MemoryDetailResponse.Author"];
             /** Format: date-time */
             createdAt: string;
             excerpt: string;
@@ -3275,12 +3283,12 @@ export interface components {
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.LinkedSpot"];
+            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
             thumbnailUrl: string;
             /** Format: date */
             visitedDate: string;
         };
-        "com.moewadeul.memory.api.MemoryFeedRequest": {
+        MemoryFeedRequest: {
             /**
              * Format: int64
              * @description 직전 응답의 nextCursor. 보내지 않으면 첫 페이지를 주고, 보내면 그 id보다 오래된 기록부터 준다.
@@ -3289,7 +3297,53 @@ export interface components {
             /** Format: int32 */
             size?: number;
         };
-        "com.moewadeul.memory.api.MemorySummaryResponse": {
+        MemoryImageUploadRequest: {
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: int64 */
+            thumbnailSizeBytes?: number;
+        };
+        MemoryImageUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: int64 */
+            imageId: number;
+            method: string;
+            thumbnailUpload: components["schemas"]["MemoryImageUploadResponse.ThumbnailUpload"];
+            uploadUrl: string;
+        };
+        "MemoryImageUploadResponse.ThumbnailUpload": {
+            /** Format: date-time */
+            expiresAt: string;
+            headers: {
+                [key: string]: string;
+            };
+            method: string;
+            uploadUrl: string;
+        };
+        MemoryLikeResponse: {
+            /** Format: int64 */
+            likeCount: number;
+            liked: boolean;
+        };
+        MemoryReportRequest: {
+            content?: string;
+            /**
+             * @description 신고 사유.
+             * @enum {string}
+             */
+            reason: "SPAM" | "ABUSE" | "ILLEGAL_CAMPING" | "PRIVACY" | "MONEY_SCAM" | "OTHER";
+        };
+        MemoryStatusResponse: {
+            /** Format: int64 */
+            memoryId: number;
+            status: string;
+        };
+        MemorySummaryResponse: {
             /** Format: date-time */
             createdAt: string;
             excerpt: string;
@@ -3303,7 +3357,7 @@ export interface components {
             memoryId: number;
             /** Format: int32 */
             nights: number;
-            spot: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.LinkedSpot"];
+            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
             /** @enum {string} */
             status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN";
             thumbnailUrl: string;
@@ -3312,7 +3366,7 @@ export interface components {
             /** Format: date */
             visitedDate: string;
         };
-        "com.moewadeul.memory.api.MemoryUpdateRequest": {
+        MemoryUpdateRequest: {
             /** @description 글. 공백뿐일 수 없고 2000자 이하다. null로 보내면 글을 지운다. */
             content?: string;
             /** @description 붙일 사진 ID. 보내면 기록의 사진을 배열 순서대로 통째로 바꾸고, 빈 배열은 사진을 모두 뗀다. null로 보내면 400이다. */
@@ -3348,93 +3402,32 @@ export interface components {
              */
             visitedDate?: string;
         };
-        "com.moewadeul.memory.api.PublicMemorySummaryResponse": {
-            /** Format: double */
-            approxLat: number;
-            /** Format: double */
-            approxLng: number;
-            /** Format: date-time */
-            createdAt: string;
-            excerpt: string;
+        MyBasecampResponse: {
             /** Format: int64 */
-            imageCount: number;
-            /** Format: int64 */
-            likeCount: number;
-            /** Format: int64 */
-            memoryId: number;
+            basecampId: number;
             /** Format: int32 */
-            nights: number;
-            spot: components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse.LinkedSpot"];
-            thumbnailUrl: string;
+            capacity: number;
             /** Format: date */
-            visitedDate: string;
-        };
-        "com.moewadeul.memory.api.image.MemoryImageUploadRequest": {
-            contentType: string;
-            /** Format: int64 */
-            sizeBytes: number;
-            /** Format: int64 */
-            thumbnailSizeBytes?: number;
-        };
-        "com.moewadeul.memory.api.image.MemoryImageUploadResponse": {
-            /** Format: date-time */
-            expiresAt: string;
-            headers: {
-                [key: string]: string;
-            };
-            /** Format: int64 */
-            imageId: number;
-            method: string;
-            thumbnailUpload: components["schemas"]["com.moewadeul.memory.api.image.MemoryImageUploadResponse.ThumbnailUpload"];
-            uploadUrl: string;
-        };
-        "com.moewadeul.memory.api.image.MemoryImageUploadResponse.ThumbnailUpload": {
-            /** Format: date-time */
-            expiresAt: string;
-            headers: {
-                [key: string]: string;
-            };
-            method: string;
-            uploadUrl: string;
-        };
-        "com.moewadeul.memory.api.like.MemoryLikeResponse": {
-            /** Format: int64 */
-            likeCount: number;
-            liked: boolean;
-        };
-        "com.moewadeul.memory.api.report.MemoryReportRequest": {
-            content?: string;
-            /**
-             * @description 신고 사유.
-             * @enum {string}
-             */
-            reason: "SPAM" | "ABUSE" | "ILLEGAL_CAMPING" | "PRIVACY" | "MONEY_SCAM" | "OTHER";
-        };
-        "com.moewadeul.notification.api.inbox.NotificationResponse": {
-            body: string;
-            /** Format: date-time */
-            createdAt: string;
-            link: string;
-            /** Format: int64 */
-            notificationId: number;
-            /** Format: date-time */
-            readAt: string;
+            endDate: string;
+            /** Format: int32 */
+            headcount: number;
+            /** @enum {string} */
+            myRelation: "NONE" | "APPLICANT" | "MEMBER" | "LEADER";
+            spot: components["schemas"]["MyBasecampResponse.SpotEntry"];
+            /** Format: date */
+            startDate: string;
+            /** @enum {string} */
+            status: "RECRUITING" | "CLOSED" | "CONFIRMED" | "COMPLETED" | "CANCELED";
             title: string;
-            type: string;
         };
-        "com.moewadeul.notification.api.inbox.UnreadCountResponse": {
+        "MyBasecampResponse.SpotEntry": {
+            name: string;
             /** Format: int64 */
-            count: number;
+            spotId: number;
+            /** @enum {string} */
+            type: "CAMPSITE" | "FOREST" | "BAKJI";
         };
-        "com.moewadeul.notification.api.setting.NotificationSettingRequest": {
-            emailEnabled: boolean;
-            type: string;
-        };
-        "com.moewadeul.notification.api.setting.NotificationSettingResponse": {
-            emailEnabled: boolean;
-            type: string;
-        };
-        "com.moewadeul.program.api.catalog.MyProgramApplicationResponse": {
+        MyProgramApplicationResponse: {
             /** Format: int64 */
             applicationId: number;
             /** @enum {string} */
@@ -3447,11 +3440,11 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             paymentDueAt: string;
-            program: components["schemas"]["com.moewadeul.program.api.catalog.MyProgramApplicationResponse.ProgramResponse"];
+            program: components["schemas"]["MyProgramApplicationResponse.ProgramResponse"];
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
         };
-        "com.moewadeul.program.api.catalog.MyProgramApplicationResponse.ProgramResponse": {
+        "MyProgramApplicationResponse.ProgramResponse": {
             /** Format: date-time */
             endAt: string;
             /** Format: int32 */
@@ -3465,7 +3458,249 @@ export interface components {
             status: "UPCOMING" | "OPEN" | "CLOSED" | "CANCELED";
             title: string;
         };
-        "com.moewadeul.program.api.catalog.ProgramDetailResponse": {
+        MyTrustResponse: {
+            identityVerified: boolean;
+            nextLevel: components["schemas"]["MyTrustResponse.NextLevel"];
+            /** Format: int32 */
+            trustLevel: number;
+        };
+        "MyTrustResponse.Limit": {
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            limit: number;
+        };
+        "MyTrustResponse.NextLevel": {
+            completedCompanions: components["schemas"]["MyTrustResponse.Progress"];
+            /** Format: int32 */
+            level: number;
+            noRecentSanction: boolean;
+            recentEarlyLeaves: components["schemas"]["MyTrustResponse.Limit"];
+            rejoinRate: components["schemas"]["MyTrustResponse.RateProgress"];
+        };
+        "MyTrustResponse.Progress": {
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            required: number;
+        };
+        "MyTrustResponse.RateProgress": {
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            required: number;
+        };
+        NotificationResponse: {
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            link: string;
+            /** Format: int64 */
+            notificationId: number;
+            /** Format: date-time */
+            readAt: string;
+            title: string;
+            type: string;
+        };
+        NotificationSettingRequest: {
+            emailEnabled: boolean;
+            type: string;
+        };
+        NotificationSettingResponse: {
+            emailEnabled: boolean;
+            type: string;
+        };
+        PageResponseAdminCommunityCommentResponse: {
+            content?: components["schemas"]["AdminCommunityCommentResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAdminCommunityPostResponse: {
+            content?: components["schemas"]["AdminCommunityPostResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAdminMemberReportSummaryResponse: {
+            content?: components["schemas"]["AdminMemberReportSummaryResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAdminMemoryResponse: {
+            content?: components["schemas"]["AdminMemoryResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAdminProgramApplicantResponse: {
+            content?: components["schemas"]["AdminProgramApplicantResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAdminSpotSummaryResponse: {
+            content?: components["schemas"]["AdminSpotSummaryResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseAuditLogResponse: {
+            content?: components["schemas"]["AuditLogResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseBasecampApplicationResponse: {
+            content?: components["schemas"]["BasecampApplicationResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseBasecampSearchItemResponse: {
+            content?: (components["schemas"]["BasecampSearchItemResponse.Anonymous"] | components["schemas"]["BasecampSearchItemResponse.Member"])[];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseCommunityCommentItemResponse: {
+            content?: components["schemas"]["CommunityCommentItemResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseMyBasecampResponse: {
+            content?: components["schemas"]["MyBasecampResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseMyProgramApplicationResponse: {
+            content?: components["schemas"]["MyProgramApplicationResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponsePublicCompanionReviewResponse: {
+            content?: components["schemas"]["PublicCompanionReviewResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseReceivedCompanionReviewResponse: {
+            content?: (components["schemas"]["ReceivedCompanionReviewResponse.Revealed"] | components["schemas"]["ReceivedCompanionReviewResponse.Sealed"])[];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseSpotNearbyItemResponse: {
+            content?: components["schemas"]["SpotNearbyItemResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseSpotReviewItemResponse: {
+            content?: components["schemas"]["SpotReviewItemResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        PageResponseSyncJobRunResponse: {
+            content?: components["schemas"]["SyncJobRunResponse"][];
+            hasNext?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
+        ParkWarningResponse: {
+            areaName?: string;
+            guide?: string;
+            notice?: string;
+            /** @enum {string} */
+            source?: "KDPA";
+            /** Format: date */
+            sourceDate?: string;
+            warned: boolean;
+        };
+        PasswordChangeRequest: {
+            currentPassword: string;
+            newPassword: string;
+            newPasswordConfirm: string;
+        };
+        PasswordResetConfirmRequest: {
+            newPassword: string;
+            newPasswordConfirm: string;
+            token: string;
+        };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PendingCompanionReviewResponse: {
+            /** Format: int64 */
+            basecampId: number;
+            basecampTitle: string;
+            /** Format: date-time */
+            completedAt: string;
+            /** Format: date-time */
+            deadline: string;
+            targets: components["schemas"]["PendingCompanionReviewResponse.TargetResponse"][];
+        };
+        "PendingCompanionReviewResponse.TargetResponse": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        ProgramApplicationCancelResponse: {
+            refunded: boolean;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
+        };
+        ProgramApplyResponse: {
+            /** Format: int32 */
+            amount: number;
+            /** Format: int64 */
+            applicationId: number;
+            /** Format: date-time */
+            paymentDueAt: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
+        };
+        ProgramDetailResponse: {
             /** Format: date-time */
             applyCloseAt: string;
             /** Format: date-time */
@@ -3478,7 +3713,7 @@ export interface components {
             /** Format: int32 */
             fee: number;
             locationText: string;
-            myApplication: components["schemas"]["com.moewadeul.program.api.catalog.ProgramDetailResponse.MyApplicationResponse"];
+            myApplication: components["schemas"]["ProgramDetailResponse.MyApplicationResponse"];
             overnight: boolean;
             /** Format: int32 */
             paymentDeadlineMinutes: number;
@@ -3494,15 +3729,15 @@ export interface components {
             title: string;
             vacancyAlertSubscribed: boolean;
         };
-        "com.moewadeul.program.api.catalog.ProgramDetailResponse.MyApplicationResponse": {
+        "ProgramDetailResponse.MyApplicationResponse": {
             /** Format: int64 */
             applicationId: number;
             /** Format: date-time */
             paymentDueAt: string;
             status: string;
         };
-        "com.moewadeul.program.api.catalog.ProgramPageResponse": {
-            content: components["schemas"]["com.moewadeul.program.api.catalog.ProgramPageResponse.ProgramSummaryResponse"][];
+        ProgramPageResponse: {
+            content: components["schemas"]["ProgramPageResponse.ProgramSummaryResponse"][];
             hasNext: boolean;
             /** Format: date-time */
             nextApplyOpenAt: string;
@@ -3511,7 +3746,7 @@ export interface components {
             /** Format: int32 */
             size: number;
         };
-        "com.moewadeul.program.api.catalog.ProgramPageResponse.ProgramSummaryResponse": {
+        "ProgramPageResponse.ProgramSummaryResponse": {
             /** Format: date-time */
             applyCloseAt: string;
             /** Format: date-time */
@@ -3536,26 +3771,11 @@ export interface components {
             status: "UPCOMING" | "OPEN" | "CLOSED" | "CANCELED";
             title: string;
         };
-        "com.moewadeul.program.api.enrollment.ProgramApplicationCancelResponse": {
-            refunded: boolean;
-            /** @enum {string} */
-            status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
-        };
-        "com.moewadeul.program.api.enrollment.ProgramApplyResponse": {
-            /** Format: int32 */
-            amount: number;
-            /** Format: int64 */
-            applicationId: number;
-            /** Format: date-time */
-            paymentDueAt: string;
-            /** @enum {string} */
-            status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
-        };
-        "com.moewadeul.program.api.enrollment.ProgramPayRequest": {
+        ProgramPayRequest: {
             /** @enum {string} */
             method: "FAKE_CARD";
         };
-        "com.moewadeul.program.api.enrollment.ProgramPayResponse": {
+        ProgramPayResponse: {
             /** Format: int64 */
             applicationId: number;
             /** Format: date-time */
@@ -3563,39 +3783,66 @@ export interface components {
             /** @enum {string} */
             status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELED" | "EXPIRED";
         };
-        "com.moewadeul.publicdata.api.SyncJobLaunchRequest": {
-            /** @enum {string} */
-            jobType: "GOCAMPING" | "FOREST" | "FOREST_STANDARD" | "PARK_BOUNDARY" | "BAKJI_REJUDGE";
-        };
-        "com.moewadeul.publicdata.api.SyncJobLaunchResponse": {
-            /** Format: int64 */
-            jobRunId: number;
-        };
-        "com.moewadeul.publicdata.api.SyncJobRunResponse": {
-            errorMessage: string;
+        PublicCompanionReviewResponse: {
+            comment: string;
             /** Format: date-time */
-            finishedAt: string;
-            /** Format: int64 */
-            jobRunId: number;
-            /** @enum {string} */
-            jobType: "GOCAMPING" | "FOREST" | "FOREST_STANDARD" | "PARK_BOUNDARY" | "BAKJI_REJUDGE";
-            /** Format: int32 */
-            processedCount: number;
-            /** Format: int32 */
-            skippedCount: number;
-            /** Format: date-time */
-            startedAt: string;
-            /** @enum {string} */
-            status: "RUNNING" | "COMPLETED" | "FAILED";
+            createdAt: string;
+            tags: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
         };
-        "com.moewadeul.review.api.ReviewImageUploadRequest": {
+        PublicMemorySummaryResponse: {
+            /** Format: double */
+            approxLat: number;
+            /** Format: double */
+            approxLng: number;
+            /** Format: date-time */
+            createdAt: string;
+            excerpt: string;
+            /** Format: int64 */
+            imageCount: number;
+            /** Format: int64 */
+            likeCount: number;
+            /** Format: int64 */
+            memoryId: number;
+            /** Format: int32 */
+            nights: number;
+            spot: components["schemas"]["MemoryDetailResponse.LinkedSpot"];
+            thumbnailUrl: string;
+            /** Format: date */
+            visitedDate: string;
+        };
+        ReceivedCompanionReviewResponse: unknown;
+        "ReceivedCompanionReviewResponse.Revealed": components["schemas"]["ReceivedCompanionReviewResponse"] & {
+            /** Format: int64 */
+            basecampId?: number;
+            basecampTitle?: string;
+            comment?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            rejoinWanted?: boolean;
+            revealed?: boolean;
+            /** Format: int64 */
+            reviewId?: number;
+            reviewer?: components["schemas"]["ReceivedCompanionReviewResponse.ReviewerResponse"];
+            tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
+        };
+        "ReceivedCompanionReviewResponse.ReviewerResponse": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        "ReceivedCompanionReviewResponse.Sealed": components["schemas"]["ReceivedCompanionReviewResponse"] & {
+            /** Format: int64 */
+            basecampId?: number;
+            revealed?: boolean;
+        };
+        ReviewImageUploadRequest: {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
             /** Format: int64 */
             thumbnailSizeBytes?: number;
         };
-        "com.moewadeul.review.api.ReviewImageUploadResponse": {
+        ReviewImageUploadResponse: {
             /** Format: date-time */
             expiresAt: string;
             headers: {
@@ -3604,10 +3851,10 @@ export interface components {
             /** Format: int64 */
             imageId: number;
             method: string;
-            thumbnailUpload: components["schemas"]["com.moewadeul.review.api.ReviewImageUploadResponse.ThumbnailUpload"];
+            thumbnailUpload: components["schemas"]["ReviewImageUploadResponse.ThumbnailUpload"];
             uploadUrl: string;
         };
-        "com.moewadeul.review.api.ReviewImageUploadResponse.ThumbnailUpload": {
+        "ReviewImageUploadResponse.ThumbnailUpload": {
             /** Format: date-time */
             expiresAt: string;
             headers: {
@@ -3616,362 +3863,44 @@ export interface components {
             method: string;
             uploadUrl: string;
         };
-        "com.moewadeul.review.api.SpotReviewCreateRequest": {
-            content: string;
-            /** @description 붙일 이미지 ID. 최대 3개이고 배열 순서가 후기 안 순서다. 없으면 이미지 없이 쓴다. */
-            imageIds?: number[];
-            /** Format: int32 */
-            rating: number;
-            /**
-             * Format: date
-             * @description 방문일(한국 날짜). 오늘보다 뒤일 수 없다.
-             * @example 2026-10-05
-             */
-            visitedDate: string;
+        SanctionLiftRequest: {
+            reason: string;
         };
-        "com.moewadeul.review.api.SpotReviewCreatedResponse": {
+        SanctionLiftResponse: {
             /** Format: int64 */
-            reviewId: number;
+            sanctionId: number;
+            status: string;
         };
-        "com.moewadeul.review.api.SpotReviewItemResponse": {
-            author: components["schemas"]["com.moewadeul.review.api.SpotReviewItemResponse.Author"];
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            images: components["schemas"]["com.moewadeul.review.api.SpotReviewItemResponse.Image"][];
-            /** Format: int32 */
-            rating: number;
-            /** Format: int64 */
-            reviewId: number;
-            /** Format: date */
-            visitedDate: string;
+        SignupRequest: {
+            ageConfirmed: boolean;
+            /** Format: email */
+            email: string;
+            nickname: string;
+            password: string;
+            passwordConfirm: string;
         };
-        "com.moewadeul.review.api.SpotReviewItemResponse.Author": {
+        SignupResponse: {
             /** Format: int64 */
             memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.review.api.SpotReviewItemResponse.Image": {
-            /** Format: int64 */
-            imageId: number;
-            url: string;
-        };
-        "com.moewadeul.review.api.SpotReviewUpdateRequest": {
-            content: string;
-            /** @description 바꿀 이미지 ID 목록. 보내면 그 순서대로 통째로 바꾸고, 보내지 않으면 그대로 둔다. 빈 배열이면 모두 뗀다. */
-            imageIds?: number[];
-            /** Format: int32 */
-            rating: number;
-        };
-        "com.moewadeul.spot.api.ParkWarningResponse": {
-            areaName?: string;
-            guide?: string;
-            notice?: string;
             /** @enum {string} */
-            source?: "KDPA";
-            /** Format: date */
-            sourceDate?: string;
-            warned: boolean;
+            status: "UNVERIFIED" | "ACTIVE" | "SUSPENDED" | "WITHDRAWN";
         };
-        "com.moewadeul.spot.api.bakji.BakjiConfirmationResponse": {
-            /** Format: int64 */
-            confirmationCount: number;
-        };
-        "com.moewadeul.spot.api.bakji.BakjiCreateRequest": {
-            description?: string;
-            /**
-             * @description 바닥 유형. 모르면 생략한다.
-             * @enum {string}
-             */
-            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK";
-            hasToilet: boolean;
-            hasWater: boolean;
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-            name: string;
-            /**
-             * @description 통신 상태. 모르면 생략한다.
-             * @enum {string}
-             */
-            signalLevel?: "NONE" | "WEAK" | "GOOD";
-        };
-        "com.moewadeul.spot.api.bakji.BakjiProblemReportRequest": {
-            content?: string;
-            /**
-             * @description 신고 사유.
-             * @enum {string}
-             */
-            reason: "ILLEGAL_AREA" | "CLOSED" | "FALSE_INFO";
-        };
-        "com.moewadeul.spot.api.bakji.BakjiSubmissionResponse": {
-            duplicateCandidates: components["schemas"]["com.moewadeul.spot.api.bakji.DuplicateCandidateResponse"][];
-            guide: string;
-            notice: string;
-            parkWarning: components["schemas"]["com.moewadeul.spot.api.ParkWarningResponse"];
-            /** Format: int64 */
-            spotId: number;
-        };
-        "com.moewadeul.spot.api.bakji.BakjiUpdateRequest": {
-            /** @description null로 보내면 지운다. */
-            description?: string;
-            /**
-             * @description 바닥 유형. null로 보내면 지운다.
-             * @enum {string}
-             */
-            groundType?: "SOIL" | "GRASS" | "GRAVEL" | "SAND" | "ROCK" | "DECK";
-            /** @description null로 보내면 400이다. */
-            hasToilet?: boolean;
-            /** @description null로 보내면 400이다. */
-            hasWater?: boolean;
-            /**
-             * Format: double
-             * @description lng와 함께 보내야 한다. null로 보내면 400이다.
-             */
-            lat?: number;
-            /**
-             * Format: double
-             * @description lat와 함께 보내야 한다. null로 보내면 400이다.
-             */
-            lng?: number;
-            /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
-            name?: string;
-            /**
-             * @description 통신 상태. null로 보내면 지운다.
-             * @enum {string}
-             */
-            signalLevel?: "NONE" | "WEAK" | "GOOD";
-        };
-        "com.moewadeul.spot.api.bakji.DuplicateCandidateResponse": {
-            /** Format: int32 */
-            distanceM: number;
-            name: string;
-            /** Format: int64 */
-            spotId: number;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse": {
-            address: string;
-            bakji: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.Bakji"];
-            expectedPeople: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.ExpectedPeople"][];
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-            name: string;
-            parkWarning: components["schemas"]["com.moewadeul.spot.api.ParkWarningResponse"];
-            publicDetail: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.PublicDetail"];
-            rating: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.Rating"];
-            recentReviews: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.RecentReview"][];
-            recruitingBasecamps: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.RecruitingBasecamp"][];
-            /** Format: int64 */
-            spotId: number;
-            /** @enum {string} */
-            type: "CAMPSITE" | "FOREST" | "BAKJI";
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.Author": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.Bakji": {
-            /** Format: int64 */
-            confirmationCount: number;
-            description: string;
-            hasToilet: boolean;
-            hasWater: boolean;
-            notice: string;
-            reporter: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.Reporter"];
-            /** @enum {string} */
-            signalLevel: "NONE" | "WEAK" | "GOOD";
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.ExpectedPeople": {
-            /** Format: int32 */
-            count: number;
-            /** Format: date */
-            date: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.Facilities": {
-            amenities: string;
-            amenitiesEtc: string;
-            brazier: string;
-            nearbyFacilities: string;
-            nearbyFacilitiesEtc: string;
-            petPolicy: string;
-            showerCount: string;
-            sinkCount: string;
-            toiletCount: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.JoinCondition": {
-            /** Format: int32 */
-            ageGroupMax: number;
-            /** Format: int32 */
-            ageGroupMin: number;
-            /** Format: int32 */
-            minTrustLevel: number;
-            sameGenderOnly: boolean;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.PublicDetail": {
-            category: string;
-            /** Format: date-time */
-            checkedAt: string;
-            /** Format: date */
-            closedFrom: string;
-            closedNow: boolean;
-            /** Format: date */
-            closedUntil: string;
-            facilities: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.Facilities"];
-            homepage: string;
-            /** @enum {string} */
-            operatingStatus: "OPERATING" | "TEMPORARILY_CLOSED" | "PERMANENTLY_CLOSED";
-            phone: string;
-            /** @enum {string} */
-            source: "GOCAMPING" | "FOREST" | "FOREST_STANDARD";
-            /** Format: date */
-            sourceDate: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.Rating": {
-            /** Format: double */
-            average: number;
-            /** Format: int64 */
-            count: number;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.RecentReview": {
-            author: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.Author"];
-            content: string;
-            /** Format: date-time */
-            createdAt: string;
-            images: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.RecentReview.Image"][];
-            /** Format: int32 */
-            rating: number;
-            /** Format: int64 */
-            reviewId: number;
-            /** Format: date */
-            visitedDate: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.RecentReview.Image": {
-            /** Format: int64 */
-            imageId: number;
-            url: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.RecruitingBasecamp": {
-            /** Format: int64 */
-            basecampId: number;
-            /** Format: int32 */
-            capacity: number;
-            /** Format: date */
-            endDate: string;
-            /** Format: int32 */
-            headcount: number;
-            joinCondition: components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse.JoinCondition"];
-            /** Format: date */
-            startDate: string;
-            title: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotDetailResponse.Reporter": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotWeatherResponse": {
-            weather: components["schemas"]["com.moewadeul.spot.api.detail.SpotWeatherResponse.Weather"];
-        };
-        "com.moewadeul.spot.api.detail.SpotWeatherResponse.MidTerm": {
-            /** Format: int32 */
-            amPrecipitationProbability: number;
-            amSky: string;
-            /** Format: date */
-            date: string;
-            /** Format: int32 */
-            maxTemperature: number;
-            /** Format: int32 */
-            minTemperature: number;
-            /** Format: int32 */
-            pmPrecipitationProbability: number;
-            pmSky: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotWeatherResponse.ShortTerm": {
-            /** Format: date-time */
-            at: string;
-            /** Format: int32 */
-            precipitationProbability: number;
-            /** Format: int32 */
-            temperature: number;
-            /** Format: double */
-            windSpeed: number;
-        };
-        "com.moewadeul.spot.api.detail.SpotWeatherResponse.Sun": {
-            /** Format: time-local */
-            civilTwilightEnd: string;
-            /** Format: date */
-            date: string;
-            /** Format: time-local */
-            sunrise: string;
-            /** Format: time-local */
-            sunset: string;
-        };
-        "com.moewadeul.spot.api.detail.SpotWeatherResponse.Weather": {
-            midTerm: components["schemas"]["com.moewadeul.spot.api.detail.SpotWeatherResponse.MidTerm"][];
-            shortTerm: components["schemas"]["com.moewadeul.spot.api.detail.SpotWeatherResponse.ShortTerm"][];
-            source: string;
-            sun: components["schemas"]["com.moewadeul.spot.api.detail.SpotWeatherResponse.Sun"];
-        };
-        "com.moewadeul.spot.api.map.SpotAreaResponse": {
-            clusters: components["schemas"]["com.moewadeul.spot.api.map.SpotClusterResponse"][];
-            markers: components["schemas"]["com.moewadeul.spot.api.map.SpotMarkerResponse"][];
-        };
-        "com.moewadeul.spot.api.map.SpotClusterResponse": {
-            /** Format: int64 */
-            count: number;
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-        };
-        "com.moewadeul.spot.api.map.SpotMarkerResponse": {
-            closedNow: boolean;
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-            name: string;
-            parkWarning: boolean;
-            /** Format: int64 */
-            spotId: number;
-            /** @enum {string} */
-            type: "CAMPSITE" | "FOREST" | "BAKJI";
-        };
-        "com.moewadeul.spot.api.map.SpotNearbyItemResponse": {
-            closedNow: boolean;
-            /** Format: double */
-            distanceKm: number;
-            /** Format: double */
-            lat: number;
-            /** Format: double */
-            lng: number;
-            name: string;
-            parkWarning: boolean;
-            /** Format: int64 */
-            spotId: number;
-            /** @enum {string} */
-            type: "CAMPSITE" | "FOREST" | "BAKJI";
-        };
-        "com.moewadeul.trip.api.SoloTripItemResponse": {
+        SoloTripItemResponse: {
             /** Format: date */
             endDate: string;
             /** Format: int64 */
             soloTripId: number;
-            spot: components["schemas"]["com.moewadeul.trip.api.SoloTripItemResponse.Spot"];
+            spot: components["schemas"]["SoloTripItemResponse.Spot"];
             /** Format: date */
             startDate: string;
         };
-        "com.moewadeul.trip.api.SoloTripItemResponse.Spot": {
+        "SoloTripItemResponse.Spot": {
             name: string;
             /** Format: int64 */
             spotId: number;
             type: string;
         };
-        "com.moewadeul.trip.api.SoloTripRegisterRequest": {
+        SoloTripRegisterRequest: {
             /**
              * Format: date
              * @description 종료일(한국 날짜). 출발일의 1~3일 뒤
@@ -3991,228 +3920,299 @@ export interface components {
              */
             startDate?: string;
         };
-        "com.moewadeul.trip.api.SoloTripRegisteredResponse": {
+        SoloTripRegisteredResponse: {
             /** Format: int64 */
             soloTripId: number;
         };
-        "com.moewadeul.trust.api.companion.CompanionReviewCreatedResponse": {
+        SpotAreaResponse: {
+            clusters: components["schemas"]["SpotClusterResponse"][];
+            markers: components["schemas"]["SpotMarkerResponse"][];
+        };
+        SpotClusterResponse: {
+            /** Format: int64 */
+            count: number;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
+        SpotDetailResponse: {
+            address: string;
+            bakji: components["schemas"]["SpotDetailResponse.Bakji"];
+            expectedPeople: components["schemas"]["SpotDetailResponse.ExpectedPeople"][];
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            name: string;
+            parkWarning: components["schemas"]["ParkWarningResponse"];
+            publicDetail: components["schemas"]["SpotDetailResponse.PublicDetail"];
+            rating: components["schemas"]["SpotDetailResponse.Rating"];
+            recentReviews: components["schemas"]["SpotDetailResponse.RecentReview"][];
+            recruitingBasecamps: components["schemas"]["SpotDetailResponse.RecruitingBasecamp"][];
+            /** Format: int64 */
+            spotId: number;
+            /** @enum {string} */
+            type: "CAMPSITE" | "FOREST" | "BAKJI";
+        };
+        "SpotDetailResponse.Author": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        "SpotDetailResponse.Bakji": {
+            /** Format: int64 */
+            confirmationCount: number;
+            description: string;
+            hasToilet: boolean;
+            hasWater: boolean;
+            notice: string;
+            reporter: components["schemas"]["SpotDetailResponse.Reporter"];
+            /** @enum {string} */
+            signalLevel: "NONE" | "WEAK" | "GOOD";
+        };
+        "SpotDetailResponse.ExpectedPeople": {
+            /** Format: int32 */
+            count: number;
+            /** Format: date */
+            date: string;
+        };
+        "SpotDetailResponse.Facilities": {
+            amenities: string;
+            amenitiesEtc: string;
+            brazier: string;
+            nearbyFacilities: string;
+            nearbyFacilitiesEtc: string;
+            petPolicy: string;
+            showerCount: string;
+            sinkCount: string;
+            toiletCount: string;
+        };
+        "SpotDetailResponse.JoinCondition": {
+            /** Format: int32 */
+            ageGroupMax: number;
+            /** Format: int32 */
+            ageGroupMin: number;
+            /** Format: int32 */
+            minTrustLevel: number;
+            sameGenderOnly: boolean;
+        };
+        "SpotDetailResponse.PublicDetail": {
+            category: string;
+            /** Format: date-time */
+            checkedAt: string;
+            /** Format: date */
+            closedFrom: string;
+            closedNow: boolean;
+            /** Format: date */
+            closedUntil: string;
+            facilities: components["schemas"]["SpotDetailResponse.Facilities"];
+            homepage: string;
+            /** @enum {string} */
+            operatingStatus: "OPERATING" | "TEMPORARILY_CLOSED" | "PERMANENTLY_CLOSED";
+            phone: string;
+            /** @enum {string} */
+            source: "GOCAMPING" | "FOREST" | "FOREST_STANDARD";
+            /** Format: date */
+            sourceDate: string;
+        };
+        "SpotDetailResponse.Rating": {
+            /** Format: double */
+            average: number;
+            /** Format: int64 */
+            count: number;
+        };
+        "SpotDetailResponse.RecentReview": {
+            author: components["schemas"]["SpotDetailResponse.Author"];
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            images: components["schemas"]["SpotDetailResponse.RecentReview.Image"][];
+            /** Format: int32 */
+            rating: number;
+            /** Format: int64 */
+            reviewId: number;
+            /** Format: date */
+            visitedDate: string;
+        };
+        "SpotDetailResponse.RecentReview.Image": {
+            /** Format: int64 */
+            imageId: number;
+            url: string;
+        };
+        "SpotDetailResponse.RecruitingBasecamp": {
+            /** Format: int64 */
+            basecampId: number;
+            /** Format: int32 */
+            capacity: number;
+            /** Format: date */
+            endDate: string;
+            /** Format: int32 */
+            headcount: number;
+            joinCondition: components["schemas"]["SpotDetailResponse.JoinCondition"];
+            /** Format: date */
+            startDate: string;
+            title: string;
+        };
+        "SpotDetailResponse.Reporter": {
+            /** Format: int64 */
+            memberId: number;
+            nickname: string;
+        };
+        SpotMarkerResponse: {
+            closedNow: boolean;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            name: string;
+            parkWarning: boolean;
+            /** Format: int64 */
+            spotId: number;
+            /** @enum {string} */
+            type: "CAMPSITE" | "FOREST" | "BAKJI";
+        };
+        SpotNearbyItemResponse: {
+            closedNow: boolean;
+            /** Format: double */
+            distanceKm: number;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            name: string;
+            parkWarning: boolean;
+            /** Format: int64 */
+            spotId: number;
+            /** @enum {string} */
+            type: "CAMPSITE" | "FOREST" | "BAKJI";
+        };
+        SpotReviewCreateRequest: {
+            content: string;
+            /** @description 붙일 이미지 ID. 최대 3개이고 배열 순서가 후기 안 순서다. 없으면 이미지 없이 쓴다. */
+            imageIds?: number[];
+            /** Format: int32 */
+            rating: number;
+            /**
+             * Format: date
+             * @description 방문일(한국 날짜). 오늘보다 뒤일 수 없다.
+             * @example 2026-10-05
+             */
+            visitedDate: string;
+        };
+        SpotReviewCreatedResponse: {
             /** Format: int64 */
             reviewId: number;
         };
-        "com.moewadeul.trust.api.companion.CompanionReviewWriteRequest": {
-            comment?: string;
-            rejoinWanted: boolean;
-            /** Format: int64 */
-            revieweeId: number;
-            tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
-        };
-        "com.moewadeul.trust.api.companion.PendingCompanionReviewResponse": {
-            /** Format: int64 */
-            basecampId: number;
-            basecampTitle: string;
-            /** Format: date-time */
-            completedAt: string;
-            /** Format: date-time */
-            deadline: string;
-            targets: components["schemas"]["com.moewadeul.trust.api.companion.PendingCompanionReviewResponse.TargetResponse"][];
-        };
-        "com.moewadeul.trust.api.companion.PendingCompanionReviewResponse.TargetResponse": {
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-        };
-        "com.moewadeul.trust.api.companion.PublicCompanionReviewResponse": {
-            comment: string;
+        SpotReviewItemResponse: {
+            author: components["schemas"]["SpotReviewItemResponse.Author"];
+            content: string;
             /** Format: date-time */
             createdAt: string;
-            tags: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
-        };
-        "com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse": unknown;
-        "com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.Revealed": components["schemas"]["com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse"] & {
+            images: components["schemas"]["SpotReviewItemResponse.Image"][];
+            /** Format: int32 */
+            rating: number;
             /** Format: int64 */
-            basecampId?: number;
-            basecampTitle?: string;
-            comment?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            rejoinWanted?: boolean;
-            revealed?: boolean;
-            /** Format: int64 */
-            reviewId?: number;
-            reviewer?: components["schemas"]["com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.ReviewerResponse"];
-            tags?: ("ON_TIME" | "LEAVE_NO_TRACE" | "CONSIDERATE" | "WELL_PREPARED" | "LATE" | "NO_SHOW" | "LITTERING")[];
+            reviewId: number;
+            /** Format: date */
+            visitedDate: string;
         };
-        "com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.ReviewerResponse": {
+        "SpotReviewItemResponse.Author": {
             /** Format: int64 */
             memberId: number;
             nickname: string;
         };
-        "com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse.Sealed": components["schemas"]["com.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse"] & {
+        "SpotReviewItemResponse.Image": {
             /** Format: int64 */
-            basecampId?: number;
-            revealed?: boolean;
+            imageId: number;
+            url: string;
         };
-        "com.moewadeul.trust.api.identity.IdentityVerificationRequest": {
-            /**
-             * Format: int32
-             * @description 출생연도. 1900년부터 올해(한국 시각)까지.
-             * @example 1995
-             */
-            birthYear: number;
-            /**
-             * @description 시연용 식별 문자열. 같은 값이면 같은 사람으로 본다.
-             * @example demo-person-1
-             */
-            demoIdentityKey: string;
-            /**
-             * @description 성별. MALE 또는 FEMALE.
-             * @enum {string}
-             */
-            gender: "FEMALE" | "MALE";
-        };
-        "com.moewadeul.trust.api.identity.IdentityVerificationResponse": {
-            adult: boolean;
-            identityVerified: boolean;
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.trust.api.profile.MeResponse": {
-            email: string;
-            identityVerified: boolean;
-            /** Format: int64 */
-            memberId: number;
-            nickname: string;
-            role: string;
-            /** @enum {string} */
-            selfAgeGroup: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            /** @enum {string} */
-            selfGender: "FEMALE" | "MALE";
-            status: string;
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.trust.api.profile.MeUpdateRequest": {
-            /** @description 앞뒤 공백, 연속 공백, 보이지 않는 문자는 쓸 수 없다. null로 보내면 400이다. */
-            nickname?: string;
-            /**
-             * @description 자기 신고 연령대. null로 보내면 지운다.
-             * @enum {string}
-             */
-            selfAgeGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            /**
-             * @description 자기 신고 성별. null로 보내면 지운다.
-             * @enum {string}
-             */
-            selfGender?: "FEMALE" | "MALE";
-        };
-        "com.moewadeul.trust.api.profile.MemberProfileResponse": unknown;
-        "com.moewadeul.trust.api.profile.MemberProfileResponse.Anonymous": components["schemas"]["com.moewadeul.trust.api.profile.MemberProfileResponse"] & {
-            /** Format: int64 */
-            memberId?: number;
-            nickname?: string;
-        };
-        "com.moewadeul.trust.api.profile.MemberProfileResponse.CompanionReviewSummary": {
-            /** Format: int32 */
-            rejoinRate: number;
-            topTags: string[];
-        };
-        "com.moewadeul.trust.api.profile.MemberProfileResponse.Member": components["schemas"]["com.moewadeul.trust.api.profile.MemberProfileResponse"] & {
-            /** @enum {string} */
-            ageGroup?: "TWENTIES" | "THIRTIES" | "FORTIES" | "FIFTIES" | "SIXTIES_PLUS";
-            ageGroupVerified?: boolean;
-            companionReviewSummary?: components["schemas"]["com.moewadeul.trust.api.profile.MemberProfileResponse.CompanionReviewSummary"];
-            /** Format: int32 */
-            completedCompanions?: number;
-            /** @enum {string} */
-            gender?: "FEMALE" | "MALE";
-            genderVerified?: boolean;
-            /** Format: int64 */
-            memberId?: number;
-            nickname?: string;
-            /** Format: int32 */
-            trustLevel?: number;
-        };
-        "com.moewadeul.trust.api.profile.MyTrustResponse": {
-            identityVerified: boolean;
-            nextLevel: components["schemas"]["com.moewadeul.trust.api.profile.MyTrustResponse.NextLevel"];
-            /** Format: int32 */
-            trustLevel: number;
-        };
-        "com.moewadeul.trust.api.profile.MyTrustResponse.Limit": {
-            /** Format: int32 */
-            current: number;
-            /** Format: int32 */
-            limit: number;
-        };
-        "com.moewadeul.trust.api.profile.MyTrustResponse.NextLevel": {
-            completedCompanions: components["schemas"]["com.moewadeul.trust.api.profile.MyTrustResponse.Progress"];
-            /** Format: int32 */
-            level: number;
-            noRecentSanction: boolean;
-            recentEarlyLeaves: components["schemas"]["com.moewadeul.trust.api.profile.MyTrustResponse.Limit"];
-            rejoinRate: components["schemas"]["com.moewadeul.trust.api.profile.MyTrustResponse.RateProgress"];
-        };
-        "com.moewadeul.trust.api.profile.MyTrustResponse.Progress": {
-            /** Format: int32 */
-            current: number;
-            /** Format: int32 */
-            required: number;
-        };
-        "com.moewadeul.trust.api.profile.MyTrustResponse.RateProgress": {
-            /** Format: int32 */
-            current: number;
-            /** Format: int32 */
-            required: number;
-        };
-        "com.moewadeul.trust.api.profile.WithdrawRequest": {
-            password: string;
-        };
-        "com.moewadeul.trust.api.report.MemberReportCreatedResponse": {
-            /** Format: int64 */
-            reportId: number;
-            /** @enum {string} */
-            status: "RECEIVED" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
-        };
-        "com.moewadeul.trust.api.report.MemberReportRequest": {
-            /** Format: int64 */
-            basecampId: number;
-            /** Format: int64 */
-            companionReviewId?: number;
+        SpotReviewUpdateRequest: {
             content: string;
-            /** @enum {string} */
-            kind: "MEMBER" | "REVIEW";
-            /** Format: int64 */
-            targetMemberId: number;
-            /** @enum {string} */
-            type: "NO_SHOW" | "MONEY_REQUEST" | "HARASSMENT_OR_THREAT" | "OFFENSIVE_BEHAVIOR" | "FAKE_PROFILE" | "ILLEGAL_CAMPING_INDUCEMENT" | "INAPPROPRIATE_REVIEW";
+            /** @description 바꿀 이미지 ID 목록. 보내면 그 순서대로 통째로 바꾸고, 보내지 않으면 그대로 둔다. 빈 배열이면 모두 뗀다. */
+            imageIds?: number[];
+            /** Format: int32 */
+            rating: number;
         };
-        "tools.jackson.databind.JsonNode": {
-            array?: boolean;
-            bigDecimal?: boolean;
-            bigInteger?: boolean;
-            binary?: boolean;
-            boolean?: boolean;
-            container?: boolean;
-            double?: boolean;
-            embeddedValue?: boolean;
-            empty?: boolean;
-            float?: boolean;
-            floatingPointNumber?: boolean;
-            int?: boolean;
-            integralNumber?: boolean;
-            long?: boolean;
-            missingNode?: boolean;
+        SpotStatusResponse: {
+            /** Format: int64 */
+            spotId: number;
+            status: string;
+        };
+        SpotWeatherResponse: {
+            weather: components["schemas"]["SpotWeatherResponse.Weather"];
+        };
+        "SpotWeatherResponse.MidTerm": {
+            /** Format: int32 */
+            amPrecipitationProbability: number;
+            amSky: string;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            maxTemperature: number;
+            /** Format: int32 */
+            minTemperature: number;
+            /** Format: int32 */
+            pmPrecipitationProbability: number;
+            pmSky: string;
+        };
+        "SpotWeatherResponse.ShortTerm": {
+            /** Format: date-time */
+            at: string;
+            /** Format: int32 */
+            precipitationProbability: number;
+            /** Format: int32 */
+            temperature: number;
+            /** Format: double */
+            windSpeed: number;
+        };
+        "SpotWeatherResponse.Sun": {
+            /** Format: time-local */
+            civilTwilightEnd: string;
+            /** Format: date */
+            date: string;
+            /** Format: time-local */
+            sunrise: string;
+            /** Format: time-local */
+            sunset: string;
+        };
+        "SpotWeatherResponse.Weather": {
+            midTerm: components["schemas"]["SpotWeatherResponse.MidTerm"][];
+            shortTerm: components["schemas"]["SpotWeatherResponse.ShortTerm"][];
+            source: string;
+            sun: components["schemas"]["SpotWeatherResponse.Sun"];
+        };
+        SyncJobLaunchRequest: {
             /** @enum {string} */
-            nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
-            null?: boolean;
-            number?: boolean;
-            object?: boolean;
-            pojo?: boolean;
-            short?: boolean;
-            string?: boolean;
-            /** @deprecated */
-            textual?: boolean;
-            valueNode?: boolean;
+            jobType: "GOCAMPING" | "FOREST" | "FOREST_STANDARD" | "PARK_BOUNDARY" | "BAKJI_REJUDGE";
+        };
+        SyncJobLaunchResponse: {
+            /** Format: int64 */
+            jobRunId: number;
+        };
+        SyncJobRunResponse: {
+            errorMessage: string;
+            /** Format: date-time */
+            finishedAt: string;
+            /** Format: int64 */
+            jobRunId: number;
+            /** @enum {string} */
+            jobType: "GOCAMPING" | "FOREST" | "FOREST_STANDARD" | "PARK_BOUNDARY" | "BAKJI_REJUDGE";
+            /** Format: int32 */
+            processedCount: number;
+            /** Format: int32 */
+            skippedCount: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "RUNNING" | "COMPLETED" | "FAILED";
+        };
+        UnreadCountResponse: {
+            /** Format: int64 */
+            count: number;
+        };
+        WithdrawRequest: {
+            password: string;
         };
     };
     responses: never;
@@ -4245,7 +4245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.audit.AuditLogResponse"];
+                    "*/*": components["schemas"]["PageResponseAuditLogResponse"];
                 };
             };
         };
@@ -4269,7 +4269,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.community.AdminCommunityCommentResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminCommunityCommentResponse"];
                 };
             };
         };
@@ -4291,7 +4291,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.community.CommunityCommentStatusResponse"];
+                    "*/*": components["schemas"]["CommunityCommentStatusResponse"];
                 };
             };
         };
@@ -4313,7 +4313,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.community.CommunityCommentStatusResponse"];
+                    "*/*": components["schemas"]["CommunityCommentStatusResponse"];
                 };
             };
         };
@@ -4337,7 +4337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.community.AdminCommunityPostResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminCommunityPostResponse"];
                 };
             };
         };
@@ -4359,7 +4359,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.community.CommunityPostStatusResponse"];
+                    "*/*": components["schemas"]["CommunityPostStatusResponse"];
                 };
             };
         };
@@ -4381,7 +4381,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.community.CommunityPostStatusResponse"];
+                    "*/*": components["schemas"]["CommunityPostStatusResponse"];
                 };
             };
         };
@@ -4401,7 +4401,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.member.api.signup.DisposableEmailDomainAdminResponse"][];
+                    "*/*": components["schemas"]["DisposableEmailDomainAdminResponse"][];
                 };
             };
         };
@@ -4415,7 +4415,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.signup.DisposableEmailDomainAdminRequest"];
+                "application/json": components["schemas"]["DisposableEmailDomainAdminRequest"];
             };
         };
         responses: {
@@ -4425,7 +4425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.member.api.signup.DisposableEmailDomainAdminResponse"];
+                    "*/*": components["schemas"]["DisposableEmailDomainAdminResponse"];
                 };
             };
         };
@@ -4470,7 +4470,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.trust.AdminMemberReportSummaryResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminMemberReportSummaryResponse"];
                 };
             };
         };
@@ -4492,7 +4492,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportDetailResponse"];
+                    "*/*": components["schemas"]["AdminMemberReportDetailResponse"];
                 };
             };
         };
@@ -4508,7 +4508,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportRequests.ActionRequest"];
+                "application/json": components["schemas"]["AdminMemberReportRequests.ActionRequest"];
             };
         };
         responses: {
@@ -4518,7 +4518,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.trust.MemberReportActionResponse"];
+                    "*/*": components["schemas"]["MemberReportActionResponse"];
                 };
             };
         };
@@ -4534,7 +4534,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.admin.api.trust.AdminMemberReportRequests.DismissRequest"];
+                "application/json": components["schemas"]["AdminMemberReportRequests.DismissRequest"];
             };
         };
         responses: {
@@ -4544,7 +4544,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.trust.MemberReportStatusResponse"];
+                    "*/*": components["schemas"]["MemberReportStatusResponse"];
                 };
             };
         };
@@ -4566,7 +4566,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.trust.MemberReportStatusResponse"];
+                    "*/*": components["schemas"]["MemberReportStatusResponse"];
                 };
             };
         };
@@ -4590,7 +4590,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.memory.AdminMemoryResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminMemoryResponse"];
                 };
             };
         };
@@ -4612,7 +4612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.memory.MemoryStatusResponse"];
+                    "*/*": components["schemas"]["MemoryStatusResponse"];
                 };
             };
         };
@@ -4634,7 +4634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.memory.MemoryStatusResponse"];
+                    "*/*": components["schemas"]["MemoryStatusResponse"];
                 };
             };
         };
@@ -4650,7 +4650,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.admin.api.program.AdminProgramCreateRequest"];
+                "application/json": components["schemas"]["AdminProgramCreateRequest"];
             };
         };
         responses: {
@@ -4660,7 +4660,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.program.AdminProgramCreateResponse"];
+                    "*/*": components["schemas"]["AdminProgramCreateResponse"];
                 };
             };
         };
@@ -4676,7 +4676,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.admin.api.program.AdminProgramReviseRequest"];
+                "application/json": components["schemas"]["AdminProgramReviseRequest"];
             };
         };
         responses: {
@@ -4686,7 +4686,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.program.AdminProgramDetailResponse"];
+                    "*/*": components["schemas"]["AdminProgramDetailResponse"];
                 };
             };
         };
@@ -4712,7 +4712,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.program.AdminProgramApplicantResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminProgramApplicantResponse"];
                 };
             };
         };
@@ -4734,7 +4734,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.program.AdminProgramCancelResponse"];
+                    "*/*": components["schemas"]["AdminProgramCancelResponse"];
                 };
             };
         };
@@ -4750,7 +4750,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.admin.api.trust.SanctionLiftRequest"];
+                "application/json": components["schemas"]["SanctionLiftRequest"];
             };
         };
         responses: {
@@ -4760,7 +4760,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.trust.SanctionLiftResponse"];
+                    "*/*": components["schemas"]["SanctionLiftResponse"];
                 };
             };
         };
@@ -4784,7 +4784,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.admin.api.spot.AdminSpotSummaryResponse"];
+                    "*/*": components["schemas"]["PageResponseAdminSpotSummaryResponse"];
                 };
             };
         };
@@ -4806,7 +4806,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.spot.SpotStatusResponse"];
+                    "*/*": components["schemas"]["SpotStatusResponse"];
                 };
             };
         };
@@ -4828,7 +4828,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.admin.api.spot.SpotStatusResponse"];
+                    "*/*": components["schemas"]["SpotStatusResponse"];
                 };
             };
         };
@@ -4852,7 +4852,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.publicdata.api.SyncJobRunResponse"];
+                    "*/*": components["schemas"]["PageResponseSyncJobRunResponse"];
                 };
             };
         };
@@ -4866,7 +4866,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.publicdata.api.SyncJobLaunchRequest"];
+                "application/json": components["schemas"]["SyncJobLaunchRequest"];
             };
         };
         responses: {
@@ -4876,7 +4876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.publicdata.api.SyncJobLaunchResponse"];
+                    "*/*": components["schemas"]["SyncJobLaunchResponse"];
                 };
             };
         };
@@ -4890,7 +4890,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.login.LoginRequest"];
+                "application/json": components["schemas"]["LoginRequest"];
             };
         };
         responses: {
@@ -4900,7 +4900,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.member.api.login.LoginResponse"];
+                    "*/*": components["schemas"]["LoginResponse"];
                 };
             };
         };
@@ -4932,7 +4932,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.password.PasswordResetConfirmRequest"];
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
             };
         };
         responses: {
@@ -4954,7 +4954,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.password.PasswordResetRequest"];
+                "application/json": components["schemas"]["PasswordResetRequest"];
             };
         };
         responses: {
@@ -4976,7 +4976,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiCreateRequest"];
+                "application/json": components["schemas"]["BakjiCreateRequest"];
             };
         };
         responses: {
@@ -4986,7 +4986,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiSubmissionResponse"];
+                    "*/*": components["schemas"]["BakjiSubmissionResponse"];
                 };
             };
         };
@@ -5022,7 +5022,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiUpdateRequest"];
+                "application/json": components["schemas"]["BakjiUpdateRequest"];
             };
         };
         responses: {
@@ -5032,7 +5032,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiSubmissionResponse"];
+                    "*/*": components["schemas"]["BakjiSubmissionResponse"];
                 };
             };
         };
@@ -5054,7 +5054,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiConfirmationResponse"];
+                    "*/*": components["schemas"]["BakjiConfirmationResponse"];
                 };
             };
         };
@@ -5070,7 +5070,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.spot.api.bakji.BakjiProblemReportRequest"];
+                "application/json": components["schemas"]["BakjiProblemReportRequest"];
             };
         };
         responses: {
@@ -5116,7 +5116,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.query.BasecampSearchItemResponse"];
+                    "*/*": components["schemas"]["PageResponseBasecampSearchItemResponse"];
                 };
             };
         };
@@ -5132,7 +5132,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampOpenRequest"];
+                "application/json": components["schemas"]["BasecampOpenRequest"];
             };
         };
         responses: {
@@ -5142,7 +5142,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampOpenResponse"];
+                    "*/*": components["schemas"]["BasecampOpenResponse"];
                 };
             };
         };
@@ -5164,7 +5164,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.Anonymous"] | components["schemas"]["com.moewadeul.basecamp.api.query.BasecampDetailResponse.Member"];
+                    "*/*": components["schemas"]["BasecampDetailResponse.Anonymous"] | components["schemas"]["BasecampDetailResponse.Member"];
                 };
             };
         };
@@ -5180,7 +5180,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampReviseRequest"];
+                "application/json": components["schemas"]["BasecampReviseRequest"];
             };
         };
         responses: {
@@ -5190,7 +5190,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5217,7 +5217,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.membership.BasecampApplicationResponse"];
+                    "*/*": components["schemas"]["PageResponseBasecampApplicationResponse"];
                 };
             };
         };
@@ -5233,7 +5233,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampApplyRequest"];
+                "application/json": components["schemas"]["BasecampApplyRequest"];
             };
         };
         responses: {
@@ -5243,7 +5243,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampApplyResponse"];
+                    "*/*": components["schemas"]["BasecampApplyResponse"];
                 };
             };
         };
@@ -5286,7 +5286,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampApproveResponse"];
+                    "*/*": components["schemas"]["BasecampApproveResponse"];
                 };
             };
         };
@@ -5309,7 +5309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampRejectResponse"];
+                    "*/*": components["schemas"]["BasecampRejectResponse"];
                 };
             };
         };
@@ -5331,7 +5331,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5353,7 +5353,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5369,7 +5369,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trust.api.companion.CompanionReviewWriteRequest"];
+                "application/json": components["schemas"]["CompanionReviewWriteRequest"];
             };
         };
         responses: {
@@ -5379,7 +5379,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.companion.CompanionReviewCreatedResponse"];
+                    "*/*": components["schemas"]["CompanionReviewCreatedResponse"];
                 };
             };
         };
@@ -5401,7 +5401,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5417,7 +5417,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampContactRequest"];
+                "application/json": components["schemas"]["BasecampContactRequest"];
             };
         };
         responses: {
@@ -5427,7 +5427,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5464,7 +5464,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.basecamp.api.membership.BasecampKickRequest"];
+                "application/json": components["schemas"]["BasecampKickRequest"];
             };
         };
         responses: {
@@ -5494,7 +5494,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.basecamp.api.lifecycle.BasecampStatusResponse"];
+                    "*/*": components["schemas"]["BasecampStatusResponse"];
                 };
             };
         };
@@ -5530,7 +5530,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentUpdateRequest"];
+                "application/json": components["schemas"]["CommunityCommentUpdateRequest"];
             };
         };
         responses: {
@@ -5540,7 +5540,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentItemResponse"];
+                    "*/*": components["schemas"]["CommunityCommentItemResponse"];
                 };
             };
         };
@@ -5556,7 +5556,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.report.CommunityReportRequest"];
+                "application/json": components["schemas"]["CommunityReportRequest"];
             };
         };
         responses: {
@@ -5578,7 +5578,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.image.CommunityImageUploadRequest"];
+                "application/json": components["schemas"]["CommunityImageUploadRequest"];
             };
         };
         responses: {
@@ -5588,7 +5588,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.image.CommunityImageUploadResponse"];
+                    "*/*": components["schemas"]["CommunityImageUploadResponse"];
                 };
             };
         };
@@ -5619,7 +5619,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.CursorResponseCom.moewadeul.community.api.post.CommunityPostItemResponse"];
+                    "*/*": components["schemas"]["CursorResponseCommunityPostItemResponse"];
                 };
             };
         };
@@ -5635,7 +5635,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.post.CommunityPostCreateRequest"];
+                "application/json": components["schemas"]["CommunityPostCreateRequest"];
             };
         };
         responses: {
@@ -5645,7 +5645,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.post.CommunityPostCreatedResponse"];
+                    "*/*": components["schemas"]["CommunityPostCreatedResponse"];
                 };
             };
         };
@@ -5667,7 +5667,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.post.CommunityPostDetailResponse"];
+                    "*/*": components["schemas"]["CommunityPostDetailResponse"];
                 };
             };
         };
@@ -5703,7 +5703,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.post.CommunityPostUpdateRequest"];
+                "application/json": components["schemas"]["CommunityPostUpdateRequest"];
             };
         };
         responses: {
@@ -5713,7 +5713,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.post.CommunityPostDetailResponse"];
+                    "*/*": components["schemas"]["CommunityPostDetailResponse"];
                 };
             };
         };
@@ -5738,7 +5738,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.community.api.comment.CommunityCommentItemResponse"];
+                    "*/*": components["schemas"]["PageResponseCommunityCommentItemResponse"];
                 };
             };
         };
@@ -5756,7 +5756,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentCreateRequest"];
+                "application/json": components["schemas"]["CommunityCommentCreateRequest"];
             };
         };
         responses: {
@@ -5766,7 +5766,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.comment.CommunityCommentCreatedResponse"];
+                    "*/*": components["schemas"]["CommunityCommentCreatedResponse"];
                 };
             };
         };
@@ -5788,7 +5788,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.like.CommunityPostLikeResponse"];
+                    "*/*": components["schemas"]["CommunityPostLikeResponse"];
                 };
             };
         };
@@ -5810,7 +5810,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.community.api.like.CommunityPostLikeResponse"];
+                    "*/*": components["schemas"]["CommunityPostLikeResponse"];
                 };
             };
         };
@@ -5826,7 +5826,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.community.api.report.CommunityReportRequest"];
+                "application/json": components["schemas"]["CommunityReportRequest"];
             };
         };
         responses: {
@@ -5854,7 +5854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.profile.MeResponse"];
+                    "*/*": components["schemas"]["MeResponse"];
                 };
             };
         };
@@ -5868,7 +5868,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trust.api.profile.WithdrawRequest"];
+                "application/json": components["schemas"]["WithdrawRequest"];
             };
         };
         responses: {
@@ -5890,7 +5890,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trust.api.profile.MeUpdateRequest"];
+                "application/json": components["schemas"]["MeUpdateRequest"];
             };
         };
         responses: {
@@ -5900,7 +5900,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.profile.MeResponse"];
+                    "*/*": components["schemas"]["MeResponse"];
                 };
             };
         };
@@ -5927,7 +5927,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.basecamp.api.query.MyBasecampResponse"];
+                    "*/*": components["schemas"]["PageResponseMyBasecampResponse"];
                 };
             };
         };
@@ -5947,7 +5947,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.companion.PendingCompanionReviewResponse"][];
+                    "*/*": components["schemas"]["PendingCompanionReviewResponse"][];
                 };
             };
         };
@@ -5970,7 +5970,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.trust.api.companion.ReceivedCompanionReviewResponse"];
+                    "*/*": components["schemas"]["PageResponseReceivedCompanionReviewResponse"];
                 };
             };
         };
@@ -5984,7 +5984,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.verification.EmailVerificationRequest"];
+                "application/json": components["schemas"]["EmailVerificationRequest"];
             };
         };
         responses: {
@@ -5994,7 +5994,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.member.api.verification.EmailVerificationResponse"];
+                    "*/*": components["schemas"]["EmailVerificationResponse"];
                 };
             };
         };
@@ -6026,7 +6026,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trust.api.identity.IdentityVerificationRequest"];
+                "application/json": components["schemas"]["IdentityVerificationRequest"];
             };
         };
         responses: {
@@ -6036,7 +6036,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.identity.IdentityVerificationResponse"];
+                    "*/*": components["schemas"]["IdentityVerificationResponse"];
                 };
             };
         };
@@ -6056,7 +6056,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.MemorySummaryResponse"][];
+                    "*/*": components["schemas"]["MemorySummaryResponse"][];
                 };
             };
         };
@@ -6076,7 +6076,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.notification.api.setting.NotificationSettingResponse"][];
+                    "*/*": components["schemas"]["NotificationSettingResponse"][];
                 };
             };
         };
@@ -6090,7 +6090,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.notification.api.setting.NotificationSettingRequest"][];
+                "application/json": components["schemas"]["NotificationSettingRequest"][];
             };
         };
         responses: {
@@ -6100,7 +6100,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.notification.api.setting.NotificationSettingResponse"][];
+                    "*/*": components["schemas"]["NotificationSettingResponse"][];
                 };
             };
         };
@@ -6125,7 +6125,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.CursorResponseCom.moewadeul.notification.api.inbox.NotificationResponse"];
+                    "*/*": components["schemas"]["CursorResponseNotificationResponse"];
                 };
             };
         };
@@ -6163,7 +6163,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.notification.api.inbox.UnreadCountResponse"];
+                    "*/*": components["schemas"]["UnreadCountResponse"];
                 };
             };
         };
@@ -6197,7 +6197,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.password.PasswordChangeRequest"];
+                "application/json": components["schemas"]["PasswordChangeRequest"];
             };
         };
         responses: {
@@ -6230,7 +6230,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.program.api.catalog.MyProgramApplicationResponse"];
+                    "*/*": components["schemas"]["PageResponseMyProgramApplicationResponse"];
                 };
             };
         };
@@ -6250,7 +6250,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trip.api.SoloTripItemResponse"][];
+                    "*/*": components["schemas"]["SoloTripItemResponse"][];
                 };
             };
         };
@@ -6270,7 +6270,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.profile.MyTrustResponse"];
+                    "*/*": components["schemas"]["MyTrustResponse"];
                 };
             };
         };
@@ -6284,7 +6284,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trust.api.report.MemberReportRequest"];
+                "application/json": components["schemas"]["MemberReportRequest"];
             };
         };
         responses: {
@@ -6294,7 +6294,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.report.MemberReportCreatedResponse"];
+                    "*/*": components["schemas"]["MemberReportCreatedResponse"];
                 };
             };
         };
@@ -6308,7 +6308,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.member.api.signup.SignupRequest"];
+                "application/json": components["schemas"]["SignupRequest"];
             };
         };
         responses: {
@@ -6318,7 +6318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.member.api.signup.SignupResponse"];
+                    "*/*": components["schemas"]["SignupResponse"];
                 };
             };
         };
@@ -6343,7 +6343,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.trust.api.companion.PublicCompanionReviewResponse"];
+                    "*/*": components["schemas"]["PageResponsePublicCompanionReviewResponse"];
                 };
             };
         };
@@ -6365,7 +6365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.PublicMemorySummaryResponse"][];
+                    "*/*": components["schemas"]["PublicMemorySummaryResponse"][];
                 };
             };
         };
@@ -6387,7 +6387,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trust.api.profile.MemberProfileResponse.Anonymous"] | components["schemas"]["com.moewadeul.trust.api.profile.MemberProfileResponse.Member"];
+                    "*/*": components["schemas"]["MemberProfileResponse.Anonymous"] | components["schemas"]["MemberProfileResponse.Member"];
                 };
             };
         };
@@ -6403,7 +6403,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.memory.api.MemoryCreateRequest"];
+                "application/json": components["schemas"]["MemoryCreateRequest"];
             };
         };
         responses: {
@@ -6413,7 +6413,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.MemoryCreatedResponse"];
+                    "*/*": components["schemas"]["MemoryCreatedResponse"];
                 };
             };
         };
@@ -6421,7 +6421,7 @@ export interface operations {
     feed: {
         parameters: {
             query: {
-                request: components["schemas"]["com.moewadeul.memory.api.MemoryFeedRequest"];
+                request: components["schemas"]["MemoryFeedRequest"];
             };
             header?: never;
             path?: never;
@@ -6435,7 +6435,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.CursorResponseCom.moewadeul.memory.api.MemoryFeedItemResponse"];
+                    "*/*": components["schemas"]["CursorResponseMemoryFeedItemResponse"];
                 };
             };
         };
@@ -6449,7 +6449,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.memory.api.image.MemoryImageUploadRequest"];
+                "application/json": components["schemas"]["MemoryImageUploadRequest"];
             };
         };
         responses: {
@@ -6459,7 +6459,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.image.MemoryImageUploadResponse"];
+                    "*/*": components["schemas"]["MemoryImageUploadResponse"];
                 };
             };
         };
@@ -6481,7 +6481,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse"];
+                    "*/*": components["schemas"]["MemoryDetailResponse"];
                 };
             };
         };
@@ -6517,7 +6517,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.memory.api.MemoryUpdateRequest"];
+                "application/json": components["schemas"]["MemoryUpdateRequest"];
             };
         };
         responses: {
@@ -6527,7 +6527,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.MemoryDetailResponse"];
+                    "*/*": components["schemas"]["MemoryDetailResponse"];
                 };
             };
         };
@@ -6549,7 +6549,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.like.MemoryLikeResponse"];
+                    "*/*": components["schemas"]["MemoryLikeResponse"];
                 };
             };
         };
@@ -6571,7 +6571,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.memory.api.like.MemoryLikeResponse"];
+                    "*/*": components["schemas"]["MemoryLikeResponse"];
                 };
             };
         };
@@ -6587,7 +6587,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.memory.api.report.MemoryReportRequest"];
+                "application/json": components["schemas"]["MemoryReportRequest"];
             };
         };
         responses: {
@@ -6617,7 +6617,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.program.api.enrollment.ProgramApplicationCancelResponse"];
+                    "*/*": components["schemas"]["ProgramApplicationCancelResponse"];
                 };
             };
         };
@@ -6635,7 +6635,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.program.api.enrollment.ProgramPayRequest"];
+                "application/json": components["schemas"]["ProgramPayRequest"];
             };
         };
         responses: {
@@ -6645,7 +6645,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.program.api.enrollment.ProgramPayResponse"];
+                    "*/*": components["schemas"]["ProgramPayResponse"];
                 };
             };
         };
@@ -6670,7 +6670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.program.api.catalog.ProgramPageResponse"];
+                    "*/*": components["schemas"]["ProgramPageResponse"];
                 };
             };
         };
@@ -6692,7 +6692,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.program.api.catalog.ProgramDetailResponse"];
+                    "*/*": components["schemas"]["ProgramDetailResponse"];
                 };
             };
         };
@@ -6716,7 +6716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.program.api.enrollment.ProgramApplyResponse"];
+                    "*/*": components["schemas"]["ProgramApplyResponse"];
                 };
             };
         };
@@ -6770,7 +6770,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.review.api.ReviewImageUploadRequest"];
+                "application/json": components["schemas"]["ReviewImageUploadRequest"];
             };
         };
         responses: {
@@ -6780,7 +6780,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.review.api.ReviewImageUploadResponse"];
+                    "*/*": components["schemas"]["ReviewImageUploadResponse"];
                 };
             };
         };
@@ -6816,7 +6816,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.review.api.SpotReviewUpdateRequest"];
+                "application/json": components["schemas"]["SpotReviewUpdateRequest"];
             };
         };
         responses: {
@@ -6826,7 +6826,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.review.api.SpotReviewItemResponse"];
+                    "*/*": components["schemas"]["SpotReviewItemResponse"];
                 };
             };
         };
@@ -6842,7 +6842,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.trip.api.SoloTripRegisterRequest"];
+                "application/json": components["schemas"]["SoloTripRegisterRequest"];
             };
         };
         responses: {
@@ -6852,7 +6852,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.trip.api.SoloTripRegisteredResponse"];
+                    "*/*": components["schemas"]["SoloTripRegisteredResponse"];
                 };
             };
         };
@@ -6904,7 +6904,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.map.SpotAreaResponse"];
+                    "*/*": components["schemas"]["SpotAreaResponse"];
                 };
             };
         };
@@ -6918,7 +6918,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.aisearch.api.AiInterpretRequest"];
+                "application/json": components["schemas"]["AiInterpretRequest"];
             };
         };
         responses: {
@@ -6928,7 +6928,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.aisearch.api.AiInterpretResponse"];
+                    "*/*": components["schemas"]["AiInterpretResponse"];
                 };
             };
         };
@@ -6960,7 +6960,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.spot.api.map.SpotNearbyItemResponse"];
+                    "*/*": components["schemas"]["PageResponseSpotNearbyItemResponse"];
                 };
             };
         };
@@ -6982,7 +6982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.detail.SpotDetailResponse"];
+                    "*/*": components["schemas"]["SpotDetailResponse"];
                 };
             };
         };
@@ -7007,7 +7007,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.common.web.PageResponseCom.moewadeul.review.api.SpotReviewItemResponse"];
+                    "*/*": components["schemas"]["PageResponseSpotReviewItemResponse"];
                 };
             };
         };
@@ -7023,7 +7023,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["com.moewadeul.review.api.SpotReviewCreateRequest"];
+                "application/json": components["schemas"]["SpotReviewCreateRequest"];
             };
         };
         responses: {
@@ -7033,7 +7033,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.review.api.SpotReviewCreatedResponse"];
+                    "*/*": components["schemas"]["SpotReviewCreatedResponse"];
                 };
             };
         };
@@ -7055,7 +7055,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["com.moewadeul.spot.api.detail.SpotWeatherResponse"];
+                    "*/*": components["schemas"]["SpotWeatherResponse"];
                 };
             };
         };

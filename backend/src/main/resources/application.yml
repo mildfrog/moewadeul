@@ -75,8 +75,6 @@ management:
 
 springdoc:
   paths-to-match: /api/**
-  # 중첩 레코드 이름이 겹친다(Member·Image 등). 단순 이름으로 두면 서로 다른 모양이 한 스키마로 합쳐진다.
-  use-fqn: true
 
 logging:
   pattern:
