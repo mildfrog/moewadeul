@@ -2096,14 +2096,16 @@ export interface components {
             content: string;
             /** Format: int64 */
             postId: number;
-            postStatus: string;
+            /** @enum {string} */
+            postStatus: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
             reasonCounts: {
                 [key: string]: number;
             };
             recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
-            status: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
             /** Format: date-time */
             statusChangedAt: string;
         };
@@ -2119,7 +2121,8 @@ export interface components {
             recentReports: components["schemas"]["AdminModerationReports.RecentReport"][];
             /** Format: int64 */
             reportCount: number;
-            status: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
             /** Format: date-time */
             statusChangedAt: string;
             title: string;
@@ -2178,8 +2181,10 @@ export interface components {
             sanctionId: number;
             /** Format: date-time */
             startsAt: string;
-            status: string;
-            type: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "EXPIRED" | "ENDED_EARLY" | "REVOKED";
+            /** @enum {string} */
+            type: "WARNING" | "SUSPEND_7D" | "SUSPEND_30D" | "PERMANENT" | "TEMPORARY_72H";
         };
         "AdminMemberReportRequests.ActionRequest": {
             hideReview?: boolean;
@@ -2191,7 +2196,8 @@ export interface components {
         };
         "AdminMemberReportRequests.SanctionRequest": {
             reason: string;
-            type: string;
+            /** @enum {string} */
+            type: "WARNING" | "SUSPEND_7D" | "SUSPEND_30D" | "PERMANENT" | "TEMPORARY_72H";
         };
         AdminMemberReportSummaryResponse: {
             /** Format: int64 */
@@ -2415,7 +2421,8 @@ export interface components {
             reporter: components["schemas"]["AdminModerationReports.Member"] | null;
             /** Format: int64 */
             spotId: number;
-            status: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
             /** Format: date-time */
             statusChangedAt: string;
             type: string;
@@ -2450,7 +2457,8 @@ export interface components {
             } | null;
             /** Format: int64 */
             targetId: number;
-            targetType: string;
+            /** @enum {string} */
+            targetType: "MEMBER_REPORT" | "SANCTION" | "SPOT" | "COMMUNITY_POST" | "COMMUNITY_COMMENT" | "MEMORY" | "PROGRAM" | "SYNC_JOB_RUN" | "DISPOSABLE_EMAIL_DOMAIN";
         };
         BakjiConfirmationResponse: {
             /** Format: int64 */
@@ -2835,7 +2843,8 @@ export interface components {
         CommunityCommentStatusResponse: {
             /** Format: int64 */
             commentId: number;
-            status: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
         };
         CommunityCommentUpdateRequest: {
             content: string;
@@ -2945,7 +2954,8 @@ export interface components {
         CommunityPostStatusResponse: {
             /** Format: int64 */
             postId: number;
-            status: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "PENDING_REVIEW" | "HIDDEN" | "DELETED";
         };
         CommunityPostUpdateRequest: {
             /** @description 공백뿐인 값은 쓸 수 없다. null로 보내면 400이다. */
@@ -3474,7 +3484,8 @@ export interface components {
             /** Format: date-time */
             readAt: string | null;
             title: string;
-            type: string;
+            /** @enum {string} */
+            type: "BASECAMP_APPLIED" | "BASECAMP_APPROVED" | "BASECAMP_REJECTED" | "BASECAMP_KICKED" | "BASECAMP_CONFIRMED" | "BASECAMP_CANCELED" | "BASECAMP_COMPLETED" | "BASECAMP_MEMBER_CHANGED" | "MEMBER_REPORT_RESOLVED" | "SANCTION_CONFIRMED" | "PROGRAM_APPLICATION_CONFIRMED" | "PROGRAM_APPLICATION_CANCELED" | "PROGRAM_APPLICATION_EXPIRED" | "PROGRAM_SEAT_RELEASED";
         };
         NotificationSettingRequest: {
             emailEnabled: boolean;
@@ -3482,7 +3493,8 @@ export interface components {
         };
         NotificationSettingResponse: {
             emailEnabled: boolean;
-            type: string;
+            /** @enum {string} */
+            type: "BASECAMP_APPLIED" | "BASECAMP_APPROVED" | "BASECAMP_REJECTED" | "BASECAMP_KICKED" | "BASECAMP_CONFIRMED" | "BASECAMP_CANCELED" | "BASECAMP_COMPLETED" | "BASECAMP_MEMBER_CHANGED" | "MEMBER_REPORT_RESOLVED" | "SANCTION_CONFIRMED" | "PROGRAM_APPLICATION_CONFIRMED" | "PROGRAM_APPLICATION_CANCELED" | "PROGRAM_APPLICATION_EXPIRED" | "PROGRAM_SEAT_RELEASED";
         };
         PageResponseAdminCommunityCommentResponse: {
             content: components["schemas"]["AdminCommunityCommentResponse"][];
@@ -3838,7 +3850,8 @@ export interface components {
             uploadUrl: string;
         };
         SanctionLiftRequest: {
-            reason: string;
+            /** @enum {string} */
+            reason: "END_EARLY" | "REVOKE";
         };
         SanctionLiftResponse: {
             /** Format: int64 */

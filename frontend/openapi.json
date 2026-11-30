@@ -18,6 +18,7 @@
             "type" : "integer"
           },
           "postStatus" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           },
           "reasonCounts" : {
@@ -38,6 +39,7 @@
             "type" : "integer"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           },
           "statusChangedAt" : {
@@ -84,6 +86,7 @@
             "type" : "integer"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           },
           "statusChangedAt" : {
@@ -243,9 +246,11 @@
             "type" : "string"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "EXPIRED", "ENDED_EARLY", "REVOKED" ],
             "type" : "string"
           },
           "type" : {
+            "enum" : [ "WARNING", "SUSPEND_7D", "SUSPEND_30D", "PERMANENT", "TEMPORARY_72H" ],
             "type" : "string"
           }
         },
@@ -290,7 +295,7 @@
             "type" : "string"
           },
           "type" : {
-            "minLength" : 1,
+            "enum" : [ "WARNING", "SUSPEND_7D", "SUSPEND_30D", "PERMANENT", "TEMPORARY_72H" ],
             "type" : "string"
           }
         },
@@ -782,6 +787,7 @@
             "type" : "integer"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           },
           "statusChangedAt" : {
@@ -874,6 +880,7 @@
             "type" : "integer"
           },
           "targetType" : {
+            "enum" : [ "MEMBER_REPORT", "SANCTION", "SPOT", "COMMUNITY_POST", "COMMUNITY_COMMENT", "MEMORY", "PROGRAM", "SYNC_JOB_RUN", "DISPOSABLE_EMAIL_DOMAIN" ],
             "type" : "string"
           }
         },
@@ -1734,6 +1741,7 @@
             "type" : "integer"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           }
         },
@@ -2018,6 +2026,7 @@
             "type" : "integer"
           },
           "status" : {
+            "enum" : [ "ACTIVE", "PENDING_REVIEW", "HIDDEN", "DELETED" ],
             "type" : "string"
           }
         },
@@ -3240,6 +3249,7 @@
             "type" : "string"
           },
           "type" : {
+            "enum" : [ "BASECAMP_APPLIED", "BASECAMP_APPROVED", "BASECAMP_REJECTED", "BASECAMP_KICKED", "BASECAMP_CONFIRMED", "BASECAMP_CANCELED", "BASECAMP_COMPLETED", "BASECAMP_MEMBER_CHANGED", "MEMBER_REPORT_RESOLVED", "SANCTION_CONFIRMED", "PROGRAM_APPLICATION_CONFIRMED", "PROGRAM_APPLICATION_CANCELED", "PROGRAM_APPLICATION_EXPIRED", "PROGRAM_SEAT_RELEASED" ],
             "type" : "string"
           }
         },
@@ -3265,6 +3275,7 @@
             "type" : "boolean"
           },
           "type" : {
+            "enum" : [ "BASECAMP_APPLIED", "BASECAMP_APPROVED", "BASECAMP_REJECTED", "BASECAMP_KICKED", "BASECAMP_CONFIRMED", "BASECAMP_CANCELED", "BASECAMP_COMPLETED", "BASECAMP_MEMBER_CHANGED", "MEMBER_REPORT_RESOLVED", "SANCTION_CONFIRMED", "PROGRAM_APPLICATION_CONFIRMED", "PROGRAM_APPLICATION_CANCELED", "PROGRAM_APPLICATION_EXPIRED", "PROGRAM_SEAT_RELEASED" ],
             "type" : "string"
           }
         },
@@ -4237,7 +4248,7 @@
       "SanctionLiftRequest" : {
         "properties" : {
           "reason" : {
-            "minLength" : 1,
+            "enum" : [ "END_EARLY", "REVOKE" ],
             "type" : "string"
           }
         },
