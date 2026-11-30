@@ -63,6 +63,42 @@ public final class ArchitectureRules {
             "publicdata", Set.of("spot"),
             "trust", Set.of("member"));
 
+    /**
+     * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
+     * 05 4절 그림의 점선 의존이 이 표다. 표에 줄을 더하는 것은 모듈 사이에 새 의존이 생긴다는 뜻이다.
+     */
+    static final Map<String, Map<String, Set<String>>> ALLOWED_EVENT_FLOWS = Map.of(
+            "basecamp",
+                    Map.of(
+                            "BASECAMP_APPLIED", Set.of("notification"),
+                            "BASECAMP_APPROVED", Set.of("notification"),
+                            "BASECAMP_REJECTED", Set.of("notification"),
+                            "BASECAMP_KICKED", Set.of("notification"),
+                            "BASECAMP_MEMBER_CHANGED", Set.of("notification"),
+                            "BASECAMP_CONFIRMED", Set.of("notification"),
+                            "BASECAMP_CANCELED", Set.of("notification"),
+                            "BASECAMP_COMPLETED", Set.of("notification")),
+            "program",
+                    Map.of(
+                            "PROGRAM_APPLICATION_CONFIRMED", Set.of("notification"),
+                            "PROGRAM_APPLICATION_CANCELED", Set.of("notification"),
+                            "PROGRAM_APPLICATION_EXPIRED", Set.of("notification"),
+                            "PROGRAM_SEAT_RELEASED", Set.of("notification")),
+            "trust",
+                    Map.of(
+                            "MEMBER_REPORT_RESOLVED", Set.of("notification"),
+                            "SANCTION_CONFIRMED", Set.of("notification"),
+                            "SANCTION_BASECAMP_CLEANUP", Set.of("basecamp"),
+                            "SANCTION_PROGRAM_CLEANUP", Set.of("program"),
+                            "WITHDRAWAL_BASECAMP_CLEANUP", Set.of("basecamp"),
+                            "WITHDRAWAL_PROGRAM_CLEANUP", Set.of("program"),
+                            "WITHDRAWAL_MEMORY_CLEANUP", Set.of("memory")),
+            "member",
+                    Map.of(
+                            "MEMBER_SESSION_CLEANUP", Set.of("member"),
+                            "PASSWORD_RESET_REQUESTED", Set.of("member"),
+                            "EMAIL_VERIFICATION_REQUESTED", Set.of("member")));
+
     private static final String APPLIER_SUFFIX = "Applier";
 
     private static final String APPLICATION = "application";
@@ -263,6 +299,10 @@ public final class ArchitectureRules {
                 .should(notReadSystemClock())
                 .as("운영 코드는 주입받은 Clock 으로만 시각을 읽는다(ClockConfig 만 시스템 시계를 만든다)")
                 .allowEmptyShould(true);
+    }
+
+    public static ArchRule eventFlowRule(String rootPackage) {
+        return EventFlowRules.eventFlowRule(rootPackage, ALLOWED_EVENT_FLOWS);
     }
 
     public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage) {

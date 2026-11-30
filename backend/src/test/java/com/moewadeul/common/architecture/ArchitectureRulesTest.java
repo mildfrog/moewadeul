@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -289,6 +291,47 @@ class ArchitectureRulesTest {
     @DisplayName("[NFR-11] ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
     void wordsContainingTheLettersAreNotDetected(String fieldName) {
         assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isFalse();
+    }
+
+    private static final Map<String, Map<String, Set<String>>> DEMO_FLOWS =
+            Map.of("trust", Map.of("DEMO_PING", Set.of("member")));
+
+    @Test
+    @DisplayName("[ADR-005] 표와 처리기·기록하는 코드가 모두 맞으면 이벤트 흐름 규칙을 통과한다")
+    void eventFlowRuleAcceptsMatchingTable() {
+        assertThatCode(() -> eventFlowCheck("compliant")).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 처리기가 표에 없는 이벤트를 받도록 바뀌면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsHandlerAcceptingEventOutsideTable() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e1.handler"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("이벤트 DEMO_OTHER 을(를) 처리하는 모듈이 표와 다르다")
+                .hasMessageContaining("표: [], 처리기: [member]")
+                .hasMessageContaining("선언된 이벤트 DEMO_OTHER 이(가) ALLOWED_EVENT_FLOWS 표에 없다");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 표에 없는 모듈이 이벤트 이름을 쓰면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsUnlistedModuleUsingEvent() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e2.producer"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("이벤트 DEMO_PING 을(를) 코드에서 쓰는 모듈이 표와 다르다")
+                .hasMessageContaining("코드: [basecamp, member, trust]");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 처리기가 이벤트 이름을 필드에 들고 있어 읽을 수 없으면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsHandlerWhoseEventTypesCannotBeRead() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e3.unreadable"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("PingHandler 의 eventTypes() 를 생성자 없이 읽지 못한다");
+    }
+
+    private static void eventFlowCheck(String subRoot) {
+        EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
+                .check(fixtureClasses);
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {

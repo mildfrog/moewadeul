@@ -109,6 +109,12 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] outbox 이벤트는 표에 적힌 모듈이 기록하고 적힌 모듈이 처리한다")
+    void outboxEventFlowsMatchTable() {
+        ArchitectureRules.eventFlowRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
     @DisplayName("[NFR-11] 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
     void adminResponsesHaveNoPersonalContactFields() {
         ArchitectureRules.adminResponsesHidePersonalContactRule(ROOT_PACKAGE).check(productionClasses);
