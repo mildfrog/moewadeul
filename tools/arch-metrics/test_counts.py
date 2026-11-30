@@ -4,7 +4,7 @@
 세는 방법
 - @Test: `@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory` 애너테이션 수
 - assertThat: `assertThat(` 호출 수(`assertThatThrownBy` 같은 다른 이름은 따로 세지 않는다)
-- 대상: backend/src/test/java 아래 .java 파일. 줄 주석과 블록 주석은 세지 않는다.
+- 대상: backend/src/test/java 아래 .java 파일. 줄 주석과 블록 주석은 세지 않고, 문자열 리터럴 안의 `//`나 `/*`는 주석으로 보지 않는다.
 - 파일이 이름 그대로 있어야 비교한다. 없어졌거나 새로 생긴 파일은 따로 낸다.
 - 변경·삭제된 파일, 또는 @Test나 assertThat이 하나라도 있는 새 파일이 있으면 종료 코드 1로 끝난다. 테스트가 없는 새 파일(빌더 같은 지원 코드)은 목록에만 올린다.
 - 리팩터링 전후로 테스트가 줄거나 늘지 않았는지 보는 데 쓴다.
@@ -19,7 +19,9 @@ from pathlib import Path
 TEST_ROOT = "backend/src/test/java"
 TEST_ANNOTATION = re.compile(r"@(?:Test|ParameterizedTest|RepeatedTest|TestFactory)\b")
 ASSERT_THAT = re.compile(r"\bassertThat\(")
-COMMENTS = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
+SOURCE_TOKEN = re.compile(
+    r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|/\*[\s\S]*?\*/|//[^\n]*'
+)
 
 
 def git(repo, *args):
@@ -29,7 +31,7 @@ def git(repo, *args):
 
 
 def count_text(text):
-    code = COMMENTS.sub("", text)
+    code = SOURCE_TOKEN.sub(lambda m: m.group(0) if m.group(0)[0] in "\"'" else "", text)
     return len(TEST_ANNOTATION.findall(code)), len(ASSERT_THAT.findall(code))
 
 
