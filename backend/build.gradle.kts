@@ -69,6 +69,7 @@ tasks.withType<Test> {
         "../deploy/grafana/alert-rules.json",
         "../deploy/backup/backup.sh",
         "../frontend/src/features/notification/notificationLabels.ts",
+        "../frontend/openapi.json",
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("repoFilesReadByTests")
 }
 
@@ -85,6 +86,11 @@ if (providers.gradleProperty("updateArchUnitStore").isPresent) {
         systemProperty("archunit.freeze.store.default.allowStoreCreation", "true")
         systemProperty("archunit.freeze.store.default.allowStoreUpdate", "true")
     }
+}
+
+// OpenApiSpecSnapshotIntegrationTest가 frontend/openapi.json을 새로 쓰게 한다. 백엔드 API를 일부러 바꿨을 때만 로컬에서 준다.
+if (providers.gradleProperty("updateOpenApi").isPresent) {
+    tasks.withType<Test>().configureEach { systemProperty("updateOpenApi", "true") }
 }
 
 // 통합 테스트 공통 설정이다. 우리는 UTC가 아닌 JVM에서도 시각이 UTC로 저장되는지 확인하려고, 일부러 한국 표준시(KST)로 JVM을 띄운다.
