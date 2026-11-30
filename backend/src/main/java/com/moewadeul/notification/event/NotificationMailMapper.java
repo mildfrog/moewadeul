@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface NotificationMailMapper {
+interface NotificationMailMapper {
 
     default List<NotificationMailRow> selectDueForUpdate(
             Instant now, int limit, boolean bulk, boolean defaultEmailEnabled) {

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface NotificationRetentionMapper {
+interface NotificationRetentionMapper {
 
     List<Long> selectExpiredReadIds(@Param("cutoff") Instant cutoff, @Param("limit") int limit);
 

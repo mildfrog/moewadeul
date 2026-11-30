@@ -11,8 +11,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.IdempotencyRecord;
-import com.moewadeul.idempotency.execution.IdempotencyRecordRepository;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
@@ -79,7 +78,7 @@ class ProgramSoldOutMarkIntegrationTest {
     private IdempotencyExecutor idempotencyExecutor;
 
     @Autowired
-    private IdempotencyRecordRepository recordRepository;
+    private IdempotencyFixture idempotencyFixture;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -264,8 +263,7 @@ class ProgramSoldOutMarkIntegrationTest {
         // given
         SoldOut soldOut = soldOutProgram(false);
         long outsider = fixture.saveMember();
-        recordRepository.saveAndFlush(
-                IdempotencyRecord.claim(outsider, "busy-key", requestHash(soldOut.programId()), clock.instant()));
+        idempotencyFixture.claim(outsider, "busy-key", requestHash(soldOut.programId()), clock.instant());
         long otherProgram = fixture.saveProgram(5, false);
         assertThat(apply(outsider, otherProgram, "used-key")).hasStatus(HttpStatus.CREATED);
 

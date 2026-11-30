@@ -7,7 +7,7 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.trust.application.CompanionReviewFixture;
@@ -35,7 +35,7 @@ class ProgramSanctionCleanupIntegrationTest {
     private MemberReportActionService memberReportActionService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -156,8 +156,8 @@ class ProgramSanctionCleanupIntegrationTest {
         // when
         sanctionFixture.confirm(target, admin, SanctionType.PERMANENT, "금전 요구");
         assertThat(fixture.applicationStatus(pending)).isEqualTo("PENDING_PAYMENT");
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(fixture.applicationStatus(pending)).isEqualTo("CANCELED");

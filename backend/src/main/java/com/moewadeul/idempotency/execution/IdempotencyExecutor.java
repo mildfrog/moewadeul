@@ -3,6 +3,7 @@ package com.moewadeul.idempotency.execution;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -25,6 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
+@ModuleApi
 public class IdempotencyExecutor {
 
     private static final String PRIMARY_KEY = "PRIMARY";

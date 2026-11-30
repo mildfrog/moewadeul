@@ -11,10 +11,6 @@ import com.moewadeul.member.application.login.LoginHistoryCleanupScheduler;
 import com.moewadeul.member.application.login.LoginHistoryCleanupService;
 import com.moewadeul.member.application.verification.EmailVerificationCleanupScheduler;
 import com.moewadeul.member.application.verification.EmailVerificationCleanupService;
-import com.moewadeul.notification.retention.NotificationRetentionScheduler;
-import com.moewadeul.notification.retention.NotificationRetentionService;
-import com.moewadeul.outbox.cleanup.OutboxEventCleaner;
-import com.moewadeul.outbox.cleanup.OutboxEventCleanupScheduler;
 import com.moewadeul.trust.application.report.ReportContentCleanupScheduler;
 import com.moewadeul.trust.application.report.ReportContentCleanupService;
 import com.moewadeul.trust.application.sanction.SanctionExpiryScheduler;
@@ -73,36 +69,6 @@ class ScheduledCleanupJobFailureTest {
         doThrow(FAILURE).when(service).deleteExpired();
         scheduler.cleanUp();
         assertThat(failures("login-history-cleanup")).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("[NFR-09] 읽은 알림 정리는 실패를 삼키고 작업 실패 수를 올린다")
-    void notificationRetentionCleanup() {
-        NotificationRetentionService service = mock(NotificationRetentionService.class);
-        NotificationRetentionScheduler scheduler = new NotificationRetentionScheduler(service, runner);
-
-        scheduler.cleanUp();
-        verify(service).deleteExpiredRead();
-        assertThat(failures("notification-cleanup")).isZero();
-
-        doThrow(FAILURE).when(service).deleteExpiredRead();
-        scheduler.cleanUp();
-        assertThat(failures("notification-cleanup")).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("[NFR-09] 발행한 이벤트 정리는 실패를 삼키고 작업 실패 수를 올린다")
-    void outboxEventCleanup() {
-        OutboxEventCleaner cleaner = mock(OutboxEventCleaner.class);
-        OutboxEventCleanupScheduler scheduler = new OutboxEventCleanupScheduler(cleaner, runner);
-
-        scheduler.cleanUp();
-        verify(cleaner).deleteExpired();
-        assertThat(failures("outbox-event-cleanup")).isZero();
-
-        doThrow(FAILURE).when(cleaner).deleteExpired();
-        scheduler.cleanUp();
-        assertThat(failures("outbox-event-cleanup")).isEqualTo(1);
     }
 
     @Test

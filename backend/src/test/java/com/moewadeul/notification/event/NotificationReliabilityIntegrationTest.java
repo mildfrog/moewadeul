@@ -9,7 +9,7 @@ import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +40,7 @@ class NotificationReliabilityIntegrationTest {
     private MemberFixture memberFixture;
 
     @Autowired
-    private OutboxPublisher publisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private OutboxEventRecorder recorder;
@@ -86,11 +86,11 @@ class NotificationReliabilityIntegrationTest {
         long eventId = recordApproved(applicantId, 3L);
 
         // when
-        int first = publisher.publishPending(OutboxLane.DEFAULT);
+        int first = outbox.publishPending(OutboxLane.DEFAULT);
         jdbcTemplate.update(
                 "UPDATE outbox_event SET status = 'PENDING', published_at = NULL, locked_until = NULL WHERE id = ?",
                 eventId);
-        int second = publisher.publishPending(OutboxLane.DEFAULT);
+        int second = outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(first).isEqualTo(1);
@@ -124,7 +124,7 @@ class NotificationReliabilityIntegrationTest {
                 results.add(executor.submit(() -> {
                     ready.countDown();
                     start.await();
-                    return publisher.publishPending(OutboxLane.DEFAULT);
+                    return outbox.publishPending(OutboxLane.DEFAULT);
                 }));
             }
             ready.await(THREAD_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -157,7 +157,7 @@ class NotificationReliabilityIntegrationTest {
                     throw new IllegalStateException("원래 작업 실패");
                 }))
                 .isInstanceOf(IllegalStateException.class);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(countNotifications()).isZero();

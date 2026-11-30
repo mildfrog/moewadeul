@@ -20,7 +20,7 @@ import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.web.WebProperties;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -53,7 +53,7 @@ class NotificationMailIntegrationTest {
     private static final String SEAT_RELEASED = "PROGRAM_SEAT_RELEASED";
 
     @Autowired
-    private OutboxPublisher publisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private OutboxEventRecorder recorder;
@@ -215,7 +215,7 @@ class NotificationMailIntegrationTest {
         recordConfirmed(3L, List.of(first.getId(), second.getId()));
 
         // when
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(eventStatus()).isEqualTo("PUBLISHED");
@@ -278,7 +278,7 @@ class NotificationMailIntegrationTest {
         // given
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         mailSender.failNextSends(properties.maxAttempts());
 
         // when
@@ -303,7 +303,7 @@ class NotificationMailIntegrationTest {
         int failures = properties.maxAttempts() - 1;
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         mailSender.failNextSends(failures);
         List<Duration> delays = new ArrayList<>();
 
@@ -328,7 +328,7 @@ class NotificationMailIntegrationTest {
         int failures = properties.maxAttempts() + 2;
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         mailSender.failNextSendsTransiently(failures);
 
         // when
@@ -355,10 +355,10 @@ class NotificationMailIntegrationTest {
     void transientFailureBecomesFailedOnlyAfterRetryWindow() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         clock.advance(Duration.ofSeconds(1));
         recordApproved(saveActiveMember().getId(), 4L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         clock.advance(properties.transientRetryWindow().minusSeconds(1));
         mailSender.failNextSendsTransiently(2);
 
@@ -385,7 +385,7 @@ class NotificationMailIntegrationTest {
         // given
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         mailSender.failNextSendsTransiently(1);
         mailer.sendDue();
         clock.advance(Duration.ofHours(24).plusMinutes(5));
@@ -408,7 +408,7 @@ class NotificationMailIntegrationTest {
         Member member = saveActiveMember();
         LocalDate tomorrow = KoreaTime.dateOf(clock.instant()).plusDays(1);
         recordConfirmed(3L, List.of(member.getId()), true, tomorrow);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         clock.advance(Duration.ofDays(2));
@@ -446,7 +446,7 @@ class NotificationMailIntegrationTest {
         recordConfirmed(4L, List.of(manual.getId()), false, tomorrow);
 
         // when
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(jdbcTemplate.queryForObject(
@@ -482,12 +482,12 @@ class NotificationMailIntegrationTest {
         // given
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         long leasedByDeadRun = jdbcTemplate.queryForObject("SELECT id FROM notification", Long.class);
         assertThat(mailStore.claim(clock.instant()).targets()).hasSize(1);
         Member other = saveActiveMember();
         recordApproved(other.getId(), 4L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         jdbcTemplate.update(
                 "UPDATE notification SET email_attempt_count = 1, email_next_attempt_at = ? WHERE id <> ?",
                 java.sql.Timestamp.from(clock.instant().plus(properties.lease())),
@@ -508,7 +508,7 @@ class NotificationMailIntegrationTest {
         // given
         Member applicant = saveActiveMember();
         recordApproved(applicant.getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         long notificationId = jdbcTemplate.queryForObject("SELECT id FROM notification", Long.class);
         jdbcTemplate.update(
                 "UPDATE notification SET email_next_attempt_at = ? WHERE id = ?",
@@ -535,7 +535,7 @@ class NotificationMailIntegrationTest {
             memberIds.add(saveActiveMember().getId());
         }
         recordConfirmed(3L, memberIds);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         ShutdownSignal signal = new ShutdownSignal();
         List<MailMessage> sentByStoppingMailer = new ArrayList<>();
         MailSender shutdownStartingSender = message -> {
@@ -571,7 +571,7 @@ class NotificationMailIntegrationTest {
     void doesNotClaimMailsAfterShutdownStarted() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         ShutdownSignal signal = new ShutdownSignal();
         signal.request();
         NotificationMailer stoppedMailer = new NotificationMailer(mailStore, mailSender, clock, webProperties, signal);
@@ -592,7 +592,7 @@ class NotificationMailIntegrationTest {
     void releaseLeaseKeepsMailsThatAnotherSenderClaimedAgain() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         long notificationId = jdbcTemplate.queryForObject("SELECT id FROM notification", Long.class);
         NotificationMailStore.Claim first = mailStore.claim(clock.instant());
         clock.advance(properties.lease().plusSeconds(1));
@@ -618,7 +618,7 @@ class NotificationMailIntegrationTest {
     void staleLeaseHolderCannotMarkSent() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         long notificationId = jdbcTemplate.queryForObject("SELECT id FROM notification", Long.class);
         NotificationMailStore.Claim first = mailStore.claim(clock.instant());
         clock.advance(properties.lease().plusSeconds(1));
@@ -639,7 +639,7 @@ class NotificationMailIntegrationTest {
     void staleLeaseHolderCannotMarkFailedAttempt() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         long notificationId = jdbcTemplate.queryForObject("SELECT id FROM notification", Long.class);
         NotificationMailStore.Claim first = mailStore.claim(clock.instant());
         clock.advance(properties.lease().plusSeconds(1));
@@ -674,7 +674,7 @@ class NotificationMailIntegrationTest {
         record(SEAT_RELEASED, 7L, Map.of("programId", 7L, "memberIds", memberIds));
 
         // when
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         for (int i = 0; i < 5; i++) {
             mailer.sendDue();
         }
@@ -700,7 +700,7 @@ class NotificationMailIntegrationTest {
             memberIds.add(saveActiveMember().getId());
         }
         recordConfirmed(3L, memberIds);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         Callable<Integer> drain = () -> {
@@ -739,12 +739,12 @@ class NotificationMailIntegrationTest {
         for (Long applicantId : applicants) {
             recordProgramApplicationCanceled(applicantId, "PROGRAM_CANCELED", true);
         }
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         Member canceledByThemself = saveActiveMember();
         recordProgramApplicationCanceled(canceledByThemself.getId(), "USER", true);
         Member waiting = saveActiveMember();
         record(SEAT_RELEASED, 7L, Map.of("programId", 7L, "memberIds", List.of(waiting.getId())));
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         mailer.sendDue();
@@ -765,7 +765,7 @@ class NotificationMailIntegrationTest {
         insertSentNotifications(
                 memberIds.get(0), NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW - remaining, Duration.ofHours(1));
         recordConfirmed(3L, memberIds);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         int handled = drain();
@@ -793,7 +793,7 @@ class NotificationMailIntegrationTest {
         insertSentNotifications(
                 memberIds.get(0), NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW - 3, Duration.ofHours(1));
         recordConfirmed(3L, memberIds);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         drain();
         mailSender.reset();
 
@@ -825,7 +825,7 @@ class NotificationMailIntegrationTest {
                 NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW,
                 NotificationEventTypes.EMAIL_LIMIT_WINDOW.plusMinutes(1));
         recordConfirmed(3L, memberIds);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         int handled = drain();
@@ -847,7 +847,7 @@ class NotificationMailIntegrationTest {
         }
         Member canceledByThemself = saveActiveMember();
         recordProgramApplicationCanceled(canceledByThemself.getId(), "USER", true);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         int handled = drain();
@@ -865,7 +865,7 @@ class NotificationMailIntegrationTest {
         Member member = saveActiveMember();
         insertSentNotifications(member.getId(), NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW, Duration.ofHours(1));
         recordProgramApplicationCanceled(member.getId(), "USER", true);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // when
         int handled = drain();
@@ -979,7 +979,7 @@ class NotificationMailIntegrationTest {
     }
 
     private void publishAndSend() {
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         mailer.sendDue();
     }
 

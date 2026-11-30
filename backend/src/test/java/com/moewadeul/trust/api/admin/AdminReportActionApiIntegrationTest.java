@@ -12,7 +12,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import com.moewadeul.trust.application.companion.CompanionReviewQueryService;
 import com.moewadeul.trust.application.report.MemberReportFixture;
@@ -64,7 +64,7 @@ class AdminReportActionApiIntegrationTest {
     private CompanionReviewQueryService companionReviewQueryService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private SanctionExpiryService sanctionExpiryService;
@@ -181,7 +181,7 @@ class AdminReportActionApiIntegrationTest {
         assertThat(api.count("admin_audit_log WHERE action = 'REPORT_ACTION'")).isEqualTo(1);
         assertThat(allAuditDetails()).doesNotContain(SECRET_REASON, SECRET_NOTE);
 
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(basecampStatus(ledBasecamp)).isEqualTo("CANCELED");
     }

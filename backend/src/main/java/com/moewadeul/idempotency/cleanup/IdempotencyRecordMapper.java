@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface IdempotencyRecordMapper {
+interface IdempotencyRecordMapper {
 
     int deleteOlderThan(@Param("cutoff") Instant cutoff, @Param("limit") int limit);
 }

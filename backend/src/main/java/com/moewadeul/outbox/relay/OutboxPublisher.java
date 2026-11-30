@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class OutboxPublisher {
+class OutboxPublisher {
 
     private static final int MAX_ERROR_LENGTH = 2000;
 

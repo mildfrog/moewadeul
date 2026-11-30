@@ -26,8 +26,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.idempotency.execution.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.IdempotencyRecordRepository;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.trust.domain.TrustErrorCode;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -60,7 +59,7 @@ import org.springframework.transaction.PlatformTransactionManager;
     GlobalExceptionHandler.class,
     TraceIdFilter.class,
     SecurityConfig.class,
-    IdempotencyExecutor.class,
+    IdempotencyFixture.WebSlice.class,
     BasecampLifecycleControllerTest.ClockConfig.class
 })
 class BasecampLifecycleControllerTest {
@@ -82,9 +81,6 @@ class BasecampLifecycleControllerTest {
 
     @MockitoBean
     private BasecampEditService basecampEditService;
-
-    @MockitoBean
-    private IdempotencyRecordRepository idempotencyRecordRepository;
 
     @MockitoBean
     private PlatformTransactionManager transactionManager;

@@ -22,7 +22,7 @@ import com.moewadeul.member.domain.password.PasswordResetPolicy;
 import com.moewadeul.member.domain.password.PasswordResetToken;
 import com.moewadeul.member.domain.password.PasswordResetTokenRepository;
 import com.moewadeul.member.domain.password.ResetToken;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -65,7 +65,7 @@ class PasswordResetApiIntegrationTest {
     private PasswordResetTokenRepository tokenRepository;
 
     @Autowired
-    private OutboxPublisher publisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private TestMailSender mailSender;
@@ -121,7 +121,7 @@ class PasswordResetApiIntegrationTest {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
 
         assertThat(postJson(REQUEST_PATH, emailBody(member.getEmail()), null)).hasStatus(HttpStatus.NO_CONTENT);
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
         String token = tokenFromMail();
         MvcTestResult confirm = postJson(CONFIRM_PATH, confirmBody(token, NEW_PASSWORD), null);
 
@@ -166,7 +166,7 @@ class PasswordResetApiIntegrationTest {
         assertThat(getWithSession(session).getResponse().getStatus()).isNotEqualTo(401);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(sessionCount(member)).isZero();
         assertThat(getWithSession(session)).hasStatus(HttpStatus.UNAUTHORIZED);
@@ -188,7 +188,7 @@ class PasswordResetApiIntegrationTest {
         assertThat(newSession).isNotNull();
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(sessionCount(member)).isEqualTo(1);
         assertThat(getWithSession(oldSession)).hasStatus(HttpStatus.UNAUTHORIZED);
@@ -210,7 +210,7 @@ class PasswordResetApiIntegrationTest {
         assertThat(getWithSession(oldSession).getResponse().getStatus()).isNotEqualTo(401);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        publisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(sessionCount(member)).isZero();
         assertThat(getWithSession(oldSession)).hasStatus(HttpStatus.UNAUTHORIZED);
@@ -420,7 +420,7 @@ class PasswordResetApiIntegrationTest {
     void secretsAreNotLeaked() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         postJson(REQUEST_PATH, emailBody(member.getEmail()), null);
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
         String token = tokenFromMail();
 
         MvcTestResult weak = postJson(CONFIRM_PATH, confirmBody(token, "Weak-1"), null);

@@ -7,7 +7,7 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import java.time.Duration;
 import java.time.Instant;
@@ -43,7 +43,7 @@ class ProgramSeatReleaseBurstIntegrationTest {
     private ProgramPaymentService programPaymentService;
 
     @Autowired
-    private OutboxPublisher publisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -129,7 +129,7 @@ class ProgramSeatReleaseBurstIntegrationTest {
     }
 
     private void publishAll() {
-        while (publisher.publishPending(OutboxLane.DEFAULT) > 0) {}
+        while (outbox.publishPending(OutboxLane.DEFAULT) > 0) {}
     }
 
     private int seatReleasedNotificationCount() {

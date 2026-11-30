@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class OutboxEventCleaner {
+class OutboxEventCleaner {
 
     static final Duration RETENTION = Duration.ofDays(7);
 

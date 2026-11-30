@@ -16,7 +16,7 @@ import com.moewadeul.member.domain.password.PasswordResetPolicy;
 import com.moewadeul.member.domain.password.PasswordResetToken;
 import com.moewadeul.member.domain.password.PasswordResetTokenRepository;
 import com.moewadeul.member.domain.password.ResetToken;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.List;
@@ -56,7 +56,7 @@ class PasswordResetUnlockApiIntegrationTest {
     private PasswordResetRequestService requestService;
 
     @Autowired
-    private OutboxPublisher publisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private TestMailSender mailSender;
@@ -94,7 +94,7 @@ class PasswordResetUnlockApiIntegrationTest {
         failLogin(member, 5);
         clock.advance(Duration.ofSeconds(1));
         requestService.request(member.getEmail(), REQUEST_IP);
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
         assertThat(mailSender.sent()).hasSize(1);
         String token = PasswordResetMails.extractToken(mailSender.sent().get(0));
 

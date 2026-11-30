@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.notification.mail")
-public record NotificationMailProperties(
+record NotificationMailProperties(
         @DefaultValue("true") boolean senderEnabled,
 
         @DefaultValue(NotificationMailProperties.DEFAULT_POLL_DELAY)

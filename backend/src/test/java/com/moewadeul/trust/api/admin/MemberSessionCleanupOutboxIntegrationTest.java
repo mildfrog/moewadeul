@@ -14,7 +14,7 @@ import com.moewadeul.member.application.MemberSessionCleanup;
 import com.moewadeul.member.application.MemberSessions;
 import com.moewadeul.member.application.verification.UnverifiedMemberDeleter;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import com.moewadeul.trust.application.report.MemberReportFixture;
 import com.moewadeul.trust.application.report.MemberReportService;
@@ -60,7 +60,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
     private WithdrawalService withdrawalService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MutableClock clock;
@@ -106,7 +106,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
         assertThat(sessionRows(target)).isEqualTo(1);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertOldSessionRejected(target, session);
     }
@@ -125,7 +125,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
         assertThat(sessionRows(target)).isEqualTo(1);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertOldSessionRejected(target, session);
     }

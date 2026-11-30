@@ -2,7 +2,6 @@ package com.moewadeul.program.api.enrollment;
 
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -15,8 +14,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.idempotency.execution.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.IdempotencyRecordRepository;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.program.application.enrollment.ProgramApplicationCancelResult;
 import com.moewadeul.program.application.enrollment.ProgramPayResult;
 import com.moewadeul.program.application.enrollment.ProgramPaymentService;
@@ -47,7 +45,7 @@ import org.springframework.transaction.PlatformTransactionManager;
     GlobalExceptionHandler.class,
     TraceIdFilter.class,
     SecurityConfig.class,
-    IdempotencyExecutor.class,
+    IdempotencyFixture.WebSlice.class,
     ProgramApplicationControllerTest.ClockConfig.class
 })
 class ProgramApplicationControllerTest {
@@ -62,15 +60,11 @@ class ProgramApplicationControllerTest {
     private ProgramPaymentService programPaymentService;
 
     @MockitoBean
-    private IdempotencyRecordRepository idempotencyRecordRepository;
-
-    @MockitoBean
     private PlatformTransactionManager transactionManager;
 
     @Test
     @DisplayName("[F-19] 인증 회원이 결제하면 200과 신청 ID, 상태, 결제 시각을 응답하고 로그인한 회원 ID로 서비스를 부른다")
     void payReturnsOk() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(programPaymentService.pay(4L, 70L))
                 .thenReturn(new ProgramPayResult(70L, ProgramApplicationStatus.CONFIRMED, AT));
 
@@ -158,7 +152,6 @@ class ProgramApplicationControllerTest {
     @Test
     @DisplayName("[F-19] 서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
     void payMapsServiceErrors() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(programPaymentService.pay(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(programPaymentService.pay(4L, 2L)).thenThrow(new BusinessException(CommonErrorCode.ACCESS_DENIED));
         when(programPaymentService.pay(4L, 3L))

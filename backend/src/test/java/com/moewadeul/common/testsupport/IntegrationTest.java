@@ -6,7 +6,9 @@ import com.moewadeul.content.memory.MemoryFixture;
 import com.moewadeul.content.moderation.ContentModerationFixture;
 import com.moewadeul.content.post.CommunityPostFixture;
 import com.moewadeul.content.report.ContentReportFixture;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.application.enrollment.SoldOutProgramsResetExtension;
 import com.moewadeul.weather.application.WeatherCacheResetExtension;
@@ -70,6 +72,8 @@ import org.springframework.test.context.ActiveProfiles;
     LoginHistoryRowFixture.class,
     OutboxEventRowFixture.class,
     IdempotencyRecordRowFixture.class,
+    IdempotencyFixture.class,
+    OutboxFixture.class,
     TestMailSenderConfig.class,
     TestImageStorageConfig.class,
     RecordingOutboxEventHandler.Config.class,

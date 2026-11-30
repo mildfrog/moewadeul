@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class NotificationRetentionService {
+class NotificationRetentionService {
 
     static final Duration READ_RETENTION = Duration.ofDays(90);
 

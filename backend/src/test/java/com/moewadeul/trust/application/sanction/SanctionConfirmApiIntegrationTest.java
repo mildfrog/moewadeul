@@ -9,7 +9,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import com.moewadeul.trust.application.report.MemberReportActionService;
 import com.moewadeul.trust.application.report.MemberReportFixture;
@@ -45,7 +45,7 @@ class SanctionConfirmApiIntegrationTest {
     private MutableClock clock;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -94,7 +94,7 @@ class SanctionConfirmApiIntegrationTest {
         assertThat(login).bodyJson().extractingPath("$.code").isEqualTo("MEMBER_SUSPENDED");
         assertThat(basecampStatus(ledBasecamp)).isEqualTo("RECRUITING");
 
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(jdbc.queryForObject(
                         "SELECT CONCAT(status, ':', cancel_reason) FROM basecamp WHERE id = ?",
@@ -130,7 +130,7 @@ class SanctionConfirmApiIntegrationTest {
         long ledBasecamp = ledBasecamp(targetId);
 
         sanctionFixture.confirm(targetId, adminId, SanctionType.WARNING, "욕설");
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(mvc.get().uri("/api/me").cookie(session).exchange()).hasStatus(HttpStatus.OK);
         assertThat(basecampStatus(ledBasecamp)).isEqualTo("RECRUITING");

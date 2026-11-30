@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class NotificationReadService {
+class NotificationReadService {
 
     private final NotificationRepository notificationRepository;
     private final Clock clock;

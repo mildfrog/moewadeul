@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class NotificationSettingService {
+class NotificationSettingService {
 
     public static final int TYPE_COUNT = 14;
 

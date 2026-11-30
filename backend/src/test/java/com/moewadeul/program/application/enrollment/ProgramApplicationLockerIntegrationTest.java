@@ -10,7 +10,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.IdempotencyRecord;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
@@ -128,7 +128,7 @@ class ProgramApplicationLockerIntegrationTest {
                         + " WHERE member_id = ? AND idempotency_key = ?",
                 memberId,
                 request.key());
-        clock.advance(IdempotencyRecord.ABANDONED_AFTER);
+        clock.advance(IdempotencyFixture.ABANDONED_AFTER);
 
         ProgramPayResult paid = idempotencyExecutor.executeReadCommitted(
                 request, HttpStatus.OK, ProgramPayResult.class, () -> paymentService.pay(memberId, applicationId));

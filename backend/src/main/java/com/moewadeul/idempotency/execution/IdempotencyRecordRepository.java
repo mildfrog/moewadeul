@@ -3,7 +3,7 @@ package com.moewadeul.idempotency.execution;
 import java.time.Instant;
 import java.util.Optional;
 
-public interface IdempotencyRecordRepository {
+interface IdempotencyRecordRepository {
 
     <S extends IdempotencyRecord> S saveAndFlush(S record);
 

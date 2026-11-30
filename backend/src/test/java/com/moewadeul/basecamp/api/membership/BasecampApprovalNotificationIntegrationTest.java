@@ -9,7 +9,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +44,7 @@ class BasecampApprovalNotificationIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     private BasecampApiFixture fixture;
     private Member leader;
@@ -77,7 +77,7 @@ class BasecampApprovalNotificationIntegrationTest {
                 .with(csrf())
                 .cookie(leaderSession)
                 .exchange();
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(approved).hasStatus(HttpStatus.OK);

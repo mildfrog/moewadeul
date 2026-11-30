@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class OutboxEventCleanupScheduler {
+class OutboxEventCleanupScheduler {
 
     private static final String JOB_NAME = "outbox-event-cleanup";
 

@@ -7,7 +7,7 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import com.moewadeul.trust.application.report.MemberReportFixture;
 import jakarta.servlet.http.Cookie;
@@ -47,7 +47,7 @@ class ReportResolvedNotificationIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     private MemberReportFixture reportFixture;
     private Cookie adminSession;
@@ -73,7 +73,7 @@ class ReportResolvedNotificationIntegrationTest {
     void dismissNotifiesReporterWithoutSanction() {
         // when
         MvcTestResult dismissed = post(REPORTS + "/" + reportId + "/dismiss", null);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(dismissed).hasStatus(HttpStatus.OK);
@@ -94,7 +94,7 @@ class ReportResolvedNotificationIntegrationTest {
         // when
         MvcTestResult actioned =
                 post(REPORTS + "/" + reportId + "/action", "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"사유\"}}");
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(actioned).hasStatus(HttpStatus.OK);

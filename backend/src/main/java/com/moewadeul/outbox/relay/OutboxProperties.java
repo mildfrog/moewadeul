@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.outbox")
-public record OutboxProperties(
+record OutboxProperties(
         @DefaultValue("true") boolean publisherEnabled,
         @DefaultValue(OutboxProperties.DEFAULT_POLL_DELAY) Duration pollDelay,
         @DefaultValue("25") int batchSize,

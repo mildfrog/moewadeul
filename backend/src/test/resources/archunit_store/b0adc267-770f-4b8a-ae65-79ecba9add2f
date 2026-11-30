@@ -28,13 +28,6 @@ public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.m
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.domain.signup.DisposableEmailDomainSource
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.infra.MemberJpaRepository
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.infra.signup.DisposableEmailDomainJpaRepository
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.notification.application.event.NotificationMailProperties
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.notification.application.retention.NotificationRetentionScheduler
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.notification.application.retention.NotificationRetentionService
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.outbox.application.OutboxEventCleaner
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.outbox.application.OutboxEventCleanupScheduler
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.outbox.application.OutboxProperties
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.outbox.application.OutboxPublisher
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.catalog.ProgramLimits
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.enrollment.ProgramPaymentExpiryService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.enrollment.ProgramSanctionCleanupService

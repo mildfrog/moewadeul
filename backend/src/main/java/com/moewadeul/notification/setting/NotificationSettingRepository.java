@@ -2,7 +2,7 @@ package com.moewadeul.notification.setting;
 
 import java.util.List;
 
-public interface NotificationSettingRepository {
+interface NotificationSettingRepository {
 
     List<NotificationSetting> findByMemberId(long memberId);
 

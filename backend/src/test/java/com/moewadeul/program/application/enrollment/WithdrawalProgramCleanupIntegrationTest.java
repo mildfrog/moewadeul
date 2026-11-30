@@ -7,7 +7,7 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.relay.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.trust.application.withdrawal.WithdrawalService;
@@ -31,7 +31,7 @@ class WithdrawalProgramCleanupIntegrationTest {
     private WithdrawalService withdrawalService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private ProgramSanctionCleanupService cleanupService;
@@ -75,8 +75,8 @@ class WithdrawalProgramCleanupIntegrationTest {
 
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);
         assertThat(fixture.applicationStatus(pending)).isEqualTo("PENDING_PAYMENT");
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(fixture.applicationStatus(pending)).isEqualTo("CANCELED");
         assertThat(cancelReason(pending)).isEqualTo("WITHDRAWN");
@@ -114,10 +114,10 @@ class WithdrawalProgramCleanupIntegrationTest {
         fixture.saveVacancyAlert(programB, waiting);
 
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         paymentService.cancel(canceler, cancelerApplicationId);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(fixture.vacancyAlertCount(programA, member)).isZero();
         assertThat(fixture.vacancyAlertCount(programB, member)).isZero();
@@ -141,7 +141,7 @@ class WithdrawalProgramCleanupIntegrationTest {
         long confirmed = fixture.saveApplication(programB, member, "CONFIRMED");
         fixture.saveVacancyAlert(programA, waiting);
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
         LocalDateTime firstReviewAt = reviewRequestedAt(confirmed);
         LocalDateTime firstCanceledAt = canceledAt(pending);
 

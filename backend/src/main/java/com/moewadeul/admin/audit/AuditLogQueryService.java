@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
-public class AuditLogQueryService {
+class AuditLogQueryService {
 
     private final AdminAuditLogMapper adminAuditLogMapper;
     private final JsonMapper jsonMapper;

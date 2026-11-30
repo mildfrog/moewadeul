@@ -6,7 +6,7 @@ import com.moewadeul.common.mail.MailMessage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class NotificationMailFactoryTest {
+class NotificationMailRowTest {
 
     @Test
     @DisplayName("[F-20] 제목에 서비스 이름을 붙이고, 링크가 있으면 본문 아래에 전체 주소를 붙인다")
@@ -14,7 +14,7 @@ class NotificationMailFactoryTest {
         NotificationMailRow row =
                 new NotificationMailRow(1L, "a@example.com", "합류 승인", "승인됐습니다.", "/basecamps/3", true);
 
-        MailMessage mail = NotificationMailFactory.create(row, "https://moewadeul.example");
+        MailMessage mail = row.toMail("https://moewadeul.example");
 
         assertThat(mail.to()).isEqualTo("a@example.com");
         assertThat(mail.subject()).isEqualTo("[뫼와들] 합류 승인");
@@ -26,7 +26,7 @@ class NotificationMailFactoryTest {
     void withoutLink() {
         NotificationMailRow row = new NotificationMailRow(1L, "a@example.com", "제재 확정", "정지됐습니다.", null, true);
 
-        MailMessage mail = NotificationMailFactory.create(row, "https://moewadeul.example");
+        MailMessage mail = row.toMail("https://moewadeul.example");
 
         assertThat(mail.body()).isEqualTo("정지됐습니다.");
     }
@@ -36,7 +36,7 @@ class NotificationMailFactoryTest {
     void stripsTrailingSlashes() {
         NotificationMailRow row = new NotificationMailRow(1L, "a@example.com", "제목", "본문", "/basecamps/3", true);
 
-        MailMessage mail = NotificationMailFactory.create(row, "https://moewadeul.example//");
+        MailMessage mail = row.toMail("https://moewadeul.example//");
 
         assertThat(mail.body()).endsWith("https://moewadeul.example/basecamps/3");
     }

@@ -23,7 +23,7 @@ import org.springframework.data.domain.Persistable;
 @IdClass(NotificationSettingId.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class NotificationSetting implements Persistable<NotificationSettingId> {
+class NotificationSetting implements Persistable<NotificationSettingId> {
 
     @Id
     @Column(name = "member_id")

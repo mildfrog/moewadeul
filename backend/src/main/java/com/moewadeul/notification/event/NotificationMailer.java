@@ -73,7 +73,7 @@ class NotificationMailer {
 
     private void sendOne(Instant leaseUntil, NotificationMailRow target) {
         try {
-            mailSender.send(NotificationMailFactory.create(target, webProperties.baseUrl()));
+            mailSender.send(target.toMail(webProperties.baseUrl()));
         } catch (RuntimeException e) {
             boolean transientFailure = MailDeliveryException.isTransient(e);
             log.warn(

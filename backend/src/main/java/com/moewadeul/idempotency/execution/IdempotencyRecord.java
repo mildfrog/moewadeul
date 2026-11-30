@@ -25,7 +25,7 @@ import org.springframework.data.domain.Persistable;
 @IdClass(IdempotencyRecordId.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class IdempotencyRecord implements Persistable<IdempotencyRecordId> {
+class IdempotencyRecord implements Persistable<IdempotencyRecordId> {
 
     // 이보다 오래된 선점은 주인이 죽었다고 보고 넘겨받는다. 살아 있던 주인은 완료 기록에서 선점을 잃은 것을 알고 롤백하므로 작업은 한 번만 커밋된다.
     // 다만 그러면 주인이 한 일이 버려지므로, 정상 요청이 가장 오래 걸리는 시간보다 길게 둔다. 가장 긴 것은 사진 10장을 붙인 추억 쓰기로,

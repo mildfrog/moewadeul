@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 // 그래서 변경 트랜잭션은 맨 처음에 회원 행을 쓰기 잠금으로 읽어 같은 회원의 변경을 한 줄로 세운다. 회원 행은 늘 있으므로
 // 이 잠금 자체는 빈 범위에 걸리지 않는다.
 @Mapper
-public interface NotificationSettingMemberLockMapper {
+interface NotificationSettingMemberLockMapper {
 
     Long lockMember(@Param("memberId") long memberId);
 }

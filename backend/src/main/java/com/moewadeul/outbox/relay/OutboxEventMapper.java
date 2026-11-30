@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface OutboxEventMapper {
+interface OutboxEventMapper {
 
     List<Long> selectClaimableIds(
             @Param("now") Instant now,

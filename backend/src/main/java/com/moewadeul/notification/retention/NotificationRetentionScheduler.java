@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class NotificationRetentionScheduler {
+class NotificationRetentionScheduler {
 
     private static final String JOB_NAME = "notification-cleanup";
 
