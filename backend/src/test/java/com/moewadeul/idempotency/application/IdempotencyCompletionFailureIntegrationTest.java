@@ -149,7 +149,7 @@ class IdempotencyCompletionFailureIntegrationTest {
                     }
                     return Proxy.newProxyInstance(
                             bean.getClass().getClassLoader(),
-                            bean.getClass().getInterfaces(),
+                            new Class<?>[] {IdempotencyRecordRepository.class},
                             (proxy, method, args) -> {
                                 if (method.getName().equals("save")
                                         && FAIL_NEXT_COMPLETION_SAVE.compareAndSet(true, false)) {
