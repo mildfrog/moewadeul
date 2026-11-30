@@ -4,12 +4,12 @@
 
 ## 모듈 경계
 
-- 최상위 패키지가 모듈이고, 모듈 안은 `api`·`application`·`domain`·`infra`로 나눈다.
-- 다른 모듈은 그 모듈의 `application` 패키지로만 부른다. 허용된 모듈 의존은 `backend/src/test/java/com/moewadeul/common/architecture/ArchitectureRules.java`의 `ALLOWED_DEPENDENCIES` 표가 정한다. 표에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다.
+- 최상위 패키지가 모듈이고, 모듈 안은 기능 패키지(`com.moewadeul.<모듈>.<기능>`) 한 단계로 나눈다. 계층(`api`·`application`·`domain`·`infra`)은 패키지가 아니라 클래스의 역할로 정한다. 컨트롤러와 `*Request`·`*Response`는 api, `@Service`와 `*Service`·`*Command`·`*Result`는 application, `@Entity`와 저장소 포트(`*Repository` 인터페이스)는 domain, `*JpaRepository`·`@Mapper`·`*Row`·외부 클라이언트는 infra이고, 어디에도 맞지 않으면 domain으로 본다. 판정 표는 `ArchitectureRules`에 있다. 역할이 어긋나게 읽히면 표를 넓히지 말고 클래스 이름이나 위치를 고친다.
+- 다른 모듈은 그 모듈이 `@ModuleApi`를 붙인 클래스로만 부른다. 허용된 모듈 의존은 `backend/src/test/java/com/moewadeul/common/architecture/ArchitectureRules.java`의 `ALLOWED_DEPENDENCIES` 표가 정한다. 표에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다.
 - 관리자 API는 그 기능을 가진 모듈 안에 둔다. 관리자 응답에는 회원 이메일과 연락 수단을 넣지 않는다.
-- `@Transactional`은 `application`에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
+- `@Transactional`은 application 역할 클래스에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
 - `@Scheduled` 작업은 `ScheduledJobRunner`를 거친다. 현재 시각은 주입한 `Clock`으로만 얻는다.
-- 모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰여야 한다. 자기 패키지에서만 쓰면 `public`을 붙이지 않는다(package-private). 스프링이 만드는 빈도 같다.
+- 모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰여야 한다. 자기 패키지에서만 쓰면 `public`을 붙이지 않는다(package-private). 스프링이 만드는 빈도 같다. 테스트는 대상과 같은 기능 패키지에 두고, 다른 패키지의 테스트는 그 기능 패키지의 public 테스트 픽스처를 거친다.
 - 이 규칙들은 ArchUnit 테스트(`ArchitectureTest`)가 CI에서 검사한다.
 
 ## 보안
