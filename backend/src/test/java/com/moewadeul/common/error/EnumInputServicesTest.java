@@ -11,14 +11,12 @@ import static org.mockito.Mockito.when;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
-import com.moewadeul.member.application.profile.MyInfoService;
-import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.domain.MemberRepository;
-import com.moewadeul.member.domain.MemberRole;
-import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.trust.application.report.AdminMemberReportQueryService;
-import com.moewadeul.trust.infra.report.AdminMemberReportMapper;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.account.MemberRepository;
+import com.moewadeul.member.account.MemberRole;
+import com.moewadeul.member.account.MemberStatus;
+import com.moewadeul.member.profile.MyInfoService;
+import com.moewadeul.member.profile.MyInfoUpdateCommand;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -31,26 +29,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 class EnumInputServicesTest {
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
-
-    @ParameterizedTest
-    @ValueSource(strings = {"PENDING", "received", ""})
-    @DisplayName("관리자 회원 신고 목록은 알 수 없는 status를 INVALID_INPUT으로 거절한다")
-    void adminMemberReportListRejectsUnknownStatus(String status) {
-        AdminMemberReportQueryService service = new AdminMemberReportQueryService(mock(AdminMemberReportMapper.class));
-
-        assertThatThrownBy(() -> service.list(status, null, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, "알 수 없는 신고 상태예요."));
-    }
-
-    @Test
-    @DisplayName("관리자 회원 신고 목록은 status를 생략하면 상태 조건 없이 조회한다")
-    void adminMemberReportListWithoutStatusHasNoFilter() {
-        AdminMemberReportMapper mapper = mock(AdminMemberReportMapper.class);
-
-        new AdminMemberReportQueryService(mapper).list(null, null, 0, 20);
-
-        verify(mapper).selectList(null, null, 0L, 21);
-    }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "twenties", "TEENS"})

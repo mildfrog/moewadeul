@@ -5,14 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
-import com.moewadeul.trust.application.CompanionReviewFixture;
-import com.moewadeul.trust.application.report.MemberReportActionService;
-import com.moewadeul.trust.application.report.MemberReportFixture;
-import com.moewadeul.trust.application.sanction.SanctionFixture;
-import com.moewadeul.trust.domain.sanction.SanctionType;
+import com.moewadeul.trust.companion.CompanionReviewFixture;
+import com.moewadeul.trust.report.MemberReportFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
+import com.moewadeul.trust.sanction.SanctionFixture;
+import com.moewadeul.trust.sanction.SanctionType;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,13 +30,13 @@ class ProgramSanctionCleanupIntegrationTest {
     private ProgramSanctionCleanupService cleanupService;
 
     @Autowired
-    private MemberReportActionService memberReportActionService;
+    private MemberReportServiceFixture memberReportActionService;
 
     @Autowired
     private OutboxFixture outbox;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

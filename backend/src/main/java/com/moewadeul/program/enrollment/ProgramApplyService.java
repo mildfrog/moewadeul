@@ -5,7 +5,7 @@ import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.program.catalog.Program;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import com.moewadeul.program.catalog.ProgramRepository;
-import com.moewadeul.trust.application.profile.TrustSummaryService;
+import com.moewadeul.trust.profile.TrustSummaryService;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

@@ -18,7 +18,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
-import com.moewadeul.trust.domain.TrustErrorCode;
+import com.moewadeul.trust.profile.TrustErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;

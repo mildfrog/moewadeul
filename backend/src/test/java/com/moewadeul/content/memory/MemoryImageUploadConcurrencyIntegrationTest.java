@@ -1,13 +1,13 @@
 package com.moewadeul.content.memory;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -35,7 +35,7 @@ class MemoryImageUploadConcurrencyIntegrationTest {
     private MemoryImageUploadService uploadService;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

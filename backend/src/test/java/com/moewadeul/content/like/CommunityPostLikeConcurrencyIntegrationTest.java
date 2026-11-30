@@ -1,11 +1,11 @@
 package com.moewadeul.content.like;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.content.post.CommunityPostFixture;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,7 +40,7 @@ class CommunityPostLikeConcurrencyIntegrationTest {
     private CommunityPostLikeMapper likeMapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

@@ -6,7 +6,7 @@ import com.moewadeul.basecamp.lifecycle.BasecampSchedule;
 import com.moewadeul.basecamp.lifecycle.BasecampScheduleMapper;
 import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.trust.application.profile.TrustSummaryService;
+import com.moewadeul.trust.profile.TrustSummaryService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

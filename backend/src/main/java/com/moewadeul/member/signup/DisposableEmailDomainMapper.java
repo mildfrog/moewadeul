@@ -1,0 +1,12 @@
+package com.moewadeul.member.signup;
+
+import java.time.Instant;
+import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+interface DisposableEmailDomainMapper {
+
+    int insertPublicIfAbsent(@Param("domains") List<String> domains, @Param("createdAt") Instant createdAt);
+}

@@ -5,11 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.outbox.relay.OutboxFixture;
-import com.moewadeul.trust.application.CompanionReviewFixture;
-import com.moewadeul.trust.application.withdrawal.WithdrawalService;
+import com.moewadeul.trust.companion.CompanionReviewFixture;
+import com.moewadeul.trust.withdrawal.WithdrawalService;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +34,7 @@ class WithdrawalBasecampCleanupIntegrationTest {
     private OutboxFixture outbox;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

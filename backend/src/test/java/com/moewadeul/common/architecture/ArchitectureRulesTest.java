@@ -18,9 +18,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ArchitectureRulesTest {
 
+    // 배치와 상관없는 관리자 응답·공개 범위·이벤트 흐름 픽스처다. 스프링 스테레오타입을 달지 않아 앱 스캔에 걸리지 않는다.
     private static final String FIXTURE_PACKAGE = "com.moewadeul.common.architecture.fixture";
     private static final String COMPLIANT = "compliant";
-    // 앱의 컴포넌트·엔티티·매퍼 스캔이 com.moewadeul 아래를 모두 읽으므로, @Service·@Entity·@Mapper 를 단 C 배치 픽스처는 그 밖에 둔다.
+    // 앱의 컴포넌트·엔티티·매퍼 스캔이 com.moewadeul 아래를 모두 읽으므로, @Service·@Entity·@Mapper 를 단 픽스처는 그 밖에 둔다.
     private static final String C_FIXTURE_PACKAGE = "archfixture.c";
 
     private static JavaClasses fixtureClasses;
@@ -61,218 +62,6 @@ class ArchitectureRulesTest {
     @BeforeAll
     static void importFixtureClasses() {
         fixtureClasses = new ClassFileImporter().importPackages(FIXTURE_PACKAGE, C_FIXTURE_PACKAGE);
-    }
-
-    @Test
-    @DisplayName(
-            "[ADR-005] 허용된 모듈 방향, application 경유, 계층 분리, application의 @Transactional, package-private Applier는 모든 규칙을 통과한다")
-    void compliantStructurePassesAllRules() {
-        for (Rule rule : Rule.values()) {
-            assertThatCode(() -> rule.check(COMPLIANT)).as(rule.name()).doesNotThrowAnyException();
-        }
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 허용 목록에 없는 모듈 방향의 의존은 R1 위반이다")
-    void moduleDependencyRuleRejectsForbiddenDirection() {
-        assertOnlyRuleFails(
-                Rule.MODULE_DEPENDENCY,
-                "violation.r1.direction",
-                "member.application.MemberService",
-                "basecamp.application.CampService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] common이 도메인 모듈에 의존하면 R1 위반이다")
-    void moduleDependencyRuleRejectsCommonDependingOnModule() {
-        assertOnlyRuleFails(
-                Rule.MODULE_DEPENDENCY,
-                "violation.r1.common",
-                "common.support.Util",
-                "member.application.MemberService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 등록되지 않은 모듈의 클래스는 R1 위반이다")
-    void moduleDependencyRuleRejectsUnregisteredModule() {
-        assertOnlyRuleFails(Rule.MODULE_DEPENDENCY, "violation.r1.unregistered", "billing.application.InvoiceService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 다른 모듈의 domain 클래스를 쓰면 R2 위반이다")
-    void crossModuleAccessRuleRejectsOtherModuleDomain() {
-        assertOnlyRuleFails(
-                Rule.CROSS_MODULE_ACCESS,
-                "violation.r2.internal",
-                "trip.application.ReviewService",
-                "spot.domain.Spot");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] domain이 같은 모듈의 api·application·infra에 의존하면 R3 위반이다")
-    void domainIndependenceRuleRejectsOutwardDependency() {
-        assertOnlyRuleFails(
-                Rule.DOMAIN_INDEPENDENCE,
-                "violation.r3.outward",
-                "member.domain.Member",
-                "member.infra.MemberPersistence",
-                "member.domain.Address",
-                "member.api.MemberController",
-                "member.domain.Profile",
-                "member.application.MemberService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] common.<패키지>.domain이나 모듈 domain이 common의 application·infra에 의존하면 R3 위반이다")
-    void domainIndependenceRuleRejectsDependencyOnCommonOuterLayers() {
-        assertOnlyRuleFails(
-                Rule.DOMAIN_INDEPENDENCE,
-                "violation.r3.common",
-                "common.media.domain.Media",
-                "common.media.infra.MediaRow",
-                "member.domain.Member",
-                "common.media.application.MediaUploader");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] api가 common.<패키지>.infra를 쓰면 R4 위반이다")
-    void apiPersistenceRuleRejectsCommonInfraDependency() {
-        assertOnlyRuleFails(
-                Rule.API_PERSISTENCE,
-                "violation.r4.common",
-                "member.api.MemberController",
-                "common.media.infra.MediaRow");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] api가 infra 패키지를 쓰면 R4 위반이다")
-    void apiPersistenceRuleRejectsInfraDependency() {
-        assertOnlyRuleFails(
-                Rule.API_PERSISTENCE,
-                "violation.r4.infra",
-                "member.api.MemberController",
-                "member.infra.MemberPersistence");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] api가 Repository 이름이나 Spring Data 리포지토리를 쓰면 R4 위반이다")
-    void apiPersistenceRuleRejectsRepositoryDependency() {
-        assertOnlyRuleFails(
-                Rule.API_PERSISTENCE,
-                "violation.r4.repository",
-                "member.api.MemberController",
-                "member.domain.MemberRepository",
-                "member.api.ProfileController",
-                "member.domain.ProfileStore");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] application 밖의 클래스·메서드·메타 애너테이션 @Transactional은 R5 위반이다")
-    void transactionalPlacementRuleRejectsTransactionalOutsideApplication() {
-        assertOnlyRuleFails(
-                Rule.TRANSACTIONAL_PLACEMENT,
-                "violation.r5.misplaced",
-                "member.domain.Member",
-                "member.infra.MemberPersistence.save",
-                "member.api.MemberController");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] public *Applier 는 R6 위반이다")
-    void applierVisibilityRuleRejectsPublicApplier() {
-        assertOnlyRuleFails(Rule.APPLIER_VISIBILITY, "violation.r6.exposed", "member.application.MemberApplier");
-    }
-
-    @Test
-    @DisplayName("[ADR-012] run·runCountingFailures 를 부르지 않는 @Scheduled·@Schedules 메서드는 R7 위반이다")
-    void scheduledJobRuleRejectsSchedulerBypassingRunner() {
-        assertOnlyRuleFails(
-                Rule.SCHEDULED_JOB_RUNNER,
-                "violation.r7.bypass",
-                "member.application.MemberCleanupScheduler.cleanUp",
-                "member.application.MemberRegisterOnlyScheduler.cleanUp",
-                "member.application.MemberMultiScheduleScheduler.cleanUp");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] *Service 가 아닌 클래스가 *Applier 를 부르면 R8 위반이다")
-    void applierCallerRuleRejectsNonServiceCaller() {
-        assertOnlyRuleFails(Rule.APPLIER_CALLER, "violation.r8.caller", "member.application.MemberCleanupJob");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] OutsideTransaction 가드 없이 *Applier 를 부르는 *Service 는 R8 위반이다")
-    void applierCallerRuleRejectsUnguardedService() {
-        assertOnlyRuleFails(Rule.APPLIER_CALLER, "violation.r8.unguarded", "member.application.MemberService");
-    }
-
-    @Test
-    @DisplayName("[ADR-009] application이 *JpaRepository나 Spring Data 리포지토리를 쓰면 R9 위반이고, domain 저장소 포트는 허용한다")
-    void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
-        assertOnlyRuleFails(
-                Rule.APPLICATION_JPA_REPOSITORY,
-                "violation.r9.jpa",
-                "member.application.MemberService",
-                "member.infra.MemberJpaRepository",
-                "member.application.ProfileService",
-                "member.infra.ProfileStore");
-        assertThatThrownBy(() -> Rule.APPLICATION_JPA_REPOSITORY.check("violation.r9.jpa"))
-                .hasMessageNotContaining("MemberFinder");
-    }
-
-    @Test
-    @DisplayName("[ADR-009] infra가 구현하는 domain 인터페이스의 이름이 Repository로 끝나지 않으면 R10 위반이다")
-    void domainPortRuleRejectsNonRepositoryPort() {
-        assertOnlyRuleFails(
-                Rule.DOMAIN_PORT,
-                "violation.r10.port",
-                "member.domain.MemberGateway",
-                "member.infra.MemberGatewayAdapter");
-        assertThatThrownBy(() -> Rule.DOMAIN_PORT.check("violation.r10.port")).hasMessageNotContaining("MemberPolicy");
-    }
-
-    @Test
-    @DisplayName("[ADR-009] common.<패키지>.domain 인터페이스를 common의 infra나 계층 없는 어댑터가 구현하면 R10 위반이다")
-    void domainPortRuleRejectsCommonAdapterImplementation() {
-        assertOnlyRuleFails(
-                Rule.DOMAIN_PORT,
-                "violation.r10.common",
-                "common.media.domain.MediaScanner",
-                "common.media.infra.S3MediaScanner",
-                "common.media.domain.MediaNotifier",
-                "common.mail.MailMediaNotifier");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] api가 common.storage·common.mail 을 쓰면 R11 위반이다")
-    void apiExternalAdapterRuleRejectsStorageAndMailDependency() {
-        assertOnlyRuleFails(
-                Rule.API_EXTERNAL_ADAPTER,
-                "violation.r11.adapter",
-                "member.api.MemberController",
-                "common.storage.ImageStorage",
-                "member.api.NoticeController",
-                "common.mail.MailSender");
-    }
-
-    @Test
-    @DisplayName("[ADR-012] ScheduledJobRunner 를 거치지 않거나 register 만 부르고 ScheduledTaskRegistrar 에 작업을 등록하면 R12 위반이다")
-    void scheduledTaskRegistrarRuleRejectsRegistrarBypassingRunner() {
-        assertOnlyRuleFails(
-                Rule.SCHEDULED_TASK_REGISTRAR,
-                "violation.r12.registrar",
-                "member.application.MemberTaskRegistrar",
-                "member.application.MemberRegisterOnlyRegistrar");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] ClockConfig 밖에서 now()·now(ZoneId)·Clock.system*을 부르면 R13 위반이다")
-    void noImplicitSystemClockRuleRejectsDirectSystemClockRead() {
-        assertOnlyRuleFails(
-                Rule.NO_IMPLICIT_SYSTEM_CLOCK,
-                "violation.r13.now",
-                "member.application.MemberExpiryService",
-                "member.application.MemberClockFactory");
     }
 
     @Test
@@ -336,22 +125,10 @@ class ArchitectureRulesTest {
     @DisplayName("[NFR-11] 예외 표의 키가 어떤 위반에도 맞지 않으면 오래된 키라 실패한다")
     void adminResponseRuleRejectsStaleExemptions() {
         var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
-                FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
+                C_FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
         assertThatThrownBy(() -> rule.check(fixtureClasses))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("com.example.Gone.field");
-    }
-
-    @Test
-    @DisplayName("[ADR-012] common의 계층 없는 패키지와 계층 패키지 어디서든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
-    void commonSchedulerRuleRejectsSchedulersInCommon() {
-        assertOnlyRuleFails(
-                Rule.COMMON_NO_SCHEDULER,
-                "violation.r14.common",
-                "common.job.NightlyScheduler.run",
-                "common.image.application.ImageScheduler");
-        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.check("violation.r14.common"))
-                .hasMessageNotContaining("MemberCleanupScheduler");
     }
 
     @Test
@@ -371,7 +148,21 @@ class ArchitectureRulesTest {
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.direction",
                 "spot.place.SpotService",
-                "member.application.MemberLookup");
+                "member.account.MemberLookup");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common이 도메인 모듈에 의존하면 @ModuleApi 클래스여도 R1 위반이다")
+    void featureLayoutModuleDependencyRuleRejectsCommonDependingOnModule() {
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.MODULE_DEPENDENCY, "violation.r1.common", "common.support.Util", "member.account.MemberService");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 등록되지 않은 모듈의 클래스는 R1 위반이다")
+    void featureLayoutModuleDependencyRuleRejectsUnregisteredModule() {
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.MODULE_DEPENDENCY, "violation.r1.unregistered", "billing.invoice.InvoiceService");
     }
 
     @Test
@@ -380,7 +171,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInFeatureLayout(
                 Rule.CROSS_MODULE_ACCESS,
                 "violation.r2.internal",
-                "trip.application.ReviewService",
+                "trip.solo.ReviewService",
                 "spot.place.SpotQueryService",
                 "spot.place.Spot>",
                 "content.post.PostService");
@@ -401,6 +192,19 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] 모듈의 @Entity가 common의 application 역할에 의존하면 R3 위반이고, common 안의 의존은 출발점이 common이라 보지 않는다")
+    void domainIndependenceRuleRejectsDependencyOnCommonOuterRoles() {
+        String root = C_FIXTURE_PACKAGE + ".violation.r3.common";
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.DOMAIN_INDEPENDENCE,
+                "violation.r3.common",
+                "spot.place.Spot.<init>",
+                "common.media.MediaUploadService");
+        assertThatThrownBy(() -> Rule.DOMAIN_INDEPENDENCE.checkAt(root))
+                .hasMessageNotContaining(root + ".common.media.Media.<init>");
+    }
+
+    @Test
     @DisplayName("[ADR-005] C 배치에서 컨트롤러·*Response 가 *JpaRepository·*Row·저장소 포트를 쓰면 R4 위반이다")
     void featureLayoutApiPersistenceRuleRejectsPersistenceDependency() {
         assertOnlyRuleFailsInFeatureLayout(
@@ -415,7 +219,20 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional 은 R5 위반이다")
+    @DisplayName("[ADR-005] 컨트롤러가 common의 infra 역할이나 이름이 저장소답지 않은 Spring Data 리포지토리를 쓰면 R4 위반이다")
+    void apiPersistenceRuleRejectsCommonInfraAndUnnamedSpringData() {
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.API_PERSISTENCE,
+                "violation.r4.common",
+                "spot.place.SpotController",
+                "common.media.MediaRow",
+                "spot.place.SpotPhotoController",
+                "spot.place.SpotPhotoStore");
+    }
+
+    @Test
+    @DisplayName(
+            "[ADR-005] C 배치에서 @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 R5 위반이다")
     void featureLayoutTransactionalPlacementRuleRejectsTransactionalOutsideApplication() {
         assertOnlyRuleFailsInFeatureLayout(
                 Rule.TRANSACTIONAL_PLACEMENT,
@@ -423,7 +240,10 @@ class ArchitectureRulesTest {
                 "spot.place.Spot.rename",
                 "spot.place.SpotClient.call",
                 "spot.place.SpotNaming",
-                "spot.place.SpotController.show");
+                "spot.place.SpotController.show",
+                "spot.place.SpotTransaction",
+                "spot.place.SpotEditor",
+                "common.media.MediaUploadService.upload");
     }
 
     @Test
@@ -433,10 +253,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-012] C 배치의 @Scheduled 메서드가 ScheduledJobRunner 를 거치지 않으면 R7 위반이다")
+    @DisplayName("[ADR-012] C 배치의 @Scheduled·@Schedules 메서드가 run·runCountingFailures 를 부르지 않으면 R7 위반이다")
     void featureLayoutScheduledJobRuleRejectsSchedulerBypassingRunner() {
         assertOnlyRuleFailsInFeatureLayout(
-                Rule.SCHEDULED_JOB_RUNNER, "violation.r7.bypass", "spot.place.SpotCleanupScheduler.cleanUp");
+                Rule.SCHEDULED_JOB_RUNNER,
+                "violation.r7.bypass",
+                "spot.place.SpotCleanupScheduler.cleanUp",
+                "spot.place.SpotRegisterOnlyScheduler.cleanUp",
+                "spot.place.SpotMultiScheduleScheduler.cleanUp");
     }
 
     @Test
@@ -483,10 +307,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-012] C 배치에서 ScheduledJobRunner 없이 ScheduledTaskRegistrar 에 작업을 등록하면 R12 위반이다")
+    @DisplayName(
+            "[ADR-012] C 배치에서 ScheduledJobRunner 를 거치지 않거나 register 만 부르고 ScheduledTaskRegistrar 에 작업을 등록하면 R12 위반이다")
     void featureLayoutScheduledTaskRegistrarRuleRejectsRegistrarBypassingRunner() {
         assertOnlyRuleFailsInFeatureLayout(
-                Rule.SCHEDULED_TASK_REGISTRAR, "violation.r12.registrar", "spot.place.SpotTaskRegistrar");
+                Rule.SCHEDULED_TASK_REGISTRAR,
+                "violation.r12.registrar",
+                "spot.place.SpotTaskRegistrar",
+                "spot.place.SpotRegisterOnlyRegistrar");
     }
 
     @Test
@@ -497,6 +325,18 @@ class ArchitectureRulesTest {
                 "violation.r13.now",
                 "spot.place.SpotService",
                 "spot.place.SpotClockFactory");
+    }
+
+    @Test
+    @DisplayName("[ADR-012] common의 어느 패키지든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
+    void commonSchedulerRuleRejectsSchedulersInCommon() {
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.COMMON_NO_SCHEDULER,
+                "violation.r14.common",
+                "common.job.NightlyScheduler.run",
+                "common.image.ImageScheduler");
+        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(C_FIXTURE_PACKAGE + ".violation.r14.common"))
+                .hasMessageNotContaining("SpotCleanupScheduler");
     }
 
     @Test
@@ -575,7 +415,7 @@ class ArchitectureRulesTest {
     @Test
     @DisplayName("[ADR-005] 표와 처리기·기록하는 코드가 모두 맞으면 이벤트 흐름 규칙을 통과한다")
     void eventFlowRuleAcceptsMatchingTable() {
-        assertThatCode(() -> eventFlowCheck("compliant")).doesNotThrowAnyException();
+        assertThatCode(() -> eventFlowCheck("event.compliant")).doesNotThrowAnyException();
     }
 
     @Test

@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.lifecycle.BasecampApiFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.application.verification.EmailVerificationIssuer;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,13 +31,13 @@ class MyBasecampApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private EmailVerificationIssuer emailVerificationIssuer;
+    private EmailVerificationFixture emailVerificationIssuer;
 
     @Autowired
     private JdbcTemplate jdbc;

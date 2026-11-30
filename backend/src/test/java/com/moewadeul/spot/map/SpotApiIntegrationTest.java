@@ -7,7 +7,7 @@ import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -21,7 +21,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.member.domain.MemberStatus;
+import com.moewadeul.member.account.MemberStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;

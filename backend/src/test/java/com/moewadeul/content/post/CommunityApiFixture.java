@@ -2,14 +2,14 @@ package com.moewadeul.content.post;
 
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.application.verification.EmailVerificationIssuer;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.Member;
+import com.moewadeul.member.verification.EmailVerificationFixture;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,16 +28,16 @@ public final class CommunityApiFixture {
     private static final String LOCAL_IP = "127.0.0.1";
 
     private final MockMvcTester mvc;
-    private final MemberJpaRepository memberRepository;
+    private final MemberRepositoryFixture memberRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailVerificationIssuer emailVerificationIssuer;
+    private final EmailVerificationFixture emailVerificationIssuer;
     private final JdbcTemplate jdbc;
 
     public CommunityApiFixture(
             MockMvcTester mvc,
-            MemberJpaRepository memberRepository,
+            MemberRepositoryFixture memberRepository,
             PasswordEncoder passwordEncoder,
-            EmailVerificationIssuer emailVerificationIssuer,
+            EmailVerificationFixture emailVerificationIssuer,
             JdbcTemplate jdbc) {
         this.mvc = mvc;
         this.memberRepository = memberRepository;
@@ -63,10 +63,7 @@ public final class CommunityApiFixture {
         assertThat(login).hasStatus(HttpStatus.OK);
         Cookie session = login.getResponse().getCookie(SESSION_COOKIE);
         assertThat(session).isNotNull();
-        String code = emailVerificationIssuer
-                .issueFor(member.getId(), LOCAL_IP, TestSequence.next())
-                .orElseThrow()
-                .code();
+        String code = emailVerificationIssuer.issueCode(member.getId(), LOCAL_IP, TestSequence.next());
         MvcTestResult verified = mvc.post()
                 .uri("/api/me/email-verification")
                 .with(csrf())

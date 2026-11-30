@@ -2,7 +2,7 @@ package com.moewadeul.notification.event;
 
 import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.common.testsupport.NotificationSettingRowFixture.aNotificationSetting;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.mail.MailMessage;
@@ -12,14 +12,14 @@ import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.NotificationRowFixture;
 import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.common.testsupport.NotificationSettingRowFixture;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.web.WebProperties;
-import com.moewadeul.member.domain.Member;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.member.account.Member;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -77,7 +77,7 @@ class NotificationMailIntegrationTest {
     private TestMailSender mailSender;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;

@@ -3,7 +3,7 @@ package com.moewadeul.program.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +22,7 @@ class ProgramDetailVacancyAlertIntegrationTest {
     private ProgramEnrollmentFixture enrollment;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

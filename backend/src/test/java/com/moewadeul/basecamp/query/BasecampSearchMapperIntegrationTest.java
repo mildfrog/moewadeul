@@ -15,7 +15,7 @@ import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
-import com.moewadeul.member.domain.Member;
+import com.moewadeul.member.account.Member;
 import com.moewadeul.spot.place.SpotSearchBox;
 import java.time.Instant;
 import java.time.LocalDate;

@@ -13,15 +13,15 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.BakjiReportFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
 import com.moewadeul.spot.place.SpotErrorCode;
 import com.moewadeul.spot.publicspot.PublicSpotSource;
 import com.moewadeul.spot.publicspot.PublicSpotSyncService;
-import com.moewadeul.trust.application.CompanionReviewFixture;
+import com.moewadeul.trust.companion.CompanionReviewFixture;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -67,7 +67,7 @@ class AdminSpotReviewApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

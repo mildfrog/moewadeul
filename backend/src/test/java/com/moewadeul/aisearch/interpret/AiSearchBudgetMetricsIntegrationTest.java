@@ -1,11 +1,11 @@
 package com.moewadeul.aisearch.interpret;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +24,7 @@ class AiSearchBudgetMetricsIntegrationTest {
     private AiSearchUsageRecorder usageRecorder;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private AiSearchBudgetMetrics budgetMetrics;

@@ -38,43 +38,43 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 모듈은 application 패키지로만, 기능 패키지 배치(C) 모듈은 @ModuleApi 클래스로만 접근한다")
-    void otherModulesAreAccessedOnlyThroughApplication() {
+    @DisplayName("[ADR-005] 다른 모듈은 @ModuleApi 를 붙인 클래스로만 접근한다")
+    void otherModulesAreAccessedOnlyThroughModuleApi() {
         ArchitectureRules.crossModuleAccessRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 패키지는 api·application·infra 패키지에 의존하지 않는다")
+    @DisplayName("[ADR-005] domain 역할은 api·application·infra 역할에 의존하지 않는다")
     void domainDoesNotDependOnApiOrInfra() {
         ArchitectureRules.domainIndependenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 패키지는 영속 계층을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] api 역할은 영속 계층을 직접 쓰지 않는다")
     void apiDoesNotUsePersistenceDirectly() {
         ArchitectureRules.apiPersistenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] application 패키지는 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("[ADR-009] application 역할은 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] domain 패키지에는 저장소가 아닌 외부 포트를 두지 않는다")
+    @DisplayName("[ADR-009] domain 역할에는 저장소가 아닌 외부 포트를 두지 않는다")
     void domainHoldsOnlyRepositoryPorts() {
         ArchitectureRules.domainPortRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 패키지는 common.storage·common.mail 을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] api 역할은 common.storage·common.mail 을 직접 쓰지 않는다")
     void apiDoesNotUseExternalAdaptersDirectly() {
         ArchitectureRules.apiExternalAdapterRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] @Transactional 은 application 패키지에만 둔다")
+    @DisplayName("[ADR-005] @Transactional 은 application 역할에만 둔다")
     void transactionalIsOnlyInApplication() {
         ArchitectureRules.transactionalPlacementRule(ROOT_PACKAGE).check(productionClasses);
     }

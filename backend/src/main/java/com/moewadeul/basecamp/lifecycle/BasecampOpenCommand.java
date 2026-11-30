@@ -4,7 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.TrustLevel;
-import com.moewadeul.trust.application.profile.TrustDetail;
+import com.moewadeul.trust.profile.TrustDetail;
 import java.time.LocalDate;
 
 record BasecampOpenCommand(

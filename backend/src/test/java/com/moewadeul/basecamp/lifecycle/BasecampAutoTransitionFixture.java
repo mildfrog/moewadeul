@@ -2,13 +2,13 @@ package com.moewadeul.basecamp.lifecycle;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
 import com.moewadeul.common.event.BasecampEvents;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -23,10 +23,10 @@ final class BasecampAutoTransitionFixture {
     static final LocalDate END_DATE = START_DATE.plusDays(2);
 
     private final JdbcTemplate jdbc;
-    private final MemberJpaRepository memberRepository;
+    private final MemberRepositoryFixture memberRepository;
     private final JsonMapper jsonMapper;
 
-    BasecampAutoTransitionFixture(JdbcTemplate jdbc, MemberJpaRepository memberRepository, JsonMapper jsonMapper) {
+    BasecampAutoTransitionFixture(JdbcTemplate jdbc, MemberRepositoryFixture memberRepository, JsonMapper jsonMapper) {
         this.jdbc = jdbc;
         this.memberRepository = memberRepository;
         this.jsonMapper = jsonMapper;

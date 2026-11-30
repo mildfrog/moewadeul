@@ -1,11 +1,11 @@
 package com.moewadeul.common.audit;
 
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +25,7 @@ class AdminAuditRecorderIntegrationTest {
     private AdminAuditLogJpaRepository repository;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;

@@ -4,8 +4,9 @@ import static com.moewadeul.common.testsupport.MemberRowFixture.aMemberRow;
 import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
 import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static com.moewadeul.common.testsupport.ProgramFixture.aProgram;
-import static com.moewadeul.member.domain.MemberBuilder.aMember;
+import static com.moewadeul.member.account.MemberBuilder.aMember;
 
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MemberRowFixture;
 import com.moewadeul.common.testsupport.MemberRowFixture.NewMemberRow;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -14,7 +15,6 @@ import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.ProgramFixture;
 import com.moewadeul.common.testsupport.ProgramVacancyAlertFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -28,14 +28,14 @@ public final class ProgramApplyFixture {
     private static final String AT_DEFAULT_INSTANT = "2026-10-05 03:00:00";
 
     private final JdbcTemplate jdbc;
-    private final MemberJpaRepository memberRepository;
+    private final MemberRepositoryFixture memberRepository;
     private final ProgramFixture programs;
     private final ProgramApplicationFixture applications;
     private final PaymentFixture payments;
     private final ProgramVacancyAlertFixture vacancyAlerts;
     private final MemberRowFixture members;
 
-    public ProgramApplyFixture(JdbcTemplate jdbc, MemberJpaRepository memberRepository) {
+    public ProgramApplyFixture(JdbcTemplate jdbc, MemberRepositoryFixture memberRepository) {
         this.jdbc = jdbc;
         this.memberRepository = memberRepository;
         this.programs = new ProgramFixture(jdbc);

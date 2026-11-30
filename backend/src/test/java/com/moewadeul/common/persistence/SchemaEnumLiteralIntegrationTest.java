@@ -3,7 +3,7 @@ package com.moewadeul.common.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.domain.MemberStatus;
+import com.moewadeul.member.account.MemberStatus;
 import com.moewadeul.program.enrollment.ProgramApplicationStatus;
 import com.moewadeul.publicdata.job.SyncJobStatusFixture;
 import com.moewadeul.spot.place.SpotStatus;
