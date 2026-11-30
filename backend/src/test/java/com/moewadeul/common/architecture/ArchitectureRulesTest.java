@@ -276,7 +276,8 @@ class ArchitectureRulesTest {
                 "violation.nfr11.leak",
                 "admin.api.ContactBlock.phoneNumber",
                 "admin.api.AdminSanctionController$SanctionDetail.memberCI",
-                "admin.api.AdminJoinedController$LedgerRow.contact");
+                "admin.api.AdminJoinedController$LedgerRow.contact",
+                "admin.api.AdminSanctionController$ArrayRow.phone");
         assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
                 .hasMessageNotContaining("ProfileResponse");
     }

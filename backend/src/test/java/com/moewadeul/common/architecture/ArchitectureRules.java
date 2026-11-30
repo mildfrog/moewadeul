@@ -471,7 +471,8 @@ public final class ArchitectureRules {
                 Deque<JavaClass> pending =
                         new ArrayDeque<>(method.getReturnType().getAllInvolvedRawTypes());
                 while (!pending.isEmpty()) {
-                    JavaClass type = pending.pop();
+                    JavaClass popped = pending.pop();
+                    JavaClass type = popped.isArray() ? popped.getBaseComponentType() : popped;
                     if (scope.locate(type).isEmpty() || !visited.add(type)) {
                         continue;
                     }
