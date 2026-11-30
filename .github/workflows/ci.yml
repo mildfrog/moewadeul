@@ -208,6 +208,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
+      # 백엔드가 만든 frontend/openapi.json과 거기서 생성한 타입이 어긋나면 실패한다. 고치려면 `npm run gen:api`를 돌려 커밋한다.
+      - name: 생성한 API 타입이 최신인지 확인
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/generated
       - run: npm run build
       - run: npm run lint
       - run: npm test
