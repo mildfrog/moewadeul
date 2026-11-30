@@ -231,7 +231,8 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional 과 그것을 단 메타 애너테이션은 R5 위반이다")
+    @DisplayName(
+            "[ADR-005] C 배치에서 @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 R5 위반이다")
     void featureLayoutTransactionalPlacementRuleRejectsTransactionalOutsideApplication() {
         assertOnlyRuleFailsInFeatureLayout(
                 Rule.TRANSACTIONAL_PLACEMENT,
@@ -241,7 +242,8 @@ class ArchitectureRulesTest {
                 "spot.place.SpotNaming",
                 "spot.place.SpotController.show",
                 "spot.place.SpotTransaction",
-                "spot.place.SpotEditor");
+                "spot.place.SpotEditor",
+                "common.media.MediaUploadService.upload");
     }
 
     @Test
