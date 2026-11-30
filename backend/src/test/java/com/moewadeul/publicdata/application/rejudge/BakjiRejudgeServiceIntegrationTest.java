@@ -1,11 +1,13 @@
 package com.moewadeul.publicdata.application.rejudge;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.publicdata.application.SyncJobRunService;
 import com.moewadeul.publicdata.application.SyncJobStoppedException;
 import com.moewadeul.publicdata.application.park.ParkBoundaryLoadService;
@@ -42,6 +44,9 @@ class BakjiRejudgeServiceIntegrationTest {
 
     private static final String FIXTURE = "fixtures/publicdata/park-boundary/parks_20251231.tsv";
     private static final String NEWER_FIXTURE = "fixtures/publicdata/park-boundary/parks_20260630.tsv";
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private BakjiRejudgeService bakjiRejudgeService;
@@ -374,15 +379,8 @@ class BakjiRejudgeServiceIntegrationTest {
                 "SELECT park_warning, protected_area_id, area_checked_at FROM spot WHERE id = ?", spotId);
     }
 
-    // POINT는 (경도, 위도) 순서로 받는다.
     private long insertBakji(String name, double latitude, double longitude) {
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_SRID(POINT(?, ?), 4326), 60, 127, 'ACTIVE', NOW(6), NOW(6))",
-                name,
-                longitude,
-                latitude);
-        return jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        return spotFixture.insert(aSpot().type("BAKJI").name(name).at(latitude, longitude));
     }
 
     private long idOf(String name) {

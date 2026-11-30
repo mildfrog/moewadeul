@@ -7,6 +7,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -16,6 +17,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.weather.application.WeatherForecast.ShortTermForecast;
 import java.io.IOException;
@@ -46,6 +48,9 @@ class SpotWeatherQueryServiceIntegrationTest {
             List.of(VILAGE_FCST_PATH, MID_LAND_FCST_PATH, MID_TA_PATH, RISE_SET_PATH);
 
     private static final Instant FIXTURE_TIME = Instant.parse("2026-10-04T03:58:00Z");
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private SpotWeatherQueryService spotWeatherQueryService;
@@ -264,14 +269,10 @@ class SpotWeatherQueryServiceIntegrationTest {
     // 좌표는 SRID 4326 WKT라서 (위도 경도) 순서다.
     private long insertCampsite(String status, String wkt) {
         clock.setInstant(FIXTURE_TIME);
-        String name = TestSequence.unique("야영장");
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_GeomFromText(?, 4326), 60, 127, ?, NOW(6), NOW(6))",
-                name,
-                wkt,
-                status);
-        return jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        return spotFixture.insert(aSpot().type("CAMPSITE")
+                .name(TestSequence.unique("야영장"))
+                .status(status)
+                .locationWkt(wkt, 4326));
     }
 
     private void stubAllSuccess() {

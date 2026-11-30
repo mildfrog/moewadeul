@@ -1,5 +1,6 @@
 package com.moewadeul.admin.api.spot;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.spot.application.bakji.BakjiFeedbackService;
@@ -43,6 +45,9 @@ class AdminSpotReviewApiIntegrationTest {
     private static final String SESSION_COOKIE = "SESSION";
     private static final String SECRET_CONTENT = "비밀신고내용이들어간문장";
     private static final Instant BASE = Instant.parse("2026-10-01T00:00:00Z");
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private MockMvcTester mvc;
@@ -413,15 +418,10 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     private long insertBakji(String status, Instant updatedAt) {
-        String name = TestSequence.unique("박지");
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_SRID(POINT(127.25, 37.25), 4326), 60, 127, ?, ?, ?)",
-                name,
-                status,
-                BASE,
-                updatedAt);
-        long spotId = jdbc.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        long spotId = spotFixture.insert(aSpot().name(TestSequence.unique("박지"))
+                .status(status)
+                .createdAt(BASE)
+                .updatedAt(updatedAt));
         jdbc.update(
                 "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
                         + " VALUES (?, ?, TRUE, FALSE, ?, ?)",
@@ -433,15 +433,12 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     private long insertCampsite(String status, Instant updatedAt) {
-        String name = TestSequence.unique("야영장");
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_SRID(POINT(127.3, 37.3), 4326), 60, 127, ?, ?, ?)",
-                name,
-                status,
-                BASE,
-                updatedAt);
-        long spotId = jdbc.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        long spotId = spotFixture.insert(aSpot().type("CAMPSITE")
+                .name(TestSequence.unique("야영장"))
+                .status(status)
+                .at(37.3, 127.3)
+                .createdAt(BASE)
+                .updatedAt(updatedAt));
         jdbc.update(
                 "INSERT INTO public_spot_detail (spot_id, source, external_id, synced_at, created_at, updated_at)"
                         + " VALUES (?, 'GOCAMPING', ?, ?, ?, ?)",

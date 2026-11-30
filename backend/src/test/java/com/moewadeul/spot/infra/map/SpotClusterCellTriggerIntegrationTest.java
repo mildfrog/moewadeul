@@ -13,7 +13,6 @@ import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.domain.MemberStatus;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -205,7 +204,8 @@ class SpotClusterCellTriggerIntegrationTest {
 
             // when & then
             try {
-                assertThatCode(() -> insertSpot(sync, "FOREST", 37.5665, 126.978))
+                assertThatCode(() ->
+                                spotFixture.insert(sync, aSpot().type("FOREST").at(37.5665, 126.978)))
                         .doesNotThrowAnyException();
             } finally {
                 execute(sync, "SET SESSION innodb_lock_wait_timeout = DEFAULT");
@@ -227,8 +227,8 @@ class SpotClusterCellTriggerIntegrationTest {
             second.setAutoCommit(false);
             execute(first, "SET SESSION innodb_lock_wait_timeout = 5");
             execute(second, "SET SESSION innodb_lock_wait_timeout = 5");
-            long firstSpotId = insertSpot(first, "BAKJI", 37.5665, 126.978);
-            long secondSpotId = insertSpot(second, "BAKJI", 35.1796, 129.0756);
+            long firstSpotId = spotFixture.insert(first, aSpot().type("BAKJI").at(37.5665, 126.978));
+            long secondSpotId = spotFixture.insert(second, aSpot().type("BAKJI").at(35.1796, 129.0756));
 
             // when
             Future<?> firstDetail = executor.submit(() -> insertBakjiDetail(first, firstSpotId, reporterId));
@@ -250,23 +250,6 @@ class SpotClusterCellTriggerIntegrationTest {
             }
         }
         assertTablesMatchSpots();
-    }
-
-    private long insertSpot(Connection connection, String type, double latitude, double longitude) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, park_warning, status, created_at,"
-                        + " updated_at) VALUES (?, ?, ST_GeomFromText(?, 4326), 60, 127, FALSE, 'ACTIVE', NOW(6),"
-                        + " NOW(6))",
-                Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, type);
-            statement.setString(2, type + latitude);
-            statement.setString(3, "POINT(" + latitude + " " + longitude + ")");
-            statement.executeUpdate();
-            try (ResultSet keys = statement.getGeneratedKeys()) {
-                keys.next();
-                return keys.getLong(1);
-            }
-        }
     }
 
     private int insertBakjiDetail(Connection connection, long spotId, long reporterId) throws SQLException {

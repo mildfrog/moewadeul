@@ -1,8 +1,11 @@
 package com.moewadeul.spot.infra.map;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SpotFixture.NewSpot;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.LocalDate;
@@ -29,25 +32,24 @@ class SpotMarkerCoveringIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private SpotFixture spotFixture;
+
+    @Autowired
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
     @DisplayName("[NFR-01] 마커 조회는 위도·경도 인덱스만 읽고 장소 본 행을 다시 읽지 않는다")
     void markerQueryReadsOnlyLatitudeLongitudeIndex() {
         // given
-        List<Object[]> rows = new ArrayList<>();
+        List<NewSpot> spots = new ArrayList<>();
         for (int i = 0; i < GRID; i++) {
             for (int j = 0; j < GRID; j++) {
                 double lat = 34.0 + i * 0.1;
                 double lng = 126.0 + j * 0.08;
-                rows.add(new Object[] {"마커" + i + "-" + j, "POINT(" + lat + " " + lng + ")"});
+                spots.add(aSpot().name("마커" + i + "-" + j).at(lat, lng));
             }
         }
-        jdbc.batchUpdate(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, park_warning, status, created_at,"
-                        + " updated_at) VALUES ('BAKJI', ?, ST_GeomFromText(?, 4326), 60, 127, FALSE, 'ACTIVE',"
-                        + " NOW(6), NOW(6))",
-                rows);
+        spotFixture.insertAll(spots);
         jdbc.execute("ANALYZE TABLE spot");
         SpotAreaCondition area = new SpotAreaCondition(
                 35.0, 126.5, 35.3, 126.8, Set.of(), Set.of(), false, false, false, false, LocalDate.of(2026, 6, 15));

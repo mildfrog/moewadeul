@@ -4,6 +4,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -15,6 +16,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.weather.application.SunQueryService;
 import com.moewadeul.weather.application.WeatherQueryService;
@@ -34,6 +36,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @IntegrationTest
 class SpotWeatherTransactionIntegrationTest {
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private SpotWeatherQueryService spotWeatherQueryService;
@@ -58,13 +63,8 @@ class SpotWeatherTransactionIntegrationTest {
     void callsExternalApisOutsideTransaction() {
         // given
         clock.setInstant(Instant.parse("2026-10-04T03:58:00Z"));
-        String name = TestSequence.unique("야영장");
-        jdbcTemplate.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_GeomFromText('POINT(37.5665 126.978)', 4326), 60, 127, 'ACTIVE',"
-                        + " NOW(6), NOW(6))",
-                name);
-        long spotId = jdbcTemplate.queryForObject("SELECT id FROM spot WHERE name = ?", Long.class, name);
+        long spotId = spotFixture.insert(
+                aSpot().type("CAMPSITE").name(TestSequence.unique("야영장")).at(37.5665, 126.978));
         AtomicBoolean transactionDuringKma = new AtomicBoolean(true);
         AtomicBoolean transactionDuringKasi = new AtomicBoolean(true);
         stubAllSuccess();

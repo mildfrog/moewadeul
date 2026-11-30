@@ -10,6 +10,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SpotFixture.NewSpot;
 import com.moewadeul.member.domain.MemberStatus;
 import java.util.List;
 import java.util.Map;
@@ -95,12 +96,10 @@ class SpotSchemaIntegrationTest {
     @DisplayName("[ADR-001] SRID가 4326이 아닌 좌표로 장소를 저장할 수 없다")
     void spotLocationRejectsPointWithoutSrid4326() {
         // given
-        String sql = "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('CAMPSITE', '좌표계 없는 장소', ST_GeomFromText('POINT(1 1)'), 60, 127, 'ACTIVE',"
-                + " NOW(6), NOW(6))";
+        NewSpot spot = aSpot().type("CAMPSITE").name("좌표계 없는 장소").locationWkt("POINT(1 1)", 0);
 
         // when & then
-        assertThatThrownBy(() -> jdbcTemplate.update(sql)).isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> spotFixture.insert(spot)).isInstanceOf(DataAccessException.class);
         assertThat(count("spot")).isZero();
     }
 
@@ -108,11 +107,10 @@ class SpotSchemaIntegrationTest {
     @DisplayName("[ADR-001] 좌표 없이 장소를 저장할 수 없다")
     void spotLocationMustNotBeNull() {
         // given
-        String sql = "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('CAMPSITE', '좌표 없는 장소', NULL, 60, 127, 'ACTIVE', NOW(6), NOW(6))";
+        NewSpot spot = aSpot().type("CAMPSITE").name("좌표 없는 장소").withoutLocation();
 
         // when & then
-        assertThatThrownBy(() -> jdbcTemplate.update(sql)).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> spotFixture.insert(spot)).isInstanceOf(DataIntegrityViolationException.class);
         assertThat(count("spot")).isZero();
     }
 

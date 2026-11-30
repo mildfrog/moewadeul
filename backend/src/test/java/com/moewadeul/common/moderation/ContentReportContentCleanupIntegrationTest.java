@@ -1,9 +1,11 @@
 package com.moewadeul.common.moderation;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.community.application.report.CommunityReportContentCleanupService;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -32,6 +34,9 @@ class ContentReportContentCleanupIntegrationTest {
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
     private static final DateTimeFormatter DATETIME_UTC =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private List<ReportContentCleanup> cleanups;
@@ -196,14 +201,8 @@ class ContentReportContentCleanupIntegrationTest {
                 return jdbc.queryForObject("SELECT MAX(id) FROM memory", Long.class);
             }
             case BAKJI -> {
-                jdbc.update(
-                        "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                                + " VALUES ('BAKJI', ?, ST_SRID(POINT(127.25, 37.25), 4326), 60, 127, ?, ?, ?)",
-                        TestSequence.unique("박지"),
-                        status,
-                        updated,
-                        updated);
-                return jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
+                return spotFixture.insert(
+                        aSpot().name(TestSequence.unique("박지")).status(status).createdAt(updatedAt));
             }
         }
         throw new IllegalStateException(kind.name());

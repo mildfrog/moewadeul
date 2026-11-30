@@ -1,10 +1,12 @@
 package com.moewadeul.common.web;
 
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.net.URI;
@@ -18,7 +20,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -46,6 +47,9 @@ class SessionAccessIntegrationTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private SpotFixture spotFixture;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -233,14 +237,7 @@ class SessionAccessIntegrationTest {
     }
 
     private void insertCampsite(String name, double latitude, double longitude) {
-        Instant now = MutableClock.DEFAULT_INSTANT;
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('CAMPSITE', ?, ST_SRID(POINT(?, ?), 4326), 60, 127, 'ACTIVE', ?, ?)",
-                name,
-                longitude,
-                latitude,
-                now,
-                now);
+        spotFixture.insert(
+                aSpot().type("CAMPSITE").name(name).at(latitude, longitude).createdAt(MutableClock.DEFAULT_INSTANT));
     }
 }
