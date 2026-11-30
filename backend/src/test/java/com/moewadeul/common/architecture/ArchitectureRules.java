@@ -5,9 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaAccess;
-import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -18,15 +16,10 @@ import com.tngtech.archunit.lang.ConditionEvent;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 public final class ArchitectureRules {
 
@@ -99,6 +92,14 @@ public final class ArchitectureRules {
                             "PASSWORD_RESET_REQUESTED", Set.of("member"),
                             "EMAIL_VERIFICATION_REQUESTED", Set.of("member")));
 
+    /**
+     * 관리자 응답에서 필드를 알 수 없는 타입을 받아 주는 자리다. 키는 그 타입을 들고 있는 필드의 전체 이름이고 값은 받아 주는 이유다.
+     * 어떤 위반에도 맞지 않는 키가 남으면 규칙이 실패한다.
+     */
+    static final Map<String, String> ADMIN_RESPONSE_EXEMPTIONS = Map.of(
+            "com.moewadeul.admin.api.audit.AuditLogResponse.detail",
+            "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
+
     private static final String APPLIER_SUFFIX = "Applier";
     private static final String PACKAGE_INFO = "package-info";
 
@@ -114,11 +115,6 @@ public final class ArchitectureRules {
     private static final Set<String> JOB_RUNNER_ENTRY_METHODS = Set.of("run", "runCountingFailures");
     private static final String SCHEDULED_TASK_REGISTRAR =
             "org.springframework.scheduling.config.ScheduledTaskRegistrar";
-
-    private static final String REQUEST_MAPPING = "org.springframework.web.bind.annotation.RequestMapping";
-    private static final String ADMIN_API_PREFIX = "/api/admin";
-    private static final Set<String> PERSONAL_CONTACT_NAME_TOKENS =
-            Set.of("email", "emails", "phone", "phones", "contact", "contacts", "ci", "cis");
 
     private static final String CLOCK = "java.time.Clock";
     private static final Set<String> TIME_TYPES_WITH_NOW = Set.of(
@@ -333,10 +329,15 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage) {
+        return adminResponsesHidePersonalContactRule(rootPackage, Map.of());
+    }
+
+    public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage, Map<String, String> exemptions) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(adminResponsesHavePersonalContactFields(scope))
-                .as("관리자 API 응답에는 이메일·전화번호·연락 수단·연계정보 필드를 두지 않는다")
+                .should(AdminResponseRules.exposeNoPersonalContact(
+                        javaClass -> scope.locate(javaClass).isPresent(), exemptions))
+                .as("관리자 API 응답에는 이메일·전화번호·연락 수단·연계정보 필드를 두지 않고, 필드를 알 수 없는 타입도 두지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -459,76 +460,6 @@ public final class ArchitectureRules {
                 }
             }
         };
-    }
-
-    private static ArchCondition<JavaClass> adminResponsesHavePersonalContactFields(Scope scope) {
-        return new ArchCondition<>("expose no email, phone, contact or ci field in /api/admin responses") {
-            @Override
-            public void check(JavaClass controller, ConditionEvents events) {
-                List<String> classPaths = requestPaths(controller.tryGetAnnotationOfType(REQUEST_MAPPING));
-                for (JavaMethod method : controller.getMethods()) {
-                    List<String> methodPaths = method.getAnnotations().stream()
-                            .filter(annotation ->
-                                    annotation.getRawType().getName().equals(REQUEST_MAPPING)
-                                            || annotation.getRawType().isMetaAnnotatedWith(REQUEST_MAPPING))
-                            .findFirst()
-                            .map(annotation -> requestPaths(Optional.of(annotation)))
-                            .orElse(null);
-                    if (methodPaths != null && isAdminPath(classPaths, methodPaths)) {
-                        checkResponse(method, events);
-                    }
-                }
-            }
-
-            private void checkResponse(JavaMethod method, ConditionEvents events) {
-                Set<JavaClass> visited = new HashSet<>();
-                Deque<JavaClass> pending =
-                        new ArrayDeque<>(method.getReturnType().getAllInvolvedRawTypes());
-                while (!pending.isEmpty()) {
-                    JavaClass popped = pending.pop();
-                    JavaClass type = popped.isArray() ? popped.getBaseComponentType() : popped;
-                    if (scope.locate(type).isEmpty() || !visited.add(type)) {
-                        continue;
-                    }
-                    for (JavaField field : type.getAllFields()) {
-                        if (field.getModifiers().contains(JavaModifier.STATIC)) {
-                            continue;
-                        }
-                        if (isPersonalContactName(field.getName())) {
-                            events.add(SimpleConditionEvent.violated(
-                                    field,
-                                    "관리자 응답에 회원 연락 정보로 보이는 필드가 있다: " + field.getFullName() + " (응답을 돌려주는 곳: "
-                                            + method.getFullName() + ")"));
-                        }
-                        pending.addAll(field.getType().getAllInvolvedRawTypes());
-                    }
-                }
-            }
-        };
-    }
-
-    private static List<String> requestPaths(Optional<? extends JavaAnnotation<?>> mapping) {
-        List<String> paths = mapping.stream()
-                .flatMap(annotation -> Stream.of("value", "path").map(annotation::get))
-                .flatMap(Optional::stream)
-                .flatMap(value -> value instanceof Object[] array ? Stream.of(array) : Stream.of(value))
-                .map(String::valueOf)
-                .toList();
-        return paths.isEmpty() ? List.of("") : paths;
-    }
-
-    private static boolean isAdminPath(List<String> classPaths, List<String> methodPaths) {
-        return classPaths.stream()
-                .anyMatch(classPath -> methodPaths.stream().anyMatch(methodPath -> {
-                    String path = ("/" + classPath + "/" + methodPath).replaceAll("/+", "/");
-                    return path.equals(ADMIN_API_PREFIX) || path.startsWith(ADMIN_API_PREFIX + "/");
-                }));
-    }
-
-    static boolean isPersonalContactName(String fieldName) {
-        return Stream.of(fieldName.split("_|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])"))
-                .map(token -> token.toLowerCase(Locale.ROOT))
-                .anyMatch(PERSONAL_CONTACT_NAME_TOKENS::contains);
     }
 
     private static ArchCondition<JavaClass> notRegisterSchedules() {

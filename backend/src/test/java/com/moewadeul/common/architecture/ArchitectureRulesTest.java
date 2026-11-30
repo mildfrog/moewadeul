@@ -283,6 +283,59 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    @DisplayName("[NFR-11] /api/admin 응답이 sealed 인터페이스면 허용된 하위 타입의 필드까지, 열린 인터페이스면 구현 타입의 필드까지 본다")
+    void adminResponseRuleWalksSubtypes() {
+        assertOnlyRuleFails(
+                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
+                "violation.nfr11.sealed",
+                "admin.api.AdminRecipientController$ByMail.email",
+                "admin.api.AdminRecipientController$Circle.phone");
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.sealed"))
+                .hasMessageNotContaining("ByName")
+                .hasMessageNotContaining("radius");
+    }
+
+    @Test
+    @DisplayName("[NFR-11] /api/admin 응답에서 Object·?·타입 변수·raw 제네릭·프로젝트 밖 타입·구현 없는 인터페이스처럼 필드를 알 수 없는 타입은 위반이다")
+    void adminResponseRuleRejectsTypesWithUnknownFields() {
+        assertOnlyRuleFails(
+                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
+                "violation.nfr11.opaque",
+                "admin.api.AdminOpaqueController$Envelope.payload",
+                "admin.api.AdminOpaqueController.map",
+                "admin.api.AdminOpaqueController.wildcard",
+                "admin.api.AdminOpaqueController.variable",
+                "admin.api.AdminOpaqueController.raw",
+                "admin.api.AdminOpaqueController$Holder.task",
+                "admin.api.AdminOpaqueController.open");
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.opaque"))
+                .hasMessageNotContaining("AdminOpaqueController.safe")
+                .hasMessageNotContaining("SafeRow");
+    }
+
+    @Test
+    @DisplayName("[NFR-11] 예외 표에 올린 필드의 알 수 없는 타입은 넘기고, 표에 올리지 않은 것은 계속 위반이다")
+    void adminResponseRuleSkipsExemptedFieldsOnly() {
+        String payload = FIXTURE_PACKAGE + ".violation.nfr11.opaque.admin.api.AdminOpaqueController$Envelope.payload";
+        var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
+                FIXTURE_PACKAGE + ".violation.nfr11.opaque", Map.of(payload, "자유 형식 JSON이라 이름으로 볼 수 없다"));
+        assertThatThrownBy(() -> rule.check(fixtureClasses))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageNotContaining("Envelope.payload")
+                .hasMessageContaining("AdminOpaqueController$Holder.task");
+    }
+
+    @Test
+    @DisplayName("[NFR-11] 예외 표의 키가 어떤 위반에도 맞지 않으면 오래된 키라 실패한다")
+    void adminResponseRuleRejectsStaleExemptions() {
+        var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
+                FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
+        assertThatThrownBy(() -> rule.check(fixtureClasses))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("com.example.Gone.field");
+    }
+
+    @Test
     @DisplayName("[ADR-012] common의 계층 없는 패키지와 계층 패키지 어디서든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
     void commonSchedulerRuleRejectsSchedulersInCommon() {
         assertOnlyRuleFails(
@@ -322,14 +375,14 @@ class ArchitectureRulesTest {
     @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
     @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
     void personalContactNamesAreDetected(String fieldName) {
-        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isTrue();
+        assertThat(AdminResponseRules.isPersonalContactName(fieldName)).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"city", "specificArea", "ciphertext", "social", "nickname", "id", "decimal"})
     @DisplayName("[NFR-11] ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
     void wordsContainingTheLettersAreNotDetected(String fieldName) {
-        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isFalse();
+        assertThat(AdminResponseRules.isPersonalContactName(fieldName)).isFalse();
     }
 
     private static final Map<String, Map<String, Set<String>>> DEMO_FLOWS =
