@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { buttonClassName } from '../../components/buttonClass';
 import type { FormEvent, ReactNode } from 'react';
 import { openBasecamp } from '../../api/basecamps';
@@ -6,7 +6,7 @@ import { ApiError } from '../../api/client';
 import { serverTraceId, toUserMessage } from '../../api/errors';
 import { createIdempotentRunner } from '../../api/idempotency';
 import { fetchSpotDetail } from '../../api/spots';
-import type { BasecampOpenRequest, JoinCondition, SpotDetail } from '../../api/types';
+import type { BasecampOpenRequest, JoinCondition } from '../../api/types';
 import { Link, navigate } from '../../app/router';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
@@ -20,6 +20,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { TextArea } from '../../components/TextArea';
 import { TextField } from '../../components/TextField';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { PanelBackBar } from '../../components/PanelBackBar';
 import { addDaysToLocalDate, todayKst } from '../../lib/datetime';
 import { useSaveOutlivingScreen } from '../../app/saveNotice/saveNotices';
@@ -32,8 +33,6 @@ type BasecampOpenPanelProps = {
   spotId: number;
   onBack: () => void;
 };
-
-type SpotResult = { spotId: number; detail: SpotDetail } | { spotId: number; error: unknown };
 
 type FormField =
   'title' | 'description' | 'startDate' | 'endDate' | 'capacity' | 'minTrustLevel' | 'ageGroup' | 'sameGenderOnly';
@@ -86,40 +85,26 @@ function mergeReasons(reasons: string[]): string {
 export function BasecampOpenPanel({ spotId, onBack }: BasecampOpenPanelProps) {
   const session = useSession();
   const showSessionSkeleton = useDelayedFlag(session.status === 'loading');
-  const [result, setResult] = useState<SpotResult | null>(null);
+  const { state } = useResource(['spot', spotId], (signal) => fetchSpotDetail(spotId, signal));
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSpotDetail(spotId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ spotId, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ spotId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [spotId]);
-
-  const current = result && result.spotId === spotId ? result : null;
-  const spotLoading = current === null && session.status !== 'loading';
+  const spotLoading = state.status === 'loading' && session.status !== 'loading';
   const showSpotSkeleton = useDelayedFlag(spotLoading);
 
   let body: ReactNode;
-  if (session.status === 'loading' || current === null) {
+  if (session.status === 'loading' || state.status === 'loading') {
     body = showSessionSkeleton || showSpotSkeleton ? <FormSkeleton /> : null;
-  } else if ('error' in current) {
+  } else if (state.status === 'error') {
     body =
-      current.error instanceof ApiError && current.error.code === 'NOT_FOUND' ? (
+      state.error instanceof ApiError && state.error.code === 'NOT_FOUND' ? (
         <EmptyState title="장소를 찾을 수 없어요" description="삭제됐거나 숨겨진 장소예요." />
       ) : (
-        <ErrorNotice title="장소 정보를 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="장소 정보를 불러오지 못했어요" error={state.error} />
       );
-  } else if (current.detail.parkWarning.warned) {
+  } else if (state.data.parkWarning.warned) {
     body = (
       <div className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold tracking-tight text-ink">{current.detail.name}에서 베이스캠프 열기</h2>
-        <ParkWarningNotice warning={current.detail.parkWarning} />
+        <h2 className="text-xl font-bold tracking-tight text-ink">{state.data.name}에서 베이스캠프 열기</h2>
+        <ParkWarningNotice warning={state.data.parkWarning} />
         <p className="text-base font-semibold text-danger">
           이 박지에서는 베이스캠프를 열 수 없어요. 다른 장소를 선택해 주세요.
         </p>
@@ -158,7 +143,7 @@ export function BasecampOpenPanel({ spotId, onBack }: BasecampOpenPanelProps) {
       </Notice>
     );
   } else {
-    body = <OpenForm spotId={spotId} spotName={current.detail.name} />;
+    body = <OpenForm spotId={spotId} spotName={state.data.name} />;
   }
 
   return (

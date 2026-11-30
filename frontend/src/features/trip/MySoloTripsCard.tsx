@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { deleteSoloTrip, fetchMySoloTrips } from '../../api/soloTrips';
 import type { SoloTrip } from '../../api/types';
 import { Link } from '../../app/router';
@@ -8,31 +8,14 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { BoardSection } from '../../components/PageLayout';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { formatLocalDate } from '../../lib/datetime';
 
-type TripsResult = { attempt: number; trips: SoloTrip[] } | { attempt: number; error: { cause: unknown } };
-
 export function MySoloTripsCard() {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<TripsResult | null>(null);
+  const { state, reload } = useResource(['my-solo-trips'], fetchMySoloTrips);
   const [deleting, setDeleting] = useState<SoloTrip | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchMySoloTrips(controller.signal).then(
-      (trips) => {
-        if (!controller.signal.aborted) setResult({ attempt, trips });
-      },
-      (cause: unknown) => {
-        if (!controller.signal.aborted) setResult({ attempt, error: { cause } });
-      },
-    );
-    return () => controller.abort();
-  }, [attempt]);
-
-  const current = result?.attempt === attempt ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const reload = () => setAttempt((value) => value + 1);
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
 
   return (
     <BoardSection title="혼자 가는 일정">
@@ -40,18 +23,18 @@ export function MySoloTripsCard() {
         <p className="text-sm text-ink-muted">
           나만 볼 수 있는 비공개 일정이에요. 다른 회원에게는 해당 날짜의 예상 인원 수에만 반영돼요.
         </p>
-        {current === null ? (
+        {state.status === 'loading' ? (
           showSkeleton && <Skeleton className="h-16 w-full" />
-        ) : 'error' in current ? (
+        ) : state.status === 'error' ? (
           <div className="flex flex-col gap-2">
-            <ErrorNotice title="일정을 불러오지 못했어요" error={current.error.cause} />
+            <ErrorNotice title="일정을 불러오지 못했어요" error={state.error} />
             <div>
               <Button variant="secondary" onClick={reload}>
                 다시 불러오기
               </Button>
             </div>
           </div>
-        ) : current.trips.length === 0 ? (
+        ) : state.data.length === 0 ? (
           <p className="text-sm text-ink-muted">
             다가오는 일정이 없어요. 혼자 가는 일정은{' '}
             <Link to="/map" className="font-semibold text-accent underline underline-offset-2">
@@ -61,7 +44,7 @@ export function MySoloTripsCard() {
           </p>
         ) : (
           <ul className="flex flex-col">
-            {current.trips.map((trip) => (
+            {state.data.map((trip) => (
               <li key={trip.soloTripId} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="flex min-w-0 flex-col">
                   <Link to={`/spots/${trip.spot.spotId}`} className="truncate font-semibold text-ink hover:underline">

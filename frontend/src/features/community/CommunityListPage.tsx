@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { listPosts } from '../../api/community';
 import { fetchSpotDetail } from '../../api/spots';
@@ -17,6 +17,7 @@ import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatRelativeKst } from '../../lib/datetime';
 import { useSession } from '../../app/session/session';
 import { usePagedList } from '../../components/usePagedList';
+import { useResource } from '../../components/useResource';
 import { LINK_BUTTON_CLASS, parseSpotId, UNVERIFIED_WRITE_REASON } from './communityLabels';
 
 const itemKey = (item: CommunityPostSummary) => item.postId;
@@ -300,18 +301,8 @@ function WriteAction({ spotId }: { spotId: number | null }) {
 }
 
 function SpotFilterLine({ spotId, onRemove }: { spotId: number; onRemove: () => void }) {
-  const [name, setName] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSpotDetail(spotId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setName(detail.name);
-      },
-      () => undefined,
-    );
-    return () => controller.abort();
-  }, [spotId]);
+  const { state } = useResource(['spot', spotId], (signal) => fetchSpotDetail(spotId, signal));
+  const name = state.status === 'ready' ? state.data.name : null;
 
   const label = name === null ? '이 장소 글' : `${name} 글`;
   return (

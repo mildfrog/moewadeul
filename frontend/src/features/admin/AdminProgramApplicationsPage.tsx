@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fetchProgramApplicants } from '../../api/admin';
+import { getProgram } from '../../api/programs';
 import type { AdminProgramApplicant, Page, PageRequest, ProgramApplicationStatus } from '../../api/types';
 import { BackLink } from '../../components/BackLink';
 import { Button } from '../../components/Button';
@@ -8,6 +9,7 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
 import { MetaLine, StatusText } from '../../components/StatusText';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { usePagedList } from '../../components/usePagedList';
 import { formatKstDateTime } from '../../lib/datetime';
 import {
@@ -19,7 +21,6 @@ import {
 import { AdminPage } from './AdminGate';
 import { AdminSegments } from './AdminSegments';
 import { LIST_PATH } from './adminProgramForm';
-import { useProgramDetail } from './useProgramDetail';
 
 type ApplicationFilter = ProgramApplicationStatus | 'ALL';
 
@@ -103,7 +104,7 @@ function Applicants({ programId }: { programId: number }) {
 }
 
 function ProgramHeading({ programId }: { programId: number }) {
-  const { load } = useProgramDetail(programId);
+  const { state: load } = useResource(['admin-program', programId], (signal) => getProgram(programId, signal));
   const showSkeleton = useDelayedFlag(load.status === 'loading');
 
   return (
@@ -115,9 +116,9 @@ function ProgramHeading({ programId }: { programId: number }) {
       {load.status === 'error' && <h2 className="text-xl font-bold text-ink">행사 #{programId}</h2>}
       {load.status === 'ready' && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="min-w-0 break-words text-xl font-bold text-ink">{load.program.title}</h2>
-          <StatusText tone={PROGRAM_STATUS_META[load.program.status].tone}>
-            {PROGRAM_STATUS_META[load.program.status].label}
+          <h2 className="min-w-0 break-words text-xl font-bold text-ink">{load.data.title}</h2>
+          <StatusText tone={PROGRAM_STATUS_META[load.data.status].tone}>
+            {PROGRAM_STATUS_META[load.data.status].label}
           </StatusText>
         </div>
       )}

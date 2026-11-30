@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { fetchMemberProfile } from '../../api/members';
@@ -11,6 +10,7 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { PageCard, PageLayout } from '../../components/PageLayout';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { MemberBoard, MEMBER_BOARD_LINK_CLASS } from './MemberBoard';
 import { ReceivedReviewsCard } from './ReceivedReviewsCard';
@@ -19,51 +19,35 @@ import { withNext } from '../../app/session/nextPath';
 import { useSession } from '../../app/session/session';
 import { useViewerEpoch } from '../../app/session/useViewerEpoch';
 
-type ProfileResult =
-  { memberId: number; attempt: number; profile: MemberProfile } | { memberId: number; attempt: number; error: unknown };
-
 export function MemberProfilePage({ memberId }: { memberId: number }) {
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<ProfileResult | null>(null);
+  const { state, reload } = useResource(['member-profile', memberId, viewerEpoch], (signal) =>
+    fetchMemberProfile(memberId, signal),
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchMemberProfile(memberId, controller.signal).then(
-      (profile) => {
-        if (!controller.signal.aborted) setResult({ memberId, attempt, profile });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ memberId, attempt, error });
-      },
-    );
-    return () => controller.abort();
-  }, [memberId, attempt, viewerEpoch]);
-
-  const current = result && result.memberId === memberId && result.attempt === attempt ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const nickname = current && 'profile' in current ? current.profile.nickname : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const nickname = state.status === 'ready' ? state.data.nickname : null;
 
   useDocumentTitle(nickname ? `${nickname} · 뫼와들` : '회원 프로필 · 뫼와들');
 
   let body: ReactNode;
-  if (current === null) {
+  if (state.status === 'loading') {
     body = showSkeleton ? (
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-1/2" />
         <Skeleton className="h-16 w-full" />
       </div>
     ) : null;
-  } else if ('profile' in current) {
-    body = <ProfileContent profile={current.profile} />;
-  } else if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  } else if (state.status === 'ready') {
+    body = <ProfileContent profile={state.data} />;
+  } else if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     body = <EmptyState framed title="회원을 찾을 수 없어요" description="탈퇴한 회원이거나 잘못된 주소예요." />;
   } else {
     body = (
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="프로필을 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="프로필을 불러오지 못했어요" error={state.error} />
         <div>
-          <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+          <Button variant="secondary" onClick={reload}>
             다시 불러오기
           </Button>
         </div>

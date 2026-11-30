@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { createProgram, reviseProgram } from '../../api/admin';
+import { getProgram } from '../../api/programs';
 import { ApiError, serverNow } from '../../api/client';
 import { toUserMessage, UNCONFIRMED_TITLE } from '../../api/errors';
 import { createIdempotentRunner, isOutcomeUnknown } from '../../api/idempotency';
@@ -15,6 +16,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { TextArea } from '../../components/TextArea';
 import { TextField } from '../../components/TextField';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { AdminPage } from './AdminGate';
 import {
   emptyProgramForm,
@@ -28,7 +30,6 @@ import {
   validate,
 } from './adminProgramForm';
 import type { ProgramFormErrors, ProgramFormMode, ProgramFormValues } from './adminProgramForm';
-import { useProgramDetail } from './useProgramDetail';
 
 const FIELD_ORDER: ReadonlyArray<keyof ProgramFormValues> = [
   'title',
@@ -72,7 +73,7 @@ function ListLink() {
 }
 
 function EditLoader({ programId }: { programId: number }) {
-  const { load, reload } = useProgramDetail(programId);
+  const { state: load, reload } = useResource(['admin-program', programId], (signal) => getProgram(programId, signal));
   const showSkeleton = useDelayedFlag(load.status === 'loading');
 
   if (load.status === 'loading') return showSkeleton ? <Skeleton className="h-60 w-full" /> : null;
@@ -91,7 +92,7 @@ function EditLoader({ programId }: { programId: number }) {
     );
   }
 
-  if (load.program.status === 'CANCELED') {
+  if (load.data.status === 'CANCELED') {
     return (
       <EmptyState
         framed
@@ -102,7 +103,7 @@ function EditLoader({ programId }: { programId: number }) {
     );
   }
 
-  return <ProgramForm mode="edit" programId={programId} initial={formValuesOf(load.program)} />;
+  return <ProgramForm mode="edit" programId={programId} initial={formValuesOf(load.data)} />;
 }
 
 type ProgramFormProps = { initial: ProgramFormValues } & ({ mode: 'create' } | { mode: 'edit'; programId: number });

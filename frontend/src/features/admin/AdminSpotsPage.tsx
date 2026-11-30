@@ -6,10 +6,10 @@ import { StatusText } from '../../components/StatusText';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { EmptyState } from '../../components/EmptyState';
-import { Skeleton } from '../../components/Skeleton';
-import { useDelayedFlag } from '../../components/useDelayedFlag';
+
 import { formatKstDateTime } from '../../lib/datetime';
 import { usePagedList } from '../../components/usePagedList';
+import { PagedListView } from '../../components/PagedListView';
 import { LocationLabel } from '../../components/LocationLabel';
 import { REPORT_REASON_LABELS, SPOT_TYPE_META } from '../../lib/spotLabels';
 import { AdminPage } from './AdminGate';
@@ -42,8 +42,8 @@ export function AdminSpotsPage() {
 
 function SpotReview() {
   const [tab, setTab] = useState<AdminSpotStatus>('PENDING_REVIEW');
-  const { current, loadingMore, loadMore, retry, reload } = usePagedList(true, tab, fetchSpots, itemKey);
-  const showSkeleton = useDelayedFlag(current === null);
+  const list = usePagedList(true, tab, fetchSpots, itemKey);
+  const { reload } = list;
 
   return (
     <section className="flex flex-col gap-4" aria-label="박지 검토 목록">
@@ -53,42 +53,27 @@ function SpotReview() {
         value={tab}
         onChange={setTab}
       />
-      {current?.error && (
-        <div role="alert" className="flex flex-col gap-3">
-          <ErrorNotice title="박지를 불러오지 못했어요" error={current.error} traceId={current.traceId ?? undefined} />
-          {current.failedOn === 'first' && (
-            <div>
-              <Button variant="secondary" onClick={retry}>
-                다시 불러오기
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-      {current === null && showSkeleton && <Skeleton className="h-40 w-full" />}
-      {current !== null && current.items.length === 0 && !current.error && (
-        <EmptyState
-          framed
-          title={tab === 'PENDING_REVIEW' ? '검토를 기다리는 박지가 없어요' : '숨긴 박지가 없어요'}
-          description={
-            tab === 'PENDING_REVIEW' ? '신고가 누적된 박지가 표시돼요.' : '검토 후 숨김 처리한 박지가 표시돼요.'
-          }
-        />
-      )}
-      {current !== null && current.items.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {current.items.map((item) => (
-            <SpotCard key={item.spotId} item={item} tab={tab} onDone={reload} />
-          ))}
-        </ul>
-      )}
-      {current?.hasNext && (
-        <div>
-          <Button variant="secondary" loading={loadingMore} onClick={() => void loadMore()}>
-            더 보기
-          </Button>
-        </div>
-      )}
+      <PagedListView
+        list={list}
+        errorTitle="박지를 불러오지 못했어요"
+        empty={
+          <EmptyState
+            framed
+            title={tab === 'PENDING_REVIEW' ? '검토를 기다리는 박지가 없어요' : '숨긴 박지가 없어요'}
+            description={
+              tab === 'PENDING_REVIEW' ? '신고가 누적된 박지가 표시돼요.' : '검토 후 숨김 처리한 박지가 표시돼요.'
+            }
+          />
+        }
+      >
+        {(items) => (
+          <ul className="flex flex-col gap-3">
+            {items.map((item) => (
+              <SpotCard key={item.spotId} item={item} tab={tab} onDone={reload} />
+            ))}
+          </ul>
+        )}
+      </PagedListView>
     </section>
   );
 }

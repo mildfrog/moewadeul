@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { hideCommunityPost } from '../../api/admin';
 import { deletePost, getPost, likePost, unlikePost } from '../../api/community';
 import { ApiError } from '../../api/client';
-import { toUserMessage } from '../../api/errors';
+
 import type { CommunityLikeResponse, CommunityPostDetail } from '../../api/types';
-import { Link, navigate, useLocation } from '../../app/router';
+import { Link, navigate } from '../../app/router';
 import { Button } from '../../components/Button';
 import { AsideSection, HubLayout } from '../../components/HubLayout';
 import { Dialog } from '../../components/Dialog';
@@ -12,10 +12,12 @@ import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/icons';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
+import { LikeButton } from '../../components/LikeButton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatKstDateTime, formatRelativeKst } from '../../lib/datetime';
-import { withNext } from '../../app/session/nextPath';
+
 import { useSession } from '../../app/session/session';
 import { useViewerEpoch } from '../../app/session/useViewerEpoch';
 import { AdminHideDialog } from './AdminHideDialog';
@@ -25,34 +27,19 @@ import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 
 const ADMIN_HIDDEN_POSTS_PATH = '/admin/community?kind=post&tab=hidden';
 
-type LoadResult = { postId: number; post: CommunityPostDetail } | { postId: number; error: unknown };
-
 export function CommunityPostDetailPage({ postId }: { postId: number }) {
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const {
+    state,
+    refresh: reload,
+    update,
+  } = useResource(['community-post', postId, viewerEpoch], (signal) => getPost(postId, signal));
   const imageRetried = useRef(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getPost(postId, controller.signal).then(
-      (post) => {
-        if (!controller.signal.aborted) setResult({ postId, post });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ postId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [postId, attempt, viewerEpoch]);
-
-  const current = result?.postId === postId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const loadedTitle = current !== null && 'post' in current ? current.post.title : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const loadedTitle = state.status === 'ready' ? state.data.title : null;
 
   useDocumentTitle(loadedTitle ? `${loadedTitle} · 뫼와들` : '커뮤니티 · 뫼와들');
-
-  const reload = () => setAttempt((value) => value + 1);
 
   function handleImageError() {
     if (imageRetried.current) return;
@@ -61,19 +48,12 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
   }
 
   function applyLike(response: CommunityLikeResponse) {
-    setResult((previous) =>
-      previous !== null && 'post' in previous
-        ? {
-            ...previous,
-            post: { ...previous.post, likedByMe: response.liked, likeCount: response.likeCount },
-          }
-        : previous,
-    );
+    update((post) => ({ ...post, likedByMe: response.liked, likeCount: response.likeCount }));
   }
 
-  const asideNode = <PostAside post={current !== null && 'post' in current ? current.post : null} />;
+  const asideNode = <PostAside post={state.status === 'ready' ? state.data : null} />;
 
-  if (current === null) {
+  if (state.status === 'loading') {
     return (
       <HubLayout title="커뮤니티" breadcrumb={<BackToCommunity />} aside={asideNode}>
         <div aria-busy="true">
@@ -88,8 +68,8 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
     );
   }
 
-  if ('post' in current) {
-    const post = current.post;
+  if (state.status === 'ready') {
+    const post = state.data;
     return (
       <HubLayout title={post.title} breadcrumb={<BackToCommunity />} aside={asideNode} titleInContent>
         <PostContent
@@ -109,7 +89,7 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
     );
   }
 
-  if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     return (
       <HubLayout title="글을 찾을 수 없어요" breadcrumb={<BackToCommunity />} aside={asideNode}>
         <EmptyState framed title="삭제됐거나 볼 수 없는 글이에요" />
@@ -120,7 +100,7 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
   return (
     <HubLayout title="커뮤니티" breadcrumb={<BackToCommunity />} aside={asideNode}>
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="글을 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="글을 불러오지 못했어요" error={state.error} />
         <div>
           <Button variant="secondary" onClick={reload}>
             다시 불러오기
@@ -300,7 +280,7 @@ function PostContent({ post, meta, actions, onLikeChanged, onImageError }: PostC
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-sheet bg-fill px-3 py-1.5">
-        <LikeButton post={post} onChanged={onLikeChanged} />
+        <PostLikeButton post={post} onChanged={onLikeChanged} />
         <a href="#comments" className="inline-flex min-h-11 items-center gap-1 text-base text-ink-muted hover:text-ink">
           <Icon name="chat" size={18} />
           댓글 <span className="font-mono tabular-nums">{post.commentCount}</span>
@@ -310,72 +290,20 @@ function PostContent({ post, meta, actions, onLikeChanged, onImageError }: PostC
   );
 }
 
-function LikeButton({
+function PostLikeButton({
   post,
   onChanged,
 }: {
   post: CommunityPostDetail;
   onChanged: (response: CommunityLikeResponse) => void;
 }) {
-  const session = useSession();
-  const { pathname, search } = useLocation();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const liked = post.likedByMe === true;
-
-  const content = (
-    <>
-      <Icon name="heart" size={20} fill={liked ? 'currentColor' : 'none'} />
-      <span>좋아요</span>
-      <span className="font-mono tabular-nums">{post.likeCount}</span>
-    </>
-  );
-
-  if (session.status === 'loading') return null;
-  if (session.status === 'anonymous' || session.me === null) {
-    return (
-      <Link to={withNext('/login', pathname + search)} className={SECONDARY_LINK_CLASS}>
-        <span className="inline-flex items-center gap-2">{content}</span>
-      </Link>
-    );
-  }
-  if (session.me.status === 'UNVERIFIED') {
-    return (
-      <Button variant="secondary" disabled>
-        {content}
-      </Button>
-    );
-  }
-
-  async function toggle() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onChanged(liked ? await unlikePost(post.postId) : await likePost(post.postId));
-    } catch (caught) {
-      setError(toUserMessage(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className="flex flex-col gap-1">
-      <Button
-        variant={liked ? 'primary' : 'secondary'}
-        aria-pressed={liked}
-        loading={busy}
-        onClick={() => void toggle()}
-      >
-        {content}
-      </Button>
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-    </div>
+    <LikeButton
+      liked={liked}
+      likeCount={post.likeCount}
+      onToggle={async () => onChanged(liked ? await unlikePost(post.postId) : await likePost(post.postId))}
+    />
   );
 }
 

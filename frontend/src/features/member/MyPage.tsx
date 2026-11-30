@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
 import { fetchMyTrust } from '../../api/trust';
-import type { Me, MyTrust } from '../../api/types';
+import type { Me } from '../../api/types';
 import { Link } from '../../app/router';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/icons';
@@ -9,6 +8,7 @@ import { Notice } from '../../components/Notice';
 import { BoardSection, PageLayout } from '../../components/PageLayout';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { MySoloTripsCard } from '../trip/MySoloTripsCard';
 import { MemberBoard, MemberBoardTag, MEMBER_BOARD_LINK_CLASS } from './MemberBoard';
@@ -94,29 +94,10 @@ function BoardRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-type TrustResult = { key: string; trust: MyTrust } | { key: string; error: { cause: unknown } };
-
 function TrustCard({ me }: { me: Me }) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<TrustResult | null>(null);
-  const key = `${attempt}:${me.trustLevel}:${me.identityVerified}`;
+  const { state, reload } = useResource(['my-trust', me.trustLevel, me.identityVerified], fetchMyTrust);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchMyTrust(controller.signal).then(
-      (trust) => {
-        if (!controller.signal.aborted) setResult({ key, trust });
-      },
-      (cause: unknown) => {
-        if (!controller.signal.aborted) setResult({ key, error: { cause } });
-      },
-    );
-    return () => controller.abort();
-  }, [key]);
-
-  const current = result?.key === key ? result : null;
-  const trust = current && 'trust' in current ? current.trust : null;
-  const error = current && 'error' in current ? current.error : null;
+  const trust = state.status === 'ready' ? state.data : null;
   const level = trust?.trustLevel ?? me.trustLevel;
   const next = trust?.nextLevel;
 
@@ -144,11 +125,11 @@ function TrustCard({ me }: { me: Me }) {
           본인확인을 마친 성인만 베이스캠프를 열거나 합류할 수 있어요. 확인 시 출생연도와 성별 정보만 사용해요.
         </p>
       )}
-      {error && (
+      {state.status === 'error' && (
         <div className="flex flex-col gap-2">
-          <ErrorNotice title="신뢰 단계를 불러오지 못했어요" error={error.cause} />
+          <ErrorNotice title="신뢰 단계를 불러오지 못했어요" error={state.error} />
           <div>
-            <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+            <Button variant="secondary" onClick={reload}>
               다시 불러오기
             </Button>
           </div>
