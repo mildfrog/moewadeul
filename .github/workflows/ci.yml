@@ -30,8 +30,8 @@ jobs:
       - name: Scan history
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --no-banner --redact # vv8.30.1
 
-  # 통합 테스트 대부분은 이 작업에서 포크로 나눠 돌고, 스레드를 여럿 띄우는 concurrency 태그 테스트는 concurrency 작업이
-  # 다른 러너에서 순서대로 돈다. 한 러너(4 vCPU)에 모두 두면 CPU 경합으로 컨텍스트 기동이 4초에서 24초까지 늘었다(#1106).
+  # 한 러너(4 vCPU)에서 단위·통합·동시성 테스트를 함께 돌리면 CPU가 포화돼(vmstat us+sy 81%, 실행 대기 7.1) 컨텍스트 기동이
+  # 4초에서 24초까지 늘었다(#1106). 그래서 단위 테스트와 포맷은 이 작업이, 통합 테스트는 tests 작업이 러너 여러 대에 나눠 맡는다.
   backend:
     name: backend
     runs-on: ubuntu-24.04
@@ -49,10 +49,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      # 우리는 단위·통합·포맷 실패를 한 번에 보려고 --continue를 쓴다
-      - run: |
-          vmstat -t 5 > build-vmstat.log &
-          ./gradlew check -x concurrencyTest --continue --console=plain
+      # 우리는 단위 테스트와 포맷 실패를 한 번에 보려고 --continue를 쓴다
+      - run: ./gradlew spotlessCheck test --continue --console=plain
 
       # 테스트 프로필은 조건부 빈을 대부분 끈다. 운영 프로필로 컨텍스트를 한 번 띄워 그 빈들의 기동 실패를 여기서 잡는다(#886).
       - name: 운영 프로필 기동 확인
@@ -64,28 +62,36 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: test-reports
+          name: test-reports-unit
           path: |
             backend/build/reports/tests/
             backend/build/test-results/
-            backend/build-vmstat.log
           retention-days: 14
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: jacoco-backend
+          name: jacoco-unit
           path: |
-            backend/build/jacoco/*.exec
+            backend/build/jacoco/test.exec
             backend/build/classes/java/main/
           retention-days: 14
           if-no-files-found: warn
 
-  concurrency:
-    name: concurrency
+  # 동시성 테스트(concurrency 태그)는 조각마다 한 JVM에서 순서대로 돌고, 다른 테스트와 같은 러너를 쓰지 않는다.
+  tests:
+    name: ${{ matrix.task }} ${{ matrix.shard }}/2
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { task: integrationTest, shard: 1 }
+          - { task: integrationTest, shard: 2 }
+          - { task: concurrencyTest, shard: 1 }
+          - { task: concurrencyTest, shard: 2 }
     defaults:
       run:
         working-directory: backend
@@ -99,14 +105,19 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - run: |
+      # MySQL 이미지는 컴파일하는 동안 미리 받아 둔다. 받는 중에 Testcontainers가 같은 이미지를 찾으면 Docker가 그 받기에 합류한다.
+      - env:
+          TASK: ${{ matrix.task }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          docker pull -q mysql:8.4 > /dev/null &
           vmstat -t 5 > build-vmstat.log &
-          ./gradlew concurrencyTest --console=plain
+          ./gradlew "${TASK}" -PtestShard="${SHARD}/2" --console=plain
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: test-reports-concurrency
+          name: test-reports-${{ matrix.task }}-${{ matrix.shard }}
           path: |
             backend/build/reports/tests/
             backend/build/test-results/
@@ -117,26 +128,26 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: jacoco-concurrency
-          path: backend/build/jacoco/concurrencyTest.exec
+          name: jacoco-${{ matrix.task }}-${{ matrix.shard }}
+          path: backend/build/jacoco/${{ matrix.task }}.exec
           retention-days: 14
           if-no-files-found: warn
 
-  # 필수 검사 이름은 check다. 두 작업이 모두 성공해야 통과하고, 두 작업의 JaCoCo 실행 정보를 한 리포트로 합친다.
+  # 필수 검사 이름은 check다. backend와 tests 조각이 모두 성공해야 통과하고, 모든 JaCoCo 실행 정보를 한 리포트로 합친다.
   check:
     name: check
-    needs: [backend, concurrency]
+    needs: [backend, tests]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: 두 작업의 결과 확인
+      - name: 앞선 작업의 결과 확인
         env:
           BACKEND: ${{ needs.backend.result }}
-          CONCURRENCY: ${{ needs.concurrency.result }}
+          TESTS: ${{ needs.tests.result }}
         run: |
-          echo "backend=${BACKEND} concurrency=${CONCURRENCY}"
-          test "${BACKEND}" = success && test "${CONCURRENCY}" = success
+          echo "backend=${BACKEND} tests=${TESTS}"
+          test "${BACKEND}" = success && test "${TESTS}" = success
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -146,7 +157,6 @@ jobs:
         with:
           pattern: jacoco-*
           path: coverage
-          merge-multiple: true
 
       - name: JaCoCo 실행 정보 합치기
         env:
@@ -157,7 +167,7 @@ jobs:
           find coverage -name '*.exec' -print
           mkdir -p jacoco
           java -jar jacococli.jar report $(find coverage -name '*.exec') \
-            --classfiles coverage/classes/java/main \
+            --classfiles coverage/jacoco-unit/classes/java/main \
             --sourcefiles backend/src/main/java \
             --xml jacoco/jacocoTestReport.xml \
             --html jacoco/html

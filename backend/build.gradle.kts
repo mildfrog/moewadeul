@@ -86,6 +86,19 @@ fun Test.useIntegrationJvm() {
     jvmArgs("-Duser.timezone=Asia/Seoul")
     maxHeapSize = "1g"
     shouldRunAfter(tasks.test)
+    onlyTestShard()
+}
+
+// CI는 통합 테스트를 러너 여러 대에 나눠 -PtestShard=1/2처럼 넘긴다. 패키지를 뺀 클래스 이름의 해시로 나눈다.
+// 11-30 실행 시간으로 견줘 보니 패키지까지 넣은 해시보다 조각 사이 시간이 고르게 나뉘었다(통합 3.1분/3.1분).
+val testShard = providers.gradleProperty("testShard").orNull?.split("/")?.map(String::toInt)
+
+fun Test.onlyTestShard() {
+    val (index, count) = testShard ?: return
+    exclude { element ->
+        val topLevelClass = element.name.removeSuffix(".class").substringBefore('$')
+        element.name.endsWith(".class") && Math.floorMod(topLevelClass.hashCode(), count) != index - 1
+    }
 }
 
 val integrationTest by tasks.registering(Test::class) {
