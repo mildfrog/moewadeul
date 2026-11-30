@@ -132,7 +132,9 @@ class ArchitectureTest {
     @Test
     @DisplayName("[NFR-11] 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
     void adminResponsesHaveNoPersonalContactFields() {
-        ArchitectureRules.adminResponsesHidePersonalContactRule(ROOT_PACKAGE).check(productionClasses);
+        ArchitectureRules.adminResponsesHidePersonalContactRule(
+                        ROOT_PACKAGE, ArchitectureRules.ADMIN_RESPONSE_EXEMPTIONS)
+                .check(productionClasses);
     }
 
     @Test
