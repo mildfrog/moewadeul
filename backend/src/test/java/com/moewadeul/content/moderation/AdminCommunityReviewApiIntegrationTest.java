@@ -1,11 +1,19 @@
 package com.moewadeul.content.moderation;
 
+import static com.moewadeul.common.testsupport.CommunityCommentRowFixture.aCommunityCommentRow;
+import static com.moewadeul.common.testsupport.CommunityImageRowFixture.aCommunityImageRow;
+import static com.moewadeul.common.testsupport.CommunityPostRowFixture.aCommunityPostRow;
+import static com.moewadeul.common.testsupport.CommunityReportRowFixture.aCommunityReport;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
+import com.moewadeul.common.testsupport.CommunityImageRowFixture;
+import com.moewadeul.common.testsupport.CommunityPostRowFixture;
+import com.moewadeul.common.testsupport.CommunityReportRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.content.report.ContentReportFixture;
@@ -54,6 +62,18 @@ class AdminCommunityReviewApiIntegrationTest {
 
     @Autowired
     private ContentReportFixture reportFixture;
+
+    @Autowired
+    private CommunityPostRowFixture postFixture;
+
+    @Autowired
+    private CommunityImageRowFixture imageFixture;
+
+    @Autowired
+    private CommunityCommentRowFixture commentFixture;
+
+    @Autowired
+    private CommunityReportRowFixture communityReportFixture;
 
     private CompanionReviewFixture fixture;
     private long adminId;
@@ -585,38 +605,25 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     private long insertPost(String status, Instant updatedAt) {
-        jdbc.update(
-                "INSERT INTO community_post (member_id, title, content, status, created_at, updated_at)"
-                        + " VALUES (?, '제목', '본문 전체', ?, ?, ?)",
-                authorId,
-                status,
-                BASE,
-                updatedAt);
-        return jdbc.queryForObject("SELECT MAX(id) FROM community_post", Long.class);
+        return postFixture.insert(aCommunityPostRow(authorId)
+                .content("본문 전체")
+                .status(status)
+                .createdAt(BASE)
+                .updatedAt(updatedAt));
     }
 
     private void insertPostImage(long postId, String key, int displayOrder) {
-        jdbc.update(
-                "INSERT INTO community_image (member_id, post_id, object_key, content_type, size_bytes, display_order, created_at)"
-                        + " VALUES (?, ?, ?, 'image/jpeg', 1000, ?, ?)",
-                authorId,
-                postId,
-                key,
-                displayOrder,
-                BASE);
+        imageFixture.insert(aCommunityImageRow(authorId, key)
+                .attachedTo(postId, displayOrder)
+                .createdAt(BASE));
     }
 
     private long insertComment(long postId, String status, String content, Instant updatedAt) {
-        jdbc.update(
-                "INSERT INTO community_comment (post_id, member_id, content, status, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                postId,
-                authorId,
-                content,
-                status,
-                BASE,
-                updatedAt);
-        return jdbc.queryForObject("SELECT MAX(id) FROM community_comment", Long.class);
+        return commentFixture.insert(aCommunityCommentRow(postId, authorId)
+                .content(content)
+                .status(status)
+                .createdAt(BASE)
+                .updatedAt(updatedAt));
     }
 
     private long insertPostReport(long postId, String reason, String content, Instant createdAt, Instant reviewedAt) {
@@ -630,16 +637,11 @@ class AdminCommunityReviewApiIntegrationTest {
     private long insertReport(
             String targetType, long targetId, String reason, String content, Instant createdAt, Instant reviewedAt) {
         long reporterId = newMemberId();
-        jdbc.update(
-                "INSERT INTO community_report (target_type, target_id, reporter_id, reason, content, created_at, reviewed_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                targetType,
-                targetId,
-                reporterId,
-                reason,
-                content,
-                createdAt,
-                reviewedAt);
+        communityReportFixture.insert(aCommunityReport(targetType, targetId, reporterId)
+                .reason(reason)
+                .content(content)
+                .createdAt(createdAt)
+                .reviewedAt(reviewedAt));
         return reporterId;
     }
 

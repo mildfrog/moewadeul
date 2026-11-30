@@ -1,11 +1,20 @@
 package com.moewadeul.common.persistence;
 
+import static com.moewadeul.common.testsupport.EmailVerificationRowFixture.anEmailVerification;
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
+import static com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.aPasswordResetToken;
 import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.EmailVerificationRowFixture;
+import com.moewadeul.common.testsupport.EmailVerificationRowFixture.NewEmailVerification;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture.NewOutboxEvent;
+import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture;
+import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.NewPasswordResetToken;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.member.infra.password.PasswordResetTokenMapper;
@@ -59,6 +68,15 @@ class RetentionCleanupIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private EmailVerificationRowFixture verificationFixture;
+
+    @Autowired
+    private PasswordResetTokenRowFixture tokenFixture;
+
+    @Autowired
+    private OutboxEventRowFixture outboxFixture;
+
+    @Autowired
     private SqlSessionFactory sqlSessionFactory;
 
     private List<Long> memberIds;
@@ -75,22 +93,13 @@ class RetentionCleanupIndexIntegrationTest {
     @DisplayName("[F-01] 인증 코드 정리는 created_at 인덱스로 기한이 지난 행만 읽고 지운다")
     void emailVerificationCleanupUsesCreatedAtIndex() {
         // given
-        List<Object[]> rows = new ArrayList<>();
+        List<NewEmailVerification> rows = new ArrayList<>();
         for (long memberId : memberIds) {
-            rows.add(new Object[] {memberId, "a".repeat(64), utc(FUTURE), utc(NOW), utc(NOW)});
+            rows.add(anEmailVerification(memberId, FUTURE).createdAt(NOW));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO email_verification (member_id, code_hash, request_ip, attempt_count, expires_at,"
-                        + " created_at, updated_at) VALUES (?, ?, '127.0.0.1', 0, ?, ?, ?)",
-                rows);
-        jdbc.update(
-                "INSERT INTO email_verification (member_id, code_hash, request_ip, attempt_count, expires_at,"
-                        + " created_at, updated_at) VALUES (?, ?, '127.0.0.1', 0, ?, ?, ?)",
-                dueMemberId,
-                "b".repeat(64),
-                utc(PAST),
-                utc(PAST),
-                utc(PAST));
+        verificationFixture.insertAll(rows);
+        verificationFixture.insert(
+                anEmailVerification(dueMemberId, PAST).codeHash("b".repeat(64)).createdAt(PAST));
         jdbc.execute("ANALYZE TABLE email_verification");
 
         // when
@@ -109,23 +118,15 @@ class RetentionCleanupIndexIntegrationTest {
     @DisplayName("[F-01] 비밀번호 재설정 토큰 정리는 expires_at 인덱스로 만료된 행만 읽고 지운다")
     void passwordResetTokenCleanupUsesExpiresAtIndex() {
         // given
-        List<Object[]> rows = new ArrayList<>();
+        List<NewPasswordResetToken> rows = new ArrayList<>();
         int sequence = 0;
         for (long memberId : memberIds) {
-            rows.add(new Object[] {memberId, "%064d".formatted(sequence++), utc(FUTURE), utc(NOW), utc(NOW)});
+            rows.add(aPasswordResetToken(memberId, "%064d".formatted(sequence++), FUTURE)
+                    .createdAt(NOW));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO password_reset_token (member_id, token_hash, expires_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?)",
-                rows);
-        jdbc.update(
-                "INSERT INTO password_reset_token (member_id, token_hash, expires_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?)",
-                dueMemberId,
-                "%064d".formatted(sequence),
-                utc(PAST),
-                utc(PAST),
-                utc(PAST));
+        tokenFixture.insertAll(rows);
+        tokenFixture.insert(aPasswordResetToken(dueMemberId, "%064d".formatted(sequence), PAST)
+                .createdAt(PAST));
         jdbc.execute("ANALYZE TABLE password_reset_token");
 
         // when
@@ -175,20 +176,13 @@ class RetentionCleanupIndexIntegrationTest {
     @DisplayName("[F-01] 발행 완료 이벤트 정리는 (status, published_at) 인덱스로 기한이 지난 행만 읽고 지운다")
     void outboxCleanupUsesStatusPublishedAtIndex() {
         // given
-        List<Object[]> rows = new ArrayList<>();
+        List<NewOutboxEvent> rows = new ArrayList<>();
         for (int i = 0; i < KEPT_ROWS; i++) {
-            rows.add(new Object[] {utc(NOW), utc(NOW), utc(NOW)});
+            rows.add(anOutboxEvent().status("PUBLISHED").publishedAt(NOW).createdAt(NOW));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO outbox_event (event_type, aggregate_type, aggregate_id, payload, status, published_at,"
-                        + " created_at, updated_at) VALUES ('TEST_EVENT', 'TEST', 1, '{}', 'PUBLISHED', ?, ?, ?)",
-                rows);
-        jdbc.update(
-                "INSERT INTO outbox_event (event_type, aggregate_type, aggregate_id, payload, status, published_at,"
-                        + " created_at, updated_at) VALUES ('TEST_EVENT', 'TEST', 1, '{}', 'PUBLISHED', ?, ?, ?)",
-                utc(PAST),
-                utc(PAST),
-                utc(PAST));
+        outboxFixture.insertAll(rows);
+        outboxFixture.insert(
+                anOutboxEvent().status("PUBLISHED").publishedAt(PAST).createdAt(PAST));
         jdbc.execute("ANALYZE TABLE outbox_event");
 
         // when

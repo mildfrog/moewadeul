@@ -1,5 +1,7 @@
 package com.moewadeul.notification.application.event;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
+import static com.moewadeul.common.testsupport.NotificationSettingRowFixture.aNotificationSetting;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,6 +13,9 @@ import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
+import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
+import com.moewadeul.common.testsupport.NotificationSettingRowFixture;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.web.WebProperties;
 import com.moewadeul.member.domain.Member;
@@ -81,6 +86,12 @@ class NotificationMailIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private NotificationRowFixture notificationFixture;
+
+    @Autowired
+    private NotificationSettingRowFixture notificationSettingFixture;
 
     @Autowired
     private MutableClock clock;
@@ -875,16 +886,19 @@ class NotificationMailIntegrationTest {
     }
 
     private void insertSentNotifications(long memberId, int count, Duration sentAgo) {
-        Timestamp sentAt = Timestamp.from(clock.instant().minus(sentAgo));
-        List<Object[]> rows = new ArrayList<>();
+        Instant sentAt = clock.instant().minus(sentAgo);
+        List<NewNotification> rows = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            rows.add(new Object[] {memberId, "seed:" + i, sentAt, sentAt});
+            rows.add(aNotification(memberId)
+                    .type("BASECAMP_CONFIRMED")
+                    .title("확정")
+                    .body("확정됐어요.")
+                    .dedupKey("seed:" + i)
+                    .emailStatus("SENT")
+                    .emailSentAt(sentAt)
+                    .createdAt(sentAt));
         }
-        jdbcTemplate.batchUpdate(
-                "INSERT INTO notification (member_id, type, title, body, dedup_key, email_status,"
-                        + " email_attempt_count, email_sent_at, created_at)"
-                        + " VALUES (?, 'BASECAMP_CONFIRMED', '확정', '확정됐어요.', ?, 'SENT', 0, ?, ?)",
-                rows);
+        notificationFixture.insertAll(rows);
     }
 
     private int drain() {
@@ -905,10 +919,7 @@ class NotificationMailIntegrationTest {
     }
 
     private void disableEmail(long memberId, String type) {
-        jdbcTemplate.update(
-                "INSERT INTO notification_setting (member_id, type, email_enabled) VALUES (?, ?, FALSE)",
-                memberId,
-                type);
+        notificationSettingFixture.insert(aNotificationSetting(memberId, type).emailEnabled(false));
     }
 
     private void recordApproved(long applicantId, long basecampId) {

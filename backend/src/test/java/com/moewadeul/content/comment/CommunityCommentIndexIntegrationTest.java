@@ -1,7 +1,12 @@
 package com.moewadeul.content.comment;
 
+import static com.moewadeul.common.testsupport.CommunityCommentRowFixture.aCommunityCommentRow;
+import static com.moewadeul.common.testsupport.CommunityPostRowFixture.aCommunityPostRow;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture.NewCommunityComment;
+import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
@@ -32,6 +37,12 @@ class CommunityCommentIndexIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private CommunityPostRowFixture postFixture;
+
+    @Autowired
+    private CommunityCommentRowFixture commentFixture;
 
     @Test
     @DisplayName("[F-29][CM-01] 글 목록의 댓글 수는 (post_id, status) 인덱스만 읽고 센다")
@@ -73,24 +84,17 @@ class CommunityCommentIndexIntegrationTest {
         long member = new ProgramApplyFixture(jdbc, memberRepository).saveMember();
         long busy = insertPost(member);
         long other = insertPost(member);
-        List<Object[]> rows = new ArrayList<>();
+        List<NewCommunityComment> rows = new ArrayList<>();
         for (long post : List.of(busy, other)) {
             for (int i = 0; i < COMMENTS_PER_POST; i++) {
-                rows.add(new Object[] {post, member, i % 10 == 0 ? "DELETED" : "ACTIVE"});
+                rows.add(aCommunityCommentRow(post, member).status(i % 10 == 0 ? "DELETED" : "ACTIVE"));
             }
         }
-        jdbc.batchUpdate(
-                "INSERT INTO community_comment (post_id, member_id, content, status, created_at, updated_at)"
-                        + " VALUES (?, ?, '댓글', ?, NOW(6), NOW(6))",
-                rows);
+        commentFixture.insertAll(rows);
         return busy;
     }
 
     private long insertPost(long member) {
-        jdbc.update(
-                "INSERT INTO community_post (member_id, title, content, status, created_at, updated_at)"
-                        + " VALUES (?, '제목', '본문', 'ACTIVE', NOW(6), NOW(6))",
-                member);
-        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        return postFixture.insert(aCommunityPostRow(member));
     }
 }

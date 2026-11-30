@@ -1,14 +1,14 @@
 package com.moewadeul.idempotency.application;
 
+import static com.moewadeul.common.testsupport.IdempotencyRecordRowFixture.anIdempotencyRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.IdempotencyRecordRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +18,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class IdempotencyRecordCleanupIntegrationTest {
 
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
-    private static final DateTimeFormatter DATETIME_UTC =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
 
     @Autowired
     private MemberFixture memberFixture;
@@ -29,6 +27,9 @@ class IdempotencyRecordCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private IdempotencyRecordRowFixture recordFixture;
 
     @Autowired
     private MutableClock clock;
@@ -66,13 +67,7 @@ class IdempotencyRecordCleanupIntegrationTest {
     }
 
     private void insertRecord(long memberId, String key, Instant createdAt) {
-        jdbc.update(
-                "INSERT INTO idempotency_record (member_id, idempotency_key, request_hash, created_at)"
-                        + " VALUES (?, ?, ?, ?)",
-                memberId,
-                key,
-                "a".repeat(64),
-                DATETIME_UTC.format(createdAt));
+        recordFixture.insert(anIdempotencyRecord(memberId, key).createdAt(createdAt));
     }
 
     private boolean exists(long memberId, String key) {

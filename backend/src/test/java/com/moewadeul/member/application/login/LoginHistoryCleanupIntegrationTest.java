@@ -1,13 +1,15 @@
 package com.moewadeul.member.application.login;
 
+import static com.moewadeul.common.testsupport.LoginHistoryRowFixture.aLoginHistory;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.LoginHistoryRowFixture;
+import com.moewadeul.common.testsupport.LoginHistoryRowFixture.NewLoginHistory;
 import com.moewadeul.common.testsupport.MutableClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -19,14 +21,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class LoginHistoryCleanupIntegrationTest {
 
     private static final Duration ONE_SECOND = Duration.ofSeconds(1);
-    private static final DateTimeFormatter DATETIME_UTC =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS").withZone(ZoneOffset.UTC);
 
     @Autowired
     private LoginHistoryCleanupService cleanupService;
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private LoginHistoryRowFixture loginHistoryFixture;
 
     @Autowired
     private MutableClock clock;
@@ -106,23 +109,16 @@ class LoginHistoryCleanupIntegrationTest {
     }
 
     private long insertRecord(Instant createdAt) {
-        jdbc.update(
-                "INSERT INTO login_history (member_id, attempted_email, ip, success, created_at)"
-                        + " VALUES (NULL, 'attempt@example.com', '127.0.0.1', FALSE, ?)",
-                DATETIME_UTC.format(createdAt));
-        return jdbc.queryForObject("SELECT MAX(id) FROM login_history", Long.class);
+        return loginHistoryFixture.insert(aLoginHistory().createdAt(createdAt));
     }
 
     private void insertExpiredRecords(int count) {
-        String expiredAt = DATETIME_UTC.format(cutoff().minus(ONE_SECOND));
-        List<Object[]> rows = new ArrayList<>(count);
+        Instant expiredAt = cutoff().minus(ONE_SECOND);
+        List<NewLoginHistory> rows = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            rows.add(new Object[] {expiredAt});
+            rows.add(aLoginHistory().createdAt(expiredAt));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO login_history (member_id, attempted_email, ip, success, created_at)"
-                        + " VALUES (NULL, 'attempt@example.com', '127.0.0.1', FALSE, ?)",
-                rows);
+        loginHistoryFixture.insertAll(rows);
     }
 
     private boolean exists(long id) {

@@ -1,11 +1,14 @@
 package com.moewadeul.notification.infra;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
+import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.notification.infra.event.NotificationMailMapper;
 import java.util.ArrayList;
@@ -29,6 +32,9 @@ class NotificationMailIndexIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private NotificationRowFixture notificationFixture;
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
@@ -60,16 +66,13 @@ class NotificationMailIndexIntegrationTest {
     }
 
     private void insert(List<Long> members, String emailStatus, boolean bulk, int count) {
-        List<Object[]> rows = new ArrayList<>();
+        List<NewNotification> rows = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            rows.add(
-                    new Object[] {members.get(i % members.size()), emailStatus + "-" + bulk + "-" + i, emailStatus, bulk
-                    });
+            rows.add(aNotification(members.get(i % members.size()))
+                    .dedupKey(emailStatus + "-" + bulk + "-" + i)
+                    .emailStatus(emailStatus)
+                    .emailBulk(bulk));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO notification (member_id, type, title, body, link, dedup_key, email_status, email_bulk,"
-                        + " created_at) VALUES (?, 'BASECAMP_APPROVED', '합류 승인', '승인됐습니다.', '/basecamps/1', ?, ?, ?,"
-                        + " UTC_TIMESTAMP(6))",
-                rows);
+        notificationFixture.insertAll(rows);
     }
 }

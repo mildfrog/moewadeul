@@ -1,10 +1,12 @@
 package com.moewadeul.idempotency.application;
 
+import static com.moewadeul.common.testsupport.IdempotencyRecordRowFixture.anIdempotencyRecord;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.common.testsupport.IdempotencyRecordRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -44,6 +46,9 @@ class IdempotencyExecutorIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private IdempotencyRecordRowFixture recordFixture;
+
+    @Autowired
     private TransactionTemplate transactionTemplate;
 
     @Autowired
@@ -55,8 +60,6 @@ class IdempotencyExecutorIntegrationTest {
             "UPDATE idempotency_record SET created_at = created_at - INTERVAL 1 HOUR WHERE member_id = ? AND idempotency_key = 'key-1'";
     private static final Duration SLOWEST_LIVE_REQUEST = Duration.ofSeconds(210);
     private static final Duration CRASH_RECOVERY = Duration.ofMinutes(5);
-    private static final String MARKER_INSERT =
-            "INSERT INTO idempotency_record (member_id, idempotency_key, request_hash, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))";
 
     @Test
     @DisplayName("[NFR-03] 첫 요청은 실행해 완료로 저장하고, 같은 키로 다시 보내면 action 없이 같은 값을 돌려준다")
@@ -205,7 +208,7 @@ class IdempotencyExecutorIntegrationTest {
         long memberId = memberFixture.save().getId();
 
         assertThatThrownBy(() -> run(memberId, "key-1", OPERATION, null, () -> {
-                    jdbc.update(MARKER_INSERT, memberId, "slow-request-effect", "a".repeat(64));
+                    recordFixture.insert(anIdempotencyRecord(memberId, "slow-request-effect"));
                     Result taken = onOtherThread(() -> {
                         jdbc.update(EXPIRE_KEY_1, memberId);
                         return run(memberId, "key-1", OPERATION, null, () -> new Result(2, "넘겨받음"));

@@ -1,5 +1,8 @@
 package com.moewadeul.member.application.verification;
 
+import static com.moewadeul.common.testsupport.EmailVerificationRowFixture.anEmailVerification;
+import static com.moewadeul.common.testsupport.MemberRowFixture.aMemberRow;
+import static com.moewadeul.common.testsupport.NotificationSettingRowFixture.aNotificationSetting;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,9 +13,13 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
 import com.moewadeul.common.outbox.OutboxLane;
+import com.moewadeul.common.testsupport.EmailVerificationRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MemberRowFixture;
+import com.moewadeul.common.testsupport.MemberRowFixture.NewMemberRow;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationSettingRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.MemberSessionCleanup;
 import com.moewadeul.member.application.MemberSessions;
@@ -70,6 +77,15 @@ class UnverifiedMemberCleanupIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private EmailVerificationRowFixture verificationFixture;
+
+    @Autowired
+    private NotificationSettingRowFixture notificationSettingFixture;
+
+    @Autowired
+    private MemberRowFixture memberRowFixture;
+
+    @Autowired
     private MutableClock clock;
 
     @Autowired
@@ -112,9 +128,8 @@ class UnverifiedMemberCleanupIntegrationTest {
     void deletesExpiredUnverifiedMemberWithNotificationSettings() {
         Member withSetting = saveMember(sevenDaysAgo().minus(ONE_SECOND));
         Member withoutSetting = saveMember(sevenDaysAgo().minus(ONE_SECOND));
-        jdbc.update(
-                "INSERT INTO notification_setting (member_id, type, email_enabled) VALUES (?, 'BASECAMP_APPROVED', FALSE)",
-                withSetting.getId());
+        notificationSettingFixture.insert(
+                aNotificationSetting(withSetting.getId(), "BASECAMP_APPROVED").emailEnabled(false));
 
         int deleted = cleanupService.deleteExpiredUnverifiedMembers();
 
@@ -304,28 +319,18 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     private void insertVerification(long memberId) {
-        String now = DATETIME_UTC.format(clock.instant());
-        jdbc.update(
-                "INSERT INTO email_verification"
-                        + " (member_id, code_hash, request_ip, attempt_count, expires_at, created_at, updated_at)"
-                        + " VALUES (?, ?, '127.0.0.1', 0, ?, ?, ?)",
-                memberId,
-                "a".repeat(64),
-                DATETIME_UTC.format(clock.instant().plus(Duration.ofMinutes(10))),
-                now,
-                now);
+        verificationFixture.insert(anEmailVerification(memberId, clock.instant().plus(Duration.ofMinutes(10)))
+                .createdAt(clock.instant()));
     }
 
     private void insertExpiredMembers(int count) {
-        String createdAt = DATETIME_UTC.format(sevenDaysAgo().minus(ONE_SECOND));
-        List<Object[]> rows = new ArrayList<>(count);
+        Instant createdAt = sevenDaysAgo().minus(ONE_SECOND);
+        List<NewMemberRow> rows = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            rows.add(new Object[] {TestSequence.email(), passwordHash, TestSequence.nickname(), createdAt, createdAt});
+            rows.add(
+                    aMemberRow().status("UNVERIFIED").passwordHash(passwordHash).createdAt(createdAt));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO member (email, password_hash, nickname, status, role, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, 'UNVERIFIED', 'USER', ?, ?)",
-                rows);
+        memberRowFixture.insertAll(rows);
     }
 
     private void login(String email) {

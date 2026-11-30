@@ -1,5 +1,6 @@
 package com.moewadeul.member.application.signup;
 
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -7,6 +8,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.EmailVerificationEvents;
 import com.moewadeul.member.application.verification.EmailVerificationService;
@@ -15,6 +17,7 @@ import com.moewadeul.member.domain.Nickname;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -54,6 +57,9 @@ class MemberSignupConcurrencyIntegrationTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    OutboxEventRowFixture outboxFixture;
 
     @RepeatedTest(5)
     @DisplayName("[F-01][EV-06] 같은 이메일로 동시에 가입하면 1건만 성공하고 나머지는 MEMBER_EMAIL_DUPLICATED")
@@ -161,21 +167,18 @@ class MemberSignupConcurrencyIntegrationTest {
     }
 
     private void insertQueuedSends(String requestIp, int count) {
-        Timestamp now = Timestamp.from(clock.instant());
-        Timestamp nextAttempt = Timestamp.from(clock.instant().plus(Duration.ofDays(1)));
+        Instant now = clock.instant();
+        Instant nextAttempt = now.plus(Duration.ofDays(1));
         for (int i = 0; i < count; i++) {
             long memberId = memberJpaRepository.saveAndFlush(aMember().build()).getId();
-            jdbc.update(
-                    "INSERT INTO outbox_event (event_type, aggregate_type, aggregate_id, payload, status,"
-                            + " attempt_count, locked_until, created_at, updated_at)"
-                            + " VALUES (?, ?, ?, JSON_OBJECT('requestIp', ?), 'PENDING', 3, ?, ?, ?)",
-                    EmailVerificationEvents.EVENT_TYPE,
-                    EmailVerificationEvents.AGGREGATE_TYPE,
-                    memberId,
-                    requestIp,
-                    nextAttempt,
-                    now,
-                    now);
+            outboxFixture.insert(anOutboxEvent()
+                    .eventType(EmailVerificationEvents.EVENT_TYPE)
+                    .aggregateType(EmailVerificationEvents.AGGREGATE_TYPE)
+                    .aggregateId(memberId)
+                    .payload("{\"requestIp\": \"" + requestIp + "\"}")
+                    .attemptCount(3)
+                    .lockedUntil(nextAttempt)
+                    .createdAt(now));
         }
     }
 

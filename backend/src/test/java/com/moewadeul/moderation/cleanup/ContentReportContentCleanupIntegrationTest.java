@@ -1,15 +1,21 @@
 package com.moewadeul.moderation.cleanup;
 
 import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
+import static com.moewadeul.common.testsupport.CommunityCommentRowFixture.aCommunityCommentRow;
+import static com.moewadeul.common.testsupport.CommunityPostRowFixture.aCommunityPostRow;
 import static com.moewadeul.common.testsupport.CommunityReportRowFixture.aCommunityReport;
 import static com.moewadeul.common.testsupport.MemoryReportRowFixture.aMemoryReport;
+import static com.moewadeul.common.testsupport.MemoryRowFixture.aMemoryRow;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.BakjiReportFixture;
+import com.moewadeul.common.testsupport.CommunityCommentRowFixture;
+import com.moewadeul.common.testsupport.CommunityPostRowFixture;
 import com.moewadeul.common.testsupport.CommunityReportRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemoryReportRowFixture;
+import com.moewadeul.common.testsupport.MemoryRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
@@ -17,7 +23,6 @@ import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -51,6 +56,15 @@ class ContentReportContentCleanupIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private CommunityPostRowFixture postFixture;
+
+    @Autowired
+    private CommunityCommentRowFixture commentFixture;
+
+    @Autowired
+    private MemoryRowFixture memoryFixture;
 
     @Autowired
     private MutableClock clock;
@@ -169,32 +183,19 @@ class ContentReportContentCleanupIntegrationTest {
     }
 
     private long contentTarget(ContentReportKind kind, String status, Instant updatedAt) {
-        String updated = DATETIME_UTC.format(updatedAt);
         switch (kind) {
             case COMMUNITY_POST -> {
-                return insertPost(status, updated);
+                return insertPost(status, updatedAt);
             }
             case COMMUNITY_COMMENT -> {
-                jdbc.update(
-                        "INSERT INTO community_comment (post_id, member_id, content, status, created_at, updated_at)"
-                                + " VALUES (?, ?, '댓글', ?, ?, ?)",
-                        insertPost("ACTIVE", updated),
-                        targetId,
-                        status,
-                        updated,
-                        updated);
-                return jdbc.queryForObject("SELECT MAX(id) FROM community_comment", Long.class);
+                return commentFixture.insert(aCommunityCommentRow(insertPost("ACTIVE", updatedAt), targetId)
+                        .status(status)
+                        .createdAt(updatedAt)
+                        .updatedAt(updatedAt));
             }
             case MEMORY -> {
-                jdbc.update(
-                        "INSERT INTO memory (member_id, latitude, longitude, visited_date, nights, content, visibility,"
-                                + " status, created_at, updated_at) VALUES (?, 37.56789, 127.12345, ?, 1, '기록', 'PRIVATE', ?, ?, ?)",
-                        targetId,
-                        LocalDate.of(2026, 9, 30),
-                        status,
-                        updated,
-                        updated);
-                return jdbc.queryForObject("SELECT MAX(id) FROM memory", Long.class);
+                return memoryFixture.insert(
+                        aMemoryRow(targetId).status(status).createdAt(updatedAt).updatedAt(updatedAt));
             }
             case BAKJI -> {
                 return spotFixture.insert(
@@ -204,15 +205,9 @@ class ContentReportContentCleanupIntegrationTest {
         throw new IllegalStateException(kind.name());
     }
 
-    private long insertPost(String status, String updated) {
-        jdbc.update(
-                "INSERT INTO community_post (member_id, title, content, status, created_at, updated_at)"
-                        + " VALUES (?, '제목', '본문', ?, ?, ?)",
-                targetId,
-                status,
-                updated,
-                updated);
-        return jdbc.queryForObject("SELECT MAX(id) FROM community_post", Long.class);
+    private long insertPost(String status, Instant updatedAt) {
+        return postFixture.insert(
+                aCommunityPostRow(targetId).status(status).createdAt(updatedAt).updatedAt(updatedAt));
     }
 
     private long contentReport(ContentReportKind kind, long contentId, Instant reviewedAt) {

@@ -1,10 +1,13 @@
 package com.moewadeul.notification.infra.event;
 
+import static com.moewadeul.common.testsupport.NotificationRowFixture.aNotification;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.NotificationRowFixture;
+import com.moewadeul.common.testsupport.NotificationRowFixture.NewNotification;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,6 +43,9 @@ class NotificationMailPickLockIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private NotificationRowFixture notificationFixture;
+
     @Test
     @DisplayName("[F-20][NFR-04] 알림 설정 행이 하나도 없어도, 메일을 집은 트랜잭션은 집은 묶음만 잠가서 다른 트랜잭션이 다음 묶음을 집는다")
     void pickLocksOnlyPickedBatchEvenWithoutNotificationSettings() throws Exception {
@@ -72,15 +78,13 @@ class NotificationMailPickLockIntegrationTest {
         for (int i = 0; i < MEMBERS; i++) {
             members.add(memberRepository.saveAndFlush(aMember().build()).getId());
         }
-        List<Object[]> rows = new ArrayList<>();
+        List<NewNotification> rows = new ArrayList<>();
         for (int i = 0; i < PENDING; i++) {
-            rows.add(new Object[] {members.get(i % MEMBERS), "pick-" + i});
+            rows.add(aNotification(members.get(i % MEMBERS))
+                    .dedupKey("pick-" + i)
+                    .emailStatus("PENDING"));
         }
-        jdbc.batchUpdate(
-                "INSERT INTO notification (member_id, type, title, body, link, dedup_key, email_status, email_bulk,"
-                        + " created_at) VALUES (?, 'BASECAMP_APPROVED', '합류 승인', '승인됐습니다.', '/basecamps/1', ?,"
-                        + " 'PENDING', FALSE, UTC_TIMESTAMP(6))",
-                rows);
+        notificationFixture.insertAll(rows);
         jdbc.execute("ANALYZE TABLE notification, notification_setting, member");
     }
 
