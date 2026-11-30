@@ -114,8 +114,8 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 취소가 알림 대상을 정한 뒤 들어온 알림 신청은 외래 키 검사로 커밋을 기다렸다가 자리가 있다고 거절된다")
-    void subscribeAfterAlertTargetsWaitsOnForeignKeyUntilCancelCommits() throws Exception {
+    @DisplayName("[F-20][PG-07] 취소가 알림 대상을 정한 뒤 들어온 알림 신청은 행사 행 공유 잠금으로 커밋을 기다렸다가 자리가 있다고 거절된다")
+    void subscribeAfterAlertTargetsWaitsOnProgramLockUntilCancelCommits() throws Exception {
         pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
         Future<?> cancel = executor.submit(() -> paymentService.cancel(holderId, holderApplicationId));
         awaitPaused();
