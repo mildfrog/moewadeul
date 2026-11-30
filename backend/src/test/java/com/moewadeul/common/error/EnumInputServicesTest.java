@@ -17,15 +17,6 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.domain.MemberRepository;
 import com.moewadeul.member.domain.MemberRole;
 import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.spot.application.bakji.BakjiFeedbackService;
-import com.moewadeul.spot.application.bakji.BakjiProblemReportCommand;
-import com.moewadeul.spot.application.moderation.AdminSpotQueryService;
-import com.moewadeul.spot.domain.Spot;
-import com.moewadeul.spot.domain.SpotRepository;
-import com.moewadeul.spot.domain.SpotStatus;
-import com.moewadeul.spot.domain.bakji.BakjiConfirmationRepository;
-import com.moewadeul.spot.domain.bakji.BakjiReportRepository;
-import com.moewadeul.spot.infra.moderation.AdminSpotMapper;
 import com.moewadeul.trust.application.report.AdminMemberReportQueryService;
 import com.moewadeul.trust.infra.report.AdminMemberReportMapper;
 import java.time.Clock;
@@ -40,31 +31,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 class EnumInputServicesTest {
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"), ZoneOffset.UTC);
-    private static final String ADMIN_STATUS_MESSAGE = "status는 PENDING_REVIEW 또는 HIDDEN이어야 해요.";
-    private static final String BAKJI_REASON_MESSAGE = "신고 사유는 ILLEGAL_AREA, CLOSED, FALSE_INFO 중 하나여야 해요.";
-
-    @ParameterizedTest
-    @ValueSource(strings = {"ACTIVE", "DELETED", "hidden", ""})
-    @DisplayName("[F-21] 관리자 장소 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
-    void adminSpotListRejectsOtherStatus(String status) {
-        AdminSpotQueryService service = new AdminSpotQueryService(mock(AdminSpotMapper.class));
-
-        assertThatThrownBy(() -> service.list(status, 0, 20))
-                .satisfies(e -> assertInvalidInput(e, ADMIN_STATUS_MESSAGE));
-    }
-
-    @Test
-    @DisplayName("[F-21] 관리자 장소 목록은 status를 생략하면 PENDING_REVIEW로, HIDDEN이면 HIDDEN으로 조회한다")
-    void adminSpotListDefaultsToPendingReview() {
-        AdminSpotMapper mapper = mock(AdminSpotMapper.class);
-        AdminSpotQueryService service = new AdminSpotQueryService(mapper);
-
-        service.list(null, 0, 20);
-        service.list("HIDDEN", 0, 20);
-
-        verify(mapper).selectPage(SpotStatus.PENDING_REVIEW, 0L, 21);
-        verify(mapper).selectPage(SpotStatus.HIDDEN, 0L, 21);
-    }
 
     @ParameterizedTest
     @ValueSource(strings = {"PENDING", "received", ""})
@@ -84,23 +50,6 @@ class EnumInputServicesTest {
         new AdminMemberReportQueryService(mapper).list(null, null, 0, 20);
 
         verify(mapper).selectList(null, null, 0L, 21);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", "spam", "UNKNOWN"})
-    @DisplayName("박지 문제 신고는 허용하지 않는 사유와 null을 허용 목록을 담은 INVALID_INPUT으로 거절한다")
-    void bakjiReportRejectsUnknownReason(String reason) {
-        SpotRepository spotRepository = mock(SpotRepository.class);
-        Spot spot = mock(Spot.class);
-        when(spot.isActiveBakji()).thenReturn(true);
-        when(spotRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(spot));
-        BakjiFeedbackService service = new BakjiFeedbackService(
-                spotRepository, mock(BakjiConfirmationRepository.class), mock(BakjiReportRepository.class), CLOCK);
-
-        assertThatThrownBy(() -> service.reportProblem(1L, 5L, new BakjiProblemReportCommand(reason, null)))
-                .satisfies(e -> assertInvalidInput(e, BAKJI_REASON_MESSAGE));
-        assertThatThrownBy(() -> service.reportProblem(1L, 5L, new BakjiProblemReportCommand(null, null)))
-                .satisfies(e -> assertInvalidInput(e, BAKJI_REASON_MESSAGE));
     }
 
     @ParameterizedTest

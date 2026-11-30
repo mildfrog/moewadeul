@@ -17,7 +17,7 @@ import com.moewadeul.program.enrollment.ProgramApplicationRepository;
 import com.moewadeul.program.enrollment.ProgramApplicationStatus;
 import com.moewadeul.program.enrollment.ProgramCancelReason;
 import com.moewadeul.program.enrollment.ProgramSeatReleaseRecorder;
-import com.moewadeul.spot.application.ActiveSpotChecker;
+import com.moewadeul.spot.place.ActiveSpotChecker;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashSet;

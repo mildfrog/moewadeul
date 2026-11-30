@@ -2,7 +2,7 @@ package com.moewadeul.content.review;
 
 import com.moewadeul.common.image.application.ImageView;
 import com.moewadeul.common.paging.PageSlice;
-import com.moewadeul.spot.application.ActiveSpotChecker;
+import com.moewadeul.spot.place.ActiveSpotChecker;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

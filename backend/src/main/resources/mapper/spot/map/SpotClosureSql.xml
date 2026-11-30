@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.infra.map.SpotClosureSql">
+<mapper namespace="com.moewadeul.spot.map.SpotClosureSql">
 
     <!-- NOT 안의 식이 NULL이 되면 MySQL이 그 행을 빼므로, 운영 상태에 IS NOT NULL을 먼저 걸어 식이 항상 참이나 거짓이 되게 한다. -->
     <sql id="closedToday">

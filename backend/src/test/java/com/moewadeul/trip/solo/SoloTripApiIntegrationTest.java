@@ -9,10 +9,10 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
-import com.moewadeul.spot.domain.GeoPoint;
-import com.moewadeul.spot.domain.ParkAreaJudgement;
-import com.moewadeul.spot.domain.Spot;
-import com.moewadeul.spot.infra.SpotJpaRepository;
+import com.moewadeul.spot.place.GeoPoint;
+import com.moewadeul.spot.place.ParkAreaJudgement;
+import com.moewadeul.spot.place.Spot;
+import com.moewadeul.spot.place.SpotRepository;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,7 +41,7 @@ class SoloTripApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private EmailVerificationIssuer emailVerificationIssuer;

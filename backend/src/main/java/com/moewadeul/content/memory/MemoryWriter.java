@@ -1,7 +1,7 @@
 package com.moewadeul.content.memory;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.spot.application.ActiveSpotChecker;
+import com.moewadeul.spot.place.ActiveSpotChecker;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;

@@ -14,12 +14,11 @@ import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.AttachableImage;
 import com.moewadeul.content.image.ImageUpload;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.spot.application.detail.SpotDetail;
-import com.moewadeul.spot.application.detail.SpotDetailQueryService;
-import com.moewadeul.spot.domain.GeoPoint;
-import com.moewadeul.spot.domain.ParkAreaJudgement;
-import com.moewadeul.spot.domain.Spot;
-import com.moewadeul.spot.infra.SpotJpaRepository;
+import com.moewadeul.spot.detail.SpotDetailQueryFixture;
+import com.moewadeul.spot.place.GeoPoint;
+import com.moewadeul.spot.place.ParkAreaJudgement;
+import com.moewadeul.spot.place.Spot;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -57,10 +56,10 @@ class ReviewImageIntegrationTest {
     private ReviewImageCleanupService cleanupService;
 
     @Autowired
-    private SpotDetailQueryService spotDetailQueryService;
+    private SpotDetailQueryFixture spotDetailQueryFixture;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private TestImageStorage storage;
@@ -212,7 +211,7 @@ class ReviewImageIntegrationTest {
         assertThat(item.reviewId()).isEqualTo(reviewId);
         assertThat(item.images()).extracting(ImageView::imageId).containsExactly(second, first);
         assertThat(item.images().get(0).url()).contains(keyOf(second));
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailQueryFixture.Detail detail = spotDetailQueryFixture.find(spotId);
         assertThat(detail.recentReviews().get(0).images())
                 .extracting(ImageView::imageId)
                 .containsExactly(second, first);
@@ -230,7 +229,7 @@ class ReviewImageIntegrationTest {
         List<ImageView> listed =
                 queryService.list(spotId, 0, 20).content().get(0).images();
         List<ImageView> detailed =
-                spotDetailQueryService.findDetail(spotId).recentReviews().get(0).images();
+                spotDetailQueryFixture.find(spotId).recentReviews().get(0).images();
 
         // then
         for (List<ImageView> images : List.of(listed, detailed)) {

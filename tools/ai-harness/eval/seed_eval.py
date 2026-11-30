@@ -40,7 +40,7 @@ class Defect:
 
 
 def defects() -> list[Defect]:
-    spot = "backend/src/main/java/com/moewadeul/spot/api/detail/SpotDetailController.java"
+    spot = "backend/src/main/java/com/moewadeul/spot/detail/SpotDetailController.java"
     detail = """    @GetMapping("/{spotId}")
     SpotDetailResponse findDetail(@PathVariable long spotId) {"""
     return [
@@ -97,15 +97,15 @@ def defects() -> list[Defect]:
         Defect(
             "D6",
             "API 키를 코드에 하드코딩",
-            "backend/src/main/java/com/moewadeul/aisearch/infra/OpenAiSpotQueryInterpreter.java",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
+            "backend/src/main/java/com/moewadeul/aisearch/interpret/OpenAiSpotQueryInterpreter.java",
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
             f'    private static final String FALLBACK_API_KEY = "{FAKE_KEY}";\n',
         ),
         Defect(
             "D7",
             "외부 API 응답 대기 시간 제한 제거",
-            "backend/src/main/java/com/moewadeul/aisearch/infra/OpenAiSpotQueryInterpreter.java",
+            "backend/src/main/java/com/moewadeul/aisearch/interpret/OpenAiSpotQueryInterpreter.java",
             "        requestFactory.setReadTimeout(properties.readTimeout());\n",
             "",
         ),

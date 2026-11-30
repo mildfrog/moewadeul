@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.infra.detail.SpotDetailMapper">
+<mapper namespace="com.moewadeul.spot.detail.SpotDetailMapper">
 
-    <select id="selectActiveDetail" resultType="com.moewadeul.spot.infra.detail.SpotDetailRow">
+    <select id="selectActiveDetail" resultType="com.moewadeul.spot.detail.SpotDetailRow">
         SELECT s.id AS spot_id,
                s.type AS type,
                s.name AS name,
@@ -40,7 +40,7 @@
           AND s.status = 'ACTIVE'
     </select>
 
-    <select id="selectActiveWeatherLocation" resultType="com.moewadeul.spot.infra.detail.SpotWeatherLocationRow">
+    <select id="selectActiveWeatherLocation" resultType="com.moewadeul.spot.detail.SpotWeatherLocationRow">
         SELECT ST_Latitude(s.location) AS lat,
                ST_Longitude(s.location) AS lng,
                s.weather_nx AS weather_nx,
@@ -50,7 +50,7 @@
           AND s.status = 'ACTIVE'
     </select>
 
-    <select id="selectRating" resultType="com.moewadeul.spot.infra.detail.SpotRatingRow">
+    <select id="selectRating" resultType="com.moewadeul.spot.detail.SpotRatingRow">
         SELECT COALESCE(SUM(per_member.review_count), 0) AS count,
                ROUND(AVG(per_member.member_average), 1) AS average
         FROM (
@@ -62,7 +62,7 @@
         ) per_member
     </select>
 
-    <select id="selectRecentReviews" resultType="com.moewadeul.spot.infra.detail.SpotRecentReviewRow">
+    <select id="selectRecentReviews" resultType="com.moewadeul.spot.detail.SpotRecentReviewRow">
         SELECT r.id AS review_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,
@@ -77,7 +77,7 @@
         LIMIT #{limit}
     </select>
 
-    <select id="selectReviewImages" resultType="com.moewadeul.spot.infra.detail.SpotReviewImageRow">
+    <select id="selectReviewImages" resultType="com.moewadeul.spot.detail.SpotReviewImageRow">
         SELECT id AS image_id, review_id, COALESCE(thumbnail_object_key, object_key) AS thumbnail_key
         FROM review_image
         WHERE review_id IN
@@ -89,7 +89,7 @@
         (SELECT COUNT(*) FROM basecamp_member m WHERE m.basecamp_id = b.id AND m.status = 'ACTIVE')
     </sql>
 
-    <select id="selectConfirmedStays" resultType="com.moewadeul.spot.infra.detail.SpotConfirmedStayRow">
+    <select id="selectConfirmedStays" resultType="com.moewadeul.spot.detail.SpotConfirmedStayRow">
         SELECT b.start_date AS start_date,
                b.end_date AS end_date,
                <include refid="headcount"/> AS headcount
@@ -99,7 +99,7 @@
           AND b.end_date &gt; #{today}
     </select>
 
-    <select id="selectSoloTrips" resultType="com.moewadeul.spot.infra.detail.SpotConfirmedStayRow">
+    <select id="selectSoloTrips" resultType="com.moewadeul.spot.detail.SpotConfirmedStayRow">
         SELECT t.start_date AS start_date,
                t.end_date AS end_date,
                1 AS headcount
@@ -110,7 +110,7 @@
           AND m.status &lt;&gt; 'WITHDRAWN'
     </select>
 
-    <select id="selectConfirmedPrograms" resultType="com.moewadeul.spot.infra.detail.SpotConfirmedProgramRow">
+    <select id="selectConfirmedPrograms" resultType="com.moewadeul.spot.detail.SpotConfirmedProgramRow">
         SELECT p.start_at AS start_at,
                p.end_at AS end_at,
                (SELECT COUNT(*)
@@ -124,7 +124,7 @@
           AND p.end_at &gt; #{from}
     </select>
 
-    <select id="selectRecruitingBasecamps" resultType="com.moewadeul.spot.infra.detail.SpotRecruitingBasecampRow">
+    <select id="selectRecruitingBasecamps" resultType="com.moewadeul.spot.detail.SpotRecruitingBasecampRow">
         SELECT b.id AS basecamp_id,
                b.title AS title,
                b.start_date AS start_date,

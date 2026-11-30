@@ -9,10 +9,10 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.domain.GeoPoint;
-import com.moewadeul.spot.domain.ParkAreaJudgement;
-import com.moewadeul.spot.domain.Spot;
-import com.moewadeul.spot.infra.SpotJpaRepository;
+import com.moewadeul.spot.place.GeoPoint;
+import com.moewadeul.spot.place.ParkAreaJudgement;
+import com.moewadeul.spot.place.Spot;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +47,7 @@ class ReviewImageAttachConcurrencyIntegrationTest {
     private MemberJpaRepository memberRepository;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private TestImageStorage storage;

@@ -7,12 +7,11 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.application.detail.SpotDetail;
-import com.moewadeul.spot.application.detail.SpotDetailQueryService;
-import com.moewadeul.spot.domain.GeoPoint;
-import com.moewadeul.spot.domain.ParkAreaJudgement;
-import com.moewadeul.spot.domain.Spot;
-import com.moewadeul.spot.infra.SpotJpaRepository;
+import com.moewadeul.spot.detail.SpotDetailQueryFixture;
+import com.moewadeul.spot.place.GeoPoint;
+import com.moewadeul.spot.place.ParkAreaJudgement;
+import com.moewadeul.spot.place.Spot;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,10 +42,10 @@ class SpotReviewConcurrencyIntegrationTest {
     private SpotReviewCommandService commandService;
 
     @Autowired
-    private SpotDetailQueryService spotDetailQueryService;
+    private SpotDetailQueryFixture spotDetailQueryFixture;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -70,7 +69,7 @@ class SpotReviewConcurrencyIntegrationTest {
         // then
         assertThat(failures).isEmpty();
         assertThat(rowCount(spotId)).isEqualTo(THREADS);
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailQueryFixture.Detail detail = spotDetailQueryFixture.find(spotId);
         assertThat(detail.rating().count()).isEqualTo(THREADS);
         assertThat(detail.rating().average()).isEqualTo(averageOfRows(spotId));
         assertThat(detail.recentReviews()).hasSize(3);
@@ -96,7 +95,7 @@ class SpotReviewConcurrencyIntegrationTest {
                                 BusinessException.class,
                                 e -> assertThat(e.getErrorCode()).isEqualTo(ReviewErrorCode.SPOT_REVIEW_DUPLICATED)));
         assertThat(rowCount(spotId)).isEqualTo(1);
-        assertThat(spotDetailQueryService.findDetail(spotId).rating().count()).isEqualTo(1);
+        assertThat(spotDetailQueryFixture.find(spotId).rating().count()).isEqualTo(1);
     }
 
     private static int ratingOf(int index) {

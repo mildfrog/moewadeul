@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.infra.park.ParkAreaJudgeMapper">
+<mapper namespace="com.moewadeul.spot.park.ParkAreaJudgeMapper">
 
     <!-- MySQL은 SRID 4326 도형의 내부 저장 형식에서 x를 경도, y를 위도로 읽는다. 그래서 점을 만들 때 경도를 먼저 넘긴다. 반대로 SRID 4326
          WKT 문자열은 위도, 경도 순서라서 이 방식과 섞어 쓰지 않는다.
@@ -13,18 +13,12 @@
         WHERE ST_Contains(pa.boundary, ST_SRID(POINT(#{lng}, #{lat}), 4326))
     </select>
 
-    <select id="selectAreaEvidence" resultType="com.moewadeul.spot.infra.park.ProtectedAreaEvidenceRow">
-        SELECT name, source, source_date
-        FROM protected_area
-        WHERE id = #{id}
-    </select>
-
     <!-- 박지마다 경계를 찾는 SELECT를 상관 서브쿼리로 붙인 UPDATE 한 문장으로 판정하면, EXPLAIN에서 서브쿼리가 공간 인덱스 대신 기본 키 인덱스를
          훑는다. 실제 공원 경계 82곳에서 박지 200건에 20.7초가 걸렸다. 그래서 서비스가 이 SELECT로 박지 좌표를 읽고,
          박지 한 건씩 공간 인덱스를 쓰는 selectContainingAreaId로 경계를 찾는다.
          박지 좌표 묶음을 파생 테이블로 만들어 경계와 조인하면 공간 인덱스를 쓰지만, 박지 1,000건과 5,000건에서 건별 조회와 시간 차이가 없었다.
          시간 대부분이 왕복이 아니라 큰 경계 도형의 포함 계산이기 때문이다. -->
-    <select id="selectBakjiPoints" resultType="com.moewadeul.spot.infra.park.BakjiPointRow">
+    <select id="selectBakjiPoints" resultType="com.moewadeul.spot.park.BakjiPointRow">
         SELECT s.id AS id,
                ST_Latitude(s.location) AS lat,
                ST_Longitude(s.location) AS lng,
@@ -37,7 +31,7 @@
         LIMIT #{limit}
     </select>
 
-    <select id="selectBakjiPointsForUpdate" resultType="com.moewadeul.spot.infra.park.BakjiPointRow">
+    <select id="selectBakjiPointsForUpdate" resultType="com.moewadeul.spot.park.BakjiPointRow">
         SELECT s.id AS id,
                ST_Latitude(s.location) AS lat,
                ST_Longitude(s.location) AS lng,

@@ -40,6 +40,7 @@ class ArchitectureRulesTest {
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
         NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
         COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
+        PROXIED_INTERFACE_SIGNATURE(ArchitectureRules::proxiedInterfaceSignatureRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
         private final Function<String, ArchRule> factory;
@@ -496,6 +497,31 @@ class ArchitectureRulesTest {
                 "violation.r13.now",
                 "spot.place.SpotService",
                 "spot.place.SpotClockFactory");
+    }
+
+    @Test
+    @DisplayName(
+            "[ADR-005] public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드·타입 변수 경계·throws 에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
+    void proxiedInterfaceRuleRejectsNonPublicTypesInPublicProxiedInterfaces() {
+        String root = C_FIXTURE_PACKAGE + ".violation.r15.proxy";
+        assertOnlyRuleFailsInFeatureLayout(
+                Rule.PROXIED_INTERFACE_SIGNATURE,
+                "violation.r15.proxy",
+                "spot.place.SpotSearchMapper.selectCells(" + root + ".spot.place.SpotArea)",
+                "spot.place.SpotCellRow",
+                "spot.place.SpotSummaryRow$Badge",
+                "spot.place.SpotRepository.findNear(double, double) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.Spot",
+                "spot.place.SpotSearchMapper.selectLock(long) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.SpotLock",
+                "spot.place.SpotSearchMapper.lockOrThrow(long) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.SpotLockedException");
+        assertThatThrownBy(() -> Rule.PROXIED_INTERFACE_SIGNATURE.checkAt(root))
+                .hasMessageNotContaining("selectSummary")
+                .hasMessageNotContaining("countAll")
+                .hasMessageNotContaining("cellOf")
+                .hasMessageNotContaining("lockId")
+                .hasMessageNotContaining("maxOf");
     }
 
     @Test

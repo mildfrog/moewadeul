@@ -2,7 +2,7 @@ package com.moewadeul.basecamp.query;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.spot.domain.SpotType;
+import com.moewadeul.spot.place.SpotType;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
