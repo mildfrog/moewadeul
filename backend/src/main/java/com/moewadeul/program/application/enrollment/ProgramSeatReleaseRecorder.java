@@ -37,7 +37,7 @@ public class ProgramSeatReleaseRecorder {
         if (applicationRepository.countSeatHolders(programId, now) >= program.getCapacity()) {
             return;
         }
-        // 호출자가 행사 행을 배타 잠금으로 쥐고 있어서, 외래 키 검사로 행사 행에 공유 잠금을 거는 알림 신청 INSERT는 이 반환이 커밋될 때까지 기다린다.
+        // 호출자가 행사 행을 배타 잠금으로 쥐고 있어서, INSERT 전에 행사 행 공유 잠금을 잡는 알림 신청은 이 반환이 커밋될 때까지 기다린다.
         List<Long> targets = vacancyAlertRepository.lockAlertTargets(programId, notifiedBefore);
         if (targets.isEmpty()) {
             return;
