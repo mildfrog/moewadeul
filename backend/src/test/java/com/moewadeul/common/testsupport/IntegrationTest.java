@@ -10,7 +10,7 @@ import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
-import com.moewadeul.program.application.enrollment.SoldOutProgramsResetExtension;
+import com.moewadeul.program.enrollment.SoldOutProgramsResetExtension;
 import com.moewadeul.weather.application.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

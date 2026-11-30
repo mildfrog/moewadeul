@@ -16,7 +16,7 @@ import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.member.infra.password.PasswordResetTokenMapper;
 import com.moewadeul.member.infra.verification.EmailVerificationCleanupMapper;
-import com.moewadeul.program.application.ProgramApplyFixture;
+import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import com.moewadeul.trust.infra.identity.CiRetentionCleanupMapper;
 import com.moewadeul.trust.infra.sanction.SanctionExpiryMapper;
 import java.time.Duration;
