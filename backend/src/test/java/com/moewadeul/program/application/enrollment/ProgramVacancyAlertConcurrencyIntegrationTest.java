@@ -132,6 +132,30 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         assertThat(fixture.vacancyAlertCount(programId, subscriberId)).isZero();
     }
 
+    @Test
+    @DisplayName("[F-20][PG-07] 알림 대상 잠금 읽기가 기본 키 순서로 훑어도, 행사 행을 기다리던 알림 신청과 교착 상태가 되지 않는다")
+    void subscribeWaitingOnProgramDoesNotDeadlockAlertTargetScan() throws Exception {
+        fixture.saveVacancyAlerts(programId, fixture.saveEmailVerifiedMembers(20));
+        jdbc.execute("ANALYZE TABLE program_vacancy_alert");
+        assertThat(jdbc.queryForList(
+                        "EXPLAIN SELECT * FROM program_vacancy_alert WHERE program_id = ? ORDER BY id FOR UPDATE",
+                        programId))
+                .extracting(row -> row.get("key"))
+                .as("알림 행이 모두 한 행사에 몰리면 옵티마이저가 기본 키 순서로 훑는다")
+                .containsExactly("PRIMARY");
+        pauseAfter(Set.of("ProgramRepository.findByIdForUpdate"));
+        Future<?> cancel = executor.submit(() -> paymentService.cancel(holderId, holderApplicationId));
+        awaitPaused();
+
+        Future<Boolean> subscribe = executor.submit(() -> vacancyAlertService.subscribe(subscriberId, programId));
+        LockWaits.await(mysql, 1, "알림 신청의 행사 행 공유 잠금");
+        resume.countDown();
+        cancel.get(60, TimeUnit.SECONDS);
+        subscribeOutcome(subscribe);
+
+        assertAlertNotStranded();
+    }
+
     private void assertAlertNotStranded() {
         int alerts = fixture.vacancyAlertCount(programId, subscriberId);
         LocalDateTime notifiedAt = alerts == 1 ? fixture.vacancyAlertNotifiedAt(programId, subscriberId) : null;
