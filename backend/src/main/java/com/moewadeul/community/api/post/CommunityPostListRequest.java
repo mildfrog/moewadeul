@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record CommunityPostListRequest(
+record CommunityPostListRequest(
         Long spotId,
 
         @Schema(description = "true면 좋아요를 5개 이상 받은 인기글만 준다.")

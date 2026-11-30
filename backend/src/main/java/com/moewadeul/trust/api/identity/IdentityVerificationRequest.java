@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record IdentityVerificationRequest(
+record IdentityVerificationRequest(
         @Schema(description = "출생연도. 1900년부터 올해(한국 시각)까지.", example = "1995") @NotNull(message = "출생연도를 입력해 주세요.")
         Integer birthYear,
 

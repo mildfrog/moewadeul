@@ -8,7 +8,7 @@ import com.moewadeul.program.domain.ProgramPhase;
 import java.time.Instant;
 import java.util.List;
 
-public record ProgramPageResponse(
+record ProgramPageResponse(
         List<ProgramSummaryResponse> content,
         int page,
         int size,

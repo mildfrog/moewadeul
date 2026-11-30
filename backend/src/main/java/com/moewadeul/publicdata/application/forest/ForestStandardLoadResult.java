@@ -3,7 +3,7 @@ package com.moewadeul.publicdata.application.forest;
 import com.moewadeul.spot.application.publicspot.PublicSpotUpsertResult;
 import java.time.LocalDate;
 
-public record ForestStandardLoadResult(
+record ForestStandardLoadResult(
         LocalDate sourceDate,
         int processedCount,
         int groupCount,

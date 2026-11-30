@@ -6,7 +6,7 @@ import com.moewadeul.notification.domain.setting.NotificationSettingRepository;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface NotificationSettingJpaRepository
+interface NotificationSettingJpaRepository
         extends JpaRepository<NotificationSetting, NotificationSettingId>, NotificationSettingRepository {
 
     @Override

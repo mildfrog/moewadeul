@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @PasswordsMatch(message = "새 비밀번호 확인이 새 비밀번호와 달라요.")
-public record PasswordChangeRequest(
+record PasswordChangeRequest(
         @NotBlank(message = "현재 비밀번호를 입력해 주세요.") @Size(max = 128, message = "현재 비밀번호가 너무 길어요.")
         String currentPassword,
 

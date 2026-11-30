@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.publicdata.park-boundary")
-public record ParkBoundaryLoadProperties(
+record ParkBoundaryLoadProperties(
         Path file, @DefaultValue("30m") Duration staleAfter) {
 
     static final String FILE_PROPERTY = "moewadeul.publicdata.park-boundary.file";

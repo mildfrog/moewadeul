@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.image-storage")
-public record ImageStorageProperties(
+record ImageStorageProperties(
         @DefaultValue("fake") String storage,
         String bucket,
         @DefaultValue("ap-northeast-2") String region,

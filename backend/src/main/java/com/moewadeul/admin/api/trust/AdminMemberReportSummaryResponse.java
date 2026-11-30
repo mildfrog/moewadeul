@@ -3,7 +3,7 @@ package com.moewadeul.admin.api.trust;
 import com.moewadeul.trust.application.report.AdminMemberReportSummary;
 import java.time.Instant;
 
-public record AdminMemberReportSummaryResponse(
+record AdminMemberReportSummaryResponse(
         long reportId,
         String kind,
         String type,

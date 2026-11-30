@@ -6,7 +6,7 @@ import com.moewadeul.common.image.domain.ThumbnailedImage;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 
-public record CommunityImageUploadRequest(
+record CommunityImageUploadRequest(
         @Schema(pattern = "image/(jpeg|png|webp)") @NotNull(message = "이미지 형식을 입력해 주세요.")
         String contentType,
 

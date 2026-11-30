@@ -4,8 +4,7 @@ import com.moewadeul.program.application.enrollment.ProgramApplyResult;
 import com.moewadeul.program.domain.ProgramApplicationStatus;
 import java.time.Instant;
 
-public record ProgramApplyResponse(
-        long applicationId, ProgramApplicationStatus status, Instant paymentDueAt, int amount) {
+record ProgramApplyResponse(long applicationId, ProgramApplicationStatus status, Instant paymentDueAt, int amount) {
 
     static ProgramApplyResponse from(ProgramApplyResult result) {
         return new ProgramApplyResponse(

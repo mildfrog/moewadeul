@@ -6,7 +6,7 @@ import com.moewadeul.memory.application.PublicMemorySummary;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record PublicMemorySummaryResponse(
+record PublicMemorySummaryResponse(
         long memoryId,
         @JsonInclude(JsonInclude.Include.NON_NULL) LinkedSpot spot,
         double approxLat,

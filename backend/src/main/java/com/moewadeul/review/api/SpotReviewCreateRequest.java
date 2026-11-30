@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
-public record SpotReviewCreateRequest(
+record SpotReviewCreateRequest(
         @Schema(description = "방문일(한국 날짜). 오늘보다 뒤일 수 없다.", example = "2026-10-05") @NotNull(message = "방문한 날짜를 골라 주세요.")
         LocalDate visitedDate,
 

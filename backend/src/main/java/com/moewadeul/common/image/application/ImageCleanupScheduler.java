@@ -11,7 +11,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ImageCleanupScheduler implements SchedulingConfigurer {
+class ImageCleanupScheduler implements SchedulingConfigurer {
 
     private final List<ImageCleanup> cleanups;
     private final ScheduledJobRunner jobRunner;

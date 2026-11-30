@@ -7,7 +7,7 @@ import com.moewadeul.community.application.post.CommunityPostItem;
 import java.time.Instant;
 import java.util.List;
 
-public record CommunityPostDetailResponse(
+record CommunityPostDetailResponse(
         long postId,
         String title,
         String content,

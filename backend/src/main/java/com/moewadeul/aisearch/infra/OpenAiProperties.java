@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.aisearch.openai")
-public record OpenAiProperties(
+record OpenAiProperties(
         @DefaultValue("https://api.openai.com/v1") String baseUrl,
         String apiKey,
         @DefaultValue("gpt-4.1-mini") String model,

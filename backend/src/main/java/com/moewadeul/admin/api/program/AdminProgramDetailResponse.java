@@ -3,7 +3,7 @@ package com.moewadeul.admin.api.program;
 import com.moewadeul.program.application.catalog.ProgramDetail;
 import java.time.Instant;
 
-public record AdminProgramDetailResponse(
+record AdminProgramDetailResponse(
         long programId,
         String title,
         String description,

@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
-public record AdminProgramCreateRequest(
+record AdminProgramCreateRequest(
         @NotBlank(message = "제목을 입력해 주세요.") @Size(max = ProgramLimits.TITLE_MAX_LENGTH, message = "제목은 100자 이하여야 해요.")
         String title,
 

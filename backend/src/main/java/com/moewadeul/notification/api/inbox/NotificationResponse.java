@@ -3,7 +3,7 @@ package com.moewadeul.notification.api.inbox;
 import com.moewadeul.notification.application.inbox.NotificationItem;
 import java.time.Instant;
 
-public record NotificationResponse(
+record NotificationResponse(
         long notificationId, String type, String title, String body, String link, Instant readAt, Instant createdAt) {
 
     static NotificationResponse from(NotificationItem item) {

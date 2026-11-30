@@ -5,7 +5,7 @@ import com.moewadeul.member.domain.password.PasswordResetTokenRepository;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface PasswordResetTokenJpaRepository
+interface PasswordResetTokenJpaRepository
         extends JpaRepository<PasswordResetToken, Long>, PasswordResetTokenRepository {
 
     @Override

@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class GoCampingSyncService implements SyncJob<GoCampingSyncResult> {
+class GoCampingSyncService implements SyncJob<GoCampingSyncResult> {
 
     private static final PublicSpotUpsertResult NOTHING_UPSERTED = new PublicSpotUpsertResult(0, 0, 0, 0);
 

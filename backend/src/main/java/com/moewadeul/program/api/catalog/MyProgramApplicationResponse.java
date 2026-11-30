@@ -6,7 +6,7 @@ import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.program.domain.ProgramPhase;
 import java.time.Instant;
 
-public record MyProgramApplicationResponse(
+record MyProgramApplicationResponse(
         long applicationId,
         ProgramApplicationStatus status,
         Instant paymentDueAt,

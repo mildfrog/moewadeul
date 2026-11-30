@@ -5,7 +5,7 @@ import com.moewadeul.spot.api.ParkWarningResponse;
 import com.moewadeul.spot.application.bakji.BakjiSubmission;
 import java.util.List;
 
-public record BakjiSubmissionResponse(
+record BakjiSubmissionResponse(
         long spotId,
         ParkWarningResponse parkWarning,
         String guide,

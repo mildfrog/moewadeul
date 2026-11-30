@@ -1,5 +1,5 @@
 package com.moewadeul.program.api.enrollment;
 
-public enum PaymentMethod {
+enum PaymentMethod {
     FAKE_CARD
 }

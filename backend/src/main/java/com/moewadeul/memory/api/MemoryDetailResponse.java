@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-public record MemoryDetailResponse(
+record MemoryDetailResponse(
         long memoryId,
         Author author,
         @JsonInclude(JsonInclude.Include.NON_NULL) LinkedSpot spot,

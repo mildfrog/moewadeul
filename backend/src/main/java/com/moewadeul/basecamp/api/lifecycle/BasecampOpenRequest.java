@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
-public record BasecampOpenRequest(
+record BasecampOpenRequest(
         @NotNull(message = "장소를 골라 주세요.") Long spotId,
 
         @NotBlank(message = "제목을 입력해 주세요.") @Size(max = Basecamp.TITLE_MAX_LENGTH, message = "제목은 100자 이하여야 해요.")

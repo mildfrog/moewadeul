@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.format.annotation.DateTimeFormat;
 
-public record BasecampSearchRequest(
+record BasecampSearchRequest(
         @DecimalMin(value = "-90", message = "위도는 -90 이상이어야 해요.") @DecimalMax(value = "90", message = "위도는 90 이하여야 해요.")
         Double swLat,
 

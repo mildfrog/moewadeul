@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.moewadeul.community.application.post.CommunityPostItem;
 import java.time.Instant;
 
-public record CommunityPostItemResponse(
+record CommunityPostItemResponse(
         long postId,
         String title,
         String excerpt,

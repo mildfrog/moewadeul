@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface NotificationJpaRepository extends JpaRepository<Notification, Long>, NotificationRepository {
+interface NotificationJpaRepository extends JpaRepository<Notification, Long>, NotificationRepository {
 
     @Override
     <S extends Notification> List<S> saveAll(Iterable<S> notifications);

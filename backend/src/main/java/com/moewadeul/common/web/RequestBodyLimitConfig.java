@@ -11,7 +11,7 @@ import tools.jackson.core.json.JsonFactory;
 import tools.jackson.databind.json.JsonMapper;
 
 @Configuration(proxyBeanMethods = false)
-public class RequestBodyLimitConfig {
+class RequestBodyLimitConfig {
 
     static final int MAX_DOCUMENT_LENGTH = 1_000_000;
     static final int MAX_STRING_LENGTH = 100_000;

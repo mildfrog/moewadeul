@@ -1,3 +1,3 @@
 package com.moewadeul.community.api.comment;
 
-public record CommunityCommentCreatedResponse(long commentId) {}
+record CommunityCommentCreatedResponse(long commentId) {}

@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.util.Set;
 
-public record SpotAreaRequest(
+record SpotAreaRequest(
         @NotNull(message = "남서쪽 위도를 입력해 주세요.")
         @DecimalMin(value = "-90", message = "위도는 -90 이상이어야 해요.")
         @DecimalMax(value = "90", message = "위도는 90 이하여야 해요.")

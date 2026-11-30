@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.moewadeul.program.application.catalog.ProgramDetail;
 import java.time.Instant;
 
-public record ProgramDetailResponse(
+record ProgramDetailResponse(
         long programId,
         String title,
         String description,

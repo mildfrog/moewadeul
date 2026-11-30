@@ -1,3 +1,3 @@
 package com.moewadeul.trip.api;
 
-public record SoloTripRegisteredResponse(long soloTripId) {}
+record SoloTripRegisteredResponse(long soloTripId) {}

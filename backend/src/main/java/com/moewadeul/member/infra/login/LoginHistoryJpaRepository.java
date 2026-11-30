@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface LoginHistoryJpaRepository extends JpaRepository<LoginHistory, Long>, LoginHistoryRepository {
+interface LoginHistoryJpaRepository extends JpaRepository<LoginHistory, Long>, LoginHistoryRepository {
 
     @Override
     LoginHistory save(LoginHistory loginHistory);

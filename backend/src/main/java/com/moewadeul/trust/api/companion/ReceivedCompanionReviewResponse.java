@@ -5,7 +5,7 @@ import com.moewadeul.trust.domain.companion.CompanionReviewTag;
 import java.time.Instant;
 import java.util.List;
 
-public sealed interface ReceivedCompanionReviewResponse {
+sealed interface ReceivedCompanionReviewResponse {
 
     record Revealed(
             long reviewId,

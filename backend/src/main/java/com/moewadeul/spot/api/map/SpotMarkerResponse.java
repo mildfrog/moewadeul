@@ -3,7 +3,7 @@ package com.moewadeul.spot.api.map;
 import com.moewadeul.spot.application.map.SpotMarker;
 import com.moewadeul.spot.domain.SpotType;
 
-public record SpotMarkerResponse(
+record SpotMarkerResponse(
         long spotId, SpotType type, String name, double lat, double lng, boolean parkWarning, boolean closedNow) {
 
     static SpotMarkerResponse from(SpotMarker marker) {

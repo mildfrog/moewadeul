@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface BakjiReportJpaRepository extends JpaRepository<BakjiReport, Long>, BakjiReportRepository {
+interface BakjiReportJpaRepository extends JpaRepository<BakjiReport, Long>, BakjiReportRepository {
 
     @Override
     BakjiReport saveAndFlush(BakjiReport report);

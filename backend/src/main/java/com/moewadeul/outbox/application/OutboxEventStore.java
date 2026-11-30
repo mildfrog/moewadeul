@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class OutboxEventStore {
+class OutboxEventStore {
 
     private final OutboxEventMapper mapper;
     private final OutboxProperties properties;

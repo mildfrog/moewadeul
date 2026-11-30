@@ -294,6 +294,30 @@ class ArchitectureRulesTest {
                 .hasMessageNotContaining("MemberCleanupScheduler");
     }
 
+    @Test
+    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스와 package-private 클래스는 공개 범위 규칙을 통과한다")
+    void visibilityRuleAcceptsClassesUsedOutsideTheirPackage() {
+        assertThatCode(() -> publicClassesRule("compliant").check(fixtureClasses))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이다")
+    void visibilityRuleRejectsPublicClassesUsedOnlyInsideTheirPackage() {
+        String root = FIXTURE_PACKAGE + ".visibility.violation.member.api.";
+        assertThatThrownBy(() -> publicClassesRule("violation").check(fixtureClasses))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining(root + "LoginResponse")
+                .hasMessageContaining(root + "UnusedConfig")
+                .hasMessageNotContaining("LoginController")
+                .hasMessageNotContaining("Packaged");
+    }
+
+    private static ArchRule publicClassesRule(String subRoot) {
+        return ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(
+                FIXTURE_PACKAGE + ".visibility." + subRoot);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
     @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")

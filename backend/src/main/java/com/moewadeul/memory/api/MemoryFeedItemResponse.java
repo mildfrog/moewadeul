@@ -7,7 +7,7 @@ import com.moewadeul.memory.application.MemoryFeedItem;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record MemoryFeedItemResponse(
+record MemoryFeedItemResponse(
         long memoryId,
         Author author,
         @JsonInclude(JsonInclude.Include.NON_NULL) LinkedSpot spot,

@@ -9,7 +9,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public record BasecampReviseRequest(
+record BasecampReviseRequest(
         @Size(max = Basecamp.TITLE_MAX_LENGTH, message = "제목은 100자 이하여야 해요.")
         @Pattern(regexp = ".*\\S.*", message = "제목은 공백뿐일 수 없어요.")
         String title,

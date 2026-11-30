@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ReviewImageJpaRepository extends JpaRepository<ReviewImage, Long>, ReviewImageRepository {
+interface ReviewImageJpaRepository extends JpaRepository<ReviewImage, Long>, ReviewImageRepository {
 
     @Override
     ReviewImage saveAndFlush(ReviewImage image);

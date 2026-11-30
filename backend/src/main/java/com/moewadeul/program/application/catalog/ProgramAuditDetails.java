@@ -3,7 +3,7 @@ package com.moewadeul.program.application.catalog;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
-public final class ProgramAuditDetails {
+final class ProgramAuditDetails {
 
     private ProgramAuditDetails() {}
 

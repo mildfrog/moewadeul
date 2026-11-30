@@ -3,7 +3,7 @@ package com.moewadeul.spot.application;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public record SpotClosure(PublicSpotOperatingStatus operatingStatus, LocalDate closedFrom, LocalDate closedUntil) {
+record SpotClosure(PublicSpotOperatingStatus operatingStatus, LocalDate closedFrom, LocalDate closedUntil) {
 
     public boolean isClosedOn(LocalDate today) {
         Objects.requireNonNull(today, "판단할 날짜가 없습니다.");

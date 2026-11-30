@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-public record SpotDetailResponse(
+record SpotDetailResponse(
         long spotId,
         SpotType type,
         String name,

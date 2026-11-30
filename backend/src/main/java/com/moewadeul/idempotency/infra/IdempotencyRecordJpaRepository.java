@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface IdempotencyRecordJpaRepository
+interface IdempotencyRecordJpaRepository
         extends JpaRepository<IdempotencyRecord, IdempotencyRecordId>, IdempotencyRecordRepository {
 
     @Override

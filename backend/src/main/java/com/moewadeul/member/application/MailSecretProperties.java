@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("moewadeul.member.mail-secret")
-public record MailSecretProperties(String hmacKey) {
+record MailSecretProperties(String hmacKey) {
 
     static final int MIN_KEY_BYTES = 32;
 

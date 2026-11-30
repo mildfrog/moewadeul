@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-public record MyBasecampListRequest(
+record MyBasecampListRequest(
         @Schema(description = "내 관계. 생략하면 셋 모두.") Relation relation,
 
         @Schema(description = "베이스캠프 상태. 생략하면 모든 상태.") BasecampStatus status,

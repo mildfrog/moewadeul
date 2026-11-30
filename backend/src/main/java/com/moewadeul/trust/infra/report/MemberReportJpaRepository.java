@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface MemberReportJpaRepository extends JpaRepository<MemberReport, Long>, MemberReportRepository {
+interface MemberReportJpaRepository extends JpaRepository<MemberReport, Long>, MemberReportRepository {
 
     @Override
     MemberReport saveAndFlush(MemberReport report);

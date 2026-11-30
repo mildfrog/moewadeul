@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @InWeatherGrid
-public record BakjiCreateRequest(
+record BakjiCreateRequest(
         @NotBlank(message = "이름을 입력해 주세요.") @Size(max = Spot.NAME_MAX_LENGTH, message = "이름은 100자 이하여야 해요.")
         String name,
 

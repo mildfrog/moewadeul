@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class DisposableEmailDomainSeedRunner {
+class DisposableEmailDomainSeedRunner {
 
     private final DisposableEmailDomainSeedService seedService;
 

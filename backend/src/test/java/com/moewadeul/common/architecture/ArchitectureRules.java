@@ -100,6 +100,7 @@ public final class ArchitectureRules {
                             "EMAIL_VERIFICATION_REQUESTED", Set.of("member")));
 
     private static final String APPLIER_SUFFIX = "Applier";
+    private static final String PACKAGE_INFO = "package-info";
 
     private static final String APPLICATION = "application";
     private static final String API = "api";
@@ -263,6 +264,19 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(applierNotPublic())
                 .as("*Applier 는 package-private 이다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .and(DescribedPredicate.describe(
+                        "are public top-level classes",
+                        javaClass -> javaClass.isTopLevelClass()
+                                && javaClass.getModifiers().contains(JavaModifier.PUBLIC)
+                                && !javaClass.getSimpleName().equals(PACKAGE_INFO)))
+                .should(beUsedOutsideOwnPackage())
+                .as("모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰인다")
                 .allowEmptyShould(true);
     }
 
@@ -572,6 +586,31 @@ public final class ArchitectureRules {
                 }
             }
         };
+    }
+
+    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage() {
+        return new ArchCondition<>("be used from another package") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                String ownPackage = item.getPackageName();
+                boolean usedOutside = item.getPackage().getClasses().stream()
+                        .filter(member -> topLevelOf(member).equals(item))
+                        .flatMap(member -> member.getDirectDependenciesToSelf().stream())
+                        .anyMatch(dependency ->
+                                !dependency.getOriginClass().getPackageName().equals(ownPackage));
+                if (!usedOutside) {
+                    events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
+                }
+            }
+        };
+    }
+
+    private static JavaClass topLevelOf(JavaClass javaClass) {
+        JavaClass top = javaClass;
+        while (top.getEnclosingClass().isPresent()) {
+            top = top.getEnclosingClass().get();
+        }
+        return top;
     }
 
     private static ArchCondition<JavaClass> appliersCalledOnlyFromGuardedServices() {

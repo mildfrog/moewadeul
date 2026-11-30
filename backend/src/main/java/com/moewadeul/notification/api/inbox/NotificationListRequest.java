@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 
-public record NotificationListRequest(
+record NotificationListRequest(
         @Schema(description = "직전 응답의 nextCursor. 보내지 않으면 첫 페이지를 주고, 보내면 그 id보다 오래된 알림부터 준다.")
         @Positive(message = "커서는 1 이상이어야 해요.")
         Long cursor,

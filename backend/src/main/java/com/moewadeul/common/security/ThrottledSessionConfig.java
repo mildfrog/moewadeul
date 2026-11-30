@@ -20,7 +20,7 @@ import org.springframework.session.web.http.SessionRepositoryFilter;
 
 // Boot의 JDBC 세션 설정은 SessionRepository 빈이 없을 때만 켜지므로, 저장소를 빈으로 두지 않고 필터만 바꿔 끼운다.
 @Configuration(proxyBeanMethods = false)
-public class ThrottledSessionConfig {
+class ThrottledSessionConfig {
 
     @Bean
     static BeanPostProcessor throttledSessionFilterSwap(

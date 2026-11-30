@@ -3,7 +3,7 @@ package com.moewadeul.spot.api.map;
 import com.moewadeul.spot.application.map.SpotNearbyItem;
 import com.moewadeul.spot.domain.SpotType;
 
-public record SpotNearbyItemResponse(
+record SpotNearbyItemResponse(
         long spotId,
         SpotType type,
         String name,

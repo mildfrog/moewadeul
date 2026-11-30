@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class ProgramPaymentExpiryScheduler {
+class ProgramPaymentExpiryScheduler {
 
     private static final String JOB_NAME = "program-payment-expiry";
 
