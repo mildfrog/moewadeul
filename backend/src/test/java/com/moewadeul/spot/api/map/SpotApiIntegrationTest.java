@@ -296,11 +296,7 @@ class SpotApiIntegrationTest {
                 .description("설명")
                 .dates(LocalDate.of(2026, 11, 7), LocalDate.of(2026, 11, 8))
                 .contactInfo("https://open.kakao.com/o/secret"));
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'LEADER', 'ACTIVE', NOW(6), NOW(6), NOW(6))",
-                basecampId,
-                reporterId);
+        basecampFixture.insertMember(basecampId, reporterId, "LEADER", "ACTIVE", MutableClock.DEFAULT_INSTANT);
 
         // when
         MvcTestResult result = mvc.get().uri(PATH + "/" + spotId).exchange();

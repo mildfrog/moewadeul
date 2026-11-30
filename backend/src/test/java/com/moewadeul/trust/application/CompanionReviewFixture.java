@@ -1,18 +1,18 @@
 package com.moewadeul.trust.application;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.CompanionReviewRowFixture.aCompanionReview;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.CompanionReviewRowFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public final class CompanionReviewFixture {
@@ -82,33 +82,20 @@ public final class CompanionReviewFixture {
     }
 
     public void insertEarlyLeaver(long basecampId, long memberId, Instant leftAt) {
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, left_at, early_leave,"
-                        + " created_at, updated_at) VALUES (?, ?, 'MEMBER', 'LEFT', ?, ?, TRUE, ?, ?)",
-                basecampId,
-                memberId,
-                AT,
-                LocalDateTime.ofInstant(leftAt, ZoneOffset.UTC),
-                AT,
-                AT);
+        new BasecampFixture(jdbc).insertMember(basecampId, memberId, "MEMBER", "LEFT", AT_INSTANT, leftAt, true);
     }
 
     public long insertReview(
             long basecampId, long reviewerId, long revieweeId, boolean rejoinWanted, Instant createdAt) {
-        jdbc.update(
-                "INSERT INTO companion_review (basecamp_id, reviewer_id, reviewee_id, rejoin_wanted, comment,"
-                        + " created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                basecampId,
-                reviewerId,
-                revieweeId,
-                rejoinWanted,
-                "코멘트 " + reviewerId + "→" + revieweeId,
-                LocalDateTime.ofInstant(createdAt, ZoneOffset.UTC));
-        return jdbc.queryForObject("SELECT MAX(id) FROM companion_review", Long.class);
+        return new CompanionReviewRowFixture(jdbc)
+                .insert(aCompanionReview(basecampId, reviewerId, revieweeId)
+                        .rejoinWanted(rejoinWanted)
+                        .comment("코멘트 " + reviewerId + "→" + revieweeId)
+                        .createdAt(createdAt));
     }
 
     public void insertTag(long reviewId, String tag) {
-        jdbc.update("INSERT INTO companion_review_tag (review_id, tag) VALUES (?, ?)", reviewId, tag);
+        new CompanionReviewRowFixture(jdbc).insertTag(reviewId, tag);
     }
 
     public void hide(long reviewId) {

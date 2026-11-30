@@ -1,13 +1,21 @@
 package com.moewadeul.trust.api.profile;
 
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
+import static com.moewadeul.common.testsupport.MemberReportRowFixture.aMemberReport;
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
+import static com.moewadeul.common.testsupport.SpotReviewFixture.aSpotReview;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberReportRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SpotReviewFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -21,6 +29,7 @@ import com.moewadeul.trust.domain.sanction.SanctionType;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -49,6 +58,12 @@ class WithdrawalApiIntegrationTest {
 
     @Autowired
     private SpotFixture spotFixture;
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private SpotReviewFixture spotReviewFixture;
 
     @Autowired
     private MockMvcTester mvc;
@@ -238,12 +253,13 @@ class WithdrawalApiIntegrationTest {
         String demoKey = "key-" + TestSequence.next();
         verifyIdentity(session, demoKey);
         Instant startedAt = clock.instant().minus(Duration.ofDays(4));
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, reason, starts_at, ends_at, status, created_at, updated_at)"
-                        + " VALUES (?, 'TEMPORARY_72H', '임시 정지', ?, ?, 'EXPIRED', NOW(6), NOW(6))",
-                member.getId(),
-                LocalDateTime.ofInstant(startedAt, ZoneOffset.UTC),
-                LocalDateTime.ofInstant(startedAt.plus(Duration.ofHours(72)), ZoneOffset.UTC));
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(member.getId())
+                        .type("TEMPORARY_72H")
+                        .reason("임시 정지")
+                        .startsAt(startedAt)
+                        .endsAt(startedAt.plus(Duration.ofHours(72)))
+                        .status("EXPIRED"));
 
         withdraw(session, PASSWORD);
 
@@ -337,13 +353,8 @@ class WithdrawalApiIntegrationTest {
         long basecampId = fixture.saveBasecamp("COMPLETED", clock.instant().minus(Duration.ofDays(30)));
         long reporterId = fixture.leaderIdOf(basecampId);
         fixture.insertMember(basecampId, member.getId(), "MEMBER", "ACTIVE");
-        jdbc.update(
-                "INSERT INTO member_report (reporter_id, target_member_id, basecamp_id, kind, type, content, urgent,"
-                        + " status, created_at, updated_at) VALUES (?, ?, ?, 'MEMBER', 'NO_SHOW', '약속 장소에 나오지 않았어요',"
-                        + " FALSE, 'RECEIVED', NOW(6), NOW(6))",
-                reporterId,
-                member.getId(),
-                basecampId);
+        new MemberReportRowFixture(jdbc)
+                .insert(aMemberReport(reporterId, member.getId(), basecampId).content("약속 장소에 나오지 않았어요"));
         sanctionFixture.confirm(member.getId(), adminId, SanctionType.WARNING, "욕설");
         long spotId = insertBakji(member.getId());
         insertSpotReview(spotId, member.getId());
@@ -654,20 +665,14 @@ class WithdrawalApiIntegrationTest {
 
     private long insertBakji(long reporterId) {
         long spotId = spotFixture.insert(aSpot().name(TestSequence.unique("박지")).at(37.71, 128.75));
-        jdbc.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, TRUE, FALSE, NOW(6), NOW(6))",
-                spotId,
-                reporterId);
+        bakjiDetailFixture.insert(aBakjiDetail(spotId, reporterId).hasWater(true));
         return spotId;
     }
 
     private void insertSpotReview(long spotId, long memberId) {
-        jdbc.update(
-                "INSERT INTO spot_review (spot_id, member_id, visited_date, rating, content, created_at, updated_at)"
-                        + " VALUES (?, ?, '2026-09-20', 5, '조용하고 좋았어요', NOW(6), NOW(6))",
-                spotId,
-                memberId);
+        spotReviewFixture.insert(aSpotReview(spotId, memberId)
+                .visitedDate(LocalDate.of(2026, 9, 20))
+                .content("조용하고 좋았어요"));
     }
 
     private void liftSanctionOf(Member member, String status) {

@@ -3,8 +3,9 @@ package com.moewadeul.common.testsupport;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class BakjiDetailFixture {
@@ -41,13 +42,13 @@ public class BakjiDetailFixture {
         statement.setBoolean(4, detail.hasWater);
         statement.setBoolean(5, detail.hasToilet);
         statement.setString(6, detail.signalLevel);
-        statement.setTimestamp(7, timestamp(detail.createdAt));
-        statement.setTimestamp(8, timestamp(detail.updatedAt != null ? detail.updatedAt : detail.createdAt));
+        statement.setObject(7, utc(detail.createdAt));
+        statement.setObject(8, utc(detail.updatedAt != null ? detail.updatedAt : detail.createdAt));
         return statement;
     }
 
-    private static Timestamp timestamp(Instant instant) {
-        return instant == null ? null : Timestamp.from(instant);
+    private static LocalDateTime utc(Instant instant) {
+        return instant == null ? null : LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     public static final class NewBakjiDetail {

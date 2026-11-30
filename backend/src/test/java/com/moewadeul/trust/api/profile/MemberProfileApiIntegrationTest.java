@@ -13,6 +13,7 @@ import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,9 +94,9 @@ class MemberProfileApiIntegrationTest {
         verifyIdentity(verifiedSession(target), 1990, "demo-target");
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         fixture.insertQualifiedRecord(target.getId(), MutableClock.DEFAULT_INSTANT.minus(Duration.ofDays(20)));
-        jdbc.update("INSERT INTO companion_review_tag (review_id, tag) SELECT id, 'ON_TIME' FROM companion_review");
-        jdbc.update(
-                "INSERT INTO companion_review_tag (review_id, tag) SELECT id, 'LATE' FROM companion_review LIMIT 1");
+        List<Long> reviewIds = jdbc.queryForList("SELECT id FROM companion_review ORDER BY id", Long.class);
+        reviewIds.forEach(reviewId -> fixture.insertTag(reviewId, "ON_TIME"));
+        fixture.insertTag(reviewIds.get(0), "LATE");
         Cookie viewer = login(memberFixture.saveWithPassword(VALID_PASSWORD));
 
         MvcTestResult result = mvc.get().uri(pathOf(target)).cookie(viewer).exchange();

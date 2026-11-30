@@ -1,9 +1,11 @@
 package com.moewadeul.trust.application.report;
 
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
@@ -225,18 +227,15 @@ class ReportContentCleanupIntegrationTest {
     }
 
     private long sanction(String type, String status, Instant startsAt, Instant endsAt, Instant liftedAt) {
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, reason, starts_at, ends_at, status, lifted_at, created_at,"
-                        + " updated_at) VALUES (?, ?, '제재 사유', ?, ?, ?, ?, ?, ?)",
-                targetId,
-                type,
-                DATETIME_UTC.format(startsAt),
-                endsAt == null ? null : DATETIME_UTC.format(endsAt),
-                status,
-                liftedAt == null ? null : DATETIME_UTC.format(liftedAt),
-                DATETIME_UTC.format(startsAt),
-                DATETIME_UTC.format(startsAt));
-        return jdbc.queryForObject("SELECT MAX(id) FROM sanction", Long.class);
+        return new SanctionRowFixture(jdbc)
+                .insert(aSanction(targetId)
+                        .type(type)
+                        .reason("제재 사유")
+                        .startsAt(startsAt)
+                        .endsAt(endsAt)
+                        .status(status)
+                        .liftedAt(liftedAt)
+                        .createdAt(startsAt));
     }
 
     private boolean contentErased(long reportId) {
