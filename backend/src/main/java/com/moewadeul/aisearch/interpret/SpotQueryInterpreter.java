@@ -1,6 +1,6 @@
 package com.moewadeul.aisearch.interpret;
 
-public interface SpotQueryInterpreter {
+interface SpotQueryInterpreter {
 
     SpotQueryInterpretation interpret(String query);
 }

@@ -3,7 +3,7 @@ package com.moewadeul.spot.bakji;
 import com.moewadeul.spot.park.SpotParkWarning;
 import java.util.List;
 
-public record BakjiSubmission(
+record BakjiSubmission(
         long spotId,
         SpotParkWarning parkWarning,
         String guide,

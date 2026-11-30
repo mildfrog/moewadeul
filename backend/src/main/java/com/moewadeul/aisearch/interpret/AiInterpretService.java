@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class AiInterpretService {
+class AiInterpretService {
 
     private static final String REQUESTS_METRIC = "moewadeul.aisearch.requests";
     private static final String UNPARSED_METRIC = "moewadeul.aisearch.unparsed";

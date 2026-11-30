@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BakjiCommandService {
+class BakjiCommandService {
 
     private static final int DUPLICATE_RADIUS_METERS = 50;
     private static final int MAX_DUPLICATE_CANDIDATES = 10;

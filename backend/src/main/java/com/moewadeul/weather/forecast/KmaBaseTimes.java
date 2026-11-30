@@ -9,7 +9,7 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 
-public final class KmaBaseTimes {
+final class KmaBaseTimes {
 
     private static final Duration PUBLISH_DELAY = Duration.ofMinutes(10);
     private static final List<LocalTime> SHORT_TERM_TIMES = hours(2, 5, 8, 11, 14, 17, 20, 23);

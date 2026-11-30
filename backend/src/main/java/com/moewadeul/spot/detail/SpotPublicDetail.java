@@ -5,7 +5,7 @@ import com.moewadeul.spot.publicspot.PublicSpotSource;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record SpotPublicDetail(
+record SpotPublicDetail(
         PublicSpotSource source,
         String category,
         SpotFacilities facilities,

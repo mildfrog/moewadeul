@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SpotAreaMapper {
+interface SpotAreaMapper {
 
     List<SpotMarkerRow> selectMarkers(@Param("area") SpotAreaCondition area, @Param("limit") int limit);
 

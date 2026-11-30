@@ -1,6 +1,6 @@
 package com.moewadeul.aisearch.interpret;
 
-public record TokenUsage(int inputTokens, int outputTokens) {
+record TokenUsage(int inputTokens, int outputTokens) {
 
     public TokenUsage {
         if (inputTokens < 0 || outputTokens < 0) {

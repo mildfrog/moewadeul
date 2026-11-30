@@ -3,7 +3,7 @@ package com.moewadeul.weather.forecast;
 import java.util.Comparator;
 import java.util.List;
 
-public class MidTermRegions {
+class MidTermRegions {
 
     private final List<MidTermRegion> regions;
 

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SyncJobRunQueryService {
+class SyncJobRunQueryService {
 
     private final SyncJobRunMapper syncJobRunMapper;
 

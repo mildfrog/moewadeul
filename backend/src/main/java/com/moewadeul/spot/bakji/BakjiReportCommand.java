@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji;
 
-public record BakjiReportCommand(
+record BakjiReportCommand(
         String name,
         double lat,
         double lng,

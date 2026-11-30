@@ -10,8 +10,8 @@ import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.moderation.SpotModerationService;
-import com.moewadeul.spot.park.ParkAreaJudgeMapper;
+import com.moewadeul.spot.moderation.SpotModerationFixture;
+import com.moewadeul.spot.park.ParkAreaJudgeFixture;
 import com.moewadeul.spot.park.ParkAreaJudgeService;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
@@ -64,7 +64,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     private ParkAreaJudgeService parkAreaJudgeService;
 
     @Autowired
-    private SpotModerationService spotModerationService;
+    private SpotModerationFixture spotModerationFixture;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -137,7 +137,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
 
         Future<?> update = executor.submit(() -> bakjiEditService.update(reporterId, spotId, rename("새 이름")));
         awaitPaused();
-        Throwable updateFailure = runInMiddle(() -> spotModerationService.hide(spotId, adminId), update);
+        Throwable updateFailure = runInMiddle(() -> spotModerationFixture.hide(spotId, adminId), update);
 
         assertThat(statusOf(spotId)).isEqualTo("HIDDEN");
         assertThat(nameOf(spotId)).isEqualTo("능선 끝 평지");
@@ -156,7 +156,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
 
         Future<?> update = executor.submit(() -> bakjiEditService.update(reporterId, spotId, describe("새 설명")));
         awaitPaused();
-        Throwable updateFailure = runInMiddle(() -> spotModerationService.hide(spotId, adminId), update);
+        Throwable updateFailure = runInMiddle(() -> spotModerationFixture.hide(spotId, adminId), update);
 
         assertThat(statusOf(spotId)).isEqualTo("HIDDEN");
         assertThat(descriptionOf(spotId)).isNull();
@@ -347,33 +347,27 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof BakjiDetailRepository) {
-                        return wrap(bean, BakjiDetailRepository.class, "findById", true);
+                        return pauseBeforeFindById(bean);
                     }
-                    if (bean instanceof ParkAreaJudgeMapper) {
-                        return wrap(bean, ParkAreaJudgeMapper.class, "selectBakjiPoints", false);
-                    }
-                    return bean;
+                    return ParkAreaJudgeFixture.runningAfterBakjiPointsRead(
+                            bean, () -> PauseHooks.run(PauseHooks.afterBakjiPointsRead));
                 }
             };
         }
 
-        private static Object wrap(Object target, Class<?> port, String methodName, boolean before) {
+        private static Object pauseBeforeFindById(Object target) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), new Class<?>[] {port}, (proxy, method, args) -> {
-                        boolean hooked = method.getName().equals(methodName);
-                        if (hooked && before) {
+                    target.getClass().getClassLoader(),
+                    new Class<?>[] {BakjiDetailRepository.class},
+                    (proxy, method, args) -> {
+                        if (method.getName().equals("findById")) {
                             PauseHooks.run(PauseHooks.beforeBakjiDetailRead);
                         }
-                        Object result;
                         try {
-                            result = method.invoke(target, args);
+                            return method.invoke(target, args);
                         } catch (InvocationTargetException e) {
                             throw e.getCause();
                         }
-                        if (hooked && !before) {
-                            PauseHooks.run(PauseHooks.afterBakjiPointsRead);
-                        }
-                        return result;
                     });
         }
     }

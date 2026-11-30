@@ -5,8 +5,6 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import com.moewadeul.aisearch.interpret.AiSearchUsageCleanupScheduler;
-import com.moewadeul.aisearch.interpret.AiSearchUsageCleanupService;
 import com.moewadeul.member.application.login.LoginHistoryCleanupScheduler;
 import com.moewadeul.member.application.login.LoginHistoryCleanupService;
 import com.moewadeul.member.application.verification.EmailVerificationCleanupScheduler;
@@ -25,21 +23,6 @@ class ScheduledCleanupJobFailureTest {
 
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
-
-    @Test
-    @DisplayName("[NFR-09][PV-11] AI 사용 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
-    void aiSearchUsageCleanup() {
-        AiSearchUsageCleanupService service = mock(AiSearchUsageCleanupService.class);
-        AiSearchUsageCleanupScheduler scheduler = new AiSearchUsageCleanupScheduler(service, runner);
-
-        scheduler.cleanUp();
-        verify(service).deleteExpiredUsage();
-        assertThat(failures("ai-search-usage-cleanup")).isZero();
-
-        doThrow(FAILURE).when(service).deleteExpiredUsage();
-        scheduler.cleanUp();
-        assertThat(failures("ai-search-usage-cleanup")).isEqualTo(1);
-    }
 
     @Test
     @DisplayName("[NFR-09][PV-12] 인증 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")

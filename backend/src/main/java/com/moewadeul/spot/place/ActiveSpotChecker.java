@@ -1,12 +1,14 @@
 package com.moewadeul.spot.place;
 
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.module.ModuleApi;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class ActiveSpotChecker {
 
     private final SpotRepository spotRepository;

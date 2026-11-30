@@ -2,7 +2,7 @@ package com.moewadeul.aisearch.interpret;
 
 import java.util.Optional;
 
-public class SpotQueryInterpretationException extends RuntimeException {
+class SpotQueryInterpretationException extends RuntimeException {
 
     private final transient TokenUsage usage;
 

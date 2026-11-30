@@ -1,6 +1,7 @@
 package com.moewadeul.weather.forecast;
 
 import com.moewadeul.common.external.ExternalApiMetrics;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class SunQueryService {
 
     private static final String API = "kasi";

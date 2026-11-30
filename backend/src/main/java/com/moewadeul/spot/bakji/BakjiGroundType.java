@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji;
 
-public enum BakjiGroundType {
+enum BakjiGroundType {
     SOIL,
     GRASS,
     GRAVEL,

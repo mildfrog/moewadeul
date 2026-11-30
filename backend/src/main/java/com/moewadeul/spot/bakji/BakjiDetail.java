@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "bakji_detail")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BakjiDetail {
+class BakjiDetail {
 
     @Id
     @Column(name = "spot_id")

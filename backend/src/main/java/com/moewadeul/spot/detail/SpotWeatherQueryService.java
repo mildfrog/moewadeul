@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class SpotWeatherQueryService {
+class SpotWeatherQueryService {
 
     private final SpotDetailMapper spotDetailMapper;
     private final WeatherQueryService weatherQueryService;

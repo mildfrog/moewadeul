@@ -3,7 +3,7 @@ package com.moewadeul.spot.bakji;
 import com.moewadeul.common.patch.PatchField;
 import java.util.Objects;
 
-public record BakjiUpdateCommand(
+record BakjiUpdateCommand(
         PatchField<String> name,
         PatchField<Double> lat,
         PatchField<Double> lng,

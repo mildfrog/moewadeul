@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SpotDetailMapper {
+interface SpotDetailMapper {
 
     Optional<SpotDetailRow> selectActiveDetail(@Param("spotId") long spotId);
 

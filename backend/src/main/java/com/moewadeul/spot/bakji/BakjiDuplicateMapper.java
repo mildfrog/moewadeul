@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface BakjiDuplicateMapper {
+interface BakjiDuplicateMapper {
 
     List<BakjiDuplicateRow> selectDuplicates(@Param("dup") BakjiDuplicateCondition condition);
 }

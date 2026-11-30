@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.weather.kma")
-public record KmaProperties(
+record KmaProperties(
         @DefaultValue("https://apis.data.go.kr/1360000") String baseUrl,
         String serviceKey,
         @DefaultValue("1s") Duration connectTimeout,

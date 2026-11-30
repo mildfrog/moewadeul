@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ParkBoundaryLoadService {
+class ParkBoundaryLoadService {
 
     private final SyncJobRunService syncJobRunService;
     private final ParkBoundaryFileReader parkBoundaryFileReader;

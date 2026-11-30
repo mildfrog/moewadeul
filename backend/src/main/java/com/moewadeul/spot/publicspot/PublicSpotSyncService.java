@@ -1,5 +1,6 @@
 package com.moewadeul.spot.publicspot;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class PublicSpotSyncService {
 
     private static final TypeReference<Map<String, String>> FACILITIES_TYPE = new TypeReference<>() {};

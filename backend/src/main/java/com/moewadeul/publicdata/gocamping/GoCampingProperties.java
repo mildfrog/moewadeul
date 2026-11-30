@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("moewadeul.publicdata.gocamping")
-public record GoCampingProperties(
+record GoCampingProperties(
         @DefaultValue("https://apis.data.go.kr/B551011/GoCamping")
         String baseUrl,
 

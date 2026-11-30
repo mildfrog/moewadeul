@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class BakjiFeedbackService {
+class BakjiFeedbackService {
 
     private static final String CONFIRMATION_UNIQUE_CONSTRAINT = "PRIMARY";
     private static final String REPORT_UNIQUE_CONSTRAINT = "uk_bakji_report_spot_id_reporter_id";

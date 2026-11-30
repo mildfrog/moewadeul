@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
-public class SpotDetailQueryService {
+class SpotDetailQueryService {
 
     private static final int RECENT_REVIEW_COUNT = 3;
 

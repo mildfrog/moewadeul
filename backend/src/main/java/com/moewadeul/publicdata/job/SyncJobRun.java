@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "sync_job_run")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class SyncJobRun {
+class SyncJobRun {
 
     public static final int ERROR_MESSAGE_MAX_LENGTH = 2000;
 

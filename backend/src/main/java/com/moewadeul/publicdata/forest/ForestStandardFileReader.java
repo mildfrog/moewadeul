@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Component
 @RequiredArgsConstructor
-public class ForestStandardFileReader {
+class ForestStandardFileReader {
 
     private static final String RECORDS_KEY = "records";
     private static final String NAME_KEY = "휴양림명";

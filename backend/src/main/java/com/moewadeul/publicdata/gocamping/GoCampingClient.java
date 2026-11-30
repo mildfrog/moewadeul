@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-public class GoCampingClient {
+class GoCampingClient {
 
     private static final String API = "gocamping";
     private static final String BASED_SYNC_LIST = "basedSyncList";

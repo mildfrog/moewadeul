@@ -16,7 +16,7 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
-import com.moewadeul.spot.place.SpotJpaRepository;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +42,7 @@ class BasecampJpaRepositoryIntegrationTest {
     private BasecampJpaRepository basecampRepository;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private JdbcTemplate jdbc;

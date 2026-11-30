@@ -3,7 +3,7 @@ package com.moewadeul.aisearch.interpret;
 import java.util.List;
 import java.util.Set;
 
-public record SpotQueryConditions(
+record SpotQueryConditions(
         String region,
         Double radiusKm,
         Set<AiSpotType> types,

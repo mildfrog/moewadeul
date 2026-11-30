@@ -3,7 +3,7 @@ package com.moewadeul.weather.forecast;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.aisearch.interpret.OpenAiSpotQueryInterpreter;
+import com.moewadeul.aisearch.interpret.OpenAiFixture;
 import com.moewadeul.common.external.ExternalApiProperties;
 import com.moewadeul.common.external.ExternalCallLimit;
 import com.moewadeul.common.storage.S3ImageStorage;
@@ -57,8 +57,7 @@ class ExternalWaitThreadBudgetTest {
                 .should()
                 .onlyBeCalled()
                 .byClassesThat()
-                .belongToAnyOf(
-                        KmaClient.class, KasiClient.class, OpenAiSpotQueryInterpreter.class, S3ImageStorage.class)
+                .belongToAnyOf(KmaClient.class, KasiClient.class, OpenAiFixture.interpreterType(), S3ImageStorage.class)
                 .check(new ClassFileImporter()
                         .withImportOption(new ImportOption.DoNotIncludeTests())
                         .importPackages("com.moewadeul"));

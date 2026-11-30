@@ -2,7 +2,7 @@ package com.moewadeul.spot.publicspot;
 
 import java.time.LocalDate;
 
-public record PublicSpotColumns(
+record PublicSpotColumns(
         String externalId,
         String name,
         double latitude,

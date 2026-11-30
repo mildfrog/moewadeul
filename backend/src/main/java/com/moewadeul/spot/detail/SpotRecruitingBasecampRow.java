@@ -2,7 +2,7 @@ package com.moewadeul.spot.detail;
 
 import java.time.LocalDate;
 
-public record SpotRecruitingBasecampRow(
+record SpotRecruitingBasecampRow(
         long basecampId,
         String title,
         LocalDate startDate,

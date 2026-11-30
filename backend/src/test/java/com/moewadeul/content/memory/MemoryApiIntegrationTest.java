@@ -14,7 +14,7 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
-import com.moewadeul.spot.place.SpotJpaRepository;
+import com.moewadeul.spot.place.SpotRepository;
 import jakarta.servlet.http.Cookie;
 import java.util.Arrays;
 import java.util.UUID;
@@ -49,7 +49,7 @@ class MemoryApiIntegrationTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private EmailVerificationIssuer emailVerificationIssuer;

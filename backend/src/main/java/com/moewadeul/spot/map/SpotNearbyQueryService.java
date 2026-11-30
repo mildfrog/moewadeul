@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SpotNearbyQueryService {
+class SpotNearbyQueryService {
 
     private static final double FIRST_STEP_RADIUS_KM = 1.0;
 

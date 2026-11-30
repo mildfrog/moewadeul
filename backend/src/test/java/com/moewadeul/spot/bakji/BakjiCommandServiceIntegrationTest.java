@@ -16,7 +16,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.spot.detail.SpotDetailQueryService;
+import com.moewadeul.spot.detail.SpotDetailQueryFixture;
 import com.moewadeul.spot.park.ParkWarningTexts;
 import com.moewadeul.spot.park.ProtectedAreaSource;
 import com.moewadeul.spot.park.SpotParkWarning;
@@ -63,7 +63,7 @@ class BakjiCommandServiceIntegrationTest {
     private BakjiCommandService bakjiCommandService;
 
     @Autowired
-    private SpotDetailQueryService spotDetailQueryService;
+    private SpotDetailQueryFixture spotDetailQueryFixture;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -406,7 +406,7 @@ class BakjiCommandServiceIntegrationTest {
         long spotId = bakjiCommandService
                 .report(reporterId, minimalReport(37.6, 128.7))
                 .spotId();
-        assertThat(spotDetailQueryService.findDetail(spotId).spotId()).isEqualTo(spotId);
+        assertThat(spotDetailQueryFixture.find(spotId).spotId()).isEqualTo(spotId);
 
         // when
         bakjiCommandService.delete(reporterId, spotId);
@@ -415,7 +415,7 @@ class BakjiCommandServiceIntegrationTest {
         assertThat(spotRow(spotId).status()).isEqualTo("DELETED");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM bakji_detail WHERE spot_id = ?", Integer.class, spotId))
                 .isEqualTo(1);
-        assertNotFound(() -> spotDetailQueryService.findDetail(spotId));
+        assertNotFound(() -> spotDetailQueryFixture.find(spotId));
         assertNotFound(() -> bakjiCommandService.delete(reporterId, spotId));
         assertNotFound(() -> bakjiCommandService.update(
                 reporterId, spotId, updateCommand().name(PatchField.of("x")).build()));

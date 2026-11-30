@@ -4,7 +4,7 @@ import com.moewadeul.spot.place.SpotStatus;
 import com.moewadeul.spot.place.SpotType;
 import java.time.Instant;
 
-public record AdminSpotRow(
+record AdminSpotRow(
         long spotId,
         SpotType type,
         String name,

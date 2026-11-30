@@ -2,7 +2,7 @@ package com.moewadeul.spot.bakji;
 
 import java.util.Optional;
 
-public interface BakjiDetailRepository {
+interface BakjiDetailRepository {
 
     BakjiDetail save(BakjiDetail bakjiDetail);
 

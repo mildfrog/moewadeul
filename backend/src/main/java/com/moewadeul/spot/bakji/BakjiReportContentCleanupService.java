@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
-public class BakjiReportContentCleanupService extends ReportContentCleanup {
+class BakjiReportContentCleanupService extends ReportContentCleanup {
 
     private final BakjiReportContentCleanupMapper cleanupMapper;
 

@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ParkBoundaryFileReader {
+class ParkBoundaryFileReader {
 
     private static final Pattern SOURCE_DATE_SUFFIX = Pattern.compile("_(\\d{8})\\.tsv$");
     private static final String BOM = "\uFEFF";

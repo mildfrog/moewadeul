@@ -8,7 +8,7 @@ import lombok.Getter;
  * spotId만 final이 아니고 setter도 두지 않는다. record는 필드를 바꿀 수 없어서 클래스로 만들었다.
  */
 @Getter
-public class PublicSpotInsertRow {
+class PublicSpotInsertRow {
 
     private Long spotId;
     private final PublicSpotColumns columns;

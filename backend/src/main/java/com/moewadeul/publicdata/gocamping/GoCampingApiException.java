@@ -2,7 +2,7 @@ package com.moewadeul.publicdata.gocamping;
 
 import com.moewadeul.common.external.ExternalApiException;
 
-public class GoCampingApiException extends ExternalApiException {
+class GoCampingApiException extends ExternalApiException {
 
     public GoCampingApiException(String message) {
         this(message, null, false);

@@ -1,5 +1,6 @@
 package com.moewadeul.spot.park;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class ProtectedAreaLoadService {
 
     private final ProtectedAreaMapper protectedAreaMapper;

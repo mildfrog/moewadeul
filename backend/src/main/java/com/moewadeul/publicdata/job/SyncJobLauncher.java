@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class SyncJobLauncher {
+class SyncJobLauncher {
 
     private final SyncJobRunService syncJobRunService;
     private final Map<SyncJobType, SyncJob<?>> jobs = new EnumMap<>(SyncJobType.class);

@@ -10,12 +10,12 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.spot.moderation.SpotModerationService;
+import com.moewadeul.spot.moderation.SpotModerationFixture;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
 import com.moewadeul.spot.place.SpotErrorCode;
-import com.moewadeul.spot.place.SpotJpaRepository;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,13 +56,13 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     private BakjiFeedbackService bakjiFeedbackService;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
-    private SpotModerationService spotModerationService;
+    private SpotModerationFixture spotModerationFixture;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -174,7 +174,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             Future<?> hide = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-                spotModerationService.hide(spotId, adminId);
+                spotModerationFixture.hide(spotId, adminId);
                 hidden.countDown();
                 awaitQuietly(commit);
             }));

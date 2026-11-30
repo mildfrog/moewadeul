@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-public class KmaClient {
+class KmaClient {
 
     private static final String API = "kma";
     private static final String VILAGE_FCST = "getVilageFcst";

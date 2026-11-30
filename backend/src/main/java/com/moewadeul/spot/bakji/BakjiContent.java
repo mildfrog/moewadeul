@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji;
 
-public record BakjiContent(
+record BakjiContent(
         String description,
         boolean hasWater,
         boolean hasToilet,

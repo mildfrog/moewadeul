@@ -5,7 +5,7 @@ import com.moewadeul.spot.publicspot.PublicSpotSetting;
 import java.time.LocalDate;
 import java.util.Set;
 
-public record SpotAreaCondition(
+record SpotAreaCondition(
         double swLat,
         double swLng,
         double neLat,

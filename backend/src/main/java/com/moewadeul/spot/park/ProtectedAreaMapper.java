@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface ProtectedAreaMapper {
+interface ProtectedAreaMapper {
 
     List<ProtectedAreaKeyRow> selectKeysBySource(@Param("source") ProtectedAreaSource source);
 

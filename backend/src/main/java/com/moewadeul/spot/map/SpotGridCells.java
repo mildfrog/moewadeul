@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
  * rows는 읽을 격자 행 번호 목록이다. 매퍼는 행 번호를 범위 대신 목록으로 넘긴다. 그래야 MySQL이 (단계, 행, 열) 기본 키에서 행마다 열 범위만 읽고,
  * 영역 밖 열까지 훑지 않는다.
  */
-public record SpotGridCells(int level, List<Integer> rows, int fromColumn, int toColumn) {
+record SpotGridCells(int level, List<Integer> rows, int fromColumn, int toColumn) {
 
     static final double BASE_CELL_SIZE = 0.0025;
     static final int LEVEL_COUNT = 8;

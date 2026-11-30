@@ -11,7 +11,7 @@ import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
-import com.moewadeul.spot.place.SpotJpaRepository;
+import com.moewadeul.spot.place.SpotRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,7 @@ class SoloTripRegisterConcurrencyIntegrationTest {
     private SoloTripCommandService commandService;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private MemberJpaRepository memberRepository;

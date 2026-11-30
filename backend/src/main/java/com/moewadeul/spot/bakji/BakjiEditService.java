@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BakjiEditService {
+class BakjiEditService {
 
     private final BakjiCommandService bakjiCommandService;
 

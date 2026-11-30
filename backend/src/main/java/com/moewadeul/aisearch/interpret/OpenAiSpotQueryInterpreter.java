@@ -31,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
+class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
 
     private static final String API = "openai";
     private static final String OPERATION = "chatCompletions";

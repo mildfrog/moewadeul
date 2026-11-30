@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji;
 
-public interface BakjiConfirmationRepository {
+interface BakjiConfirmationRepository {
 
     BakjiConfirmation saveAndFlush(BakjiConfirmation confirmation);
 

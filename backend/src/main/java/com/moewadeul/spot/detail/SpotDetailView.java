@@ -4,7 +4,7 @@ import com.moewadeul.spot.park.SpotParkWarning;
 import com.moewadeul.spot.place.SpotType;
 import java.util.List;
 
-public record SpotDetailView(
+record SpotDetailView(
         long spotId,
         SpotType type,
         String name,

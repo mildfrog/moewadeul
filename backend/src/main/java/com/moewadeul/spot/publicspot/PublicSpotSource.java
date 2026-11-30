@@ -1,7 +1,9 @@
 package com.moewadeul.spot.publicspot;
 
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.place.SpotType;
 
+@ModuleApi
 public enum PublicSpotSource {
     GOCAMPING(SpotType.CAMPSITE),
     FOREST(SpotType.FOREST),

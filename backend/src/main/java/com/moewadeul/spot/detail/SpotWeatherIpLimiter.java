@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * 화면은 장소 하나에 최대 세 번 묻는다. 여러 IP로 나눈 요청은 막지 못한다.
  */
 @Component
-public class SpotWeatherIpLimiter {
+class SpotWeatherIpLimiter {
 
     private final IpTokenBucket bucket;
 

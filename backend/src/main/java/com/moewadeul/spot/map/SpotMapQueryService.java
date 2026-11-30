@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SpotMapQueryService {
+class SpotMapQueryService {
 
     static final int MAX_ITEMS = 500;
     static final int GRID_SIZE = 20;

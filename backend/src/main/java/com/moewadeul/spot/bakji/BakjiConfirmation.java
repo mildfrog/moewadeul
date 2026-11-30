@@ -24,7 +24,7 @@ import org.springframework.data.domain.Persistable;
 @IdClass(BakjiConfirmationId.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BakjiConfirmation implements Persistable<BakjiConfirmationId> {
+class BakjiConfirmation implements Persistable<BakjiConfirmationId> {
 
     @Id
     @Column(name = "spot_id")

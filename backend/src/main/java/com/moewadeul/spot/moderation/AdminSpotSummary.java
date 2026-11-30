@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-public record AdminSpotSummary(
+record AdminSpotSummary(
         long spotId,
         String type,
         String name,

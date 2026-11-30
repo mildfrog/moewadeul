@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface ParkAreaJudgeMapper {
+interface ParkAreaJudgeMapper {
 
     Long selectContainingAreaId(@Param("lat") double latitude, @Param("lng") double longitude);
 

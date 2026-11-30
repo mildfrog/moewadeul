@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class AiSearchUsageCleanupScheduler {
+class AiSearchUsageCleanupScheduler {
 
     private static final String JOB_NAME = "ai-search-usage-cleanup";
 

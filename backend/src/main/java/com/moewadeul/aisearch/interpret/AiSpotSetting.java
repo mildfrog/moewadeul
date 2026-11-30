@@ -1,6 +1,6 @@
 package com.moewadeul.aisearch.interpret;
 
-public enum AiSpotSetting {
+enum AiSpotSetting {
     MOUNTAIN,
     FOREST,
     VALLEY,

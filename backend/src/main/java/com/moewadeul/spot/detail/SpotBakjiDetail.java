@@ -2,7 +2,7 @@ package com.moewadeul.spot.detail;
 
 import com.moewadeul.spot.bakji.BakjiSignalLevel;
 
-public record SpotBakjiDetail(
+record SpotBakjiDetail(
         String description,
         boolean hasWater,
         boolean hasToilet,

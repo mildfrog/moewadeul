@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface AiSearchUsageMapper {
+interface AiSearchUsageMapper {
 
     int insertIfAbsent(@Param("memberId") long memberId, @Param("date") LocalDate date, @Param("now") Instant now);
 

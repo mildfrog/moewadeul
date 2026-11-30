@@ -8,7 +8,7 @@ import com.moewadeul.spot.publicspot.PublicSpotSource;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record SpotDetailRow(
+record SpotDetailRow(
         long spotId,
         SpotType type,
         String name,

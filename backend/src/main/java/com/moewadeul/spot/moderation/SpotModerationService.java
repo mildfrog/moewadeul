@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SpotModerationService {
+class SpotModerationService {
 
     private final SpotRepository spotRepository;
     private final BakjiReportRepository bakjiReportRepository;

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SpotNearbyMapper {
+interface SpotNearbyMapper {
 
     long countNearbyUpTo(@Param("nearby") SpotNearbyCondition nearby, @Param("limit") long limit);
 

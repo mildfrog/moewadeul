@@ -1,9 +1,11 @@
 package com.moewadeul.weather.forecast;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
+@ModuleApi
 public record WeatherForecast(String source, List<ShortTermForecast> shortTerm, List<MidTermForecast> midTerm) {
 
     public static final String KMA_SOURCE = "기상청";

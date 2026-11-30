@@ -5,7 +5,7 @@ import com.moewadeul.spot.publicspot.PublicSpotSetting;
 import java.time.LocalDate;
 import java.util.Set;
 
-public record SpotNearbyCondition(
+record SpotNearbyCondition(
         double centerLat,
         double centerLng,
         double radiusMeters,

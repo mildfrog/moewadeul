@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji;
 
-public record BakjiDuplicateCondition(
+record BakjiDuplicateCondition(
         double centerLat,
         double centerLng,
         double radiusMeters,

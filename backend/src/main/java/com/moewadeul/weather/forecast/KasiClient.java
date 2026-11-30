@@ -30,7 +30,7 @@ import org.xml.sax.SAXException;
 
 @Slf4j
 @Component
-public class KasiClient {
+class KasiClient {
 
     private static final String API = "kasi";
     private static final String RISE_SET = "getLCRiseSetInfo";

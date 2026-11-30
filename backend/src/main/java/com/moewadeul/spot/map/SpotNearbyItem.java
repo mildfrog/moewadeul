@@ -2,7 +2,7 @@ package com.moewadeul.spot.map;
 
 import com.moewadeul.spot.place.SpotType;
 
-public record SpotNearbyItem(
+record SpotNearbyItem(
         long spotId,
         SpotType type,
         String name,

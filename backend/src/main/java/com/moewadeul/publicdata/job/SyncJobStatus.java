@@ -1,6 +1,6 @@
 package com.moewadeul.publicdata.job;
 
-public enum SyncJobStatus {
+enum SyncJobStatus {
     RUNNING,
     COMPLETED,
     FAILED

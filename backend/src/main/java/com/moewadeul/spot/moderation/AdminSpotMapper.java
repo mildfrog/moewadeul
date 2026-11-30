@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface AdminSpotMapper {
+interface AdminSpotMapper {
 
     List<AdminSpotRow> selectPage(
             @Param("status") SpotStatus status, @Param("offset") long offset, @Param("limit") int limit);

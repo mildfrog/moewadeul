@@ -1,9 +1,11 @@
 package com.moewadeul.spot.publicspot;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;
 
+@ModuleApi
 public record PublicSpotCommand(
         String externalId,
         String name,

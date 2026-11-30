@@ -6,7 +6,7 @@ import com.moewadeul.spot.place.SpotType;
 import com.moewadeul.spot.publicspot.PublicSpotSetting;
 import java.util.Set;
 
-public record SpotNearbyQuery(
+record SpotNearbyQuery(
         double lat,
         double lng,
         double radiusKm,

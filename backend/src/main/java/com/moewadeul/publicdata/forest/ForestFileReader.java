@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ForestFileReader {
+class ForestFileReader {
 
     private static final Pattern SOURCE_DATE_SUFFIX = Pattern.compile("_(\\d{8})\\.csv$");
     // 공공데이터포털 파일은 UTF-8 BOM으로 시작하고, 기준일은 파일 안이 아니라 포털이 붙인 이름 끝의 _YYYYMMDD.csv에만 있다.

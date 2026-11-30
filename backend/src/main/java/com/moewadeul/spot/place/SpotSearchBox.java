@@ -1,5 +1,8 @@
 package com.moewadeul.spot.place;
 
+import com.moewadeul.common.module.ModuleApi;
+
+@ModuleApi
 public record SpotSearchBox(double swLat, double swLng, double neLat, double neLng) {
 
     private static final double KM_PER_DEGREE = 111.0;

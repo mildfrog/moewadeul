@@ -2,7 +2,7 @@ package com.moewadeul.weather.forecast;
 
 import com.moewadeul.common.external.ExternalApiException;
 
-public class KmaApiException extends ExternalApiException {
+class KmaApiException extends ExternalApiException {
 
     public KmaApiException(String message) {
         this(message, null, false);

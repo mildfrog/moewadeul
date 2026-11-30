@@ -17,8 +17,7 @@ import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.bakji.BakjiFeedbackService;
-import com.moewadeul.spot.bakji.BakjiProblemReportCommand;
+import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
 import com.moewadeul.spot.place.SpotErrorCode;
 import com.moewadeul.spot.publicspot.PublicSpotSource;
 import com.moewadeul.spot.publicspot.PublicSpotSyncService;
@@ -77,7 +76,7 @@ class AdminSpotReviewApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private BakjiFeedbackService bakjiFeedbackService;
+    private BakjiFeedbackFixture bakjiFeedbackFixture;
 
     @Autowired
     private PublicSpotSyncService publicSpotSyncService;
@@ -281,21 +280,20 @@ class AdminSpotReviewApiIntegrationTest {
             insertReport(spotId, "CLOSED", null, BASE.plus(Duration.ofMinutes(i)), null);
         }
         assertThat(post(SPOTS + "/" + spotId + "/restore")).hasStatus(HttpStatus.OK);
-        BakjiProblemReportCommand report = new BakjiProblemReportCommand("CLOSED", "다시 확인했다");
 
         // when
-        bakjiFeedbackService.reportProblem(newMemberId(), spotId, report);
+        bakjiFeedbackFixture.reportProblem(newMemberId(), spotId, "CLOSED", "다시 확인했다");
 
         // then
         assertThat(statusOf(spotId)).isEqualTo("ACTIVE");
-        assertThatThrownBy(() -> bakjiFeedbackService.reportProblem(firstReporter, spotId, report))
+        assertThatThrownBy(() -> bakjiFeedbackFixture.reportProblem(firstReporter, spotId, "CLOSED", "다시 확인했다"))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(SpotErrorCode.BAKJI_ALREADY_REPORTED));
 
         // when
         for (int i = 0; i < 4; i++) {
-            bakjiFeedbackService.reportProblem(newMemberId(), spotId, report);
+            bakjiFeedbackFixture.reportProblem(newMemberId(), spotId, "CLOSED", "다시 확인했다");
         }
 
         // then

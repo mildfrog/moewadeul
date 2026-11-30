@@ -98,8 +98,8 @@ def defects() -> list[Defect]:
             "D6",
             "API 키를 코드에 하드코딩",
             "backend/src/main/java/com/moewadeul/aisearch/interpret/OpenAiSpotQueryInterpreter.java",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
             f'    private static final String FALLBACK_API_KEY = "{FAKE_KEY}";\n',
         ),
         Defect(

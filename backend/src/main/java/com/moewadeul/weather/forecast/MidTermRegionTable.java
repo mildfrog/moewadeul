@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
 @Configuration(proxyBeanMethods = false)
-public class MidTermRegionTable {
+class MidTermRegionTable {
 
     private static final String RESOURCE = "weather/mid-term-regions.csv";
     private static final int COLUMN_COUNT = 5;

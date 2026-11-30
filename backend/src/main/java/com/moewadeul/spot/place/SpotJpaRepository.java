@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface SpotJpaRepository extends JpaRepository<Spot, Long>, SpotRepository {
+interface SpotJpaRepository extends JpaRepository<Spot, Long>, SpotRepository {
 
     @Override
     Spot save(Spot spot);

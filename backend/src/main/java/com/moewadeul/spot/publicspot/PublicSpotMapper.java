@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface PublicSpotMapper {
+interface PublicSpotMapper {
 
     List<PublicSpotRow> selectBySourceAndExternalIds(
             @Param("source") PublicSpotSource source, @Param("externalIds") Collection<String> externalIds);

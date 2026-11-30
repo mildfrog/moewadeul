@@ -15,6 +15,11 @@ import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
 import com.moewadeul.program.enrollment.SoldOutProgramsResetExtension;
+import com.moewadeul.publicdata.park.ParkBoundaryFixture;
+import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
+import com.moewadeul.spot.detail.SpotDetailQueryFixture;
+import com.moewadeul.spot.moderation.SpotModerationFixture;
+import com.moewadeul.spot.park.ParkAreaJudgeFixture;
 import com.moewadeul.weather.forecast.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -82,6 +87,11 @@ import org.springframework.test.context.ActiveProfiles;
     BasecampMembershipFixture.class,
     ProgramCatalogFixture.class,
     ProgramEnrollmentFixture.class,
+    BakjiFeedbackFixture.class,
+    SpotDetailQueryFixture.class,
+    SpotModerationFixture.class,
+    ParkAreaJudgeFixture.class,
+    ParkBoundaryFixture.class,
     TestMailSenderConfig.class,
     TestImageStorageConfig.class,
     RecordingOutboxEventHandler.Config.class,

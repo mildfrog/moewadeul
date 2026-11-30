@@ -1,6 +1,6 @@
 package com.moewadeul.publicdata.forest;
 
-public record ForestStandardRecord(
+record ForestStandardRecord(
         String name,
         String province,
         String lodgingAvailable,

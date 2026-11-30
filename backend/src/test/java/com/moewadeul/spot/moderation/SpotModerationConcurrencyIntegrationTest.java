@@ -6,13 +6,12 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.spot.bakji.BakjiFeedbackService;
-import com.moewadeul.spot.bakji.BakjiProblemReportCommand;
+import com.moewadeul.spot.bakji.BakjiFeedbackFixture;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
 import com.moewadeul.spot.place.SpotErrorCode;
-import com.moewadeul.spot.place.SpotJpaRepository;
+import com.moewadeul.spot.place.SpotRepository;
 import com.moewadeul.spot.publicspot.PublicSpotCommand;
 import com.moewadeul.spot.publicspot.PublicSpotSource;
 import com.moewadeul.spot.publicspot.PublicSpotSyncService;
@@ -42,7 +41,8 @@ class SpotModerationConcurrencyIntegrationTest {
 
     private static final int PENDING_REVIEW_REPORTS = 5;
     private static final String EXTERNAL_ID = "100";
-    private static final BakjiProblemReportCommand REPORT = new BakjiProblemReportCommand("CLOSED", "길이 막혔다");
+    private static final String REPORT_REASON = "CLOSED";
+    private static final String REPORT_DETAIL = "길이 막혔다";
 
     @Autowired
     private MemberFixture memberFixture;
@@ -51,10 +51,10 @@ class SpotModerationConcurrencyIntegrationTest {
     private SpotModerationService spotModerationService;
 
     @Autowired
-    private BakjiFeedbackService bakjiFeedbackService;
+    private BakjiFeedbackFixture bakjiFeedbackFixture;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private PublicSpotSyncService publicSpotSyncService;
@@ -115,17 +115,17 @@ class SpotModerationConcurrencyIntegrationTest {
         // given
         long spotId = saveBakji();
         for (int i = 0; i < PENDING_REVIEW_REPORTS - 1; i++) {
-            bakjiFeedbackService.reportProblem(memberFixture.save().getId(), spotId, REPORT);
+            bakjiFeedbackFixture.reportProblem(memberFixture.save().getId(), spotId, REPORT_REASON, REPORT_DETAIL);
         }
         long fifthReporter = memberFixture.save().getId();
-        bakjiFeedbackService.reportProblem(fifthReporter, spotId, REPORT);
+        bakjiFeedbackFixture.reportProblem(fifthReporter, spotId, REPORT_REASON, REPORT_DETAIL);
         assertThat(statusOf(spotId)).isEqualTo("PENDING_REVIEW");
         long admin = memberFixture.save().getId();
         long lateReporter = memberFixture.save().getId();
 
         // when
         List<Throwable> failures = runConcurrently(List.of(() -> spotModerationService.restore(spotId, admin), () -> {
-            bakjiFeedbackService.reportProblem(lateReporter, spotId, REPORT);
+            bakjiFeedbackFixture.reportProblem(lateReporter, spotId, REPORT_REASON, REPORT_DETAIL);
             return null;
         }));
 

@@ -1,6 +1,6 @@
 package com.moewadeul.spot.detail;
 
-public record SpotFacilities(
+record SpotFacilities(
         String toiletCount,
         String showerCount,
         String sinkCount,

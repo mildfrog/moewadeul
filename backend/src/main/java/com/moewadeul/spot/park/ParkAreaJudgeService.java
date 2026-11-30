@@ -1,5 +1,6 @@
 package com.moewadeul.spot.park;
 
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import java.time.Clock;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@ModuleApi
 public class ParkAreaJudgeService {
 
     private static final int UPDATE_CHUNK_SIZE = 1_000;

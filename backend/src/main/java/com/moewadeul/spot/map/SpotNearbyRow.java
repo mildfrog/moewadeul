@@ -4,7 +4,7 @@ import com.moewadeul.spot.place.SpotType;
 import com.moewadeul.spot.publicspot.PublicSpotOperatingStatus;
 import java.time.LocalDate;
 
-public record SpotNearbyRow(
+record SpotNearbyRow(
         long spotId,
         SpotType type,
         String name,

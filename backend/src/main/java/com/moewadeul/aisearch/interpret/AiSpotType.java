@@ -1,6 +1,6 @@
 package com.moewadeul.aisearch.interpret;
 
-public enum AiSpotType {
+enum AiSpotType {
     CAMPSITE,
     FOREST,
     BAKJI

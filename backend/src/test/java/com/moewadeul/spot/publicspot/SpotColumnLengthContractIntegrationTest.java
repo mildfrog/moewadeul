@@ -3,8 +3,6 @@ package com.moewadeul.spot.publicspot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.spot.bakji.BakjiContent;
-import com.moewadeul.spot.bakji.BakjiReport;
 import com.moewadeul.spot.place.Spot;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -52,14 +50,7 @@ class SpotColumnLengthContractIntegrationTest {
                         NormalizedPublicSpotCommand.MAX_HOMEPAGE_LENGTH,
                         "public_spot_detail",
                         "homepage"),
-                Arguments.of("Spot.NAME_MAX_LENGTH", Spot.NAME_MAX_LENGTH, "spot", "name"),
-                Arguments.of(
-                        "BakjiContent.DESCRIPTION_MAX_LENGTH",
-                        BakjiContent.DESCRIPTION_MAX_LENGTH,
-                        "bakji_detail",
-                        "description"),
-                Arguments.of(
-                        "BakjiReport.CONTENT_MAX_LENGTH", BakjiReport.CONTENT_MAX_LENGTH, "bakji_report", "content"));
+                Arguments.of("Spot.NAME_MAX_LENGTH", Spot.NAME_MAX_LENGTH, "spot", "name"));
     }
 
     @ParameterizedTest(name = "{0}")
