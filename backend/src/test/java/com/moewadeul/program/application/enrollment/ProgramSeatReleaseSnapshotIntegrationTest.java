@@ -1,10 +1,12 @@
 package com.moewadeul.program.application.enrollment;
 
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.domain.ProgramCancelReason;
@@ -43,6 +45,9 @@ class ProgramSeatReleaseSnapshotIntegrationTest {
 
     @Autowired
     private MySQLContainer mysql;
+
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -87,11 +92,8 @@ class ProgramSeatReleaseSnapshotIntegrationTest {
 
             Future<?> canceling = executor.submit(cancel);
             LockWaits.await(mysql, 1, "행사 행");
-            execute(
-                    seatTaker,
-                    "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at,"
-                            + " updated_at) VALUES (" + programId + ", " + seatTakerId
-                            + ", 'CONFIRMED', NOW(6), NOW(6), NOW(6))");
+            applicationFixture.insert(
+                    seatTaker, anApplication(programId, seatTakerId).status("CONFIRMED"));
             seatTaker.commit();
             canceling.get(30, TimeUnit.SECONDS);
 

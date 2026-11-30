@@ -1,8 +1,15 @@
 package com.moewadeul.program.application;
 
+import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
+import static com.moewadeul.common.testsupport.ProgramFixture.aProgram;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PaymentFixture;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
+import com.moewadeul.common.testsupport.ProgramFixture;
+import com.moewadeul.common.testsupport.ProgramVacancyAlertFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Duration;
@@ -20,10 +27,18 @@ public final class ProgramApplyFixture {
 
     private final JdbcTemplate jdbc;
     private final MemberJpaRepository memberRepository;
+    private final ProgramFixture programs;
+    private final ProgramApplicationFixture applications;
+    private final PaymentFixture payments;
+    private final ProgramVacancyAlertFixture vacancyAlerts;
 
     public ProgramApplyFixture(JdbcTemplate jdbc, MemberJpaRepository memberRepository) {
         this.jdbc = jdbc;
         this.memberRepository = memberRepository;
+        this.programs = new ProgramFixture(jdbc);
+        this.applications = new ProgramApplicationFixture(jdbc);
+        this.payments = new PaymentFixture(jdbc);
+        this.vacancyAlerts = new ProgramVacancyAlertFixture(jdbc);
     }
 
     public long saveMember() {
@@ -59,36 +74,17 @@ public final class ProgramApplyFixture {
 
     public long saveProgram(int capacity, boolean overnight, Instant applyOpenAt, Instant applyCloseAt, String status) {
         long adminId = saveMember();
-        Instant startAt = NOW.plus(Duration.ofDays(7));
-        jdbc.update(
-                "INSERT INTO program (title, description, location_text, start_at, end_at, capacity, fee,"
-                        + " apply_open_at, apply_close_at, payment_deadline_minutes, overnight, status, created_by,"
-                        + " created_at, updated_at) VALUES ('가을 백패킹', '설명', '설악산 입구', ?, ?, ?, 30000, ?, ?, 15, ?, ?, ?,"
-                        + " ?, ?)",
-                utc(startAt),
-                utc(startAt.plus(Duration.ofDays(1))),
-                capacity,
-                utc(applyOpenAt),
-                utc(applyCloseAt),
-                overnight,
-                status,
-                adminId,
-                utc(NOW),
-                utc(NOW));
-        return jdbc.queryForObject("SELECT MAX(id) FROM program", Long.class);
+        return programs.insert(aProgram(adminId)
+                .capacity(capacity)
+                .overnight(overnight)
+                .status(status)
+                .period(NOW.plus(Duration.ofDays(7)), NOW.plus(Duration.ofDays(8)))
+                .applyPeriod(applyOpenAt, applyCloseAt)
+                .createdAt(NOW));
     }
 
     public long saveApplication(long programId, long memberId, String status) {
-        jdbc.update(
-                "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                programId,
-                memberId,
-                status,
-                utc(NOW.plus(Duration.ofMinutes(15))),
-                utc(NOW),
-                utc(NOW));
-        return jdbc.queryForObject("SELECT MAX(id) FROM program_application", Long.class);
+        return applications.insert(anApplication(programId, memberId).status(status));
     }
 
     public void fillSeats(long programId, int count) {
@@ -98,27 +94,12 @@ public final class ProgramApplyFixture {
     }
 
     public long saveApplication(long programId, long memberId, String status, Instant paymentDueAt) {
-        jdbc.update(
-                "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                programId,
-                memberId,
-                status,
-                utc(paymentDueAt),
-                utc(NOW),
-                utc(NOW));
-        return jdbc.queryForObject("SELECT MAX(id) FROM program_application", Long.class);
+        return applications.insert(
+                anApplication(programId, memberId).status(status).paymentDueAt(paymentDueAt));
     }
 
     public void savePayment(long applicationId, String status) {
-        jdbc.update(
-                "INSERT INTO payment (program_application_id, amount, status, paid_at, created_at, updated_at)"
-                        + " VALUES (?, 30000, ?, ?, ?, ?)",
-                applicationId,
-                status,
-                utc(NOW),
-                utc(NOW),
-                utc(NOW));
+        payments.insert(aPayment(applicationId).status(status));
     }
 
     public String applicationStatus(long applicationId) {
@@ -160,11 +141,7 @@ public final class ProgramApplyFixture {
     }
 
     public void saveVacancyAlert(long programId, long memberId) {
-        jdbc.update(
-                "INSERT INTO program_vacancy_alert (program_id, member_id, created_at) VALUES (?, ?, ?)",
-                programId,
-                memberId,
-                utc(NOW));
+        vacancyAlerts.insert(programId, memberId);
     }
 
     public List<Long> saveEmailVerifiedMembers(int count) {
@@ -183,11 +160,7 @@ public final class ProgramApplyFixture {
     }
 
     public void saveVacancyAlerts(long programId, List<Long> memberIds) {
-        jdbc.batchUpdate(
-                "INSERT INTO program_vacancy_alert (program_id, member_id, created_at) VALUES (?, ?, ?)",
-                memberIds.stream()
-                        .map(memberId -> new Object[] {programId, memberId, utc(NOW)})
-                        .toList());
+        vacancyAlerts.insertAll(programId, memberIds);
     }
 
     public int vacancyAlertCount(long programId, long memberId) {

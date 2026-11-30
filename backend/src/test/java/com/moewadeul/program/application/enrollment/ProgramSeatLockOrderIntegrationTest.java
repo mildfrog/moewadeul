@@ -1,11 +1,15 @@
 package com.moewadeul.program.application.enrollment;
 
+import static com.moewadeul.common.testsupport.PaymentFixture.aPayment;
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PaymentFixture;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.domain.ProgramApplicationRepository;
@@ -20,8 +24,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -87,6 +89,12 @@ class ProgramSeatLockOrderIntegrationTest {
 
     @Autowired
     private MySQLContainer mysql;
+
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
+
+    @Autowired
+    private PaymentFixture paymentFixture;
 
     @Autowired
     private MutableClock clock;
@@ -237,13 +245,10 @@ class ProgramSeatLockOrderIntegrationTest {
 
     private void saveHistory(long programId) {
         long memberId = fixture.saveMember();
-        LocalDateTime at = LocalDateTime.ofInstant(MutableClock.DEFAULT_INSTANT, ZoneOffset.UTC);
-        jdbc.batchUpdate(
-                "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'EXPIRED', ?, ?, ?)",
-                IntStream.range(0, HISTORY_ROWS)
-                        .mapToObj(i -> new Object[] {programId, memberId, at, at, at})
-                        .toList());
+        applicationFixture.insertAll(IntStream.range(0, HISTORY_ROWS)
+                .mapToObj(i ->
+                        anApplication(programId, memberId).status("EXPIRED").paymentDueAt(MutableClock.DEFAULT_INSTANT))
+                .toList());
     }
 
     private String seatCountIndex(Connection monitor, long programId, long applicantId) throws SQLException {
@@ -271,12 +276,7 @@ class ProgramSeatLockOrderIntegrationTest {
     private void holdPaymentRow(Connection holder, long applicationId) throws SQLException {
         holder.setAutoCommit(false);
         execute(holder, "SET foreign_key_checks = 0");
-        execute(
-                holder,
-                "INSERT INTO payment (program_application_id, amount, status, paid_at, created_at, updated_at)"
-                        + " VALUES ("
-                        + applicationId
-                        + ", 30000, 'PAID', NOW(6), NOW(6), NOW(6))");
+        paymentFixture.insert(holder, aPayment(applicationId));
     }
 
     private void awaitWaitingForMetadataLock(Connection monitor, String statementPattern)
