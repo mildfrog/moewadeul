@@ -38,7 +38,7 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 모듈은 application 패키지로만 접근한다")
+    @DisplayName("[ADR-005] 다른 모듈은 application 패키지로만, 기능 패키지 배치(C) 모듈은 @ModuleApi 클래스로만 접근한다")
     void otherModulesAreAccessedOnlyThroughApplication() {
         ArchitectureRules.crossModuleAccessRule(ROOT_PACKAGE).check(productionClasses);
     }
