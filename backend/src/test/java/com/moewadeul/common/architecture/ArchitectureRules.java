@@ -596,10 +596,10 @@ public final class ArchitectureRules {
                 boolean usedOutside = item.getPackage().getClasses().stream()
                         .filter(member -> topLevelOf(member).equals(item))
                         .flatMap(member -> member.getDirectDependenciesToSelf().stream())
-                        .anyMatch(dependency -> !dependency.getOriginClass().getPackageName().equals(ownPackage));
+                        .anyMatch(dependency ->
+                                !dependency.getOriginClass().getPackageName().equals(ownPackage));
                 if (!usedOutside) {
-                    events.add(SimpleConditionEvent.violated(
-                            item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
+                    events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
                 }
             }
         };

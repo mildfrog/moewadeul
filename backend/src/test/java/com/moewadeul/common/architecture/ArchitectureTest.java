@@ -117,6 +117,13 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] public 최상위 클래스는 자기 패키지 밖에서 쓰인다(다른 패키지의 테스트만 쓰는 기존 클래스는 동결)")
+    void publicClassesAreUsedOutsideTheirPackage() {
+        FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE))
+                .check(productionClasses);
+    }
+
+    @Test
     @DisplayName("[ADR-005] outbox 이벤트는 표에 적힌 모듈이 기록하고 적힌 모듈이 처리한다")
     void outboxEventFlowsMatchTable() {
         ArchitectureRules.eventFlowRule(ROOT_PACKAGE).check(productionClasses);

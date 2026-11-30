@@ -9,6 +9,7 @@
 - `admin`은 `member`에 의존하지 못한다. 회원 쪽 관리자 API는 `member/api` 아래에 둔다.
 - `@Transactional`은 `application`에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
 - `@Scheduled` 작업은 `ScheduledJobRunner`를 거친다. 현재 시각은 주입한 `Clock`으로만 얻는다.
+- 모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰여야 한다. 자기 패키지에서만 쓰면 `public`을 붙이지 않는다(package-private). 스프링이 만드는 빈도 같다.
 - 이 규칙들은 ArchUnit 테스트(`ArchitectureTest`)가 CI에서 검사한다.
 
 ## 보안
