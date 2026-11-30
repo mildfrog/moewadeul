@@ -12,8 +12,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.application.OutboxProperties;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.program.application.enrollment.ProgramSanctionCleanupService;
 import com.moewadeul.program.domain.ProgramCancelReason;
 import com.moewadeul.trust.application.CompanionReviewFixture;
@@ -41,10 +40,7 @@ class SanctionFollowUpReliabilityIntegrationTest {
     private MemberReportActionService memberReportActionService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
-
-    @Autowired
-    private OutboxProperties outboxProperties;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -73,7 +69,7 @@ class SanctionFollowUpReliabilityIntegrationTest {
                 .cleanUp(targetId, RemovalCause.SANCTION);
 
         sanctionFixture.confirm(targetId, adminId, SanctionType.PERMANENT, "금전 요구");
-        int processed = outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        int processed = outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(processed).isEqualTo(4);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sanction WHERE member_id = ?", Integer.class, targetId))
@@ -87,8 +83,8 @@ class SanctionFollowUpReliabilityIntegrationTest {
         assertThat(event.get("attempt_count")).isEqualTo(1);
 
         reset(cleanupService);
-        clock.advance(outboxProperties.retryDelay());
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        clock.advance(outbox.retryDelay());
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(jdbc.queryForObject(
                         "SELECT status FROM outbox_event WHERE event_type = ?",
@@ -110,7 +106,7 @@ class SanctionFollowUpReliabilityIntegrationTest {
                 .cleanUp(targetId, ProgramCancelReason.SANCTIONED);
 
         sanctionFixture.confirm(targetId, adminId, SanctionType.PERMANENT, "금전 요구");
-        int processed = outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        int processed = outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(processed).isEqualTo(4);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sanction WHERE member_id = ?", Integer.class, targetId))
@@ -124,8 +120,8 @@ class SanctionFollowUpReliabilityIntegrationTest {
         assertThat(event.get("attempt_count")).isEqualTo(1);
 
         reset(programCleanupService);
-        clock.advance(outboxProperties.retryDelay());
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        clock.advance(outbox.retryDelay());
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(jdbc.queryForObject(
                         "SELECT status FROM outbox_event WHERE event_type = ?",

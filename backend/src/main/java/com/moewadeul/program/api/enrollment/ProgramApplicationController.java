@@ -1,8 +1,8 @@
 package com.moewadeul.program.api.enrollment;
 
 import com.moewadeul.common.security.LoginMember;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.application.IdempotentRequest;
+import com.moewadeul.idempotency.execution.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.program.application.enrollment.ProgramPaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

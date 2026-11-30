@@ -7,7 +7,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import com.moewadeul.trust.application.report.MemberReportActionService;
 import com.moewadeul.trust.application.report.MemberReportFixture;
@@ -30,7 +30,7 @@ class SanctionNotificationIntegrationTest {
     private MutableClock clock;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -55,7 +55,7 @@ class SanctionNotificationIntegrationTest {
     void warningNotifiesSanctionedMember() {
         // when
         confirm(SanctionType.WARNING);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         List<Map<String, Object>> notifications = jdbc.queryForList(
@@ -77,7 +77,7 @@ class SanctionNotificationIntegrationTest {
         confirm(SanctionType.SUSPEND_7D);
 
         // when
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         List<String> bodies = jdbc.queryForList(

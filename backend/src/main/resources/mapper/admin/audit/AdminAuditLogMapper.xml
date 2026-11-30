@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.admin.infra.audit.AdminAuditLogMapper">
+<mapper namespace="com.moewadeul.admin.audit.AdminAuditLogMapper">
 
-    <select id="selectLogs" resultType="com.moewadeul.admin.infra.audit.AdminAuditLogRow">
+    <select id="selectLogs" resultType="com.moewadeul.admin.audit.AdminAuditLogRow">
         SELECT id AS audit_log_id,
                admin_id AS admin_id,
                action AS action,

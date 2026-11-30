@@ -93,7 +93,7 @@ public final class ArchitectureRules {
      * 어떤 위반에도 맞지 않는 키가 남으면 규칙이 실패한다.
      */
     static final Map<String, String> ADMIN_RESPONSE_EXEMPTIONS = Map.of(
-            "com.moewadeul.admin.api.audit.AuditLogResponse.detail",
+            "com.moewadeul.admin.audit.AuditLogResponse.detail",
             "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
 
     private static final String APPLIER_SUFFIX = "Applier";

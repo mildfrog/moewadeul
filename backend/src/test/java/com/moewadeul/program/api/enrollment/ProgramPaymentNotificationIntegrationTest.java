@@ -11,7 +11,7 @@ import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.application.enrollment.ProgramPaymentExpiryService;
 import jakarta.servlet.http.Cookie;
@@ -52,7 +52,7 @@ class ProgramPaymentNotificationIntegrationTest {
     private EmailVerificationIssuer emailVerificationIssuer;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private ProgramPaymentExpiryService paymentExpiryService;
@@ -86,7 +86,7 @@ class ProgramPaymentNotificationIntegrationTest {
                 .with(csrf())
                 .cookie(session)
                 .exchange();
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(paid).hasStatus(HttpStatus.OK);
@@ -115,7 +115,7 @@ class ProgramPaymentNotificationIntegrationTest {
                 .with(csrf())
                 .cookie(session)
                 .exchange();
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(canceled).hasStatus(HttpStatus.OK);
@@ -137,7 +137,7 @@ class ProgramPaymentNotificationIntegrationTest {
 
         // when
         paymentExpiryService.run();
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         MvcTestResult inbox =
@@ -167,7 +167,7 @@ class ProgramPaymentNotificationIntegrationTest {
                 .with(csrf())
                 .cookie(session)
                 .exchange();
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(canceled).hasStatus(HttpStatus.OK);

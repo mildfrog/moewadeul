@@ -15,7 +15,7 @@ import com.moewadeul.member.application.MemberSessionCleanup;
 import com.moewadeul.member.application.MemberSessions;
 import com.moewadeul.member.application.verification.UnverifiedMemberDeleter;
 import com.moewadeul.member.domain.Member;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -55,7 +55,7 @@ class PasswordChangeApiIntegrationTest {
     private MutableClock clock;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     // 이 spy 세 개를 같은 이름으로 모두 선언해야 세션 삭제를 가로채는 테스트끼리 스프링 컨텍스트를 하나로 공유한다.
     @MockitoSpyBean
@@ -127,7 +127,7 @@ class PasswordChangeApiIntegrationTest {
         assertThat(getWithSession(another)).hasStatus(HttpStatus.OK);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(sessionCount(member)).isEqualTo(1);
         assertThat(getWithSession(renewed)).hasStatus(HttpStatus.OK);
@@ -143,7 +143,7 @@ class PasswordChangeApiIntegrationTest {
         clock.advance(Duration.ofSeconds(1));
         AtomicInteger processedBeforeResponse = new AtomicInteger(-1);
         doAnswer(invocation -> {
-                    processedBeforeResponse.set(outboxPublisher.publishPending(OutboxLane.DEFAULT));
+                    processedBeforeResponse.set(outbox.publishPending(OutboxLane.DEFAULT));
                     return invocation.callRealMethod();
                 })
                 .when(memberSessionCleanup)
@@ -160,7 +160,7 @@ class PasswordChangeApiIntegrationTest {
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
 
-        assertThat(outboxPublisher.publishPending(OutboxLane.DEFAULT)).isEqualTo(1);
+        assertThat(outbox.publishPending(OutboxLane.DEFAULT)).isEqualTo(1);
         assertThat(getWithSession(renewed)).hasStatus(HttpStatus.OK);
         assertThat(sessionCount(member)).isEqualTo(1);
     }

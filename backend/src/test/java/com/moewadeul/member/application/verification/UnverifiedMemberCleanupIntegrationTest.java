@@ -27,7 +27,7 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.domain.MemberStatus;
 import com.moewadeul.member.domain.verification.UnverifiedMemberPolicy;
 import com.moewadeul.member.infra.verification.UnverifiedMemberMapper;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -65,7 +65,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     private UnverifiedMemberCleanupService cleanupService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MockMvcTester mvc;
@@ -246,7 +246,7 @@ class UnverifiedMemberCleanupIntegrationTest {
         assertThat(sessionCount(expired.getId())).isEqualTo(1);
 
         clock.advance(MemberSessionCleanup.OUTBOX_DELAY);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         assertThat(sessionCount(expired.getId())).isZero();
     }

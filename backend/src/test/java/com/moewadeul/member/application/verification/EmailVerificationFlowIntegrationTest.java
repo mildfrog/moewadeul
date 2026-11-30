@@ -20,9 +20,8 @@ import com.moewadeul.member.application.signup.SignupResult;
 import com.moewadeul.member.domain.MemberErrorCode;
 import com.moewadeul.member.domain.MemberStatus;
 import com.moewadeul.member.domain.verification.VerificationCode;
-import com.moewadeul.notification.application.NotificationEventTypes;
-import com.moewadeul.outbox.application.OutboxProperties;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.notification.event.NotificationEventTypes;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -53,10 +52,7 @@ class EmailVerificationFlowIntegrationTest {
     private EmailVerificationRequestedHandler handler;
 
     @Autowired
-    private OutboxPublisher publisher;
-
-    @Autowired
-    private OutboxProperties outboxProperties;
+    private OutboxFixture outbox;
 
     @Autowired
     private TestMailSender mailSender;
@@ -98,7 +94,7 @@ class EmailVerificationFlowIntegrationTest {
         assertThat(mailSender.sent()).isEmpty();
 
         // when
-        int processed = publisher.publishPending(OutboxLane.MAIL);
+        int processed = outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(processed).isEqualTo(1);
@@ -118,7 +114,7 @@ class EmailVerificationFlowIntegrationTest {
     void codeFromMailVerifiesMember() {
         // given
         SignupResult signedUp = signUp(TestSequence.email());
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
         String code = VerificationMails.extractCode(mailSender.sent().get(0));
 
         // when
@@ -138,7 +134,7 @@ class EmailVerificationFlowIntegrationTest {
                     throw new IllegalStateException("가입 이후 단계 실패");
                 }))
                 .isInstanceOf(IllegalStateException.class);
-        int processed = publisher.publishPending(OutboxLane.MAIL);
+        int processed = outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(countRows("member")).isZero();
@@ -159,7 +155,7 @@ class EmailVerificationFlowIntegrationTest {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(MemberErrorCode.MEMBER_EMAIL_DUPLICATED));
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(countRows("outbox_event")).isEqualTo(1);
@@ -174,7 +170,7 @@ class EmailVerificationFlowIntegrationTest {
         mailSender.failNextSends(1);
 
         // when
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
 
         // then
         Map<String, Object> afterFailure = findOnlyEvent();
@@ -183,9 +179,9 @@ class EmailVerificationFlowIntegrationTest {
         assertThat(mailSender.sent()).isEmpty();
 
         // when
-        assertThat(publisher.publishPending(OutboxLane.MAIL)).isZero();
-        clock.advance(outboxProperties.retryDelay());
-        publisher.publishPending(OutboxLane.MAIL);
+        assertThat(outbox.publishPending(OutboxLane.MAIL)).isZero();
+        clock.advance(outbox.retryDelay());
+        outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(findOnlyEvent().get("status")).isEqualTo("PUBLISHED");
@@ -202,12 +198,12 @@ class EmailVerificationFlowIntegrationTest {
         SignupResult signedUp = signUp(TestSequence.email());
         mailSender.failNextSends(6);
         for (int attempt = 0; attempt < 6; attempt++) {
-            publisher.publishPending(OutboxLane.MAIL);
-            clock.advance(outboxProperties.retryMaxDelay());
+            outbox.publishPending(OutboxLane.MAIL);
+            clock.advance(outbox.retryMaxDelay());
         }
 
         // when
-        publisher.publishPending(OutboxLane.MAIL);
+        outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(findOnlyEvent().get("status")).isEqualTo("PUBLISHED");
@@ -254,7 +250,7 @@ class EmailVerificationFlowIntegrationTest {
                 signedUp.memberId());
 
         // when
-        int processed = publisher.publishPending(OutboxLane.MAIL);
+        int processed = outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(processed).isEqualTo(1);
@@ -344,7 +340,7 @@ class EmailVerificationFlowIntegrationTest {
                 .isEqualTo(NotificationEventTypes.EMAIL_LIMIT_PER_WINDOW);
 
         // when
-        int processed = publisher.publishPending(OutboxLane.MAIL);
+        int processed = outbox.publishPending(OutboxLane.MAIL);
 
         // then
         assertThat(processed).isEqualTo(1);

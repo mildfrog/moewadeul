@@ -1,7 +1,6 @@
 package com.moewadeul.common.persistence;
 
 import static com.moewadeul.common.testsupport.EmailVerificationRowFixture.anEmailVerification;
-import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
 import static com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.aPasswordResetToken;
 import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,15 +10,12 @@ import com.moewadeul.common.testsupport.EmailVerificationRowFixture.NewEmailVeri
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MapperExplain;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.common.testsupport.OutboxEventRowFixture;
-import com.moewadeul.common.testsupport.OutboxEventRowFixture.NewOutboxEvent;
 import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture;
 import com.moewadeul.common.testsupport.PasswordResetTokenRowFixture.NewPasswordResetToken;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.member.infra.password.PasswordResetTokenMapper;
 import com.moewadeul.member.infra.verification.EmailVerificationCleanupMapper;
-import com.moewadeul.outbox.infra.OutboxEventCleanupMapper;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.trust.infra.identity.CiRetentionCleanupMapper;
 import com.moewadeul.trust.infra.sanction.SanctionExpiryMapper;
@@ -56,9 +52,6 @@ class RetentionCleanupIndexIntegrationTest {
     private CiRetentionCleanupMapper ciRetentionMapper;
 
     @Autowired
-    private OutboxEventCleanupMapper outboxMapper;
-
-    @Autowired
     private SanctionExpiryMapper sanctionMapper;
 
     @Autowired
@@ -72,9 +65,6 @@ class RetentionCleanupIndexIntegrationTest {
 
     @Autowired
     private PasswordResetTokenRowFixture tokenFixture;
-
-    @Autowired
-    private OutboxEventRowFixture outboxFixture;
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
@@ -169,31 +159,6 @@ class RetentionCleanupIndexIntegrationTest {
 
         // then
         assertThat(key).isEqualTo("idx_identity_verification_ci_retained_until");
-        assertThat(deleted).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("[F-01] 발행 완료 이벤트 정리는 (status, published_at) 인덱스로 기한이 지난 행만 읽고 지운다")
-    void outboxCleanupUsesStatusPublishedAtIndex() {
-        // given
-        List<NewOutboxEvent> rows = new ArrayList<>();
-        for (int i = 0; i < KEPT_ROWS; i++) {
-            rows.add(anOutboxEvent().status("PUBLISHED").publishedAt(NOW).createdAt(NOW));
-        }
-        outboxFixture.insertAll(rows);
-        outboxFixture.insert(
-                anOutboxEvent().status("PUBLISHED").publishedAt(PAST).createdAt(PAST));
-        jdbc.execute("ANALYZE TABLE outbox_event");
-
-        // when
-        String key = explainKey(
-                OutboxEventCleanupMapper.class,
-                "deletePublishedBefore",
-                Map.of("cutoff", NOW.minusSeconds(1), "limit", LIMIT));
-        int deleted = outboxMapper.deletePublishedBefore(NOW.minusSeconds(1), LIMIT);
-
-        // then
-        assertThat(key).isEqualTo("idx_outbox_event_status_published_at");
         assertThat(deleted).isEqualTo(1);
     }
 

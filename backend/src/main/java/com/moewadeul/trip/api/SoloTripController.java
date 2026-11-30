@@ -1,8 +1,8 @@
 package com.moewadeul.trip.api;
 
 import com.moewadeul.common.security.LoginMember;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.application.IdempotentRequest;
+import com.moewadeul.idempotency.execution.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.trip.application.SoloTripCommandService;
 import com.moewadeul.trip.application.SoloTripQueryService;
 import io.swagger.v3.oas.annotations.Operation;

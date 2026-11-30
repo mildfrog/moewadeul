@@ -12,7 +12,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
-import com.moewadeul.admin.application.audit.AuditLogQueryService;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.paging.PageSlice;
@@ -76,9 +75,6 @@ class AdminMemberControllersTest {
     @MockitoBean
     private SanctionLiftService sanctionLiftService;
 
-    @MockitoBean
-    private AuditLogQueryService auditLogQueryService;
-
     @Test
     @DisplayName("[F-21] 로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
     void anonymousIsUnauthorized() {
@@ -90,7 +86,7 @@ class AdminMemberControllersTest {
             assertThat(result).hasStatus(HttpStatus.UNAUTHORIZED);
             assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("AUTHENTICATION_REQUIRED");
         }
-        verifyNoInteractions(queryService, sanctionLiftService, auditLogQueryService);
+        verifyNoInteractions(queryService, sanctionLiftService);
     }
 
     @Test
@@ -109,8 +105,7 @@ class AdminMemberControllersTest {
             assertThat(result).hasStatus(HttpStatus.FORBIDDEN);
             assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("ACCESS_DENIED");
         }
-        verifyNoInteractions(
-                queryService, reviewService, actionService, dismissService, sanctionLiftService, auditLogQueryService);
+        verifyNoInteractions(queryService, reviewService, actionService, dismissService, sanctionLiftService);
     }
 
     @Test

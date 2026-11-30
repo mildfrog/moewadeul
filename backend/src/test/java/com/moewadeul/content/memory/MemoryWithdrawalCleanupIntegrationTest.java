@@ -10,7 +10,7 @@ import com.moewadeul.common.testsupport.MemoryLikeRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.trust.application.withdrawal.WithdrawalService;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -43,7 +43,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     private WithdrawalService withdrawalService;
 
     @Autowired
-    private OutboxPublisher outboxPublisher;
+    private OutboxFixture outbox;
 
     @Autowired
     private MemoryCommandService commandService;
@@ -90,7 +90,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
 
         // when
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(count("memory WHERE member_id = ?", member)).isZero();
@@ -203,7 +203,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
         withdrawalService.withdraw(member, PASSWORD, REQUEST_IP);
 
         // when
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         Map<String, Object> event = cleanupEvent(member);
@@ -215,7 +215,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
         // when
         storage.allowDeleteOf(key);
         clock.advance(Duration.ofHours(1));
-        outboxPublisher.publishPending(OutboxLane.DEFAULT);
+        outbox.publishPending(OutboxLane.DEFAULT);
 
         // then
         assertThat(cleanupEvent(member).get("status")).isEqualTo("PUBLISHED");

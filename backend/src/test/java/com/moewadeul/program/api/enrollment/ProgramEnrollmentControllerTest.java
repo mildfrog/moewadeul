@@ -2,7 +2,6 @@ package com.moewadeul.program.api.enrollment;
 
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -17,8 +16,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.domain.IdempotencyRecordRepository;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.program.application.enrollment.ProgramApplyResult;
 import com.moewadeul.program.application.enrollment.ProgramApplyService;
 import com.moewadeul.program.application.enrollment.ProgramVacancyAlertService;
@@ -49,7 +47,7 @@ import org.springframework.transaction.PlatformTransactionManager;
     GlobalExceptionHandler.class,
     TraceIdFilter.class,
     SecurityConfig.class,
-    IdempotencyExecutor.class,
+    IdempotencyFixture.WebSlice.class,
     ProgramEnrollmentControllerTest.ClockConfig.class
 })
 class ProgramEnrollmentControllerTest {
@@ -66,15 +64,11 @@ class ProgramEnrollmentControllerTest {
     private ProgramVacancyAlertService programVacancyAlertService;
 
     @MockitoBean
-    private IdempotencyRecordRepository idempotencyRecordRepository;
-
-    @MockitoBean
     private PlatformTransactionManager transactionManager;
 
     @Test
     @DisplayName("[F-18] 인증 회원이 신청하면 201과 신청 ID, 상태, 결제 기한, 금액을 응답한다")
     void applyReturnsCreated() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(programApplyService.apply(4L, 9L))
                 .thenReturn(new ProgramApplyResult(70L, ProgramApplicationStatus.PENDING_PAYMENT, AT, 30000));
 
@@ -144,7 +138,6 @@ class ProgramEnrollmentControllerTest {
     @Test
     @DisplayName("[F-18] 사전 확인이 매진으로 거절하면 잠금 경로를 부르지 않고 409이다")
     void soldOutPrecheckSkipsLockedPath() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         doThrow(new BusinessException(ProgramErrorCode.PROGRAM_SOLD_OUT))
                 .when(programApplyService)
                 .rejectIfSoldOutWithoutLock(4L, 9L);
@@ -157,7 +150,6 @@ class ProgramEnrollmentControllerTest {
     @Test
     @DisplayName("[F-18] 서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
     void applyMapsServiceErrors() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(programApplyService.apply(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(programApplyService.apply(4L, 2L))
                 .thenThrow(new BusinessException(ProgramErrorCode.PROGRAM_NOT_IN_APPLY_PERIOD));
@@ -177,7 +169,6 @@ class ProgramEnrollmentControllerTest {
     @Test
     @DisplayName("[F-18][PG-07] 자리가 없어 409이면 응답 메시지로 빈자리 알림 신청을 안내한다")
     void soldOutMessageGuidesVacancyAlert() {
-        when(idempotencyRecordRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(programApplyService.apply(4L, 3L)).thenThrow(new BusinessException(ProgramErrorCode.PROGRAM_SOLD_OUT));
 
         MvcTestResult result = applyRequest(3L, "key-3").with(member(4L)).exchange();

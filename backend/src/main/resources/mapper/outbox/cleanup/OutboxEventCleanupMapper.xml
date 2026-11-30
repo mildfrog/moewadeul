@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.outbox.cleanup.OutboxEventCleanupMapper">
+
+    <delete id="deletePublishedBefore">
+        DELETE FROM outbox_event
+        WHERE status = 'PUBLISHED'
+          AND published_at &lt; #{cutoff}
+        LIMIT #{limit}
+    </delete>
+
+    <delete id="deleteFailedBefore">
+        DELETE FROM outbox_event
+        WHERE status = 'FAILED'
+          AND updated_at &lt; #{cutoff}
+        LIMIT #{limit}
+    </delete>
+</mapper>

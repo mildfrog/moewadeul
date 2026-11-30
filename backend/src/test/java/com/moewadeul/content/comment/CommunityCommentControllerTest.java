@@ -15,8 +15,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.domain.IdempotencyRecordRepository;
+import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -44,7 +43,7 @@ import org.springframework.transaction.PlatformTransactionManager;
     GlobalExceptionHandler.class,
     TraceIdFilter.class,
     SecurityConfig.class,
-    IdempotencyExecutor.class,
+    IdempotencyFixture.WebSlice.class,
     CommunityCommentControllerTest.ClockConfig.class
 })
 class CommunityCommentControllerTest {
@@ -71,9 +70,6 @@ class CommunityCommentControllerTest {
 
     @MockitoBean
     private CommunityCommentQueryService communityCommentQueryService;
-
-    @MockitoBean
-    private IdempotencyRecordRepository idempotencyRecordRepository;
 
     @MockitoBean
     private PlatformTransactionManager transactionManager;

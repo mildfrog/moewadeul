@@ -11,6 +11,7 @@
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
 | `PackageOnly.java` | 자기 패키지 안에서만 참조되는 public 최상위 클래스 |
 | `public_count.py` | 패키지 아래 최상위 클래스 수와 그중 public 수 |
+| `c_layout_move.py` | 모듈을 기능 패키지 배치(C)로 옮긴다. 읽기만 하는 다른 도구와 달리 소스를 바꾼다 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |
 | `test_counts.py` | 테스트 파일별 `@Test` 수와 `assertThat` 수를 두 리비전에서 비교 |
 
@@ -76,6 +77,20 @@ python3 tools/arch-metrics/public_count.py --rev origin/develop community memory
 ```
 
 패키지는 `backend/src/main/java/com/moewadeul` 아래 경로다. `--rev`를 주면 그 리비전의 파일을 git에서 읽어 옮기기 전 수를 같은 방법으로 잰다. 모듈을 기능 패키지 배치(C)로 옮긴 뒤 접근 범위가 좁아졌는지 볼 때 쓴다. 자기 패키지 밖에서 쓰이지 않는 public 클래스는 `PackageOnly.java`로 본다.
+
+### c_layout_move.py
+
+```
+python3 tools/arch-metrics/c_layout_move.py tools/arch-metrics/c_layout/<이슈>.map 패키지...
+```
+
+배치 표(`c_layout/*.map`)가 클래스마다 옮겨 갈 기능 패키지를 정한다. 형식은 파일 머리의 설명에 있다. 넘긴 패키지 아래 운영·테스트 Java 파일이 표나 `keep`에 하나라도 빠지면 아무것도 바꾸지 않고 멈춘다. `git mv`와 package 줄, import, 매퍼 XML의 전체 이름과 위치를 함께 바꾼다. 그 뒤 순서는 `./gradlew spotlessApply`, `PackageOnly.java`와 `make_package_private.py`로 package-private 전환, 다른 모듈이 쓰는 클래스에 `@ModuleApi`다.
+
+`c_layout/1110-content.map`은 #1110의 이동이다. `e553a5509e~1`에서 아래 명령을 돌리면 #1139가 쓴 일회용 스크립트와 같은 결과(스테이징한 `git diff -M`이 바이트 단위로 같다)가 나온다.
+
+```
+python3 tools/arch-metrics/c_layout_move.py tools/arch-metrics/c_layout/1110-content.map community memory review common/image common/moderation
+```
 
 ### size.py
 
