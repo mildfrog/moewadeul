@@ -9,8 +9,8 @@ import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
-import com.moewadeul.program.catalog.ProgramQueryService;
 import com.moewadeul.trust.domain.TrustErrorCode;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -41,7 +41,7 @@ class ProgramApplyServiceIntegrationTest {
     private DataSource dataSource;
 
     @Autowired
-    private ProgramQueryService programQueryService;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private ProgramPaymentService programPaymentService;
@@ -337,15 +337,15 @@ class ProgramApplyServiceIntegrationTest {
 
         // when, then
         clock.setInstant(due.minusMillis(1));
-        assertThat(programQueryService.detail(programId, null).remainingSeats()).isZero();
+        assertThat(catalog.remainingSeats(programId)).isZero();
         assertErrorCode(() -> programApplyService.apply(second, programId), ProgramErrorCode.PROGRAM_SOLD_OUT);
 
         // when, then
         clock.setInstant(due);
-        assertThat(programQueryService.detail(programId, null).remainingSeats()).isEqualTo(1);
+        assertThat(catalog.remainingSeats(programId)).isEqualTo(1);
         ProgramApplyResult secondResult = programApplyService.apply(second, programId);
         assertThat(secondResult.status()).isEqualTo(ProgramApplicationStatus.PENDING_PAYMENT);
-        assertThat(programQueryService.detail(programId, null).remainingSeats()).isZero();
+        assertThat(catalog.remainingSeats(programId)).isZero();
         assertThat(fixture.applicationStatus(firstResult.applicationId())).isEqualTo("PENDING_PAYMENT");
 
         // then

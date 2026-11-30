@@ -501,23 +501,24 @@ class BasecampQueryControllerTest {
                 eligibility);
     }
 
-    private static BasecampDetail detail(BasecampRelation relation, String contactInfo) {
+    private static BasecampDetailView detail(BasecampRelation relation, String contactInfo) {
         return detail(relation, contactInfo, null);
     }
 
-    private static BasecampDetail detail(BasecampRelation relation, String contactInfo, JoinEligibility eligibility) {
-        return new BasecampDetail(
+    private static BasecampDetailView detail(
+            BasecampRelation relation, String contactInfo, JoinEligibility eligibility) {
+        return new BasecampDetailView(
                 77L,
                 "굴업도 주말 1박",
                 "함께 가요",
-                new BasecampDetail.SpotSummary(101L, "개머리언덕", BasecampSpotType.BAKJI, 37.0712, 125.9893),
+                new BasecampDetailView.SpotSummary(101L, "개머리언덕", BasecampSpotType.BAKJI, 37.0712, 125.9893),
                 LocalDate.of(2026, 11, 7),
                 LocalDate.of(2026, 11, 8),
                 4,
                 2,
                 BasecampStatus.CONFIRMED,
                 new JoinConditionSummary(1, null, null, false),
-                new BasecampDetail.DetailMember(
+                new BasecampDetailView.DetailMember(
                         31L,
                         "새벽능선",
                         BasecampMemberRole.LEADER,
@@ -528,7 +529,7 @@ class BasecampQueryControllerTest {
                         TrustLevel.TRUSTED,
                         5),
                 List.of(
-                        new BasecampDetail.DetailMember(
+                        new BasecampDetailView.DetailMember(
                                 31L,
                                 "새벽능선",
                                 BasecampMemberRole.LEADER,
@@ -538,7 +539,7 @@ class BasecampQueryControllerTest {
                                 true,
                                 TrustLevel.TRUSTED,
                                 5),
-                        new BasecampDetail.DetailMember(
+                        new BasecampDetailView.DetailMember(
                                 32L,
                                 "달빛야영",
                                 BasecampMemberRole.MEMBER,
@@ -553,8 +554,8 @@ class BasecampQueryControllerTest {
                 eligibility);
     }
 
-    private static BasecampDetail withoutSpot(BasecampDetail detail) {
-        return new BasecampDetail(
+    private static BasecampDetailView withoutSpot(BasecampDetailView detail) {
+        return new BasecampDetailView(
                 detail.basecampId(),
                 detail.title(),
                 detail.description(),

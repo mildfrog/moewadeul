@@ -5,7 +5,7 @@ import lombok.Getter;
 
 // MyBatis가 useGeneratedKeys로 만든 ID를 id 필드에 채워야 해서 record가 아니라 클래스다.
 @Getter
-public class SeatClaim {
+class SeatClaim {
 
     private final long programId;
     private final long memberId;

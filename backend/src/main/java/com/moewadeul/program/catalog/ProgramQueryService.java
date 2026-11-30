@@ -11,19 +11,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class ProgramQueryService {
+class ProgramQueryService {
 
     private final ProgramQueryMapper programQueryMapper;
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public ProgramPage list(ProgramListQuery query) {
+    public ProgramPageView list(ProgramListQuery query) {
         Instant now = clock.instant();
         List<ProgramListRow> rows = programQueryMapper.selectList(
                 query.phase(), now, PageSlice.offsetOf(query.page(), query.size()), PageSlice.fetchSize(query.size()));
         PageSlice<ProgramSummary> slice =
                 PageSlice.of(rows, query.page(), query.size()).map(row -> toSummary(row, now));
-        return new ProgramPage(slice, programQueryMapper.selectNextApplyOpenAt(now));
+        return new ProgramPageView(slice, programQueryMapper.selectNextApplyOpenAt(now));
     }
 
     @Transactional(readOnly = true)

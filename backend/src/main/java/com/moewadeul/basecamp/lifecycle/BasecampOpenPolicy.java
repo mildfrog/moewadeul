@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
-public final class BasecampOpenPolicy {
+final class BasecampOpenPolicy {
 
     public static final TrustLevel MIN_TRUST_LEVEL = TrustLevel.IDENTITY_VERIFIED;
 

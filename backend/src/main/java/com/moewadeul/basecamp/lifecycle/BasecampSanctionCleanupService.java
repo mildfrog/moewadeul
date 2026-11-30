@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BasecampSanctionCleanupService {
+class BasecampSanctionCleanupService {
 
     private final BasecampSanctionCleanupMapper cleanupMapper;
     private final BasecampSanctionCleanupApplier applier;

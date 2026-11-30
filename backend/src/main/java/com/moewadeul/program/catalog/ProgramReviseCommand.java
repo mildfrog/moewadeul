@@ -4,7 +4,7 @@ import com.moewadeul.common.patch.PatchField;
 import java.time.Instant;
 import java.util.Objects;
 
-public record ProgramReviseCommand(
+record ProgramReviseCommand(
         String title,
         String description,
         PatchField<Long> spotId,

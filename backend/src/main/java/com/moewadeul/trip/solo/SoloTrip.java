@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "solo_trip")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class SoloTrip {
+class SoloTrip {
 
     public static final int MAX_UPCOMING_PER_MEMBER = 3;
 

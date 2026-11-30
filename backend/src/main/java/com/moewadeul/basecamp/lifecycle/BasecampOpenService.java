@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampOpenService {
+class BasecampOpenService {
 
     private final TrustSummaryService trustSummaryService;
     private final SanctionQueryService sanctionQueryService;
@@ -35,7 +35,9 @@ public class BasecampOpenService {
         trustSummaryService.requireLevel(leaderId, BasecampOpenPolicy.MIN_TRUST_LEVEL);
         TrustDetail trust = trustSummaryService.detail(leaderId);
         requireNotSuspended(leaderId);
-        JoinCondition joinCondition = JoinConditions.from(command.joinCondition(), trust);
+        JoinCondition joinCondition = command.joinCondition() == null
+                ? JoinCondition.none()
+                : command.joinCondition().toJoinCondition(trust);
         requireNotWarningSpot(command.spotId());
         BasecampOpenPolicy.requireUnderOpenLimit(
                 basecampRepository.countByLeaderIdAndStatusIn(leaderId, BasecampOpenPolicy.OPEN_COUNTED_STATUSES));

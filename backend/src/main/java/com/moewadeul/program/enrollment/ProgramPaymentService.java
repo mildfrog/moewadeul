@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ProgramPaymentService {
+class ProgramPaymentService {
 
     private static final String PAYMENT_UNIQUE_CONSTRAINT = "uk_payment_program_application";
 

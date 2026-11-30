@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface SoloTripMapper {
+interface SoloTripMapper {
 
     List<SoloTripRow> selectUpcomingByMember(@Param("memberId") long memberId, @Param("today") LocalDate today);
 }

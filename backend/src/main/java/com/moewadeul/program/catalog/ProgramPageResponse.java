@@ -13,7 +13,7 @@ record ProgramPageResponse(
         boolean hasNext,
         @JsonInclude(JsonInclude.Include.NON_NULL) Instant nextApplyOpenAt) {
 
-    static ProgramPageResponse from(ProgramPage page) {
+    static ProgramPageResponse from(ProgramPageView page) {
         PageSlice<ProgramSummaryResponse> slice = page.slice().map(ProgramSummaryResponse::from);
         return new ProgramPageResponse(
                 slice.content(), slice.page(), slice.size(), slice.hasNext(), page.nextApplyOpenAt());

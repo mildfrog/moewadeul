@@ -5,8 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.catalog.ProgramDetailRow;
-import com.moewadeul.program.catalog.ProgramQueryMapper;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -34,7 +33,7 @@ class ProgramSeatSqlParityIntegrationTest {
     private ProgramApplicationMapper applicationMapper;
 
     @Autowired
-    private ProgramQueryMapper queryMapper;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -61,13 +60,13 @@ class ProgramSeatSqlParityIntegrationTest {
         // when
         long domainCount = applicationRepository.countSeatHolders(program.id(), NOW);
         long mapperCount = applicationMapper.countSeatHolders(program.id(), NOW);
-        ProgramDetailRow detail = queryMapper.selectDetail(program.id(), NOW);
+        int detailTaken = catalog.takenSeatsInDetailQuery(program.id(), NOW);
 
         // then
         assertThat(program.expectedHolders()).isPositive().isLessThan(program.totalRows());
         assertThat(domainCount).isEqualTo(program.expectedHolders());
         assertThat(mapperCount).isEqualTo(program.expectedHolders());
-        assertThat(detail.capacity() - detail.remainingSeats()).isEqualTo(program.expectedHolders());
+        assertThat(detailTaken).isEqualTo(program.expectedHolders());
     }
 
     @Test

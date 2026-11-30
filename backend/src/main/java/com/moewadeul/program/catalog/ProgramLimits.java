@@ -1,6 +1,6 @@
 package com.moewadeul.program.catalog;
 
-public final class ProgramLimits {
+final class ProgramLimits {
 
     public static final int TITLE_MAX_LENGTH = Program.TITLE_MAX_LENGTH;
     public static final int DESCRIPTION_MAX_LENGTH = Program.DESCRIPTION_MAX_LENGTH;

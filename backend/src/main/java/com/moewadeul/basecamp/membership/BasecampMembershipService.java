@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampMembershipService {
+class BasecampMembershipService {
 
     private final BasecampRepository basecampRepository;
     private final OutboxEventRecorder outboxEventRecorder;

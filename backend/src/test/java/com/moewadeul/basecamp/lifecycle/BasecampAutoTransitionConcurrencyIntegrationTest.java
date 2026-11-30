@@ -2,7 +2,7 @@ package com.moewadeul.basecamp.lifecycle;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.basecamp.membership.BasecampMembershipService;
+import com.moewadeul.basecamp.membership.BasecampMembershipFixture;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.BasecampEvents;
 import com.moewadeul.common.testsupport.IntegrationTest;
@@ -42,7 +42,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     private BasecampTransitionService transitionService;
 
     @Autowired
-    private BasecampMembershipService membershipService;
+    private BasecampMembershipFixture membership;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -141,7 +141,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
 
         List<Throwable> failures = runConcurrently(List.of(
                 () -> {
-                    membershipService.leave(basecampId, memberId);
+                    membership.leave(basecampId, memberId);
                     return null;
                 },
                 () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));

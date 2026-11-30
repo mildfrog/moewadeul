@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampTransitionService {
+class BasecampTransitionService {
 
     private final BasecampRepository basecampRepository;
     private final OutboxEventRecorder outboxEventRecorder;

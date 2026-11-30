@@ -3,7 +3,7 @@ package com.moewadeul.program.catalog;
 import com.moewadeul.common.patch.PatchField;
 import java.time.Instant;
 
-public record ProgramRevision(
+record ProgramRevision(
         String title,
         String description,
         PatchField<Long> spotId,

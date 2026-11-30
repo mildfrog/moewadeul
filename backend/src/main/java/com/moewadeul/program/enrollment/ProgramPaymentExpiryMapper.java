@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface ProgramPaymentExpiryMapper {
+interface ProgramPaymentExpiryMapper {
 
     List<ExpiryTarget> selectDueTargets(
             @Param("now") Instant now, @Param("afterId") long afterId, @Param("limit") int limit);

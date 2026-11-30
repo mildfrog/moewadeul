@@ -4,7 +4,7 @@ import com.moewadeul.basecamp.lifecycle.BasecampStatus;
 import com.moewadeul.common.profile.Gender;
 import java.time.LocalDate;
 
-public record BasecampSearchRow(
+record BasecampSearchRow(
         long basecampId,
         String title,
         long spotId,

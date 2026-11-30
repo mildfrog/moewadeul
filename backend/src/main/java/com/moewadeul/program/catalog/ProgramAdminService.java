@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ProgramAdminService {
+class ProgramAdminService {
 
     private final ProgramRepository programRepository;
     private final ProgramApplicationRepository programApplicationRepository;

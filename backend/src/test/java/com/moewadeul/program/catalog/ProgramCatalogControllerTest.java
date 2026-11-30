@@ -55,7 +55,7 @@ class ProgramCatalogControllerTest {
         ProgramSummary summary = new ProgramSummary(
                 9L, "가을 백패킹", "설악산 입구", null, AT, AT, AT, AT, 200, 150, 30000, true, ProgramPhase.OPEN);
         when(programQueryService.list(any(ProgramListQuery.class)))
-                .thenReturn(new ProgramPage(new PageSlice<>(List.of(summary), 1, 5, true), AT));
+                .thenReturn(new ProgramPageView(new PageSlice<>(List.of(summary), 1, 5, true), AT));
 
         MvcTestResult result = mvc.get()
                 .uri("/api/programs")
@@ -81,7 +81,7 @@ class ProgramCatalogControllerTest {
     @DisplayName("[F-17] 신청이 열릴 행사가 없으면 목록 응답에 nextApplyOpenAt 키가 없다")
     void listOmitsNextApplyOpenAtWhenNoUpcomingProgram() {
         when(programQueryService.list(any(ProgramListQuery.class)))
-                .thenReturn(new ProgramPage(new PageSlice<>(List.of(), 0, 20, false), null));
+                .thenReturn(new ProgramPageView(new PageSlice<>(List.of(), 0, 20, false), null));
 
         MvcTestResult result = mvc.get().uri("/api/programs").exchange();
 

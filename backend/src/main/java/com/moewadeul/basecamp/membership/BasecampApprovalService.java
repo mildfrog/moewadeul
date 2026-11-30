@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampApprovalService {
+class BasecampApprovalService {
 
     private final BasecampRepository basecampRepository;
     private final BasecampLockMapper basecampLockMapper;

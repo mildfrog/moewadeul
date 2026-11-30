@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.enrollment.ProgramApplyFixture;
-import com.moewadeul.program.enrollment.ProgramVacancyAlertService;
+import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class ProgramDetailVacancyAlertIntegrationTest {
     private ProgramQueryService programQueryService;
 
     @Autowired
-    private ProgramVacancyAlertService vacancyAlertService;
+    private ProgramEnrollmentFixture enrollment;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -45,7 +45,7 @@ class ProgramDetailVacancyAlertIntegrationTest {
         assertThat(programQueryService.detail(programId, subscriber).vacancyAlertSubscribed())
                 .isFalse();
 
-        vacancyAlertService.subscribe(subscriber, programId);
+        enrollment.subscribeVacancyAlert(subscriber, programId);
 
         assertThat(programQueryService.detail(programId, subscriber).vacancyAlertSubscribed())
                 .isTrue();
@@ -54,7 +54,7 @@ class ProgramDetailVacancyAlertIntegrationTest {
         assertThat(programQueryService.detail(programId, null).vacancyAlertSubscribed())
                 .isNull();
 
-        vacancyAlertService.unsubscribe(subscriber, programId);
+        enrollment.unsubscribeVacancyAlert(subscriber, programId);
 
         assertThat(programQueryService.detail(programId, subscriber).vacancyAlertSubscribed())
                 .isFalse();

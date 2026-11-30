@@ -2,7 +2,7 @@ package com.moewadeul.basecamp.lifecycle;
 
 import java.time.LocalDate;
 
-public record BasecampDetails(
+record BasecampDetails(
         String title,
         String description,
         LocalDate startDate,

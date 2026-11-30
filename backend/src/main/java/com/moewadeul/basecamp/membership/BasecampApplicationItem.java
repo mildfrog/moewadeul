@@ -6,7 +6,7 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
 import java.time.Instant;
 
-public record BasecampApplicationItem(
+record BasecampApplicationItem(
         long applicationId, BasecampApplicationStatus status, String message, Instant appliedAt, Applicant applicant) {
 
     public record Applicant(

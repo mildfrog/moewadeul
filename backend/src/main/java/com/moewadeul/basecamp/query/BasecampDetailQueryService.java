@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampDetailQueryService {
+class BasecampDetailQueryService {
 
     private final BasecampRepository basecampRepository;
     private final BasecampSearchMapper basecampSearchMapper;
@@ -28,19 +28,19 @@ public class BasecampDetailQueryService {
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public BasecampDetail find(Long viewerId, long basecampId) {
+    public BasecampDetailView find(Long viewerId, long basecampId) {
         Basecamp basecamp = basecampRepository.findById(basecampId).orElseThrow(BusinessException::notFound);
         SpotSummaryRow spot = basecampSearchMapper.selectSpotSummary(basecamp.getSpotId());
-        List<BasecampDetail.DetailMember> members = readMembers(basecamp);
-        BasecampDetail.DetailMember leader = findLeader(basecamp, members);
+        List<BasecampDetailView.DetailMember> members = readMembers(basecamp);
+        BasecampDetailView.DetailMember leader = findLeader(basecamp, members);
         BasecampRelation relation = basecamp.relationOf(viewerId);
-        return new BasecampDetail(
+        return new BasecampDetailView(
                 basecamp.getId(),
                 basecamp.getTitle(),
                 basecamp.getDescription(),
                 spot == null
                         ? null
-                        : new BasecampDetail.SpotSummary(
+                        : new BasecampDetailView.SpotSummary(
                                 spot.spotId(), spot.name(), spot.type(), spot.lat(), spot.lng()),
                 basecamp.getStartDate(),
                 basecamp.getEndDate(),
@@ -55,7 +55,8 @@ public class BasecampDetailQueryService {
                 spot == null ? null : eligibilityOf(basecamp, viewerId));
     }
 
-    private BasecampDetail.DetailMember findLeader(Basecamp basecamp, List<BasecampDetail.DetailMember> members) {
+    private BasecampDetailView.DetailMember findLeader(
+            Basecamp basecamp, List<BasecampDetailView.DetailMember> members) {
         return members.stream()
                 .filter(member -> member.memberId() == basecamp.getLeaderId())
                 .findFirst()
@@ -64,7 +65,7 @@ public class BasecampDetailQueryService {
                         BasecampMemberRole.LEADER));
     }
 
-    private List<BasecampDetail.DetailMember> readMembers(Basecamp basecamp) {
+    private List<BasecampDetailView.DetailMember> readMembers(Basecamp basecamp) {
         return basecamp.getMembers().stream()
                 .filter(BasecampMember::isActive)
                 .sorted(Comparator.comparing((BasecampMember member) -> !member.isLeader())
@@ -74,12 +75,12 @@ public class BasecampDetailQueryService {
                 .toList();
     }
 
-    private BasecampDetail.DetailMember toDetailMember(BasecampMember member) {
+    private BasecampDetailView.DetailMember toDetailMember(BasecampMember member) {
         return toDetailMember(memberProfileQueryService.findIncludingWithdrawn(member.getMemberId()), member.getRole());
     }
 
-    private static BasecampDetail.DetailMember toDetailMember(MemberTrustProfile profile, BasecampMemberRole role) {
-        return new BasecampDetail.DetailMember(
+    private static BasecampDetailView.DetailMember toDetailMember(MemberTrustProfile profile, BasecampMemberRole role) {
+        return new BasecampDetailView.DetailMember(
                 profile.memberId(),
                 profile.nickname(),
                 role,

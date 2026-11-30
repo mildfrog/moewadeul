@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
-public interface ProgramVacancyAlertRepository {
+interface ProgramVacancyAlertRepository {
 
     int subscribe(long programId, long memberId, Instant now);
 

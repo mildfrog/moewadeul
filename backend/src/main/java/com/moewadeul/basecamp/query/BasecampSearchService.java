@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampSearchService {
+class BasecampSearchService {
 
     private static final double METERS_PER_KILOMETER = 1000;
 

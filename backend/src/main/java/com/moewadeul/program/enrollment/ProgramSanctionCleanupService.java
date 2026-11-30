@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ProgramSanctionCleanupService {
+class ProgramSanctionCleanupService {
 
     private final ProgramApplicationRepository applicationRepository;
     private final ProgramSanctionCleanupApplier applier;

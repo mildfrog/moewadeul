@@ -3,7 +3,9 @@ package com.moewadeul.program.enrollment;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
+@Repository
 @RequiredArgsConstructor
 class ProgramSeatHolderCounterImpl implements ProgramSeatHolderCounter {
 

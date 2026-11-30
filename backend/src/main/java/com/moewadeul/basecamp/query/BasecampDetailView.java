@@ -9,7 +9,7 @@ import com.moewadeul.common.profile.TrustLevel;
 import java.time.LocalDate;
 import java.util.List;
 
-public record BasecampDetail(
+record BasecampDetailView(
         long basecampId,
         String title,
         String description,

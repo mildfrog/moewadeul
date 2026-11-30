@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampApplicationCancelService {
+class BasecampApplicationCancelService {
 
     private final BasecampRepository basecampRepository;
     private final Clock clock;

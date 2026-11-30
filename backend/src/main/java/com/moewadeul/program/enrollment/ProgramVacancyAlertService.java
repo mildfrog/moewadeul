@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ProgramVacancyAlertService {
+class ProgramVacancyAlertService {
 
     private final ProgramRepository programRepository;
     private final ProgramVacancyAlertRepository vacancyAlertRepository;

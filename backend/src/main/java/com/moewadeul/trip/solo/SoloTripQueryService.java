@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SoloTripQueryService {
+class SoloTripQueryService {
 
     private final SoloTripMapper soloTripMapper;
     private final Clock clock;

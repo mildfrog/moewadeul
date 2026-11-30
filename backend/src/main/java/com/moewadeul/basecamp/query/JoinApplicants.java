@@ -3,7 +3,7 @@ package com.moewadeul.basecamp.query;
 import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.trust.application.profile.TrustDetail;
 
-public final class JoinApplicants {
+final class JoinApplicants {
 
     private JoinApplicants() {}
 

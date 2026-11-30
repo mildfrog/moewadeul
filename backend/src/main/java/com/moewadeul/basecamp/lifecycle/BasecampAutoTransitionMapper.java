@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface BasecampAutoTransitionMapper {
+interface BasecampAutoTransitionMapper {
 
     List<Long> selectDueForDepartureIds(
             @Param("dueStartDate") LocalDate dueStartDate, @Param("afterId") long afterId, @Param("limit") int limit);

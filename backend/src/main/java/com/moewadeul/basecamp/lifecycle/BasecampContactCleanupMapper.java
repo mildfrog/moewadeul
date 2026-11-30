@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface BasecampContactCleanupMapper {
+interface BasecampContactCleanupMapper {
 
     List<Long> selectClearableIds(@Param("completedBefore") Instant completedBefore, @Param("limit") int limit);
 

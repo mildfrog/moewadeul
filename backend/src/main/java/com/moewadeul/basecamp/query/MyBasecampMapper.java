@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface MyBasecampMapper {
+interface MyBasecampMapper {
 
     List<MyBasecampRow> selectMine(
             @Param("memberId") long memberId,

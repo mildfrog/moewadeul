@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class BasecampEditService {
+class BasecampEditService {
 
     private final BasecampRepository basecampRepository;
     private final TrustSummaryService trustSummaryService;
@@ -43,7 +43,7 @@ public class BasecampEditService {
         Capacity capacity = command.capacity() == null ? basecamp.getCapacity() : Capacity.of(command.capacity());
         JoinCondition joinCondition = command.joinCondition() == null
                 ? basecamp.getJoinCondition()
-                : JoinConditions.from(command.joinCondition(), trustSummaryService.detail(leaderId));
+                : command.joinCondition().toJoinCondition(trustSummaryService.detail(leaderId));
         return new BasecampRevision(
                 command.title() == null ? basecamp.getTitle() : command.title(),
                 command.description() == null ? basecamp.getDescription() : command.description(),

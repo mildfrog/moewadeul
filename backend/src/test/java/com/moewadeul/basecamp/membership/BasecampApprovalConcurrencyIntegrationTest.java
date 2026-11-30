@@ -5,7 +5,7 @@ import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.lifecycle.BasecampErrorCode;
-import com.moewadeul.basecamp.lifecycle.BasecampTransitionService;
+import com.moewadeul.basecamp.lifecycle.BasecampLifecycleFixture;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.BasecampFixture;
@@ -52,7 +52,7 @@ class BasecampApprovalConcurrencyIntegrationTest {
     private BasecampApprovalService basecampApprovalService;
 
     @Autowired
-    private BasecampTransitionService basecampTransitionService;
+    private BasecampLifecycleFixture basecampLifecycle;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -97,7 +97,10 @@ class BasecampApprovalConcurrencyIntegrationTest {
         // given
         Scenario scenario = saveScenario(4, 1);
         long applicationId = scenario.applicationIds().get(0);
-        Callable<Object> close = () -> basecampTransitionService.close(scenario.basecampId(), scenario.leaderId());
+        Callable<Object> close = () -> {
+            basecampLifecycle.close(scenario.basecampId(), scenario.leaderId());
+            return null;
+        };
         Callable<Object> approve =
                 () -> basecampApprovalService.approve(scenario.basecampId(), applicationId, scenario.leaderId());
 

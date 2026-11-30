@@ -1,6 +1,6 @@
 package com.moewadeul.basecamp.lifecycle;
 
-public enum RemovalCause {
+enum RemovalCause {
     SANCTION,
     WITHDRAWAL
 }

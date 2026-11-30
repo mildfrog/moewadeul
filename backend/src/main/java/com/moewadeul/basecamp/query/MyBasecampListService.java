@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class MyBasecampListService {
+class MyBasecampListService {
 
     private final MyBasecampMapper myBasecampMapper;
 

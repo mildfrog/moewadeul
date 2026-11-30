@@ -4,7 +4,7 @@ import com.moewadeul.basecamp.lifecycle.BasecampRelation;
 import com.moewadeul.basecamp.lifecycle.BasecampStatus;
 import java.time.LocalDate;
 
-public record MyBasecampItem(
+record MyBasecampItem(
         long basecampId,
         String title,
         SpotSummary spot,

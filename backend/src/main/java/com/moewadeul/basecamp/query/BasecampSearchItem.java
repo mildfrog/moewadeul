@@ -3,7 +3,7 @@ package com.moewadeul.basecamp.query;
 import com.moewadeul.basecamp.lifecycle.BasecampStatus;
 import java.time.LocalDate;
 
-public record BasecampSearchItem(
+record BasecampSearchItem(
         long basecampId,
         String title,
         SpotSummary spot,

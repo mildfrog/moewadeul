@@ -2,7 +2,7 @@ package com.moewadeul.program.catalog;
 
 import java.time.Instant;
 
-public record ProgramListRow(
+record ProgramListRow(
         long programId,
         String title,
         String locationText,

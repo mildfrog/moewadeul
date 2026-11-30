@@ -2,7 +2,7 @@ package com.moewadeul.program.catalog;
 
 import java.time.Instant;
 
-public record ProgramDetails(
+record ProgramDetails(
         String title,
         String description,
         Long spotId,

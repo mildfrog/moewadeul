@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface BasecampApplicationMapper {
+interface BasecampApplicationMapper {
 
     List<BasecampApplicationRow> selectByStatus(
             @Param("basecampId") long basecampId,

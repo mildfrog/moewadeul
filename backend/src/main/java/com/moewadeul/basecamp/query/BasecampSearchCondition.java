@@ -3,7 +3,7 @@ package com.moewadeul.basecamp.query;
 import java.time.LocalDate;
 import java.util.Set;
 
-public record BasecampSearchCondition(
+record BasecampSearchCondition(
         Area area,
         Nearby nearby,
         LocalDate fromDate,

@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class SoloTripCommandService {
+class SoloTripCommandService {
 
     private final ActiveSpotChecker activeSpotChecker;
     private final SoloTripRepository soloTripRepository;

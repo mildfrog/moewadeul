@@ -3,12 +3,10 @@ package com.moewadeul.program.enrollment;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
-import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.catalog.ProgramAdminService;
-import com.moewadeul.program.catalog.ProgramReviseCommand;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -34,7 +32,7 @@ class ProgramSeatReleaseIntegrationTest {
     private ProgramPaymentExpiryService expiryService;
 
     @Autowired
-    private ProgramAdminService programAdminService;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -234,7 +232,7 @@ class ProgramSeatReleaseIntegrationTest {
         fixture.saveApplication(programId, applicant, "PENDING_PAYMENT");
         fixture.saveVacancyAlert(programId, waiting);
 
-        programAdminService.cancel(fixture.saveMember(), programId);
+        catalog.cancel(fixture.saveMember(), programId);
 
         assertThat(fixture.seatReleasedPayloads(programId)).isEmpty();
         assertThat(fixture.vacancyAlertNotifiedAt(programId, waiting)).isNull();
@@ -306,7 +304,7 @@ class ProgramSeatReleaseIntegrationTest {
         fixture.saveVacancyAlert(programId, waiting);
 
         // when
-        programAdminService.revise(fixture.saveMember(), programId, reviseCommand(3, null));
+        catalog.reviseCapacity(fixture.saveMember(), programId, 3);
 
         // then
         assertSeatReleased(programId, List.of(waiting));
@@ -323,16 +321,11 @@ class ProgramSeatReleaseIntegrationTest {
         fixture.saveVacancyAlert(programId, waiting);
 
         // when
-        programAdminService.revise(fixture.saveMember(), programId, reviseCommand(null, "새 제목"));
+        catalog.reviseTitle(fixture.saveMember(), programId, "새 제목");
 
         // then
         assertThat(fixture.seatReleasedPayloads(programId)).isEmpty();
         assertThat(fixture.vacancyAlertNotifiedAt(programId, waiting)).isNull();
-    }
-
-    private static ProgramReviseCommand reviseCommand(Integer capacity, String title) {
-        return new ProgramReviseCommand(
-                title, null, PatchField.absent(), null, null, null, capacity, null, null, null, null, null);
     }
 
     private void assertSeatReleased(long programId, List<Long> expectedMemberIds) {

@@ -9,7 +9,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.catalog.ProgramAdminService;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +40,7 @@ class ProgramPaymentConcurrencyIntegrationTest {
     private ProgramPaymentService programPaymentService;
 
     @Autowired
-    private ProgramAdminService programAdminService;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private IdempotencyExecutor idempotencyExecutor;
@@ -113,9 +113,10 @@ class ProgramPaymentConcurrencyIntegrationTest {
         long applicationId = fixture.saveApplication(programId, memberId, "PENDING_PAYMENT");
 
         // when
-        List<Callable<Object>> actions = List.of(
-                () -> programPaymentService.pay(memberId, applicationId),
-                () -> programAdminService.cancel(adminId, programId));
+        List<Callable<Object>> actions = List.of(() -> programPaymentService.pay(memberId, applicationId), () -> {
+            catalog.cancel(adminId, programId);
+            return null;
+        });
         Outcomes outcomes = runConcurrently(actions);
 
         // then

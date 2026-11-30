@@ -1,4 +1,4 @@
 package com.moewadeul.basecamp.lifecycle;
 
-public record BasecampReviseCommand(
+record BasecampReviseCommand(
         String title, String description, BasecampOpenCommand.JoinConditionCommand joinCondition, Integer capacity) {}

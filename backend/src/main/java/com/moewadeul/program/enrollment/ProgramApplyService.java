@@ -19,7 +19,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ProgramApplyService {
+class ProgramApplyService {
 
     private static final String ACTIVE_MEMBER_UNIQUE_CONSTRAINT = "uk_program_application_active_member";
 

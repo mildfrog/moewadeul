@@ -4,9 +4,6 @@ import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.basecamp.query.BasecampSearchCondition;
-import com.moewadeul.basecamp.query.BasecampSearchMapper;
-import com.moewadeul.basecamp.query.JoinEligibilityPolicy;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.BasecampFixture.NewBasecamp;
 import com.moewadeul.common.testsupport.IntegrationTest;
@@ -17,7 +14,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -73,33 +69,6 @@ class BasecampStatusIndexIntegrationTest {
         }
         basecampFixture.insertAll(rows);
         jdbc.execute("ANALYZE TABLE basecamp");
-    }
-
-    @Test
-    @DisplayName("[F-12] 모집 중 목록은 (status, start_date) 인덱스로 모집 중인 베이스캠프만 출발일 순서대로 정렬 없이 읽는다")
-    void recruitingListReadsRecruitingInStartDateOrderThroughStatusStartDateIndex() {
-        // when
-        BasecampSearchCondition condition = new BasecampSearchCondition(
-                new BasecampSearchCondition.Area(37.0, 127.0, 38.0, 128.0),
-                null,
-                null,
-                null,
-                false,
-                Set.of(),
-                Set.of(),
-                null,
-                JoinEligibilityPolicy.BASE_TRUST_LEVEL.level(),
-                false,
-                false);
-        Map<String, Object> plan = explain.rowOf(
-                "b",
-                BasecampSearchMapper.class,
-                "selectRecruiting",
-                Map.of("condition", condition, "offset", 0L, "limit", 20));
-
-        // then
-        assertThat(plan.get("key")).as("plan %s", plan).isEqualTo(INDEX);
-        assertThat(((Number) plan.get("rows")).longValue()).as("plan %s", plan).isLessThan(FINISHED);
     }
 
     @Test

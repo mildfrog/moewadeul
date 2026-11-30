@@ -1,6 +1,6 @@
 package com.moewadeul.basecamp.query;
 
-public enum JoinUnmetReason {
+enum JoinUnmetReason {
     TRUST_LEVEL,
     AGE_GROUP,
     GENDER,

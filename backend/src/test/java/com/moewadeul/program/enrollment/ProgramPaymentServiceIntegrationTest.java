@@ -7,13 +7,11 @@ import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.ErrorCode;
-import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.catalog.ProgramAdminService;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
-import com.moewadeul.program.catalog.ProgramReviseCommand;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -35,7 +33,7 @@ class ProgramPaymentServiceIntegrationTest {
     private ProgramApplyService programApplyService;
 
     @Autowired
-    private ProgramAdminService programAdminService;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -147,7 +145,7 @@ class ProgramPaymentServiceIntegrationTest {
                 fixture.saveApplication(programId, earlyMember, "PENDING_PAYMENT", NOW.plus(Duration.ofMinutes(15)));
 
         // when
-        programAdminService.revise(fixture.saveMember(), programId, startAtRevision(newStart));
+        catalog.reviseStartAt(fixture.saveMember(), programId, newStart);
 
         // then
         assertThat(paymentDueAt(early)).isEqualTo(LocalDateTime.of(2026, 10, 5, 3, 15));
@@ -161,11 +159,6 @@ class ProgramPaymentServiceIntegrationTest {
         assertErrorCode(() -> programPaymentService.pay(afterMember, after), ProgramErrorCode.PROGRAM_PAYMENT_EXPIRED);
         assertThat(fixture.paymentCount(at)).isZero();
         assertThat(fixture.paymentCount(after)).isZero();
-    }
-
-    private static ProgramReviseCommand startAtRevision(Instant startAt) {
-        return new ProgramReviseCommand(
-                null, null, PatchField.absent(), null, startAt, null, null, null, null, null, null, null);
     }
 
     private LocalDateTime paymentDueAt(long applicationId) {

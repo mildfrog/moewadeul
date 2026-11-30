@@ -1,6 +1,6 @@
 package com.moewadeul.basecamp.query;
 
-public enum BasecampSpotType {
+enum BasecampSpotType {
     CAMPSITE,
     FOREST,
     BAKJI

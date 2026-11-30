@@ -3,7 +3,7 @@ package com.moewadeul.basecamp.query;
 import com.moewadeul.basecamp.lifecycle.BasecampApplicationStatus;
 import com.moewadeul.basecamp.lifecycle.BasecampMemberStatus;
 
-public enum PriorRelation {
+enum PriorRelation {
     NONE,
     ACTIVE,
     BLOCKED;

@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
 import com.jayway.jsonpath.JsonPath;
-import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -14,8 +13,7 @@ import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.idempotency.execution.IdempotentRequest;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.catalog.ProgramAdminService;
-import com.moewadeul.program.catalog.ProgramReviseCommand;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -68,7 +66,7 @@ class ProgramSoldOutMarkIntegrationTest {
     private ProgramPaymentExpiryService expiryService;
 
     @Autowired
-    private ProgramAdminService programAdminService;
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private IdempotencyExecutor idempotencyExecutor;
@@ -188,11 +186,7 @@ class ProgramSoldOutMarkIntegrationTest {
         long outsider = fixture.saveMember();
 
         // when
-        programAdminService.revise(
-                fixture.saveMember(),
-                soldOut.programId(),
-                new ProgramReviseCommand(
-                        null, null, PatchField.absent(), null, null, null, 2, null, null, null, null, null));
+        catalog.reviseCapacity(fixture.saveMember(), soldOut.programId(), 2);
         MvcTestResult result = apply(outsider, soldOut.programId(), "after-capacity");
 
         // then

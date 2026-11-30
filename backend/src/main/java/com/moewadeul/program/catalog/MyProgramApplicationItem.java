@@ -4,7 +4,7 @@ import com.moewadeul.program.enrollment.ProgramApplicationStatus;
 import com.moewadeul.program.enrollment.ProgramCancelReason;
 import java.time.Instant;
 
-public record MyProgramApplicationItem(
+record MyProgramApplicationItem(
         long applicationId,
         ProgramApplicationStatus status,
         Instant paymentDueAt,

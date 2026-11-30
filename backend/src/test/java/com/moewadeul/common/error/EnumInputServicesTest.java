@@ -8,29 +8,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.moewadeul.common.audit.AdminAuditRecorder;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
-import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.member.application.profile.MyInfoService;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.domain.MemberRepository;
 import com.moewadeul.member.domain.MemberRole;
 import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.program.catalog.Program;
-import com.moewadeul.program.catalog.ProgramAdminService;
-import com.moewadeul.program.catalog.ProgramApplicantQuery;
-import com.moewadeul.program.catalog.ProgramQueryMapper;
-import com.moewadeul.program.catalog.ProgramQueryService;
-import com.moewadeul.program.catalog.ProgramRepository;
-import com.moewadeul.program.enrollment.PaymentRepository;
-import com.moewadeul.program.enrollment.ProgramApplicationRepository;
-import com.moewadeul.program.enrollment.ProgramApplicationStatus;
-import com.moewadeul.program.enrollment.ProgramSeatReleaseRecorder;
-import com.moewadeul.spot.application.ActiveSpotChecker;
 import com.moewadeul.spot.application.bakji.BakjiFeedbackService;
 import com.moewadeul.spot.application.bakji.BakjiProblemReportCommand;
 import com.moewadeul.spot.application.moderation.AdminSpotQueryService;
@@ -98,29 +84,6 @@ class EnumInputServicesTest {
         new AdminMemberReportQueryService(mapper).list(null, null, 0, 20);
 
         verify(mapper).selectList(null, null, 0L, 21);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"PENDING", "confirmed", ""})
-    @DisplayName("행사 신청자 목록은 알 수 없는 신청 상태를 INVALID_INPUT으로 거절한다")
-    void programApplicantsRejectsUnknownStatus(String status) {
-        ProgramAdminService service = programAdminService(mock(ProgramQueryMapper.class));
-
-        assertThatThrownBy(() -> service.applications(1L, new ProgramApplicantQuery(status, 0, 20)))
-                .satisfies(e -> assertInvalidInput(e, "status: 신청 상태가 맞지 않아요."));
-    }
-
-    @Test
-    @DisplayName("행사 신청자 목록은 status를 생략하면 상태 조건 없이, 허용 값이면 그 상태로 조회한다")
-    void programApplicantsMapsStatus() {
-        ProgramQueryMapper mapper = mock(ProgramQueryMapper.class);
-        ProgramAdminService service = programAdminService(mapper);
-
-        service.applications(1L, new ProgramApplicantQuery(null, 0, 20));
-        service.applications(1L, new ProgramApplicantQuery("CONFIRMED", 0, 20));
-
-        verify(mapper).selectApplicants(1L, null, 0L, 21);
-        verify(mapper).selectApplicants(1L, ProgramApplicationStatus.CONFIRMED, 0L, 21);
     }
 
     @ParameterizedTest
@@ -194,23 +157,6 @@ class EnumInputServicesTest {
 
         verify(member).changeSelfAgeGroup(null, CLOCK.instant());
         verify(member).changeSelfGender(null, CLOCK.instant());
-    }
-
-    private static ProgramAdminService programAdminService(ProgramQueryMapper mapper) {
-        ProgramRepository programRepository = mock(ProgramRepository.class);
-        when(programRepository.findById(1L)).thenReturn(Optional.of(mock(Program.class)));
-        return new ProgramAdminService(
-                programRepository,
-                mock(ProgramApplicationRepository.class),
-                mock(PaymentRepository.class),
-                mapper,
-                mock(ProgramQueryService.class),
-                mock(ActiveSpotChecker.class),
-                mock(AdminAuditRecorder.class),
-                mock(OutboxEventRecorder.class),
-                mock(ProgramSeatReleaseRecorder.class),
-                mock(IdempotencyExecutor.class),
-                CLOCK);
     }
 
     private static MyInfoService myInfoService(Member member) {

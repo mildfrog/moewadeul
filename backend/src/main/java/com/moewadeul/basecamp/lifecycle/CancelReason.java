@@ -1,6 +1,6 @@
 package com.moewadeul.basecamp.lifecycle;
 
-public enum CancelReason {
+enum CancelReason {
     LEADER(false),
     NOT_ENOUGH_MEMBERS(true),
     LEADER_SANCTIONED(false),

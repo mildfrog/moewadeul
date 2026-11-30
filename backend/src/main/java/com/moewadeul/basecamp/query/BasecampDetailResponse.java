@@ -14,7 +14,7 @@ sealed interface BasecampDetailResponse {
 
     String SAFETY_NOTICE = "출발 전 일정을 가족이나 지인과 공유하세요. 플랫폼 밖 송금 요구는 신고해 주세요.";
 
-    static BasecampDetailResponse from(BasecampDetail detail, boolean loggedIn) {
+    static BasecampDetailResponse from(BasecampDetailView detail, boolean loggedIn) {
         SpotResponse spot = SpotResponse.from(detail.spot());
         if (!loggedIn) {
             return anonymous(detail, spot);
@@ -46,7 +46,7 @@ sealed interface BasecampDetailResponse {
                                 .toList());
     }
 
-    private static Anonymous anonymous(BasecampDetail detail, SpotResponse spot) {
+    private static Anonymous anonymous(BasecampDetailView detail, SpotResponse spot) {
         List<AnonymousMemberEntry> members = detail.members().stream()
                 .map(member -> new AnonymousMemberEntry(member.memberId(), member.nickname(), member.role()))
                 .toList();
@@ -106,7 +106,7 @@ sealed interface BasecampDetailResponse {
 
     record SpotResponse(long spotId, String name, BasecampSpotType type, double lat, double lng) {
 
-        static SpotResponse from(BasecampDetail.SpotSummary summary) {
+        static SpotResponse from(BasecampDetailView.SpotSummary summary) {
             if (summary == null) {
                 return null;
             }
@@ -131,7 +131,7 @@ sealed interface BasecampDetailResponse {
             int trustLevel,
             int completedCompanions) {
 
-        static MemberEntry from(BasecampDetail.DetailMember member) {
+        static MemberEntry from(BasecampDetailView.DetailMember member) {
             return new MemberEntry(
                     member.memberId(),
                     member.nickname(),

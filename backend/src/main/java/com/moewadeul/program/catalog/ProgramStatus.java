@@ -1,6 +1,6 @@
 package com.moewadeul.program.catalog;
 
-public enum ProgramStatus {
+enum ProgramStatus {
     SCHEDULED,
     CANCELED
 }

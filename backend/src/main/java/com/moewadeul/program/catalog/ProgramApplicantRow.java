@@ -4,7 +4,7 @@ import com.moewadeul.program.enrollment.ProgramApplicationStatus;
 import com.moewadeul.program.enrollment.ProgramCancelReason;
 import java.time.Instant;
 
-public record ProgramApplicantRow(
+record ProgramApplicantRow(
         long applicationId,
         long memberId,
         String nickname,
