@@ -1,10 +1,12 @@
 package com.moewadeul.review.infra;
 
+import static com.moewadeul.common.testsupport.SpotReviewFixture.aSpotReview;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SpotReviewFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.spot.domain.GeoPoint;
 import com.moewadeul.spot.domain.ParkAreaJudgement;
@@ -27,6 +29,9 @@ class SpotReviewIndexIntegrationTest {
     private static final int MEMBERS = 30;
     private static final int REVIEWS_PER_MEMBER = 10;
     private static final LocalDate FIRST_VISIT = LocalDate.of(2026, 1, 1);
+
+    @Autowired
+    private SpotReviewFixture spotReviewFixture;
 
     @Autowired
     private SpotJpaRepository spotRepository;
@@ -58,13 +63,9 @@ class SpotReviewIndexIntegrationTest {
 
     private void insertReviews(long spotId, long memberId) {
         for (int i = 0; i < REVIEWS_PER_MEMBER; i++) {
-            jdbc.update(
-                    "INSERT INTO spot_review (spot_id, member_id, visited_date, rating, content, created_at, updated_at)"
-                            + " VALUES (?, ?, ?, ?, '후기', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))",
-                    spotId,
-                    memberId,
-                    FIRST_VISIT.plusDays(i),
-                    i % 5 + 1);
+            spotReviewFixture.insert(aSpotReview(spotId, memberId)
+                    .visitedDate(FIRST_VISIT.plusDays(i))
+                    .rating(i % 5 + 1));
         }
     }
 

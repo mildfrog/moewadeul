@@ -2,6 +2,7 @@ package com.moewadeul.publicdata.application;
 
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
+import static com.moewadeul.common.testsupport.SyncJobRunFixture.aSyncJobRun;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,6 +12,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SyncJobRunFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.publicdata.domain.PublicDataErrorCode;
 import com.moewadeul.publicdata.domain.SyncJobType;
@@ -29,6 +31,9 @@ class SyncJobLauncherIntegrationTest {
     private static final Duration AWAIT_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration POLL_INTERVAL = Duration.ofMillis(50);
     private static final int FIXTURE_FOREST_COUNT = 3;
+
+    @Autowired
+    private SyncJobRunFixture syncJobRunFixture;
 
     @Autowired
     private SpotFixture spotFixture;
@@ -224,13 +229,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     private void insertRunningRun(SyncJobType jobType, Instant updatedAt) {
-        jdbcTemplate.update(
-                "INSERT INTO sync_job_run (job_type, status, processed_count, started_at, created_at, updated_at)"
-                        + " VALUES (?, 'RUNNING', 0, ?, ?, ?)",
-                jobType.name(),
-                updatedAt,
-                updatedAt,
-                updatedAt);
+        syncJobRunFixture.insert(aSyncJobRun(jobType.name()).allTimestamps(updatedAt));
     }
 
     private int countRows(String tableAndCondition) {

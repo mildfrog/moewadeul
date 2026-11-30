@@ -3,17 +3,22 @@ package com.moewadeul.spot.api.map;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.moewadeul.common.testsupport.BakjiConfirmationFixture;
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.member.domain.MemberStatus;
@@ -34,6 +39,15 @@ class SpotApiIntegrationTest {
 
     private static final String PATH = "/api/spots";
     private static final String NEARBY_PATH = "/api/spots/nearby";
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private BakjiConfirmationFixture bakjiConfirmationFixture;
 
     @Autowired
     private BasecampFixture basecampFixture;
@@ -414,38 +428,23 @@ class SpotApiIntegrationTest {
 
     private void insertPublicDetail(long spotId, String externalId, LocalDate closedFrom, LocalDate closedUntil) {
         Instant now = MutableClock.DEFAULT_INSTANT;
-        jdbc.update(
-                "INSERT INTO public_spot_detail (spot_id, source, external_id, operating_status, closed_from,"
-                        + " closed_until, synced_at, created_at, updated_at)"
-                        + " VALUES (?, 'GOCAMPING', ?, 'OPERATING', ?, ?, ?, ?, ?)",
-                spotId,
-                externalId,
-                closedFrom,
-                closedUntil,
-                now,
-                now,
-                now);
+        publicSpotDetailFixture.insert(aPublicSpotDetail(spotId)
+                .externalId(externalId)
+                .operatingStatus("OPERATING")
+                .closed(closedFrom, closedUntil)
+                .timestamps(now));
     }
 
     private long insertBakji(String name, String status, long reporterId) {
         Instant now = MutableClock.DEFAULT_INSTANT;
         long spotId = spotFixture.insert(
                 aSpot().name(name).status(status).at(37.71, 128.75).createdAt(now));
-        jdbc.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, TRUE, FALSE, ?, ?)",
-                spotId,
-                reporterId,
-                now,
-                now);
+        bakjiDetailFixture.insert(
+                aBakjiDetail(spotId, reporterId).hasWater(true).createdAt(now));
         return spotId;
     }
 
     private void insertConfirmation(long spotId, long memberId) {
-        jdbc.update(
-                "INSERT INTO bakji_confirmation (spot_id, member_id, created_at) VALUES (?, ?, ?)",
-                spotId,
-                memberId,
-                MutableClock.DEFAULT_INSTANT);
+        bakjiConfirmationFixture.insert(spotId, memberId, MutableClock.DEFAULT_INSTANT);
     }
 }

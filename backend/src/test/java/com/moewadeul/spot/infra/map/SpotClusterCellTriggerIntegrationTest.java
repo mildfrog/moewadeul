@@ -1,11 +1,13 @@
 package com.moewadeul.spot.infra.map;
 
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.within;
 
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
@@ -43,6 +45,9 @@ class SpotClusterCellTriggerIntegrationTest {
             "SELECT grid_level, cell_row, cell_col, spot_count, lat_sum, lng_sum FROM spot_cluster_total";
     private static final String ACTUAL_CELL = "SELECT grid_level, cell_row, cell_col, type, has_water, has_toilet,"
             + " park_warning, spot_count, lat_sum, lng_sum FROM spot_cluster_cell";
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -253,13 +258,8 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     private int insertBakjiDetail(Connection connection, long spotId, long reporterId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, TRUE, FALSE, NOW(6), NOW(6))")) {
-            statement.setLong(1, spotId);
-            statement.setLong(2, reporterId);
-            return statement.executeUpdate();
-        }
+        return bakjiDetailFixture.insert(
+                connection, aBakjiDetail(spotId, reporterId).hasWater(true));
     }
 
     private static void execute(Connection connection, String sql) throws SQLException {
@@ -334,12 +334,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     private void insertBakjiDetail(long spotId, long reporterId, boolean hasWater, boolean hasToilet) {
-        jdbcTemplate.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, NOW(6), NOW(6))",
-                spotId,
-                reporterId,
-                hasWater,
-                hasToilet);
+        bakjiDetailFixture.insert(
+                aBakjiDetail(spotId, reporterId).hasWater(hasWater).hasToilet(hasToilet));
     }
 }

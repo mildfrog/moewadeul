@@ -4,6 +4,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static com.moewadeul.spot.application.detail.SpotDetailFixture.RIDGE_LAT;
@@ -16,9 +18,12 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.common.testsupport.BakjiConfirmationFixture;
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.domain.MemberStatus;
 import com.moewadeul.spot.application.ParkWarningTexts;
@@ -48,6 +53,15 @@ class SpotDetailBasicsIntegrationTest {
     private static final String RISE_SET_PATH = "/B090041/openapi/service/RiseSetInfoService/getLCRiseSetInfo";
 
     private static final int EXTERNAL_DELAY_MILLIS = 3_000;
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
+
+    @Autowired
+    private BakjiConfirmationFixture bakjiConfirmationFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -83,12 +97,10 @@ class SpotDetailBasicsIntegrationTest {
                 .getId();
         long spotId = spotFixture.insert(
                 aSpot().name("능선 끝 평지").address("강원특별자치도 어딘가").parkWarning(true).at(RIDGE_LAT, RIDGE_LNG));
-        jdbcTemplate.update(
-                "INSERT INTO bakji_detail"
-                        + " (spot_id, reporter_id, description, has_water, has_toilet, signal_level, created_at, updated_at)"
-                        + " VALUES (?, ?, '바람이 덜한 안쪽 평지', TRUE, FALSE, 'WEAK', NOW(6), NOW(6))",
-                spotId,
-                reporterId);
+        bakjiDetailFixture.insert(aBakjiDetail(spotId, reporterId)
+                .description("바람이 덜한 안쪽 평지")
+                .hasWater(true)
+                .signalLevel("WEAK"));
         insertConfirmation(
                 spotId,
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId());
@@ -120,11 +132,7 @@ class SpotDetailBasicsIntegrationTest {
         long reporterId =
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId();
         long spotId = spotFixture.insert(aSpot().at(RIDGE_LAT, RIDGE_LNG));
-        jdbcTemplate.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, FALSE, TRUE, NOW(6), NOW(6))",
-                spotId,
-                reporterId);
+        bakjiDetailFixture.insert(aBakjiDetail(spotId, reporterId).hasToilet(true));
 
         // when
         SpotDetail detail = spotDetailQueryService.findDetail(spotId);
@@ -147,16 +155,13 @@ class SpotDetailBasicsIntegrationTest {
         // given
         long spotId = spotFixture.insert(
                 aSpot().type("CAMPSITE").name("솔숲 야영장").address("강원특별자치도 평창군").at(RIDGE_LAT, RIDGE_LNG));
-        jdbcTemplate.update(
-                "INSERT INTO public_spot_detail"
-                        + " (spot_id, source, external_id, category, facilities, phone, homepage, operating_status,"
-                        + " synced_at, created_at, updated_at)"
-                        + " VALUES (?, 'GOCAMPING', ?, '일반야영장,자동차야영장', ?, '033-123-4567',"
-                        + " 'https://example.com', 'OPERATING', NOW(6), NOW(6), NOW(6))",
-                spotId,
-                String.valueOf(spotId),
-                "{\"toiletCo\":\"3\",\"wtrplCo\":\"2\",\"brazierCl\":\"개별\",\"sbrsCl\":\"전기,온수\","
-                        + "\"sbrsEtc\":\"매점\",\"posblFcltyCl\":\"계곡 물놀이\",\"animalCmgCl\":\"불가능\"}");
+        publicSpotDetailFixture.insert(aPublicSpotDetail(spotId)
+                .category("일반야영장,자동차야영장")
+                .facilitiesJson("{\"toiletCo\":\"3\",\"wtrplCo\":\"2\",\"brazierCl\":\"개별\",\"sbrsCl\":\"전기,온수\","
+                        + "\"sbrsEtc\":\"매점\",\"posblFcltyCl\":\"계곡 물놀이\",\"animalCmgCl\":\"불가능\"}")
+                .phone("033-123-4567")
+                .homepage("https://example.com")
+                .operatingStatus("OPERATING"));
 
         // when
         SpotDetail detail = spotDetailQueryService.findDetail(spotId);
@@ -232,11 +237,9 @@ class SpotDetailBasicsIntegrationTest {
         // given
         long spotId = spotFixture.insert(aSpot().type(type).status(status).at(RIDGE_LAT, RIDGE_LNG));
         if (type.equals("BAKJI")) {
-            jdbcTemplate.update(
-                    "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                            + " VALUES (?, ?, FALSE, FALSE, NOW(6), NOW(6))",
+            bakjiDetailFixture.insert(aBakjiDetail(
                     spotId,
-                    memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId());
+                    memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId()));
         } else {
             fixture.insertPublicDetail(spotId, "GOCAMPING", null, null, "OPERATING", null, null);
         }
@@ -304,9 +307,6 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     private void insertConfirmation(long spotId, long memberId) {
-        jdbcTemplate.update(
-                "INSERT INTO bakji_confirmation (spot_id, member_id, created_at) VALUES (?, ?, NOW(6))",
-                spotId,
-                memberId);
+        bakjiConfirmationFixture.insert(spotId, memberId);
     }
 }

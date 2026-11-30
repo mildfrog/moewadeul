@@ -1,15 +1,19 @@
 package com.moewadeul.spot.application.detail;
 
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
+import static com.moewadeul.common.testsupport.SyncJobRunFixture.aSyncJobRun;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static com.moewadeul.spot.application.detail.SpotDetailFixture.RIDGE_LAT;
 import static com.moewadeul.spot.application.detail.SpotDetailFixture.RIDGE_LNG;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.SyncJobRunFixture;
 import com.moewadeul.member.domain.MemberStatus;
 import com.moewadeul.spot.application.PublicSpotOperatingStatus;
 import java.time.Instant;
@@ -22,6 +26,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class SpotDetailClosureAndSyncIntegrationTest {
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private SyncJobRunFixture syncJobRunFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -95,11 +105,11 @@ class SpotDetailClosureAndSyncIntegrationTest {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
         fixture.insertPublicDetail(spotId, "GOCAMPING", null, null, "OPERATING", null, null);
-        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-01 03:00:00.000000", "2026-10-01 03:10:00.000000");
-        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-02 03:00:00.000000", "2026-10-02 03:12:30.500000");
-        insertSyncRun("GOCAMPING", "FAILED", "2026-10-03 03:00:00.000000", "2026-10-03 03:05:00.000000");
-        insertSyncRun("GOCAMPING", "RUNNING", "2026-10-04 03:00:00.000000", null);
-        insertSyncRun("FOREST", "COMPLETED", "2026-10-05 03:00:00.000000", "2026-10-05 03:01:00.000000");
+        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-01T03:00:00.000000Z", "2026-10-01T03:10:00.000000Z");
+        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-02T03:00:00.000000Z", "2026-10-02T03:12:30.500000Z");
+        insertSyncRun("GOCAMPING", "FAILED", "2026-10-03T03:00:00.000000Z", "2026-10-03T03:05:00.000000Z");
+        insertSyncRun("GOCAMPING", "RUNNING", "2026-10-04T03:00:00.000000Z", null);
+        insertSyncRun("FOREST", "COMPLETED", "2026-10-05T03:00:00.000000Z", "2026-10-05T03:01:00.000000Z");
 
         // when
         SpotDetail detail = spotDetailQueryService.findDetail(spotId);
@@ -120,8 +130,8 @@ class SpotDetailClosureAndSyncIntegrationTest {
                 .isNull();
 
         // when, then
-        insertSyncRun("FOREST", "COMPLETED", "2026-10-05 03:00:00.000000", "2026-10-05 03:01:00.000000");
-        insertSyncRun("GOCAMPING", "FAILED", "2026-10-06 03:00:00.000000", "2026-10-06 03:01:00.000000");
+        insertSyncRun("FOREST", "COMPLETED", "2026-10-05T03:00:00.000000Z", "2026-10-05T03:01:00.000000Z");
+        insertSyncRun("GOCAMPING", "FAILED", "2026-10-06T03:00:00.000000Z", "2026-10-06T03:01:00.000000Z");
         assertThat(spotDetailQueryService.findDetail(spotId).publicDetail().checkedAt())
                 .isNull();
     }
@@ -132,8 +142,8 @@ class SpotDetailClosureAndSyncIntegrationTest {
         // given
         long spotId = spotFixture.insert(aSpot().type("FOREST").at(RIDGE_LAT, RIDGE_LNG));
         fixture.insertPublicDetail(spotId, "FOREST", null, LocalDate.parse("2025-12-31"), null, null, null);
-        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-07 03:00:00.000000", "2026-10-07 03:30:00.000000");
-        insertSyncRun("FOREST", "COMPLETED", "2026-10-05 03:00:00.000000", "2026-10-05 03:01:00.000000");
+        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-07T03:00:00.000000Z", "2026-10-07T03:30:00.000000Z");
+        insertSyncRun("FOREST", "COMPLETED", "2026-10-05T03:00:00.000000Z", "2026-10-05T03:01:00.000000Z");
 
         // when
         SpotDetail detail = spotDetailQueryService.findDetail(spotId);
@@ -147,12 +157,10 @@ class SpotDetailClosureAndSyncIntegrationTest {
     void bakjiHasNoCheckedAt() {
         // given
         long spotId = spotFixture.insert(aSpot().at(RIDGE_LAT, RIDGE_LNG));
-        jdbcTemplate.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, FALSE, FALSE, NOW(6), NOW(6))",
+        bakjiDetailFixture.insert(aBakjiDetail(
                 spotId,
-                memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId());
-        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-07 03:00:00.000000", "2026-10-07 03:30:00.000000");
+                memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId()));
+        insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-07T03:00:00.000000Z", "2026-10-07T03:30:00.000000Z");
 
         // when
         SpotDetail detail = spotDetailQueryService.findDetail(spotId);
@@ -162,13 +170,9 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     private void insertSyncRun(String jobType, String status, String startedAt, String finishedAt) {
-        jdbcTemplate.update(
-                "INSERT INTO sync_job_run (job_type, status, processed_count, skipped_count, started_at,"
-                        + " finished_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 0, 0, ?, ?, NOW(6), NOW(6))",
-                jobType,
-                status,
-                startedAt,
-                finishedAt);
+        syncJobRunFixture.insert(aSyncJobRun(jobType)
+                .status(status)
+                .startedAt(Instant.parse(startedAt))
+                .finishedAt(finishedAt == null ? null : Instant.parse(finishedAt)));
     }
 }

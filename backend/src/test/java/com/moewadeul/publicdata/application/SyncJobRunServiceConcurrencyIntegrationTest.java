@@ -1,9 +1,11 @@
 package com.moewadeul.publicdata.application;
 
+import static com.moewadeul.common.testsupport.SyncJobRunFixture.aSyncJobRun;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SyncJobRunFixture;
 import com.moewadeul.publicdata.domain.SyncJobType;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,6 +31,9 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     private static final int REPETITIONS = 10;
     private static final Duration STALE_AFTER = Duration.ofMinutes(30);
     private static final long AWAIT_SECONDS = 30;
+
+    @Autowired
+    private SyncJobRunFixture syncJobRunFixture;
 
     @Autowired
     private SyncJobRunService syncJobRunService;
@@ -156,15 +161,8 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     }
 
     private long insertRun(SyncJobType jobType, String status, Instant updatedAt) {
-        jdbcTemplate.update(
-                "INSERT INTO sync_job_run (job_type, status, processed_count, started_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 0, ?, ?, ?)",
-                jobType.name(),
-                status,
-                updatedAt,
-                updatedAt,
-                updatedAt);
-        return jdbcTemplate.queryForObject("SELECT MAX(id) FROM sync_job_run", Long.class);
+        return syncJobRunFixture.insert(
+                aSyncJobRun(jobType.name()).status(status).allTimestamps(updatedAt));
     }
 
     private int runningCount(SyncJobType jobType) {

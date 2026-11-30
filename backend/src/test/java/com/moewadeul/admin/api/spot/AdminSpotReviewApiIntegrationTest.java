@@ -1,5 +1,8 @@
 package com.moewadeul.admin.api.spot;
 
+import static com.moewadeul.common.testsupport.BakjiDetailFixture.aBakjiDetail;
+import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
+import static com.moewadeul.common.testsupport.PublicSpotDetailFixture.aPublicSpotDetail;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,7 +10,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.testsupport.BakjiDetailFixture;
+import com.moewadeul.common.testsupport.BakjiReportFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
@@ -45,6 +51,15 @@ class AdminSpotReviewApiIntegrationTest {
     private static final String SESSION_COOKIE = "SESSION";
     private static final String SECRET_CONTENT = "비밀신고내용이들어간문장";
     private static final Instant BASE = Instant.parse("2026-10-01T00:00:00Z");
+
+    @Autowired
+    private BakjiDetailFixture bakjiDetailFixture;
+
+    @Autowired
+    private PublicSpotDetailFixture publicSpotDetailFixture;
+
+    @Autowired
+    private BakjiReportFixture bakjiReportFixture;
 
     @Autowired
     private SpotFixture spotFixture;
@@ -422,13 +437,8 @@ class AdminSpotReviewApiIntegrationTest {
                 .status(status)
                 .createdAt(BASE)
                 .updatedAt(updatedAt));
-        jdbc.update(
-                "INSERT INTO bakji_detail (spot_id, reporter_id, has_water, has_toilet, created_at, updated_at)"
-                        + " VALUES (?, ?, TRUE, FALSE, ?, ?)",
-                spotId,
-                bakjiReporterId,
-                BASE,
-                BASE);
+        bakjiDetailFixture.insert(
+                aBakjiDetail(spotId, bakjiReporterId).hasWater(true).createdAt(BASE));
         return spotId;
     }
 
@@ -439,28 +449,18 @@ class AdminSpotReviewApiIntegrationTest {
                 .at(37.3, 127.3)
                 .createdAt(BASE)
                 .updatedAt(updatedAt));
-        jdbc.update(
-                "INSERT INTO public_spot_detail (spot_id, source, external_id, synced_at, created_at, updated_at)"
-                        + " VALUES (?, 'GOCAMPING', ?, ?, ?, ?)",
-                spotId,
-                TestSequence.unique("ext"),
-                BASE,
-                BASE,
-                BASE);
+        publicSpotDetailFixture.insert(
+                aPublicSpotDetail(spotId).externalId(TestSequence.unique("ext")).timestamps(BASE));
         return spotId;
     }
 
     private long insertReport(long spotId, String reason, String content, Instant createdAt, Instant reviewedAt) {
         long reporterId = newMemberId();
-        jdbc.update(
-                "INSERT INTO bakji_report (spot_id, reporter_id, reason, content, created_at, reviewed_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?)",
-                spotId,
-                reporterId,
-                reason,
-                content,
-                createdAt,
-                reviewedAt);
+        bakjiReportFixture.insert(aBakjiReport(spotId, reporterId)
+                .reason(reason)
+                .content(content)
+                .createdAt(createdAt)
+                .reviewedAt(reviewedAt));
         return reporterId;
     }
 
