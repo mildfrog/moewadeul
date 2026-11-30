@@ -78,20 +78,38 @@ tasks.test {
     }
 }
 
-val integrationTest by tasks.registering(Test::class) {
-    description = "Testcontainers가 필요한 통합 테스트를 실행한다. Docker가 필요하다."
-    group = "verification"
+// 통합 테스트 공통 설정이다. 우리는 UTC가 아닌 JVM에서도 시각이 UTC로 저장되는지 확인하려고, 일부러 한국 표준시(KST)로 JVM을 띄운다.
+// 캐시된 스프링 컨텍스트가 늘면 기본 512MB 힙에서 KmaClientIntegrationTest가 OOM이나 시간 초과로 끝났다(#839).
+fun Test.useIntegrationJvm() {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform {
-        includeTags("integration")
-        excludeTags("measure")
-    }
-    // 우리는 UTC가 아닌 JVM에서도 시각이 UTC로 저장되는지 확인하려고, 일부러 한국 표준시(KST)로 JVM을 띄운다.
     jvmArgs("-Duser.timezone=Asia/Seoul")
-    // 캐시된 스프링 컨텍스트가 늘면 기본 512MB 힙에서 KmaClientIntegrationTest가 OOM이나 시간 초과로 끝났다(#839).
     maxHeapSize = "1g"
     shouldRunAfter(tasks.test)
+}
+
+val integrationTest by tasks.registering(Test::class) {
+    description = "Testcontainers가 필요한 통합 테스트를 포크 여러 개로 나눠 실행한다. Docker가 필요하다."
+    group = "verification"
+    useIntegrationJvm()
+    useJUnitPlatform {
+        includeTags("integration")
+        excludeTags("measure", "concurrency")
+    }
+    // 포크마다 자기 MySQL 컨테이너를 띄운다(MySqlTestContainerConfig). 코어 하나는 함께 도는 concurrencyTest 몫으로 남긴다.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1)
+}
+
+// 스레드를 여럿 띄우는 통합 테스트는 다른 포크와 CPU를 다투면 타이밍이 흔들려서 한 JVM에서 순서대로 돌린다.
+// 어느 테스트가 여기에 오는지는 TestCodeConventionTest가 정한다.
+val concurrencyTest by tasks.registering(Test::class) {
+    description = "concurrency 태그가 붙은 통합 테스트를 한 JVM에서 순서대로 실행한다. Docker가 필요하다."
+    group = "verification"
+    useIntegrationJvm()
+    useJUnitPlatform {
+        includeTags("concurrency")
+        excludeTags("measure")
+    }
 }
 
 // 경합을 라운드 수만큼 되풀이해 결과를 세는 측정이다(사례 3). 회귀 테스트가 아니라 check에 넣지 않는다. 결과는 build/measure/*.json.
@@ -139,8 +157,8 @@ jacoco {
 
 tasks.jacocoTestReport {
     // 단위 테스트와 통합 테스트의 실행 정보를 한 리포트로 합친다. 참고용이라 우리는 기준선을 두지 않는다.
-    dependsOn(tasks.test, integrationTest)
-    executionData(tasks.test.get(), integrationTest.get())
+    dependsOn(tasks.test, integrationTest, concurrencyTest)
+    executionData(tasks.test.get(), integrationTest.get(), concurrencyTest.get())
     reports {
         xml.required = true
         html.required = true
@@ -148,7 +166,7 @@ tasks.jacocoTestReport {
 }
 
 tasks.check {
-    dependsOn(integrationTest, tasks.jacocoTestReport)
+    dependsOn(integrationTest, concurrencyTest, tasks.jacocoTestReport)
 }
 
 spotless {

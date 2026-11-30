@@ -6,6 +6,7 @@ import com.moewadeul.common.image.application.ImageUploadCommand;
 import com.moewadeul.common.moderation.ContentReportReason;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.memory.application.image.MemoryImageUploadService;
@@ -27,23 +28,24 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.mysql.MySQLContainer;
 
+@Tag("concurrency")
 @IntegrationTest
 class MemoryAuthorEditConcurrencyIntegrationTest {
 
     private static final int REPETITIONS = 3;
-    private static final long MIDDLE_WAIT_SECONDS = 2;
     private static final long IMAGE_SIZE = 1024;
     private static final MemoryReportCommand REPORT = new MemoryReportCommand(ContentReportReason.SPAM, "광고 사진입니다");
     private static final Set<String> MEMORY_READ =
@@ -70,6 +72,9 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private MySQLContainer mysql;
 
     private final CountDownLatch paused = new CountDownLatch(1);
     private final CountDownLatch resume = new CountDownLatch(1);
@@ -174,10 +179,7 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
 
     private Throwable runInMiddle(Callable<?> middle, Future<?> pausedWork) throws Exception {
         Future<?> middleWork = executor.submit(middle);
-        try {
-            middleWork.get(MIDDLE_WAIT_SECONDS, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-        }
+        LockWaits.waitUntilBlockedOrDone(mysql, 1, middleWork);
         resume.countDown();
         middleWork.get(60, TimeUnit.SECONDS);
         try {
