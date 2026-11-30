@@ -19,7 +19,13 @@ public interface SpotSearchMapper {
 
     long countAll();
 
+    <T extends Comparable<T>> T maxOf(T value);
+
     static long cellOf(SpotCellRow row) {
         return row.cell();
+    }
+
+    private long lockId(SpotLock lock) {
+        return lock.id();
     }
 }

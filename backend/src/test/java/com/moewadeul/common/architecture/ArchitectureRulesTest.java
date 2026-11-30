@@ -519,7 +519,9 @@ class ArchitectureRulesTest {
         assertThatThrownBy(() -> Rule.PROXIED_INTERFACE_SIGNATURE.checkAt(root))
                 .hasMessageNotContaining("selectSummary")
                 .hasMessageNotContaining("countAll")
-                .hasMessageNotContaining("cellOf");
+                .hasMessageNotContaining("cellOf")
+                .hasMessageNotContaining("lockId")
+                .hasMessageNotContaining("maxOf");
     }
 
     @Test
