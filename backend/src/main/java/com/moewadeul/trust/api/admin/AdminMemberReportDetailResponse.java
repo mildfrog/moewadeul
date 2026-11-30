@@ -27,7 +27,8 @@ record AdminMemberReportDetailResponse(
 
     public record BasecampResponse(long basecampId, String title, String status, LocalDate startDate) {}
 
-    public record CompanionReviewResponse(String comment, List<String> tags, boolean rejoinWanted, boolean hidden) {}
+    public record CompanionReviewResponse(
+            @Nullable String comment, List<String> tags, boolean rejoinWanted, boolean hidden) {}
 
     public record SanctionHistoryResponse(
             long sanctionId,

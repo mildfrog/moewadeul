@@ -43,6 +43,8 @@ class SchemaNamingTest {
 
     record ChangeRequest(String id, @Nullable String note) {}
 
+    record Box<T>(T value) {}
+
     record Other(String id) {
 
         record Inner(int value) {}
@@ -58,6 +60,17 @@ class SchemaNamingTest {
                 .isEqualTo("SchemaNamingTest.Sample.Inner");
         assertThat(names.nameForType(types.constructType(Other.Inner.class))).isEqualTo("SchemaNamingTest.Other.Inner");
         assertThat(names.classNamed("SchemaNamingTest.Sample")).contains(Sample.class);
+    }
+
+    @Test
+    @DisplayName("[NFR-DX] 제네릭 레코드는 타입 인자가 붙은 스키마 이름으로 원래 클래스를 찾을 수 있다")
+    void genericRecordIsFoundByItsInstantiationName() {
+        SchemaNames names = new SchemaNames();
+
+        String name = names.nameForType(types.constructParametricType(Box.class, Sample.class));
+
+        assertThat(name).startsWith("SchemaNamingTest.Box").endsWith("Sample");
+        assertThat(names.classNamed(name)).contains(Box.class);
     }
 
     @Test

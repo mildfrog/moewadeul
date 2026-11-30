@@ -2161,7 +2161,7 @@ export interface components {
             title: string;
         };
         "AdminMemberReportDetailResponse.CompanionReviewResponse": {
-            comment: string;
+            comment: string | null;
             hidden: boolean;
             rejoinWanted: boolean;
             tags: string[];
