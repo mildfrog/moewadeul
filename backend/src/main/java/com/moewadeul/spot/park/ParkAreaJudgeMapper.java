@@ -10,8 +10,6 @@ public interface ParkAreaJudgeMapper {
 
     Long selectContainingAreaId(@Param("lat") double latitude, @Param("lng") double longitude);
 
-    ProtectedAreaEvidenceRow selectAreaEvidence(@Param("id") long id);
-
     List<BakjiPointRow> selectBakjiPoints(@Param("afterId") long afterId, @Param("limit") int limit);
 
     List<BakjiPointRow> selectBakjiPointsForUpdate(@Param("ids") List<Long> ids);

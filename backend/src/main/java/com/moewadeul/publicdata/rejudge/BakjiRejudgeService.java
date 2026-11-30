@@ -3,7 +3,7 @@ package com.moewadeul.publicdata.rejudge;
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.publicdata.job.SyncJob;
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import com.moewadeul.publicdata.job.SyncJobStoppedException;
 import com.moewadeul.publicdata.job.SyncJobType;
 import com.moewadeul.spot.park.BakjiRejudgeChunk;

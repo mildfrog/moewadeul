@@ -15,9 +15,9 @@ import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-final class GoCampingItemConverter {
+final class GoCampingRecordConverter {
 
-    private static final Map<String, Function<GoCampingItem, String>> FACILITY_FIELDS = facilityFields();
+    private static final Map<String, Function<GoCampingRecord, String>> FACILITY_FIELDS = facilityFields();
 
     private static final String REMOVED_SYNC_STATUS = "D";
 
@@ -36,9 +36,9 @@ final class GoCampingItemConverter {
             "호수", PublicSpotSetting.LAKE,
             "도심", PublicSpotSetting.CITY);
 
-    private GoCampingItemConverter() {}
+    private GoCampingRecordConverter() {}
 
-    static Optional<PublicSpotCommand> convert(GoCampingItem item) {
+    static Optional<PublicSpotCommand> convert(GoCampingRecord item) {
         String externalId = blankToNull(item.contentId());
         String name = blankToNull(item.facltNm());
         if (externalId == null || name == null) {
@@ -68,7 +68,7 @@ final class GoCampingItemConverter {
                 settings(externalId, item.lctCl())));
     }
 
-    static boolean isRemoved(GoCampingItem item) {
+    static boolean isRemoved(GoCampingRecord item) {
         return REMOVED_SYNC_STATUS.equals(blankToNull(item.syncStatus()));
     }
 
@@ -145,7 +145,7 @@ final class GoCampingItemConverter {
         return base + " " + detail;
     }
 
-    private static Map<String, String> facilities(GoCampingItem item) {
+    private static Map<String, String> facilities(GoCampingRecord item) {
         Map<String, String> facilities = new LinkedHashMap<>();
         FACILITY_FIELDS.forEach((key, getter) -> {
             String value = blankToNull(getter.apply(item));
@@ -163,17 +163,17 @@ final class GoCampingItemConverter {
         return value.strip();
     }
 
-    private static Map<String, Function<GoCampingItem, String>> facilityFields() {
-        Map<String, Function<GoCampingItem, String>> fields = new LinkedHashMap<>();
-        fields.put("toiletCo", GoCampingItem::toiletCo);
-        fields.put("swrmCo", GoCampingItem::swrmCo);
-        fields.put("wtrplCo", GoCampingItem::wtrplCo);
-        fields.put("brazierCl", GoCampingItem::brazierCl);
-        fields.put("sbrsCl", GoCampingItem::sbrsCl);
-        fields.put("sbrsEtc", GoCampingItem::sbrsEtc);
-        fields.put("posblFcltyCl", GoCampingItem::posblFcltyCl);
-        fields.put("posblFcltyEtc", GoCampingItem::posblFcltyEtc);
-        fields.put("animalCmgCl", GoCampingItem::animalCmgCl);
+    private static Map<String, Function<GoCampingRecord, String>> facilityFields() {
+        Map<String, Function<GoCampingRecord, String>> fields = new LinkedHashMap<>();
+        fields.put("toiletCo", GoCampingRecord::toiletCo);
+        fields.put("swrmCo", GoCampingRecord::swrmCo);
+        fields.put("wtrplCo", GoCampingRecord::wtrplCo);
+        fields.put("brazierCl", GoCampingRecord::brazierCl);
+        fields.put("sbrsCl", GoCampingRecord::sbrsCl);
+        fields.put("sbrsEtc", GoCampingRecord::sbrsEtc);
+        fields.put("posblFcltyCl", GoCampingRecord::posblFcltyCl);
+        fields.put("posblFcltyEtc", GoCampingRecord::posblFcltyEtc);
+        fields.put("animalCmgCl", GoCampingRecord::animalCmgCl);
         return Collections.unmodifiableMap(fields);
     }
 }

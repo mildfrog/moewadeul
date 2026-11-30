@@ -97,11 +97,11 @@ class KmaClientIntegrationTest {
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")));
 
         // when
-        List<KmaShortTermItem> items = client.getVilageFcst(BASE, 60, 127);
+        List<KmaShortTermRecord> items = client.getVilageFcst(BASE, 60, 127);
 
         // then
         assertThat(items).hasSize(907);
-        assertThat(items.getFirst()).isEqualTo(new KmaShortTermItem("TMP", "20261004", "0600", "15"));
+        assertThat(items.getFirst()).isEqualTo(new KmaShortTermRecord("TMP", "20261004", "0600", "15"));
     }
 
     @Test
@@ -132,8 +132,8 @@ class KmaClientIntegrationTest {
         stub(MID_TA_PATH, okJson(readFixture("mid-ta.json")));
 
         // when
-        Optional<KmaMidTermItem> land = client.getMidLandFcst("11B00000", TM_FC);
-        Optional<KmaMidTermItem> ta = client.getMidTa("11B10101", TM_FC);
+        Optional<KmaMidTermRecord> land = client.getMidLandFcst("11B00000", TM_FC);
+        Optional<KmaMidTermRecord> ta = client.getMidTa("11B10101", TM_FC);
 
         // then
         assertThat(land).isPresent();
@@ -160,7 +160,7 @@ class KmaClientIntegrationTest {
                 """));
 
         // when
-        Optional<KmaMidTermItem> ta = client.getMidTa("11B10101", TM_FC);
+        Optional<KmaMidTermRecord> ta = client.getMidTa("11B10101", TM_FC);
 
         // then
         assertThat(ta).isEmpty();
@@ -195,7 +195,7 @@ class KmaClientIntegrationTest {
                 .willReturn(okJson(shortTermResponse(totalCount, totalCount))));
 
         // when
-        List<KmaShortTermItem> items = client.getVilageFcst(LocalDateTime.of(2026, 10, 10, 17, 0), 60, 127);
+        List<KmaShortTermRecord> items = client.getVilageFcst(LocalDateTime.of(2026, 10, 10, 17, 0), 60, 127);
 
         // then
         assertThat(items).hasSize(totalCount);
@@ -294,7 +294,7 @@ class KmaClientIntegrationTest {
         long failureBefore = timerCount("getMidTa", "failure");
 
         // when
-        Optional<KmaMidTermItem> ta = client.getMidTa("11B10101", TM_FC);
+        Optional<KmaMidTermRecord> ta = client.getMidTa("11B10101", TM_FC);
 
         // then
         assertThat(ta).isPresent();
@@ -537,8 +537,8 @@ class KmaClientIntegrationTest {
         clock.advance(Duration.ofSeconds(30));
 
         // when
-        Optional<KmaMidTermItem> probe = resting.getMidTa("11B10101", TM_FC);
-        Optional<KmaMidTermItem> next = resting.getMidTa("11B10101", TM_FC);
+        Optional<KmaMidTermRecord> probe = resting.getMidTa("11B10101", TM_FC);
+        Optional<KmaMidTermRecord> next = resting.getMidTa("11B10101", TM_FC);
 
         // then
         assertThat(probe).isPresent();

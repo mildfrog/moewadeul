@@ -23,30 +23,33 @@ class SpotColumnLengthContractIntegrationTest {
     static Stream<Arguments> lengthConstantsAndTheirColumns() {
         return Stream.of(
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_EXTERNAL_ID_LENGTH",
-                        NormalizedPublicSpot.MAX_EXTERNAL_ID_LENGTH,
+                        "NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH,
                         "public_spot_detail",
                         "external_id"),
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_NAME_LENGTH", NormalizedPublicSpot.MAX_NAME_LENGTH, "spot", "name"),
+                        "NormalizedPublicSpotCommand.MAX_NAME_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_NAME_LENGTH,
+                        "spot",
+                        "name"),
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_ADDRESS_LENGTH",
-                        NormalizedPublicSpot.MAX_ADDRESS_LENGTH,
+                        "NormalizedPublicSpotCommand.MAX_ADDRESS_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_ADDRESS_LENGTH,
                         "spot",
                         "address"),
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_CATEGORY_LENGTH",
-                        NormalizedPublicSpot.MAX_CATEGORY_LENGTH,
+                        "NormalizedPublicSpotCommand.MAX_CATEGORY_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_CATEGORY_LENGTH,
                         "public_spot_detail",
                         "category"),
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_PHONE_LENGTH",
-                        NormalizedPublicSpot.MAX_PHONE_LENGTH,
+                        "NormalizedPublicSpotCommand.MAX_PHONE_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_PHONE_LENGTH,
                         "public_spot_detail",
                         "phone"),
                 Arguments.of(
-                        "NormalizedPublicSpot.MAX_HOMEPAGE_LENGTH",
-                        NormalizedPublicSpot.MAX_HOMEPAGE_LENGTH,
+                        "NormalizedPublicSpotCommand.MAX_HOMEPAGE_LENGTH",
+                        NormalizedPublicSpotCommand.MAX_HOMEPAGE_LENGTH,
                         "public_spot_detail",
                         "homepage"),
                 Arguments.of("Spot.NAME_MAX_LENGTH", Spot.NAME_MAX_LENGTH, "spot", "name"),

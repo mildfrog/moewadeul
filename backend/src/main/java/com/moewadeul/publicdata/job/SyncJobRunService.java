@@ -100,6 +100,4 @@ public class SyncJobRunService {
                 .findById(runId)
                 .orElseThrow(() -> new IllegalStateException("실행 기록이 없습니다. runId=" + runId));
     }
-
-    public record SyncJobStart(long runId, Optional<ResumePoint> resumePoint) {}
 }

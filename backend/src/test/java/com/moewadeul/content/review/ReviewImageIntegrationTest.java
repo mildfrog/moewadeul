@@ -14,8 +14,8 @@ import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.AttachableImage;
 import com.moewadeul.content.image.ImageUpload;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.spot.detail.SpotDetail;
 import com.moewadeul.spot.detail.SpotDetailQueryService;
+import com.moewadeul.spot.detail.SpotDetailView;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
@@ -212,7 +212,7 @@ class ReviewImageIntegrationTest {
         assertThat(item.reviewId()).isEqualTo(reviewId);
         assertThat(item.images()).extracting(ImageView::imageId).containsExactly(second, first);
         assertThat(item.images().get(0).url()).contains(keyOf(second));
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
         assertThat(detail.recentReviews().get(0).images())
                 .extracting(ImageView::imageId)
                 .containsExactly(second, first);

@@ -71,10 +71,10 @@ class SpotDetailClosureAndSyncIntegrationTest {
 
         // when
         clock.setInstant(Instant.parse("2026-10-31T14:30:00Z"));
-        SpotDetail beforeClosure = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView beforeClosure = spotDetailQueryService.findDetail(spotId);
         // when
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
-        SpotDetail duringClosure = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView duringClosure = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(beforeClosure.publicDetail().closedNow()).isFalse();
@@ -92,7 +92,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
         fixture.insertPublicDetail(spotId, "GOCAMPING", null, null, "TEMPORARILY_CLOSED", null, null);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.publicDetail().operatingStatus()).isEqualTo(PublicSpotOperatingStatus.TEMPORARILY_CLOSED);
@@ -112,7 +112,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
         insertSyncRun("FOREST", "COMPLETED", "2026-10-05T03:00:00.000000Z", "2026-10-05T03:01:00.000000Z");
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.publicDetail().checkedAt()).isEqualTo(Instant.parse("2026-10-02T03:12:30.500Z"));
@@ -146,7 +146,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
         insertSyncRun("FOREST", "COMPLETED", "2026-10-05T03:00:00.000000Z", "2026-10-05T03:01:00.000000Z");
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.publicDetail().checkedAt()).isEqualTo(Instant.parse("2026-10-05T03:01:00Z"));
@@ -163,7 +163,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
         insertSyncRun("GOCAMPING", "COMPLETED", "2026-10-07T03:00:00.000000Z", "2026-10-07T03:30:00.000000Z");
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.publicDetail()).isNull();

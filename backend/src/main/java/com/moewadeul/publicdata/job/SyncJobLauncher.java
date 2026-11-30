@@ -1,7 +1,6 @@
 package com.moewadeul.publicdata.job;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;

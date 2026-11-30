@@ -54,7 +54,7 @@ class SunQueryServiceTest {
         when(kasiClient.getRiseSet(any(), anyDouble(), anyDouble())).thenAnswer(invocation -> {
             loading.countDown();
             release.await(5, TimeUnit.SECONDS);
-            return Optional.<KasiRiseSetItem>empty();
+            return Optional.<KasiRiseSetRecord>empty();
         });
         ExecutorService executor = Executors.newFixedThreadPool(WeatherCaches.MAX_WAITERS + 1);
         try {
@@ -103,7 +103,7 @@ class SunQueryServiceTest {
         SunQueryService cached = new SunQueryService(
                 kasiClient, new WeatherCaches(meterRegistry), new ExternalApiMetrics(meterRegistry));
         when(kasiClient.getRiseSet(any(), anyDouble(), anyDouble()))
-                .thenReturn(Optional.of(new KasiRiseSetItem("20261005", "0631", "1809", "1836")));
+                .thenReturn(Optional.of(new KasiRiseSetRecord("20261005", "0631", "1809", "1836")));
 
         // when
         Optional<SunTimes> first = cached.sunTimes(37.5312, 126.9765, date);

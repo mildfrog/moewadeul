@@ -41,7 +41,7 @@ public class SunQueryService {
 
     private Optional<SunTimes> fetch(double lat, double lng, LocalDate date) {
         try {
-            Optional<KasiRiseSetItem> item = kasiClient.getRiseSet(date, lat, lng);
+            Optional<KasiRiseSetRecord> item = kasiClient.getRiseSet(date, lat, lng);
             if (item.isEmpty()) {
                 return fallback("천문연이 출몰시각 항목을 주지 않았다");
             }

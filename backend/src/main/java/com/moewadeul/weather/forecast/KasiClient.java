@@ -61,7 +61,7 @@ public class KasiClient {
         this.failureCooldown = new ExternalFailureCooldown(API, externalApiProperties, clock, metrics);
     }
 
-    public Optional<KasiRiseSetItem> getRiseSet(LocalDate date, double lat, double lng) {
+    public Optional<KasiRiseSetRecord> getRiseSet(LocalDate date, double lat, double lng) {
         Map<String, Object> variables = new HashMap<>();
         variables.put("serviceKey", serviceKey);
         variables.put("locdate", LOCDATE.format(date));
@@ -150,13 +150,13 @@ public class KasiClient {
         }
     }
 
-    private static Optional<KasiRiseSetItem> toItem(Element root) {
+    private static Optional<KasiRiseSetRecord> toItem(Element root) {
         NodeList items = root.getElementsByTagName("item");
         if (items.getLength() == 0) {
             return Optional.empty();
         }
         Element item = (Element) items.item(0);
-        return Optional.of(new KasiRiseSetItem(
+        return Optional.of(new KasiRiseSetRecord(
                 textOf(item, "locdate"), textOf(item, "sunrise"), textOf(item, "sunset"), textOf(item, "civile")));
     }
 

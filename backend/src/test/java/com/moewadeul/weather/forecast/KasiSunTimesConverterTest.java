@@ -16,7 +16,7 @@ class KasiSunTimesConverterTest {
     @DisplayName("[F-09] 원천의 HHmm 문자열을 한국 시각의 LocalTime으로 바꾼다")
     void convertsHhmmToLocalTime() {
         // given
-        KasiRiseSetItem item = new KasiRiseSetItem("20261004", "0630", "1811", "1838");
+        KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630", "1811", "1838");
 
         // when
         SunTimes result = KasiSunTimesConverter.toSunTimes(item);
@@ -31,7 +31,7 @@ class KasiSunTimesConverterTest {
     @DisplayName("[F-09] 값 앞뒤 공백은 떼고 해석한다")
     void stripsSurroundingSpaces() {
         // given
-        KasiRiseSetItem item = new KasiRiseSetItem("20261004", "0630  ", " 1811", "1838  ");
+        KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630  ", " 1811", "1838  ");
 
         // when
         SunTimes result = KasiSunTimesConverter.toSunTimes(item);
@@ -46,7 +46,7 @@ class KasiSunTimesConverterTest {
     @DisplayName("[F-09] 네 자리 시각이 아니거나 범위를 벗어난 값은 천문연 오류로 거부한다")
     void rejectsInvalidTime(String value) {
         // given
-        KasiRiseSetItem item = new KasiRiseSetItem("20261004", value, "1811", "1838");
+        KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", value, "1811", "1838");
 
         // when & then
         assertThatThrownBy(() -> KasiSunTimesConverter.toSunTimes(item)).isInstanceOf(KasiApiException.class);
@@ -56,7 +56,7 @@ class KasiSunTimesConverterTest {
     @DisplayName("[F-09] 값이 없으면(null) 천문연 오류로 거부한다")
     void rejectsNullTime() {
         // given
-        KasiRiseSetItem item = new KasiRiseSetItem("20261004", "0630", null, "1838");
+        KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630", null, "1838");
 
         // when & then
         assertThatThrownBy(() -> KasiSunTimesConverter.toSunTimes(item)).isInstanceOf(KasiApiException.class);
@@ -66,7 +66,7 @@ class KasiSunTimesConverterTest {
     @DisplayName("[F-09] 날짜가 yyyyMMdd가 아니면 천문연 오류로 거부한다")
     void rejectsInvalidDate() {
         // given
-        KasiRiseSetItem item = new KasiRiseSetItem("2026-10-04", "0630", "1811", "1838");
+        KasiRiseSetRecord item = new KasiRiseSetRecord("2026-10-04", "0630", "1811", "1838");
 
         // when & then
         assertThatThrownBy(() -> KasiSunTimesConverter.toSunTimes(item)).isInstanceOf(KasiApiException.class);

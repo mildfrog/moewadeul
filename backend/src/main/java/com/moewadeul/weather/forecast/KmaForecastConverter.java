@@ -26,13 +26,13 @@ final class KmaForecastConverter {
 
     private KmaForecastConverter() {}
 
-    static List<ShortTermForecast> toShortTerm(List<KmaShortTermItem> items, Instant now) {
+    static List<ShortTermForecast> toShortTerm(List<KmaShortTermRecord> items, Instant now) {
         return upcoming(toShortTerm(items), now);
     }
 
-    static List<ShortTermForecast> toShortTerm(List<KmaShortTermItem> items) {
+    static List<ShortTermForecast> toShortTerm(List<KmaShortTermRecord> items) {
         TreeMap<Instant, ShortTermBuilder> byTime = new TreeMap<>();
-        for (KmaShortTermItem item : items) {
+        for (KmaShortTermRecord item : items) {
             if (!isWanted(item.category())) {
                 continue;
             }
@@ -48,7 +48,7 @@ final class KmaForecastConverter {
     }
 
     static List<MidTermForecast> toMidTerm(
-            Optional<KmaMidTermItem> land, Optional<KmaMidTermItem> ta, LocalDate tmFcDate, LocalDate today) {
+            Optional<KmaMidTermRecord> land, Optional<KmaMidTermRecord> ta, LocalDate tmFcDate, LocalDate today) {
         List<MidTermForecast> result = new ArrayList<>();
         for (int day = FIRST_MID_TERM_DAY; day <= LAST_MID_TERM_DAY; day++) {
             LocalDate date = tmFcDate.plusDays(day);
@@ -63,7 +63,7 @@ final class KmaForecastConverter {
         return result;
     }
 
-    private static MidTermForecast toMidTermDay(KmaMidTermItem land, KmaMidTermItem ta, int day, LocalDate date) {
+    private static MidTermForecast toMidTermDay(KmaMidTermRecord land, KmaMidTermRecord ta, int day, LocalDate date) {
         String am = day <= LAST_HALF_DAY ? "Am" : "";
         String pm = day <= LAST_HALF_DAY ? "Pm" : "";
         return new MidTermForecast(
@@ -91,7 +91,7 @@ final class KmaForecastConverter {
                 || WIND_SPEED.equals(category);
     }
 
-    private static Instant parseInstant(KmaShortTermItem item) {
+    private static Instant parseInstant(KmaShortTermRecord item) {
         try {
             return LocalDateTime.parse(item.fcstDate() + item.fcstTime(), FCST_DATE_TIME)
                     .atZone(KoreaTime.ZONE)
@@ -101,11 +101,11 @@ final class KmaForecastConverter {
         }
     }
 
-    private static String textOf(KmaMidTermItem item, String field) {
+    private static String textOf(KmaMidTermRecord item, String field) {
         return item == null ? null : item.get(field);
     }
 
-    private static Integer integerOf(KmaMidTermItem item, String field) {
+    private static Integer integerOf(KmaMidTermRecord item, String field) {
         String value = textOf(item, field);
         return value == null ? null : parseInteger(value, field);
     }
@@ -129,7 +129,7 @@ final class KmaForecastConverter {
             this.at = at;
         }
 
-        void put(KmaShortTermItem item) {
+        void put(KmaShortTermRecord item) {
             String value = item.fcstValue();
             switch (item.category()) {
                 case TEMPERATURE -> temperature = parseInteger(value, TEMPERATURE);

@@ -10,16 +10,16 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class GoCampingItemConverterTest {
+class GoCampingRecordConverterTest {
 
     @Test
     @DisplayName("[F-06] 고캠핑 항목을 mapY는 위도, mapX는 경도로 읽어 장소 적재 명령으로 바꾼다")
     void convertsItemToCommandWithMapYAsLatitude() {
         // given
-        GoCampingItem item = gangbyeonSari("", "127.190085215523", "35.4952105728394");
+        GoCampingRecord item = gangbyeonSari("", "127.190085215523", "35.4952105728394");
 
         // when
-        PublicSpotCommand command = GoCampingItemConverter.convert(item).orElseThrow();
+        PublicSpotCommand command = GoCampingRecordConverter.convert(item).orElseThrow();
 
         // then
         assertThat(command.externalId()).isEqualTo("146");
@@ -36,10 +36,10 @@ class GoCampingItemConverterTest {
     @DisplayName("[F-06] 상세 주소가 있으면 기본 주소 뒤에 공백 하나를 두고 붙인다")
     void joinsDetailAddressWithSingleSpace() {
         // given
-        GoCampingItem item = gangbyeonSari(" 2층 관리동 ", "127.190085215523", "35.4952105728394");
+        GoCampingRecord item = gangbyeonSari(" 2층 관리동 ", "127.190085215523", "35.4952105728394");
 
         // when
-        PublicSpotCommand command = GoCampingItemConverter.convert(item).orElseThrow();
+        PublicSpotCommand command = GoCampingRecordConverter.convert(item).orElseThrow();
 
         // then
         assertThat(command.address()).isEqualTo("전북특별자치도 임실군 덕치면 강동로 865-20 2층 관리동");
@@ -49,7 +49,7 @@ class GoCampingItemConverterTest {
     @DisplayName("[F-06] 값이 비어 있는 원천 필드는 null로 바꾸고, 시설 정보에는 값이 있는 항목만 원천 이름 그대로 담는다")
     void convertsBlankValuesToNullAndKeepsOnlyFilledFacilities() {
         // given
-        GoCampingItem item = new GoCampingItem(
+        GoCampingRecord item = new GoCampingRecord(
                 "2329",
                 "옥화자연휴양림 국민여가오토캠핑장",
                 "충청북도 청주시 상당구 미원면 운암옥화길 140 ",
@@ -76,7 +76,7 @@ class GoCampingItemConverterTest {
                 "");
 
         // when
-        PublicSpotCommand command = GoCampingItemConverter.convert(item).orElseThrow();
+        PublicSpotCommand command = GoCampingRecordConverter.convert(item).orElseThrow();
 
         // then
         assertThat(command.address()).isEqualTo("충청북도 청주시 상당구 미원면 운암옥화길 140");
@@ -137,11 +137,11 @@ class GoCampingItemConverterTest {
     @DisplayName("[F-06] 좌표를 숫자로 읽을 수 없거나 비어 있으면 그 항목을 건너뛴다")
     void skipsItemWithUnparseableCoordinate() {
         // when, then
-        assertThat(GoCampingItemConverter.convert(gangbyeonSari("", "127.19x", "35.4952105728394")))
+        assertThat(GoCampingRecordConverter.convert(gangbyeonSari("", "127.19x", "35.4952105728394")))
                 .isEmpty();
-        assertThat(GoCampingItemConverter.convert(gangbyeonSari("", "127.190085215523", "")))
+        assertThat(GoCampingRecordConverter.convert(gangbyeonSari("", "127.190085215523", "")))
                 .isEmpty();
-        assertThat(GoCampingItemConverter.convert(gangbyeonSari("", null, "35.4952105728394")))
+        assertThat(GoCampingRecordConverter.convert(gangbyeonSari("", null, "35.4952105728394")))
                 .isEmpty();
     }
 
@@ -212,17 +212,17 @@ class GoCampingItemConverterTest {
     @DisplayName("[F-06] 동기화 상태가 D인 항목만 삭제된 항목으로 본다")
     void treatsOnlySyncStatusDAsRemoved() {
         // when, then
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus("D"))).isTrue();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus(" D "))).isTrue();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus("A"))).isFalse();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus("U"))).isFalse();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus(""))).isFalse();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus(null))).isFalse();
-        assertThat(GoCampingItemConverter.isRemoved(withSyncStatus("d"))).isFalse();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus("D"))).isTrue();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus(" D "))).isTrue();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus("A"))).isFalse();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus("U"))).isFalse();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus(""))).isFalse();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus(null))).isFalse();
+        assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus("d"))).isFalse();
     }
 
     private static PublicSpotCommand convertWith(String manageSttus, String hvofBgnde, String hvofEnddle) {
-        return GoCampingItemConverter.convert(gangbyeonSari(
+        return GoCampingRecordConverter.convert(gangbyeonSari(
                         "",
                         "127.190085215523",
                         "35.4952105728394",
@@ -236,26 +236,26 @@ class GoCampingItemConverterTest {
     }
 
     private static PublicSpotCommand convertWithSettings(String lctCl) {
-        return GoCampingItemConverter.convert(gangbyeonSari(
+        return GoCampingRecordConverter.convert(gangbyeonSari(
                         "", "127.190085215523", "35.4952105728394", "U", "운영", "", "", "2026-10-02", lctCl))
                 .orElseThrow();
     }
 
     private static PublicSpotCommand convertWithModifiedTime(String modifiedtime) {
-        return GoCampingItemConverter.convert(
+        return GoCampingRecordConverter.convert(
                         gangbyeonSari("", "127.190085215523", "35.4952105728394", "U", "운영", "", "", modifiedtime, ""))
                 .orElseThrow();
     }
 
-    private static GoCampingItem withSyncStatus(String syncStatus) {
+    private static GoCampingRecord withSyncStatus(String syncStatus) {
         return gangbyeonSari("", "127.190085215523", "35.4952105728394", syncStatus, "운영", "", "", "2026-10-02", "");
     }
 
-    private static GoCampingItem gangbyeonSari(String addr2, String mapX, String mapY) {
+    private static GoCampingRecord gangbyeonSari(String addr2, String mapX, String mapY) {
         return gangbyeonSari(addr2, mapX, mapY, "A", "운영", "", "", "2026-10-02", "");
     }
 
-    private static GoCampingItem gangbyeonSari(
+    private static GoCampingRecord gangbyeonSari(
             String addr2,
             String mapX,
             String mapY,
@@ -265,7 +265,7 @@ class GoCampingItemConverterTest {
             String hvofEnddle,
             String modifiedtime,
             String lctCl) {
-        return new GoCampingItem(
+        return new GoCampingRecord(
                 "146",
                 "강변사리 캠핑장",
                 "전북특별자치도 임실군 덕치면 강동로 865-20",

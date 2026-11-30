@@ -12,8 +12,8 @@ import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.detail.SpotDetail;
 import com.moewadeul.spot.detail.SpotDetailQueryService;
+import com.moewadeul.spot.detail.SpotDetailView;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
@@ -73,7 +73,7 @@ class SpotReviewServiceIntegrationTest {
 
         // then
         assertThat(rowCount(spotId)).isEqualTo(1);
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
         assertThat(detail.rating().count()).isEqualTo(1);
         assertThat(detail.rating().average()).isEqualTo(4.0);
         assertThat(detail.recentReviews()).hasSize(1);
@@ -93,7 +93,7 @@ class SpotReviewServiceIntegrationTest {
         long spotId = saveSpot();
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.rating().average()).isNull();
@@ -111,7 +111,7 @@ class SpotReviewServiceIntegrationTest {
         commandService.write(memberFixture.save().getId(), spotId, write(TODAY, 5, "좋다"));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.rating().count()).isEqualTo(3);
@@ -130,7 +130,7 @@ class SpotReviewServiceIntegrationTest {
         commandService.write(memberFixture.save().getId(), spotId, write(TODAY, 5, "좋다"));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.rating().count()).isEqualTo(4);
@@ -148,7 +148,7 @@ class SpotReviewServiceIntegrationTest {
         commandService.write(memberFixture.save().getId(), spotId, write(TODAY, 5, "좋다"));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.rating().count()).isEqualTo(3);
@@ -169,7 +169,7 @@ class SpotReviewServiceIntegrationTest {
         withdraw(second);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.rating().count()).isEqualTo(3);
@@ -289,7 +289,7 @@ class SpotReviewServiceIntegrationTest {
 
         // then
         assertThat(rowCount(spotId)).isEqualTo(1);
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
         assertThat(detail.rating().count()).isEqualTo(1);
         assertThat(detail.rating().average()).isEqualTo(5.0);
         assertThat(detail.recentReviews()).hasSize(1);
@@ -410,7 +410,7 @@ class SpotReviewServiceIntegrationTest {
         long fourth = writeAt(spotId, 4, Duration.ofMinutes(1));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.recentReviews())
@@ -434,7 +434,7 @@ class SpotReviewServiceIntegrationTest {
         writeAt(otherSpotId, 5, Duration.ZERO);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.recentReviews())
@@ -456,7 +456,7 @@ class SpotReviewServiceIntegrationTest {
 
         // when
         PageSlice<SpotReviewItem> page = queryService.list(spotId, 0, 20);
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(page.content().get(0).authorNickname()).isEqualTo("탈퇴회원_" + memberId);

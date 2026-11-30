@@ -1,7 +1,7 @@
 package com.moewadeul.publicdata.park;
 
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import com.moewadeul.publicdata.job.SyncJobType;
 import com.moewadeul.spot.park.ProtectedAreaCommand;
 import com.moewadeul.spot.park.ProtectedAreaLoadService;

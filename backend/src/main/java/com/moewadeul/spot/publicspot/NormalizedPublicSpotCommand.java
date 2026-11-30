@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-record NormalizedPublicSpot(
+record NormalizedPublicSpotCommand(
         String externalId,
         String name,
         GeoPoint location,
@@ -39,14 +39,14 @@ record NormalizedPublicSpot(
     // 서버는 차이가 이 값(약 1cm) 이하이면 같은 좌표로 본다.
     static final double COORDINATE_TOLERANCE_DEGREES = 1e-7;
 
-    static NormalizedPublicSpot from(PublicSpotCommand command) {
+    static NormalizedPublicSpotCommand from(PublicSpotCommand command) {
         String externalId = requireText(command.externalId(), "외부 ID가 비어 있습니다.");
         if (lengthOf(externalId) > MAX_EXTERNAL_ID_LENGTH) {
             throw new IllegalArgumentException("외부 ID가 " + MAX_EXTERNAL_ID_LENGTH + "자를 넘습니다.");
         }
         String name = requireText(command.name(), "이름이 비어 있습니다.");
         GeoPoint location = new GeoPoint(command.latitude(), command.longitude());
-        return new NormalizedPublicSpot(
+        return new NormalizedPublicSpotCommand(
                 externalId,
                 truncate(name, MAX_NAME_LENGTH),
                 location,

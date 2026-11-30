@@ -75,7 +75,7 @@ public class KmaClient {
         this.failureCooldown = new ExternalFailureCooldown(API, externalApiProperties, clock, metrics);
     }
 
-    public List<KmaShortTermItem> getVilageFcst(LocalDateTime baseDateTime, int nx, int ny) {
+    public List<KmaShortTermRecord> getVilageFcst(LocalDateTime baseDateTime, int nx, int ny) {
         Map<String, Object> variables = baseVariables(VILAGE_FCST_ROWS);
         variables.put("baseDate", BASE_DATE.format(baseDateTime));
         variables.put("baseTime", BASE_TIME.format(baseDateTime));
@@ -84,15 +84,15 @@ public class KmaClient {
         return fetch(VILAGE_FCST, VILAGE_FCST_URI, variables, this::toShortTermItems);
     }
 
-    public Optional<KmaMidTermItem> getMidLandFcst(String regId, LocalDateTime tmFc) {
+    public Optional<KmaMidTermRecord> getMidLandFcst(String regId, LocalDateTime tmFc) {
         return fetchMid(MID_LAND_FCST, MID_LAND_FCST_URI, regId, tmFc);
     }
 
-    public Optional<KmaMidTermItem> getMidTa(String regId, LocalDateTime tmFc) {
+    public Optional<KmaMidTermRecord> getMidTa(String regId, LocalDateTime tmFc) {
         return fetchMid(MID_TA, MID_TA_URI, regId, tmFc);
     }
 
-    private Optional<KmaMidTermItem> fetchMid(String operation, String uri, String regId, LocalDateTime tmFc) {
+    private Optional<KmaMidTermRecord> fetchMid(String operation, String uri, String regId, LocalDateTime tmFc) {
         Map<String, Object> variables = baseVariables(MID_FCST_ROWS);
         variables.put("regId", regId);
         variables.put("tmFc", TM_FC.format(tmFc));
@@ -166,7 +166,7 @@ public class KmaClient {
         }
     }
 
-    private List<KmaShortTermItem> toShortTermItems(JsonNode body) {
+    private List<KmaShortTermRecord> toShortTermItems(JsonNode body) {
         List<JsonNode> items = PublicDataHttp.itemsOf(
                 body.path("items"), reason -> new KmaApiException(describe(VILAGE_FCST, reason)));
         int totalCount = body.path("totalCount").asInt(-1);
@@ -177,9 +177,9 @@ public class KmaClient {
             throw new KmaApiException(
                     describe(VILAGE_FCST, "한 페이지에 다 담기지 않았다 totalCount=" + totalCount + ", 받은 수=" + items.size()));
         }
-        List<KmaShortTermItem> result = new ArrayList<>(items.size());
+        List<KmaShortTermRecord> result = new ArrayList<>(items.size());
         for (JsonNode item : items) {
-            result.add(new KmaShortTermItem(
+            result.add(new KmaShortTermRecord(
                     textOf(item, "category"),
                     textOf(item, "fcstDate"),
                     textOf(item, "fcstTime"),
@@ -188,7 +188,7 @@ public class KmaClient {
         return result;
     }
 
-    private Optional<KmaMidTermItem> toMidTermItem(String operation, JsonNode body) {
+    private Optional<KmaMidTermRecord> toMidTermItem(String operation, JsonNode body) {
         List<JsonNode> items =
                 PublicDataHttp.itemsOf(body.path("items"), reason -> new KmaApiException(describe(operation, reason)));
         if (items.isEmpty()) {
@@ -201,7 +201,7 @@ public class KmaClient {
                 fields.put(field.getKey(), value);
             }
         }
-        return Optional.of(new KmaMidTermItem(fields));
+        return Optional.of(new KmaMidTermRecord(fields));
     }
 
     private static String describe(String operation, String reason) {

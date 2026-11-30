@@ -5,7 +5,7 @@ import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.publicdata.job.ResumePoint;
 import com.moewadeul.publicdata.job.SyncJob;
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import com.moewadeul.publicdata.job.SyncJobStoppedException;
 import com.moewadeul.publicdata.job.SyncJobType;
 import com.moewadeul.spot.publicspot.PublicSpotCommand;
@@ -105,16 +105,16 @@ class GoCampingSyncService implements SyncJob<GoCampingSyncResult> {
         }
     }
 
-    private GoCampingSyncResult syncPage(GoCampingSyncResult result, List<GoCampingItem> items) {
-        Map<Boolean, List<GoCampingItem>> byRemoved =
-                items.stream().collect(Collectors.partitioningBy(GoCampingItemConverter::isRemoved));
-        List<GoCampingItem> liveItems = byRemoved.get(false);
+    private GoCampingSyncResult syncPage(GoCampingSyncResult result, List<GoCampingRecord> items) {
+        Map<Boolean, List<GoCampingRecord>> byRemoved =
+                items.stream().collect(Collectors.partitioningBy(GoCampingRecordConverter::isRemoved));
+        List<GoCampingRecord> liveItems = byRemoved.get(false);
         List<PublicSpotCommand> commands = liveItems.stream()
-                .map(GoCampingItemConverter::convert)
+                .map(GoCampingRecordConverter::convert)
                 .flatMap(Optional::stream)
                 .toList();
         List<String> removedIds = byRemoved.get(true).stream()
-                .map(GoCampingItem::contentId)
+                .map(GoCampingRecord::contentId)
                 .filter(id -> id != null && !id.isBlank())
                 .map(String::strip)
                 .toList();

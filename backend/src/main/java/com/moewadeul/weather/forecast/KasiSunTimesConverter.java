@@ -15,7 +15,7 @@ final class KasiSunTimesConverter {
 
     private KasiSunTimesConverter() {}
 
-    static SunTimes toSunTimes(KasiRiseSetItem item) {
+    static SunTimes toSunTimes(KasiRiseSetRecord item) {
         return new SunTimes(
                 parseDate(item.locdate()),
                 parseTime(item.sunrise(), "sunrise"),

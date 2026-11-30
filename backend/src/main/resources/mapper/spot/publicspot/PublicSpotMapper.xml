@@ -143,17 +143,6 @@
         </foreach>
     </update>
 
-    <update id="clearSourceRemoved">
-        UPDATE public_spot_detail
-        SET source_removed_at = NULL,
-            updated_at = #{now}
-        WHERE source_removed_at IS NOT NULL
-          AND spot_id IN
-        <foreach collection="spotIds" item="spotId" open="(" separator="," close=")">
-            #{spotId}
-        </foreach>
-    </update>
-
     <select id="selectRemovalCandidateIds" resultType="long">
         SELECT d.spot_id
         FROM public_spot_detail d
@@ -257,17 +246,6 @@
         SET source_removed_at = #{now},
             updated_at = #{now}
         WHERE spot_id IN
-        <foreach collection="spotIds" item="spotId" open="(" separator="," close=")">
-            #{spotId}
-        </foreach>
-    </update>
-
-    <update id="markSourceRemovedIfAbsent">
-        UPDATE public_spot_detail
-        SET source_removed_at = #{now},
-            updated_at = #{now}
-        WHERE source_removed_at IS NULL
-          AND spot_id IN
         <foreach collection="spotIds" item="spotId" open="(" separator="," close=")">
             #{spotId}
         </foreach>

@@ -29,7 +29,7 @@ class KmaForecastConverterTest {
     @DisplayName("[F-09] 단기예보 픽스처에서 같은 시각의 기온·강수확률·풍속을 한 항목으로 묶는다")
     void groupsTemperatureProbabilityAndWindByTime() {
         // given
-        List<KmaShortTermItem> items = shortTermFixture();
+        List<KmaShortTermRecord> items = shortTermFixture();
 
         // when
         List<ShortTermForecast> result = KmaForecastConverter.toShortTerm(items, FIXTURE_START);
@@ -51,7 +51,7 @@ class KmaForecastConverterTest {
     @DisplayName("[F-09] 예보 시각은 한국 시각을 UTC 시각으로 바꾼다")
     void convertsKoreanTimeToUtc() {
         // given
-        List<KmaShortTermItem> items = List.of(new KmaShortTermItem("TMP", "20261004", "0900", "3"));
+        List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("TMP", "20261004", "0900", "3"));
 
         // when
         List<ShortTermForecast> result = KmaForecastConverter.toShortTerm(items, Instant.parse("2026-10-03T00:00:00Z"));
@@ -79,7 +79,7 @@ class KmaForecastConverterTest {
     @DisplayName("[F-09] 기온·강수확률·풍속이 아닌 항목은 쓰지 않는다")
     void ignoresOtherCategories() {
         // given
-        List<KmaShortTermItem> items = List.of(new KmaShortTermItem("SKY", "20261004", "0900", "1"));
+        List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("SKY", "20261004", "0900", "1"));
 
         // when
         List<ShortTermForecast> result = KmaForecastConverter.toShortTerm(items, Instant.parse("2026-10-03T00:00:00Z"));
@@ -92,7 +92,7 @@ class KmaForecastConverterTest {
     @DisplayName("[F-09][NFR-05] 기온이 숫자가 아니면 기상청 호출 실패와 같은 예외를 던진다")
     void throwsKmaApiExceptionWhenValueIsNotNumber() {
         // given
-        List<KmaShortTermItem> items = List.of(new KmaShortTermItem("TMP", "20261004", "0900", "abc"));
+        List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("TMP", "20261004", "0900", "abc"));
         Instant now = Instant.parse("2026-10-03T00:00:00Z");
 
         // when & then
@@ -148,7 +148,7 @@ class KmaForecastConverterTest {
         landFields.put("wf5Pm", "비");
         landFields.put("rnSt5Am", "60");
         landFields.put("rnSt5Pm", "70");
-        Optional<KmaMidTermItem> land = Optional.of(new KmaMidTermItem(landFields));
+        Optional<KmaMidTermRecord> land = Optional.of(new KmaMidTermRecord(landFields));
         LocalDate tmFcDate = LocalDate.of(2026, 10, 4);
 
         // when
@@ -163,7 +163,7 @@ class KmaForecastConverterTest {
     @DisplayName("[F-09][NFR-05] 중기예보 값이 정수가 아니면 기상청 호출 실패와 같은 예외를 던진다")
     void throwsKmaApiExceptionWhenMidTermValueIsNotNumber() {
         // given
-        Optional<KmaMidTermItem> ta = Optional.of(new KmaMidTermItem(Map.of("taMin4", "춥다")));
+        Optional<KmaMidTermRecord> ta = Optional.of(new KmaMidTermRecord(Map.of("taMin4", "춥다")));
         LocalDate tmFcDate = LocalDate.of(2026, 10, 4);
 
         // when & then
@@ -171,11 +171,11 @@ class KmaForecastConverterTest {
                 .isInstanceOf(KmaApiException.class);
     }
 
-    private static List<KmaShortTermItem> shortTermFixture() {
-        List<KmaShortTermItem> items = new ArrayList<>();
+    private static List<KmaShortTermRecord> shortTermFixture() {
+        List<KmaShortTermRecord> items = new ArrayList<>();
         for (JsonNode item :
                 readFixture("vilage-fcst.json").at("/response/body/items/item").values()) {
-            items.add(new KmaShortTermItem(
+            items.add(new KmaShortTermRecord(
                     item.path("category").asString(),
                     item.path("fcstDate").asString(),
                     item.path("fcstTime").asString(),
@@ -184,11 +184,11 @@ class KmaForecastConverterTest {
         return items;
     }
 
-    private static Optional<KmaMidTermItem> midTermFixture(String fileName) {
+    private static Optional<KmaMidTermRecord> midTermFixture(String fileName) {
         JsonNode item = readFixture(fileName).at("/response/body/items/item/0");
         Map<String, String> fields = new HashMap<>();
         item.properties().forEach(e -> fields.put(e.getKey(), e.getValue().asString()));
-        return Optional.of(new KmaMidTermItem(fields));
+        return Optional.of(new KmaMidTermRecord(fields));
     }
 
     private static JsonNode readFixture(String fileName) {

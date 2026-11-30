@@ -9,7 +9,7 @@ import com.moewadeul.common.moderation.ModerationTarget;
 import com.moewadeul.spot.bakji.BakjiReportRepository;
 import com.moewadeul.spot.place.Spot;
 import com.moewadeul.spot.place.SpotRepository;
-import com.moewadeul.spot.publicspot.PublicSpotMapper;
+import com.moewadeul.spot.publicspot.PublicSpotRemovalMapper;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class SpotModerationService {
 
     private final SpotRepository spotRepository;
     private final BakjiReportRepository bakjiReportRepository;
-    private final PublicSpotMapper publicSpotMapper;
+    private final PublicSpotRemovalMapper publicSpotRemovalMapper;
     private final AdminModeration adminModeration;
 
     private final ModerationTarget<Spot> target = new ModerationTarget<>() {
@@ -58,14 +58,14 @@ public class SpotModerationService {
         @Override
         public void afterHide(Spot spot, Instant now) {
             if (spot.isPublicData()) {
-                publicSpotMapper.clearSourceRemoved(List.of(spot.getId()), now);
+                publicSpotRemovalMapper.clearSourceRemoved(List.of(spot.getId()), now);
             }
         }
 
         @Override
         public void afterRestore(Spot spot, Instant now) {
             if (spot.isPublicData()) {
-                publicSpotMapper.markSourceRemovedIfAbsent(List.of(spot.getId()), now);
+                publicSpotRemovalMapper.markSourceRemovedIfAbsent(List.of(spot.getId()), now);
             }
         }
 

@@ -29,12 +29,13 @@ public class PublicSpotSyncService {
     private static final TypeReference<Map<String, String>> FACILITIES_TYPE = new TypeReference<>() {};
 
     private final PublicSpotMapper publicSpotMapper;
+    private final PublicSpotRemovalMapper publicSpotRemovalMapper;
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
     @Transactional
     public PublicSpotUpsertResult upsert(PublicSpotSource source, List<PublicSpotCommand> commands) {
-        Map<String, NormalizedPublicSpot> spots = normalize(source, commands);
+        Map<String, NormalizedPublicSpotCommand> spots = normalize(source, commands);
         int skipped = commands.size() - spots.size();
         if (spots.isEmpty()) {
             return new PublicSpotUpsertResult(0, 0, 0, skipped);
@@ -55,7 +56,7 @@ public class PublicSpotSyncService {
         List<String> ids = externalIds.stream()
                 .filter(Objects::nonNull)
                 .map(String::strip)
-                .filter(id -> !id.isEmpty() && lengthOf(id) <= NormalizedPublicSpot.MAX_EXTERNAL_ID_LENGTH)
+                .filter(id -> !id.isEmpty() && lengthOf(id) <= NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH)
                 .distinct()
                 .toList();
         if (ids.isEmpty()) {
@@ -110,17 +111,18 @@ public class PublicSpotSyncService {
                 .toList();
     }
 
-    private Map<String, NormalizedPublicSpot> normalize(PublicSpotSource source, List<PublicSpotCommand> commands) {
-        Map<String, NormalizedPublicSpot> spots = new LinkedHashMap<>();
+    private Map<String, NormalizedPublicSpotCommand> normalize(
+            PublicSpotSource source, List<PublicSpotCommand> commands) {
+        Map<String, NormalizedPublicSpotCommand> spots = new LinkedHashMap<>();
         for (PublicSpotCommand command : commands) {
             normalizeOrSkip(source, command).ifPresent(spot -> keepLast(source, spots, spot));
         }
         return spots;
     }
 
-    private Optional<NormalizedPublicSpot> normalizeOrSkip(PublicSpotSource source, PublicSpotCommand command) {
+    private Optional<NormalizedPublicSpotCommand> normalizeOrSkip(PublicSpotSource source, PublicSpotCommand command) {
         try {
-            return Optional.of(NormalizedPublicSpot.from(command));
+            return Optional.of(NormalizedPublicSpotCommand.from(command));
         } catch (IllegalArgumentException e) {
             log.warn(
                     "public spot skipped source={} externalId={} reason={}",
@@ -131,14 +133,16 @@ public class PublicSpotSyncService {
         }
     }
 
-    private void keepLast(PublicSpotSource source, Map<String, NormalizedPublicSpot> spots, NormalizedPublicSpot spot) {
+    private void keepLast(
+            PublicSpotSource source, Map<String, NormalizedPublicSpotCommand> spots, NormalizedPublicSpotCommand spot) {
         if (spots.put(spot.externalId(), spot) != null) {
             log.warn(
                     "public spot duplicated in batch, keeping last source={} externalId={}", source, spot.externalId());
         }
     }
 
-    private Map<String, PublicSpotRow> findStored(PublicSpotSource source, Map<String, NormalizedPublicSpot> spots) {
+    private Map<String, PublicSpotRow> findStored(
+            PublicSpotSource source, Map<String, NormalizedPublicSpotCommand> spots) {
         return publicSpotMapper.selectBySourceAndExternalIds(source, spots.keySet()).stream()
                 .collect(Collectors.toMap(PublicSpotRow::externalId, Function.identity()));
     }
@@ -201,7 +205,7 @@ public class PublicSpotSyncService {
         }
         if (!plan.restoredSpotIds.isEmpty()) {
             publicSpotMapper.restoreSpots(plan.restoredSpotIds, now);
-            publicSpotMapper.clearSourceRemoved(plan.restoredSpotIds, now);
+            publicSpotRemovalMapper.clearSourceRemoved(plan.restoredSpotIds, now);
         }
     }
 
@@ -209,7 +213,7 @@ public class PublicSpotSyncService {
         return value.codePointCount(0, value.length());
     }
 
-    private PublicSpotColumns toColumns(NormalizedPublicSpot spot) {
+    private PublicSpotColumns toColumns(NormalizedPublicSpotCommand spot) {
         if (spot.facilities() == null) {
             return spot.toColumns(null);
         }
@@ -240,7 +244,7 @@ public class PublicSpotSyncService {
             this.storedSettings = storedSettings;
         }
 
-        void add(NormalizedPublicSpot spot, PublicSpotRow stored) {
+        void add(NormalizedPublicSpotCommand spot, PublicSpotRow stored) {
             if (stored == null) {
                 PublicSpotInsertRow insert = new PublicSpotInsertRow(toColumns(spot));
                 inserts.add(insert);

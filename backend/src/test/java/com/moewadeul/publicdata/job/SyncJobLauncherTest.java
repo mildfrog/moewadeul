@@ -73,7 +73,7 @@ class SyncJobLauncherTest {
         // given
         SyncJobLauncher launcher = new SyncJobLauncher(syncJobRunService, jobsOf(SyncJobType.values()), executor);
         when(syncJobRunService.begin(eq(SyncJobType.GOCAMPING), any(), anyLong()))
-                .thenReturn(Optional.of(new SyncJobRunService.SyncJobStart(7L, Optional.empty())));
+                .thenReturn(Optional.of(new SyncJobStart(7L, Optional.empty())));
         doThrow(new TaskRejectedException("full")).when(executor).execute(any(Runnable.class));
 
         // when & then
@@ -94,7 +94,7 @@ class SyncJobLauncherTest {
         }
 
         @Override
-        public Void run(SyncJobRunService.SyncJobStart start) {
+        public Void run(SyncJobStart start) {
             return null;
         }
     }

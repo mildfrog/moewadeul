@@ -54,9 +54,9 @@ public class WeatherQueryService {
 
         MidTermRegion region = midTermRegions.nearest(lat, lng);
         LocalDateTime tmFc = KmaBaseTimes.midTermBase(now);
-        Optional<KmaMidTermItem> land = caches.midTerm(
+        Optional<KmaMidTermRecord> land = caches.midTerm(
                 MID_LAND_FCST, region.landRegId(), tmFc, () -> kmaClient.getMidLandFcst(region.landRegId(), tmFc));
-        Optional<KmaMidTermItem> ta =
+        Optional<KmaMidTermRecord> ta =
                 caches.midTerm(MID_TA, region.taRegId(), tmFc, () -> kmaClient.getMidTa(region.taRegId(), tmFc));
         List<MidTermForecast> midTerm =
                 KmaForecastConverter.toMidTerm(land, ta, tmFc.toLocalDate(), KoreaTime.dateOf(now));

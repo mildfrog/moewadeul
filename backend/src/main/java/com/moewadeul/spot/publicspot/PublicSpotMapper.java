@@ -31,8 +31,6 @@ public interface PublicSpotMapper {
 
     int restoreSpots(@Param("spotIds") Collection<Long> spotIds, @Param("now") Instant now);
 
-    int clearSourceRemoved(@Param("spotIds") Collection<Long> spotIds, @Param("now") Instant now);
-
     List<Long> selectRemovalCandidateIds(
             @Param("source") PublicSpotSource source, @Param("externalIds") Collection<String> externalIds);
 
@@ -45,8 +43,6 @@ public interface PublicSpotMapper {
     int hideSpots(@Param("spotIds") Collection<Long> spotIds, @Param("now") Instant now);
 
     int markSourceRemoved(@Param("spotIds") Collection<Long> spotIds, @Param("now") Instant now);
-
-    int markSourceRemovedIfAbsent(@Param("spotIds") Collection<Long> spotIds, @Param("now") Instant now);
 
     List<PublicSpotSettingRow> selectSettings(@Param("spotIds") Collection<Long> spotIds);
 

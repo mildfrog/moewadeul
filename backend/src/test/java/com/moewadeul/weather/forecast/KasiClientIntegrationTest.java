@@ -75,10 +75,10 @@ class KasiClientIntegrationTest {
         stub(xml(readFixture("rise-set.xml")));
 
         // when
-        Optional<KasiRiseSetItem> item = client.getRiseSet(DATE, LAT, LNG);
+        Optional<KasiRiseSetRecord> item = client.getRiseSet(DATE, LAT, LNG);
 
         // then
-        assertThat(item).contains(new KasiRiseSetItem("20261004", "0630", "1811", "1838"));
+        assertThat(item).contains(new KasiRiseSetRecord("20261004", "0630", "1811", "1838"));
     }
 
     @Test
@@ -124,7 +124,7 @@ class KasiClientIntegrationTest {
                 """));
 
         // when
-        Optional<KasiRiseSetItem> item = client.getRiseSet(DATE, LAT, LNG);
+        Optional<KasiRiseSetRecord> item = client.getRiseSet(DATE, LAT, LNG);
 
         // then
         assertThat(item).isEmpty();
@@ -217,7 +217,7 @@ class KasiClientIntegrationTest {
         long failureBefore = timerCount("failure");
 
         // when
-        Optional<KasiRiseSetItem> item = client.getRiseSet(DATE, LAT, LNG);
+        Optional<KasiRiseSetRecord> item = client.getRiseSet(DATE, LAT, LNG);
 
         // then
         assertThat(item).isPresent();

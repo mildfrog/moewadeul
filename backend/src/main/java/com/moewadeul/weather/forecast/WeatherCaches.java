@@ -33,7 +33,7 @@ class WeatherCaches {
     static final int MAX_WAITERS = 10;
 
     private final Tier<ShortTermKey, List<ShortTermForecast>> shortTerm;
-    private final Tier<MidTermKey, KmaMidTermItem> midTerm;
+    private final Tier<MidTermKey, KmaMidTermRecord> midTerm;
     private final Tier<SunTimesKey, SunTimes> sunTimes;
     private final Semaphore waiters = new Semaphore(MAX_WAITERS);
 
@@ -48,8 +48,8 @@ class WeatherCaches {
         return load(shortTerm, new ShortTermKey(baseDateTime, nx, ny), loader);
     }
 
-    Optional<KmaMidTermItem> midTerm(
-            String operation, String regId, LocalDateTime tmFc, Supplier<Optional<KmaMidTermItem>> loader) {
+    Optional<KmaMidTermRecord> midTerm(
+            String operation, String regId, LocalDateTime tmFc, Supplier<Optional<KmaMidTermRecord>> loader) {
         return Optional.ofNullable(load(
                 midTerm,
                 new MidTermKey(operation, regId, tmFc),

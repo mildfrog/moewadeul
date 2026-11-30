@@ -36,10 +36,10 @@ public class SpotDetailQueryService {
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public SpotDetail findDetail(long spotId) {
+    public SpotDetailView findDetail(long spotId) {
         SpotDetailRow row = spotDetailMapper.selectActiveDetail(spotId).orElseThrow(BusinessException::notFound);
         LocalDate today = KoreaTime.today(clock);
-        return new SpotDetail(
+        return new SpotDetailView(
                 row.spotId(),
                 row.type(),
                 row.name(),
@@ -97,7 +97,7 @@ public class SpotDetailQueryService {
         return new SpotRating(row.average(), row.count());
     }
 
-    private List<SpotRecentReview> readRecentReviews(long spotId) {
+    private List<SpotRecentReviewView> readRecentReviews(long spotId) {
         List<SpotRecentReviewRow> rows = spotDetailMapper.selectRecentReviews(spotId, RECENT_REVIEW_COUNT);
         Map<Long, List<ImageView>> images = new HashMap<>();
         if (!rows.isEmpty()) {
@@ -113,8 +113,8 @@ public class SpotDetailQueryService {
                 .toList();
     }
 
-    private static SpotRecentReview toRecentReview(SpotRecentReviewRow row, List<ImageView> images) {
-        return new SpotRecentReview(
+    private static SpotRecentReviewView toRecentReview(SpotRecentReviewRow row, List<ImageView> images) {
+        return new SpotRecentReviewView(
                 row.reviewId(),
                 row.authorId(),
                 row.authorNickname(),

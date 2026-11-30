@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import com.moewadeul.publicdata.job.SyncJobType;
 import java.io.IOException;
 import java.io.UncheckedIOException;

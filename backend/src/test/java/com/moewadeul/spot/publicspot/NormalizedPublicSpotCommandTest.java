@@ -10,7 +10,7 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class NormalizedPublicSpotTest {
+class NormalizedPublicSpotCommandTest {
 
     private static final double SEOUL_LATITUDE = 37.5665;
     private static final double SEOUL_LONGITUDE = 126.978;
@@ -37,7 +37,7 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(command);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(command);
 
         // then
         assertThat(spot.externalId()).isEqualTo("100");
@@ -54,13 +54,13 @@ class NormalizedPublicSpotTest {
         // given
         PublicSpotCommand command = new PublicSpotCommand(
                 "100",
-                "가".repeat(NormalizedPublicSpot.MAX_NAME_LENGTH + 1),
+                "가".repeat(NormalizedPublicSpotCommand.MAX_NAME_LENGTH + 1),
                 SEOUL_LATITUDE,
                 SEOUL_LONGITUDE,
-                "나".repeat(NormalizedPublicSpot.MAX_ADDRESS_LENGTH + 1),
-                "다".repeat(NormalizedPublicSpot.MAX_CATEGORY_LENGTH + 1),
+                "나".repeat(NormalizedPublicSpotCommand.MAX_ADDRESS_LENGTH + 1),
+                "다".repeat(NormalizedPublicSpotCommand.MAX_CATEGORY_LENGTH + 1),
                 null,
-                "1".repeat(NormalizedPublicSpot.MAX_PHONE_LENGTH + 1),
+                "1".repeat(NormalizedPublicSpotCommand.MAX_PHONE_LENGTH + 1),
                 null,
                 null,
                 null,
@@ -69,13 +69,13 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(command);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(command);
 
         // then
-        assertThat(spot.name()).hasSize(NormalizedPublicSpot.MAX_NAME_LENGTH);
-        assertThat(spot.address()).hasSize(NormalizedPublicSpot.MAX_ADDRESS_LENGTH);
-        assertThat(spot.category()).hasSize(NormalizedPublicSpot.MAX_CATEGORY_LENGTH);
-        assertThat(spot.phone()).hasSize(NormalizedPublicSpot.MAX_PHONE_LENGTH);
+        assertThat(spot.name()).hasSize(NormalizedPublicSpotCommand.MAX_NAME_LENGTH);
+        assertThat(spot.address()).hasSize(NormalizedPublicSpotCommand.MAX_ADDRESS_LENGTH);
+        assertThat(spot.category()).hasSize(NormalizedPublicSpotCommand.MAX_CATEGORY_LENGTH);
+        assertThat(spot.phone()).hasSize(NormalizedPublicSpotCommand.MAX_PHONE_LENGTH);
     }
 
     @Test
@@ -83,7 +83,7 @@ class NormalizedPublicSpotTest {
     void truncatesByCodePointsSoSurrogatePairsStayWhole() {
         // given: 이모지 하나는 Java char 두 개지만 MySQL은 한 글자로 센다.
         String camping = Character.toString(CAMPING_EMOJI_CODE_POINT);
-        String name = "가".repeat(NormalizedPublicSpot.MAX_NAME_LENGTH - 1) + camping + camping;
+        String name = "가".repeat(NormalizedPublicSpotCommand.MAX_NAME_LENGTH - 1) + camping + camping;
         PublicSpotCommand command = new PublicSpotCommand(
                 "100",
                 name,
@@ -101,18 +101,19 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(command);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(command);
 
         // then
-        assertThat(spot.name().codePointCount(0, spot.name().length())).isEqualTo(NormalizedPublicSpot.MAX_NAME_LENGTH);
-        assertThat(spot.name()).isEqualTo("가".repeat(NormalizedPublicSpot.MAX_NAME_LENGTH - 1) + camping);
+        assertThat(spot.name().codePointCount(0, spot.name().length()))
+                .isEqualTo(NormalizedPublicSpotCommand.MAX_NAME_LENGTH);
+        assertThat(spot.name()).isEqualTo("가".repeat(NormalizedPublicSpotCommand.MAX_NAME_LENGTH - 1) + camping);
     }
 
     @Test
     @DisplayName("[F-06] 열 크기보다 긴 홈페이지 주소는 자르지 않고 버린다")
     void dropsHomepageLongerThanColumn() {
         // given
-        String homepage = "https://example.com/" + "a".repeat(NormalizedPublicSpot.MAX_HOMEPAGE_LENGTH);
+        String homepage = "https://example.com/" + "a".repeat(NormalizedPublicSpotCommand.MAX_HOMEPAGE_LENGTH);
         PublicSpotCommand command = new PublicSpotCommand(
                 "100",
                 "솔숲 야영장",
@@ -130,7 +131,7 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(command);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(command);
 
         // then
         assertThat(spot.homepage()).isNull();
@@ -176,8 +177,8 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(withFacilities);
-        NormalizedPublicSpot blankSpot = NormalizedPublicSpot.from(withBlankFacilities);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(withFacilities);
+        NormalizedPublicSpotCommand blankSpot = NormalizedPublicSpotCommand.from(withBlankFacilities);
 
         // then
         assertThat(spot.facilities()).containsExactly(Map.entry("sbrsCl", "전기,무선인터넷"));
@@ -220,16 +221,17 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when & then
-        assertThatThrownBy(() -> NormalizedPublicSpot.from(blankExternalId))
+        assertThatThrownBy(() -> NormalizedPublicSpotCommand.from(blankExternalId))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> NormalizedPublicSpot.from(blankName)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> NormalizedPublicSpotCommand.from(blankName))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("[F-06] 외부 ID가 열 크기보다 길면 자르지 않고 거부한다")
     void rejectsExternalIdLongerThanColumn() {
         // given
-        String externalId = "1".repeat(NormalizedPublicSpot.MAX_EXTERNAL_ID_LENGTH + 1);
+        String externalId = "1".repeat(NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH + 1);
         PublicSpotCommand command = new PublicSpotCommand(
                 externalId,
                 "솔숲 야영장",
@@ -247,7 +249,8 @@ class NormalizedPublicSpotTest {
                 Set.of());
 
         // when & then
-        assertThatThrownBy(() -> NormalizedPublicSpot.from(command)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> NormalizedPublicSpotCommand.from(command))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -258,14 +261,15 @@ class NormalizedPublicSpotTest {
                 "100", "적도 야영장", 0, 0, null, null, null, null, null, null, null, null, null, Set.of());
 
         // when & then
-        assertThatThrownBy(() -> NormalizedPublicSpot.from(command)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> NormalizedPublicSpotCommand.from(command))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     @DisplayName("[F-06] MySQL이 경도를 읽을 때 생기는 부동소수 오차 안의 좌표는 바뀌지 않은 좌표로 본다")
     void treatsCoordinateWithinFloatingPointErrorAsUnchanged() {
         // given: 실제 MySQL에서 127.7298을 저장하고 ST_Longitude로 읽으면 127.72979999999998이 나왔다.
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(new PublicSpotCommand(
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(new PublicSpotCommand(
                 "100", "솔숲 야영장", 37.8813, 127.7298, null, null, null, null, null, null, null, null, null, Set.of()));
         PublicSpotRow stored = storedRow(37.8813, 127.72979999999998);
 
@@ -280,7 +284,7 @@ class NormalizedPublicSpotTest {
     @DisplayName("[F-06] 위도나 경도가 허용 오차보다 많이 다르면 바뀐 좌표로 본다")
     void treatsCoordinateBeyondToleranceAsChanged() {
         // given
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(new PublicSpotCommand(
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(new PublicSpotCommand(
                 "100", "솔숲 야영장", 37.8813, 127.7298, null, null, null, null, null, null, null, null, null, Set.of()));
         PublicSpotRow movedLatitude = storedRow(37.8813 + 1e-6, 127.7298);
         PublicSpotRow movedLongitude = storedRow(37.8813, 127.7298 + 1e-6);
@@ -304,7 +308,7 @@ class NormalizedPublicSpotTest {
                 LocalDate.parse("2026-11-16"));
 
         // when
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(command);
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(command);
 
         // then
         assertThat(spot.operatingStatus()).isEqualTo(PublicSpotOperatingStatus.TEMPORARILY_CLOSED);
@@ -317,7 +321,7 @@ class NormalizedPublicSpotTest {
     @DisplayName("[F-06] 운영 상태와 휴장 기간이 저장된 값과 같으면 상세가 바뀌지 않은 것으로 본다")
     void sameOperatingStatusAndClosedDatesAreNotDifferent() {
         // given
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(campsiteCommand(
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(campsiteCommand(
                 PublicSpotOperatingStatus.TEMPORARILY_CLOSED,
                 LocalDate.parse("2026-11-16"),
                 LocalDate.parse("2027-03-15")));
@@ -325,7 +329,7 @@ class NormalizedPublicSpotTest {
                 PublicSpotOperatingStatus.TEMPORARILY_CLOSED,
                 LocalDate.parse("2026-11-16"),
                 LocalDate.parse("2027-03-15"));
-        NormalizedPublicSpot withoutStatus = NormalizedPublicSpot.from(campsiteCommand(null, null, null));
+        NormalizedPublicSpotCommand withoutStatus = NormalizedPublicSpotCommand.from(campsiteCommand(null, null, null));
 
         // when
         boolean differs = spot.differsInDetailColumns(stored, null);
@@ -342,9 +346,9 @@ class NormalizedPublicSpotTest {
         // given
         LocalDate from = LocalDate.parse("2026-11-16");
         LocalDate until = LocalDate.parse("2027-03-15");
-        NormalizedPublicSpot spot =
-                NormalizedPublicSpot.from(campsiteCommand(PublicSpotOperatingStatus.TEMPORARILY_CLOSED, from, until));
-        NormalizedPublicSpot withoutStatus = NormalizedPublicSpot.from(campsiteCommand(null, null, null));
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(
+                campsiteCommand(PublicSpotOperatingStatus.TEMPORARILY_CLOSED, from, until));
+        NormalizedPublicSpotCommand withoutStatus = NormalizedPublicSpotCommand.from(campsiteCommand(null, null, null));
 
         // when & then
         assertThat(spot.differsInDetailColumns(detailRow(PublicSpotOperatingStatus.OPERATING, from, until), null))
@@ -372,8 +376,8 @@ class NormalizedPublicSpotTest {
     void differentSourceDateIsDifferent() {
         // given
         LocalDate sourceDate = LocalDate.parse("2026-03-25");
-        NormalizedPublicSpot spot = NormalizedPublicSpot.from(forestCommand(sourceDate));
-        NormalizedPublicSpot withoutSourceDate = NormalizedPublicSpot.from(forestCommand(null));
+        NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(forestCommand(sourceDate));
+        NormalizedPublicSpotCommand withoutSourceDate = NormalizedPublicSpotCommand.from(forestCommand(null));
 
         // when & then
         assertThat(spot.differsInDetailColumns(sourceDateRow(sourceDate), null)).isFalse();

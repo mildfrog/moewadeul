@@ -64,7 +64,7 @@ class SpotDetailRecruitingBasecampsIntegrationTest {
                 sameDayFirst);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.recruitingBasecamps())
@@ -102,7 +102,7 @@ class SpotDetailRecruitingBasecampsIntegrationTest {
         long spotId = spotFixture.insert(aSpot().at(RIDGE_LAT, RIDGE_LNG));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).isEmpty();

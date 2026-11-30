@@ -26,7 +26,7 @@ record SpotDetailResponse(
         List<ExpectedPeople> expectedPeople,
         List<RecruitingBasecamp> recruitingBasecamps) {
 
-    static SpotDetailResponse from(SpotDetail detail) {
+    static SpotDetailResponse from(SpotDetailView detail) {
         return new SpotDetailResponse(
                 detail.spotId(),
                 detail.type(),
@@ -183,7 +183,7 @@ record SpotDetailResponse(
             List<Image> images,
             Instant createdAt) {
 
-        static RecentReview from(SpotRecentReview review) {
+        static RecentReview from(SpotRecentReviewView review) {
             return new RecentReview(
                     review.reviewId(),
                     new Author(review.authorId(), review.authorNickname()),

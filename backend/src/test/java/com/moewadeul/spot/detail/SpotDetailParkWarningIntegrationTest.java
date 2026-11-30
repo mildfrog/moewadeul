@@ -60,7 +60,7 @@ class SpotDetailParkWarningIntegrationTest {
         long spotId = insertWarnedBakji(areaId);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.parkWarning())
@@ -80,7 +80,7 @@ class SpotDetailParkWarningIntegrationTest {
         long spotId = insertWarnedBakji(null);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.parkWarning())
@@ -101,7 +101,7 @@ class SpotDetailParkWarningIntegrationTest {
         fixture.insertPublicDetail(spotId, "GOCAMPING", null, null, "OPERATING", null, null);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.parkWarning()).isEqualTo(new SpotParkWarning(false, null, null, null, null, null));

@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 
 import com.moewadeul.publicdata.job.ResumePoint;
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;

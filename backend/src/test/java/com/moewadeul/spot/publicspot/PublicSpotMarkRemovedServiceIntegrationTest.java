@@ -125,7 +125,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     void markRemovedIgnoresUnknownBlankAndEmptyIds() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
-        String tooLong = "9".repeat(NormalizedPublicSpot.MAX_EXTERNAL_ID_LENGTH + 1);
+        String tooLong = "9".repeat(NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH + 1);
 
         // when
         int unknown = publicSpotSyncService.markRemoved(PublicSpotSource.GOCAMPING, List.of("999", " ", "", tooLong));

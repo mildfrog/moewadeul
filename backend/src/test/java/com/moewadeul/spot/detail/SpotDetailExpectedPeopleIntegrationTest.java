@@ -67,7 +67,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
         fixture.insertBasecampMembers(second, "ACTIVE", 2);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople())
@@ -88,7 +88,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
         fixture.insertBasecampMembers(basecampId, "KICKED", 1);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).containsExactly(new SpotExpectedPeople(LocalDate.parse("2026-11-07"), 2));
@@ -109,7 +109,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 fixture.insertBasecamp(otherSpotId, "CONFIRMED", "2026-11-07", "2026-11-08"), "ACTIVE", 2);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).isEmpty();
@@ -127,7 +127,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 fixture.insertBasecamp(spotId, "CONFIRMED", "2026-11-06", "2026-11-08"), "ACTIVE", 4);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople())
@@ -148,7 +148,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 fixture.insertBasecamp(spotId, "CONFIRMED", "2026-11-08", "2026-11-09"), "ACTIVE", 2);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople())
@@ -179,7 +179,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId(), spotId, "2026-11-07", "2026-11-09");
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).containsExactly(new SpotExpectedPeople(LocalDate.parse("2026-11-08"), 1));
@@ -195,7 +195,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 fixture.insertBasecamp(spotId, "CONFIRMED", "2026-11-07", "2026-11-09"), "ACTIVE", 2);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).containsExactly(new SpotExpectedPeople(LocalDate.parse("2026-11-08"), 2));
@@ -216,7 +216,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 fixture.insertBasecamp(spotId, "CONFIRMED", "2026-11-07", "2026-11-09"), "ACTIVE", 3);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople())
@@ -235,7 +235,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
         insertProgramApplications(programId, "CONFIRMED", 4);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).containsExactly(new SpotExpectedPeople(LocalDate.parse("2026-11-07"), 4));
@@ -259,7 +259,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
                 2);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.expectedPeople()).isEmpty();

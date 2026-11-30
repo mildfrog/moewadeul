@@ -2,9 +2,9 @@ package com.moewadeul.weather.forecast;
 
 import java.util.Map;
 
-public record KmaMidTermItem(Map<String, String> fields) {
+public record KmaMidTermRecord(Map<String, String> fields) {
 
-    public KmaMidTermItem {
+    public KmaMidTermRecord {
         fields = Map.copyOf(fields);
     }
 

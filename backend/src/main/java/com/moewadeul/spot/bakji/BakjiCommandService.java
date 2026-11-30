@@ -4,10 +4,8 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.EnumParser;
 import com.moewadeul.common.patch.PatchField;
-import com.moewadeul.spot.park.ParkAreaJudgeMapper;
 import com.moewadeul.spot.park.ParkAreaJudgeService;
 import com.moewadeul.spot.park.ParkWarningTexts;
-import com.moewadeul.spot.park.ProtectedAreaEvidenceRow;
 import com.moewadeul.spot.park.SpotParkWarning;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
@@ -36,7 +34,7 @@ public class BakjiCommandService {
     private final SpotRepository spotRepository;
     private final BakjiDetailRepository bakjiDetailRepository;
     private final ParkAreaJudgeService parkAreaJudgeService;
-    private final ParkAreaJudgeMapper parkAreaJudgeMapper;
+    private final ProtectedAreaEvidenceMapper protectedAreaEvidenceMapper;
     private final BakjiDuplicateMapper bakjiDuplicateMapper;
     private final Clock clock;
 
@@ -182,7 +180,7 @@ public class BakjiCommandService {
     private SpotParkWarning warningOf(Spot spot) {
         ProtectedAreaEvidenceRow area = spot.getProtectedAreaId() == null
                 ? null
-                : parkAreaJudgeMapper.selectAreaEvidence(spot.getProtectedAreaId());
+                : protectedAreaEvidenceMapper.selectAreaEvidence(spot.getProtectedAreaId());
         if (area == null) {
             return SpotParkWarning.warned(null, null, null);
         }

@@ -3,7 +3,6 @@ package com.moewadeul.publicdata.job;
 import com.moewadeul.common.audit.AdminAuditAction;
 import com.moewadeul.common.audit.AdminAuditRecorder;
 import com.moewadeul.common.audit.AdminAuditTargetType;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

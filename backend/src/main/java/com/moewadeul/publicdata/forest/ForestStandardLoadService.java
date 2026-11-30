@@ -3,7 +3,7 @@ package com.moewadeul.publicdata.forest;
 import com.moewadeul.publicdata.forest.ForestStandardMatcher.Forest;
 import com.moewadeul.publicdata.job.SyncJob;
 import com.moewadeul.publicdata.job.SyncJobRunService;
-import com.moewadeul.publicdata.job.SyncJobRunService.SyncJobStart;
+import com.moewadeul.publicdata.job.SyncJobStart;
 import com.moewadeul.publicdata.job.SyncJobType;
 import com.moewadeul.spot.publicspot.PublicSpotCommand;
 import com.moewadeul.spot.publicspot.PublicSpotSource;

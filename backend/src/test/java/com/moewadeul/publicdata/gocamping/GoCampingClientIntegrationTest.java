@@ -64,7 +64,7 @@ class GoCampingClientIntegrationTest {
         assertThat(page.pageNo()).isEqualTo(1);
         assertThat(page.numOfRows()).isEqualTo(3);
         assertThat(page.items()).hasSize(3);
-        GoCampingItem first = page.items().getFirst();
+        GoCampingRecord first = page.items().getFirst();
         assertThat(first.contentId()).isEqualTo("102367");
         assertThat(first.facltNm()).isEqualTo("내산별빛캠핑장");
         assertThat(first.addr1()).isEqualTo("경기도 연천군 신서면 동내로 1402");
@@ -74,12 +74,12 @@ class GoCampingClientIntegrationTest {
         assertThat(first.induty()).isEqualTo("일반야영장");
         assertThat(first.toiletCo()).isEqualTo("0");
         assertThat(page.items())
-                .extracting(GoCampingItem::contentId, GoCampingItem::syncStatus, GoCampingItem::manageSttus)
+                .extracting(GoCampingRecord::contentId, GoCampingRecord::syncStatus, GoCampingRecord::manageSttus)
                 .containsExactly(tuple("102367", "A", "운영"), tuple("1467", "U", "운영"), tuple("3466", "D", "휴장"));
         assertThat(page.items())
-                .extracting(GoCampingItem::hvofBgnde, GoCampingItem::hvofEnddle)
+                .extracting(GoCampingRecord::hvofBgnde, GoCampingRecord::hvofEnddle)
                 .containsExactly(tuple("", ""), tuple("2026-11-16", "2027-03-15"), tuple("2023-07-20", "2026-12-31"));
-        assertThat(page.items()).extracting(GoCampingItem::lctCl).containsExactly("", "산,숲,계곡", "산,계곡");
+        assertThat(page.items()).extracting(GoCampingRecord::lctCl).containsExactly("", "산,숲,계곡", "산,계곡");
     }
 
     @Test
@@ -137,7 +137,7 @@ class GoCampingClientIntegrationTest {
 
         // then
         assertThat(page.items()).hasSize(1);
-        GoCampingItem item = page.items().getFirst();
+        GoCampingRecord item = page.items().getFirst();
         assertThat(item.contentId()).isEqualTo("146");
         assertThat(item.mapX()).isEqualTo("127.190085215523");
         assertThat(item.mapY()).isEqualTo("35.4952105728394");

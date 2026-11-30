@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.spot.publicspot.PublicSpotRemovalMapper">
+
+    <update id="clearSourceRemoved">
+        UPDATE public_spot_detail
+        SET source_removed_at = NULL,
+            updated_at = #{now}
+        WHERE source_removed_at IS NOT NULL
+          AND spot_id IN
+        <foreach collection="spotIds" item="spotId" open="(" separator="," close=")">
+            #{spotId}
+        </foreach>
+    </update>
+
+    <update id="markSourceRemovedIfAbsent">
+        UPDATE public_spot_detail
+        SET source_removed_at = #{now},
+            updated_at = #{now}
+        WHERE source_removed_at IS NULL
+          AND spot_id IN
+        <foreach collection="spotIds" item="spotId" open="(" separator="," close=")">
+            #{spotId}
+        </foreach>
+    </update>
+
+</mapper>

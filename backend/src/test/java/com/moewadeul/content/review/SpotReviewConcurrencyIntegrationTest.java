@@ -7,8 +7,8 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.spot.detail.SpotDetail;
 import com.moewadeul.spot.detail.SpotDetailQueryService;
+import com.moewadeul.spot.detail.SpotDetailView;
 import com.moewadeul.spot.place.GeoPoint;
 import com.moewadeul.spot.place.ParkAreaJudgement;
 import com.moewadeul.spot.place.Spot;
@@ -70,7 +70,7 @@ class SpotReviewConcurrencyIntegrationTest {
         // then
         assertThat(failures).isEmpty();
         assertThat(rowCount(spotId)).isEqualTo(THREADS);
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
         assertThat(detail.rating().count()).isEqualTo(THREADS);
         assertThat(detail.rating().average()).isEqualTo(averageOfRows(spotId));
         assertThat(detail.recentReviews()).hasSize(3);

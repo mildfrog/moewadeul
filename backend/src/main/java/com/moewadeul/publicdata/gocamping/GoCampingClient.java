@@ -117,8 +117,8 @@ public class GoCampingClient {
         }
     }
 
-    private static GoCampingItem toItem(JsonNode node) {
-        return new GoCampingItem(
+    private static GoCampingRecord toItem(JsonNode node) {
+        return new GoCampingRecord(
                 textOf(node, "contentId"),
                 textOf(node, "facltNm"),
                 textOf(node, "addr1"),

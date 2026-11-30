@@ -13,12 +13,6 @@
         WHERE ST_Contains(pa.boundary, ST_SRID(POINT(#{lng}, #{lat}), 4326))
     </select>
 
-    <select id="selectAreaEvidence" resultType="com.moewadeul.spot.park.ProtectedAreaEvidenceRow">
-        SELECT name, source, source_date
-        FROM protected_area
-        WHERE id = #{id}
-    </select>
-
     <!-- 박지마다 경계를 찾는 SELECT를 상관 서브쿼리로 붙인 UPDATE 한 문장으로 판정하면, EXPLAIN에서 서브쿼리가 공간 인덱스 대신 기본 키 인덱스를
          훑는다. 실제 공원 경계 82곳에서 박지 200건에 20.7초가 걸렸다. 그래서 서비스가 이 SELECT로 박지 좌표를 읽고,
          박지 한 건씩 공간 인덱스를 쓰는 selectContainingAreaId로 경계를 찾는다.

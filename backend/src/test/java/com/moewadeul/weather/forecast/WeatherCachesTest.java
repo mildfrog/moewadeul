@@ -34,7 +34,7 @@ class WeatherCachesTest {
     private static final LocalDate DATE = LocalDate.of(2026, 10, 4);
     private static final SunTimes SUN_TIMES =
             new SunTimes(DATE, LocalTime.of(6, 30), LocalTime.of(18, 11), LocalTime.of(18, 38));
-    private static final KmaMidTermItem MID_TERM_ITEM = new KmaMidTermItem(Map.of("regId", "11B00000"));
+    private static final KmaMidTermRecord MID_TERM_ITEM = new KmaMidTermRecord(Map.of("regId", "11B00000"));
 
     private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
     private final WeatherCaches caches = new WeatherCaches(registry);
@@ -162,20 +162,20 @@ class WeatherCachesTest {
         CountDownLatch release = new CountDownLatch(1);
 
         // when
-        List<Future<Optional<KmaMidTermItem>>> results = runConcurrently(
+        List<Future<Optional<KmaMidTermRecord>>> results = runConcurrently(
                 loading,
                 release,
                 () -> caches.midTerm("getMidTa", "11B10101", BASE, () -> {
                     calls.incrementAndGet();
-                    return awaitThenReturn(loading, release, Optional.<KmaMidTermItem>empty());
+                    return awaitThenReturn(loading, release, Optional.<KmaMidTermRecord>empty());
                 }));
 
         // then
         assertThat(calls).hasValue(1);
-        for (Future<Optional<KmaMidTermItem>> result : results) {
+        for (Future<Optional<KmaMidTermRecord>> result : results) {
             assertThat(result.get(5, TimeUnit.SECONDS)).isEmpty();
         }
-        Optional<KmaMidTermItem> retried = caches.midTerm("getMidTa", "11B10101", BASE, () -> {
+        Optional<KmaMidTermRecord> retried = caches.midTerm("getMidTa", "11B10101", BASE, () -> {
             calls.incrementAndGet();
             return Optional.of(MID_TERM_ITEM);
         });

@@ -80,7 +80,7 @@ class SpotDetailControllerTest {
         SpotBakjiDetail bakji =
                 new SpotBakjiDetail("능선 끝 평지", false, true, BakjiSignalLevel.WEAK, 12L, 31L, "새벽능선", null);
         when(spotDetailQueryService.findDetail(101L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         101L,
                         SpotType.BAKJI,
                         "능선 끝 평지",
@@ -126,7 +126,7 @@ class SpotDetailControllerTest {
         // given
         SpotBakjiDetail bakji = new SpotBakjiDetail("해변 솔숲", true, true, null, 0L, 31L, "새벽능선", "확인 안내");
         when(spotDetailQueryService.findDetail(102L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         102L,
                         SpotType.BAKJI,
                         "해변 솔숲",
@@ -154,7 +154,7 @@ class SpotDetailControllerTest {
     @DisplayName("[F-10] 후기가 있는 장소의 상세는 평균 평점, 후기 수, 최근 후기를 후기 목록 항목과 같은 모양으로 응답한다")
     void detailShowsRatingAndRecentReviews() {
         // given
-        SpotRecentReview review = new SpotRecentReview(
+        SpotRecentReviewView review = new SpotRecentReviewView(
                 9L,
                 31L,
                 "새벽능선",
@@ -164,7 +164,7 @@ class SpotDetailControllerTest {
                 List.of(new ImageView(5L, "https://view.test.invalid/review/31/a.jpg")),
                 Instant.parse("2026-10-05T03:00:00Z"));
         when(spotDetailQueryService.findDetail(106L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         106L,
                         SpotType.CAMPSITE,
                         "숲속 야영장",
@@ -224,7 +224,7 @@ class SpotDetailControllerTest {
                 LocalDate.of(2026, 10, 31),
                 true);
         when(spotDetailQueryService.findDetail(102L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         102L,
                         SpotType.CAMPSITE,
                         "숲속 야영장",
@@ -275,7 +275,7 @@ class SpotDetailControllerTest {
         SpotBakjiDetail bakji =
                 new SpotBakjiDetail("능선 끝 평지", false, true, BakjiSignalLevel.WEAK, 12L, 31L, "새벽능선", null);
         when(spotDetailQueryService.findDetail(103L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         103L,
                         SpotType.BAKJI,
                         "능선 끝 평지",
@@ -467,7 +467,7 @@ class SpotDetailControllerTest {
     void notWarnedParkWarningHasOnlyWarnedField() {
         // given
         when(spotDetailQueryService.findDetail(105L))
-                .thenReturn(new SpotDetail(
+                .thenReturn(new SpotDetailView(
                         105L,
                         SpotType.CAMPSITE,
                         "숲속 야영장",

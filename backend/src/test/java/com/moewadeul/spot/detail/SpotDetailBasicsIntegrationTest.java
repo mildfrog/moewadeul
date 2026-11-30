@@ -109,7 +109,7 @@ class SpotDetailBasicsIntegrationTest {
                 memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId());
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.spotId()).isEqualTo(spotId);
@@ -135,7 +135,7 @@ class SpotDetailBasicsIntegrationTest {
         bakjiDetailFixture.insert(aBakjiDetail(spotId, reporterId).hasToilet(true));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.address()).isNull();
@@ -164,7 +164,7 @@ class SpotDetailBasicsIntegrationTest {
                 .operatingStatus("OPERATING"));
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.type()).isEqualTo(SpotType.CAMPSITE);
@@ -194,7 +194,7 @@ class SpotDetailBasicsIntegrationTest {
         fixture.insertPublicDetail(spotId, "GOCAMPING", "{}", null, null, null, null);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.publicDetail().facilities()).isNull();
@@ -210,7 +210,7 @@ class SpotDetailBasicsIntegrationTest {
         fixture.insertPublicDetail(spotId, "FOREST", null, LocalDate.parse("2025-12-31"), null, null, null);
 
         // when
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
 
         // then
         assertThat(detail.type()).isEqualTo(SpotType.FOREST);
@@ -271,7 +271,7 @@ class SpotDetailBasicsIntegrationTest {
 
         // when
         long startedAt = System.nanoTime();
-        SpotDetail detail = spotDetailQueryService.findDetail(spotId);
+        SpotDetailView detail = spotDetailQueryService.findDetail(spotId);
         long elapsedMillis = Duration.ofNanos(System.nanoTime() - startedAt).toMillis();
 
         // then
