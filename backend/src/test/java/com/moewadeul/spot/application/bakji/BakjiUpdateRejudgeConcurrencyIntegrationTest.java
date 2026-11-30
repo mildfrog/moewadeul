@@ -348,19 +348,19 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof BakjiDetailRepository) {
-                        return wrap(bean, "findById", true);
+                        return wrap(bean, BakjiDetailRepository.class, "findById", true);
                     }
                     if (bean instanceof ParkAreaJudgeMapper) {
-                        return wrap(bean, "selectBakjiPoints", false);
+                        return wrap(bean, ParkAreaJudgeMapper.class, "selectBakjiPoints", false);
                     }
                     return bean;
                 }
             };
         }
 
-        private static Object wrap(Object target, String methodName, boolean before) {
+        private static Object wrap(Object target, Class<?> port, String methodName, boolean before) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), target.getClass().getInterfaces(), (proxy, method, args) -> {
+                    target.getClass().getClassLoader(), new Class<?>[] {port}, (proxy, method, args) -> {
                         boolean hooked = method.getName().equals(methodName);
                         if (hooked && before) {
                             PauseHooks.run(PauseHooks.beforeBakjiDetailRead);

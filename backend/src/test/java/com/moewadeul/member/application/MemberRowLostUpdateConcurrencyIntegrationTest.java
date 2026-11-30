@@ -325,7 +325,9 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
 
         private static Object wrap(Object target) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), target.getClass().getInterfaces(), (proxy, method, args) -> {
+                    target.getClass().getClassLoader(),
+                    new Class<?>[] {MemberRepository.class, MemberJpaRepository.class},
+                    (proxy, method, args) -> {
                         Object result;
                         try {
                             result = method.invoke(target, args);

@@ -204,29 +204,29 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof ProgramApplicationRepository) {
-                        return wrap(bean, "ProgramApplicationRepository");
+                        return wrap(bean, ProgramApplicationRepository.class);
                     }
                     if (bean instanceof ProgramRepository) {
-                        return wrap(bean, "ProgramRepository");
+                        return wrap(bean, ProgramRepository.class);
                     }
                     if (bean instanceof ProgramVacancyAlertRepository) {
-                        return wrap(bean, "ProgramVacancyAlertRepository");
+                        return wrap(bean, ProgramVacancyAlertRepository.class);
                     }
                     return bean;
                 }
             };
         }
 
-        private static Object wrap(Object target, String name) {
+        private static Object wrap(Object target, Class<?> port) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), target.getClass().getInterfaces(), (proxy, method, args) -> {
+                    target.getClass().getClassLoader(), new Class<?>[] {port}, (proxy, method, args) -> {
                         Object result;
                         try {
                             result = method.invoke(target, args);
                         } catch (InvocationTargetException e) {
                             throw e.getCause();
                         }
-                        PauseHooks.after(name + "." + method.getName());
+                        PauseHooks.after(port.getSimpleName() + "." + method.getName());
                         return result;
                     });
         }

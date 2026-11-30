@@ -304,29 +304,29 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof CommunityPostRepository) {
-                        return wrap(bean, "CommunityPostRepository");
+                        return wrap(bean, CommunityPostRepository.class);
                     }
                     if (bean instanceof CommunityCommentRepository) {
-                        return wrap(bean, "CommunityCommentRepository");
+                        return wrap(bean, CommunityCommentRepository.class);
                     }
                     if (bean instanceof CommunityImageRepository) {
-                        return wrap(bean, "CommunityImageRepository");
+                        return wrap(bean, CommunityImageRepository.class);
                     }
                     return bean;
                 }
             };
         }
 
-        private static Object wrap(Object target, String name) {
+        private static Object wrap(Object target, Class<?> port) {
             return Proxy.newProxyInstance(
-                    target.getClass().getClassLoader(), target.getClass().getInterfaces(), (proxy, method, args) -> {
+                    target.getClass().getClassLoader(), new Class<?>[] {port}, (proxy, method, args) -> {
                         Object result;
                         try {
                             result = method.invoke(target, args);
                         } catch (InvocationTargetException e) {
                             throw e.getCause();
                         }
-                        PauseHooks.after(name + "." + method.getName());
+                        PauseHooks.after(port.getSimpleName() + "." + method.getName());
                         return result;
                     });
         }
