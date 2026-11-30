@@ -50,11 +50,11 @@ class SchemaNamingTest {
     @DisplayName("[NFR-DX] 서로 다른 클래스가 같은 스키마 이름을 받으면 실패한다")
     void duplicateNameFails() {
         SchemaNames names = new SchemaNames();
-        names.register("Inner", Sample.Inner.class);
+        names.register("DuplicateName", Sample.Inner.class);
 
-        assertThatThrownBy(() -> names.register("Inner", Other.Inner.class))
+        assertThatThrownBy(() -> names.register("DuplicateName", Other.Inner.class))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Inner");
+                .hasMessageContaining("DuplicateName");
     }
 
     @Test
@@ -62,7 +62,7 @@ class SchemaNamingTest {
     @SuppressWarnings({"rawtypes", "unchecked"})
     void nullableFieldsAcceptNullButStayRequired() {
         SchemaNames names = new SchemaNames();
-        names.register("Sample", Sample.class);
+        names.register("NullableSample", Sample.class);
         Schema<?> schema = new Schema<>();
         Map<String, Schema> properties = new LinkedHashMap<>();
         properties.put("id", new JsonSchema().typesItem("string"));
@@ -71,7 +71,7 @@ class SchemaNamingTest {
         properties.put("tags", new JsonSchema().typesItem("array"));
         properties.put("other", new Schema<>().$ref("#/components/schemas/Inner"));
         schema.setProperties(properties);
-        OpenAPI openApi = new OpenAPI().components(new Components().addSchemas("Sample", schema));
+        OpenAPI openApi = new OpenAPI().components(new Components().addSchemas("NullableSample", schema));
 
         new ResponseRequiredFieldsCustomizer(names).customise(openApi);
 
