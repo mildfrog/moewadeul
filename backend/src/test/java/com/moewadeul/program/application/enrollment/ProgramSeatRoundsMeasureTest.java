@@ -1,10 +1,12 @@
 package com.moewadeul.program.application.enrollment;
 
+import static com.moewadeul.common.testsupport.ProgramApplicationFixture.anApplication;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.domain.ProgramApplicationRepository;
@@ -20,7 +22,6 @@ import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
@@ -86,6 +87,9 @@ class ProgramSeatRoundsMeasureTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private ProgramApplicationFixture applicationFixture;
 
     private ProgramApplyFixture fixture;
     private ExecutorService executor;
@@ -246,13 +250,10 @@ class ProgramSeatRoundsMeasureTest {
 
     private void saveHistory(long programId) {
         long memberId = fixture.saveMember();
-        LocalDateTime at = LocalDateTime.ofInstant(MutableClock.DEFAULT_INSTANT, ZoneOffset.UTC);
-        jdbc.batchUpdate(
-                "INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'EXPIRED', ?, ?, ?)",
-                IntStream.range(0, HISTORY_ROWS)
-                        .mapToObj(i -> new Object[] {programId, memberId, at, at, at})
-                        .toList());
+        applicationFixture.insertAll(IntStream.range(0, HISTORY_ROWS)
+                .mapToObj(i ->
+                        anApplication(programId, memberId).status("EXPIRED").paymentDueAt(MutableClock.DEFAULT_INSTANT))
+                .toList());
     }
 
     private String seatCountIndex(long programId, long applicantId) throws SQLException {
