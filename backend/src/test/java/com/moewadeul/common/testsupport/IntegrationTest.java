@@ -1,5 +1,7 @@
 package com.moewadeul.common.testsupport;
 
+import com.moewadeul.basecamp.lifecycle.BasecampLifecycleFixture;
+import com.moewadeul.basecamp.membership.BasecampMembershipFixture;
 import com.moewadeul.common.mail.TestMailSenderConfig;
 import com.moewadeul.content.comment.CommunityCommentFixture;
 import com.moewadeul.content.memory.MemoryFixture;
@@ -10,7 +12,9 @@ import com.moewadeul.idempotency.execution.IdempotencyFixture;
 import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
 import com.moewadeul.outbox.relay.OutboxFixture;
 import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
-import com.moewadeul.program.application.enrollment.SoldOutProgramsResetExtension;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
+import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
+import com.moewadeul.program.enrollment.SoldOutProgramsResetExtension;
 import com.moewadeul.weather.application.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -74,6 +78,10 @@ import org.springframework.test.context.ActiveProfiles;
     IdempotencyRecordRowFixture.class,
     IdempotencyFixture.class,
     OutboxFixture.class,
+    BasecampLifecycleFixture.class,
+    BasecampMembershipFixture.class,
+    ProgramCatalogFixture.class,
+    ProgramEnrollmentFixture.class,
     TestMailSenderConfig.class,
     TestImageStorageConfig.class,
     RecordingOutboxEventHandler.Config.class,

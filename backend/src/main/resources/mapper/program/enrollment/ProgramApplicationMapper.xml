@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.program.infra.enrollment.ProgramApplicationMapper">
+<mapper namespace="com.moewadeul.program.enrollment.ProgramApplicationMapper">
 
     <insert id="insertIfSeatAvailable" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO program_application (program_id, member_id, status, payment_due_at, created_at, updated_at)
@@ -10,21 +10,21 @@
           AND (SELECT COUNT(*)
                FROM program_application a
                WHERE a.program_id = p.id
-                 AND <include refid="com.moewadeul.program.infra.ProgramSeatSql.seatHolder"/>) &lt; p.capacity
+                 AND <include refid="com.moewadeul.program.enrollment.ProgramSeatSql.seatHolder"/>) &lt; p.capacity
     </insert>
 
     <select id="countSeatHolders" resultType="long">
         SELECT COUNT(*)
         FROM program_application a
         WHERE a.program_id = #{programId}
-          AND <include refid="com.moewadeul.program.infra.ProgramSeatSql.seatHolder"/>
+          AND <include refid="com.moewadeul.program.enrollment.ProgramSeatSql.seatHolder"/>
     </select>
 
     <select id="selectSeatHolderIds" resultType="long">
         SELECT a.member_id
         FROM program_application a
         WHERE a.program_id = #{programId}
-          AND <include refid="com.moewadeul.program.infra.ProgramSeatSql.seatHolder"/>
+          AND <include refid="com.moewadeul.program.enrollment.ProgramSeatSql.seatHolder"/>
     </select>
 
     <select id="existsActive" resultType="boolean">

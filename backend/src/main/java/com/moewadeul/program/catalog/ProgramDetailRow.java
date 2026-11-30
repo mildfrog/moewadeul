@@ -1,0 +1,20 @@
+package com.moewadeul.program.catalog;
+
+import java.time.Instant;
+
+record ProgramDetailRow(
+        long programId,
+        String title,
+        String description,
+        String locationText,
+        Long spotId,
+        Instant startAt,
+        Instant endAt,
+        Instant applyOpenAt,
+        Instant applyCloseAt,
+        int capacity,
+        int remainingSeats,
+        int fee,
+        int paymentDeadlineMinutes,
+        boolean overnight,
+        ProgramStatus status) {}

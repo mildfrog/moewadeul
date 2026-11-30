@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.program.infra.catalog.ProgramQueryMapper">
+<mapper namespace="com.moewadeul.program.catalog.ProgramQueryMapper">
 
     <sql id="remainingSeats">
         GREATEST(
             p.capacity - (SELECT COUNT(*)
                           FROM program_application a
                           WHERE a.program_id = p.id
-                            AND <include refid="com.moewadeul.program.infra.ProgramSeatSql.seatHolder"/>),
+                            AND <include refid="com.moewadeul.program.enrollment.ProgramSeatSql.seatHolder"/>),
             0)
     </sql>
 
@@ -15,7 +15,7 @@
         #{now} &lt; p.apply_open_at
     </sql>
 
-    <select id="selectList" resultType="com.moewadeul.program.infra.catalog.ProgramListRow">
+    <select id="selectList" resultType="com.moewadeul.program.catalog.ProgramListRow">
         SELECT p.id AS program_id,
                p.title AS title,
                p.location_text AS location_text,
@@ -31,14 +31,14 @@
                p.status AS status
         FROM program p
         WHERE p.status = 'SCHEDULED'
-        <if test="phase == @com.moewadeul.program.domain.ProgramPhase@UPCOMING">
+        <if test="phase == @com.moewadeul.program.catalog.ProgramPhase@UPCOMING">
             AND <include refid="upcoming"/>
         </if>
-        <if test="phase == @com.moewadeul.program.domain.ProgramPhase@OPEN">
+        <if test="phase == @com.moewadeul.program.catalog.ProgramPhase@OPEN">
             AND p.apply_open_at &lt;= #{now}
             AND #{now} &lt; p.apply_close_at
         </if>
-        <if test="phase == @com.moewadeul.program.domain.ProgramPhase@CLOSED">
+        <if test="phase == @com.moewadeul.program.catalog.ProgramPhase@CLOSED">
             AND p.apply_close_at &lt;= #{now}
         </if>
         ORDER BY p.start_at, p.id
@@ -52,7 +52,7 @@
           AND <include refid="upcoming"/>
     </select>
 
-    <select id="selectDetail" resultType="com.moewadeul.program.infra.catalog.ProgramDetailRow">
+    <select id="selectDetail" resultType="com.moewadeul.program.catalog.ProgramDetailRow">
         SELECT p.id AS program_id,
                p.title AS title,
                p.description AS description,
@@ -72,7 +72,7 @@
         WHERE p.id = #{programId}
     </select>
 
-    <select id="selectLatestApplication" resultType="com.moewadeul.program.infra.catalog.MyApplicationRow">
+    <select id="selectLatestApplication" resultType="com.moewadeul.program.catalog.MyApplicationRow">
         SELECT a.id AS application_id,
                a.status AS status,
                a.payment_due_at AS payment_due_at
@@ -91,7 +91,7 @@
     </select>
 
     <!-- ORDER BY a.id 때문에 옵티마이저가 기본 키를 훑어 전체 신청(37만 행)을 읽던 것을 (program_id, status) 인덱스로 돌린다. 인덱스를 새로 만들면 오픈 시 신청 INSERT가 느려진다. -->
-    <select id="selectApplicants" resultType="com.moewadeul.program.infra.catalog.ProgramApplicantRow">
+    <select id="selectApplicants" resultType="com.moewadeul.program.catalog.ProgramApplicantRow">
         SELECT a.id AS application_id,
                a.member_id AS member_id,
                m.nickname AS nickname,
@@ -112,7 +112,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectMyApplications" resultType="com.moewadeul.program.infra.catalog.MyProgramApplicationRow">
+    <select id="selectMyApplications" resultType="com.moewadeul.program.catalog.MyProgramApplicationRow">
         SELECT a.id AS application_id,
                a.status AS status,
                a.payment_due_at AS payment_due_at,

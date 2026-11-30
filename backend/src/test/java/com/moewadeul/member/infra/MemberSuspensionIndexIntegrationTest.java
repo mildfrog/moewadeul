@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.program.application.ProgramApplyFixture;
+import com.moewadeul.program.enrollment.ProgramApplyFixture;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;

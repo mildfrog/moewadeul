@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.basecamp.infra.query.BasecampSearchMapper">
+<mapper namespace="com.moewadeul.basecamp.query.BasecampSearchMapper">
 
     <!-- MBRIntersects 조건은 MySQL이 spot.location의 공간 인덱스로 후보를 좁히게 하려고 둔다. SRID 4326 다각형의 변은 위도선이 아니라
          지구 위의 최단 경로(측지선)라서, 다각형만으로는 화면 사각형과 정확히 같은 영역이 되지 않는다. 그래서 영역 조회는 그 뒤에
@@ -46,7 +46,7 @@
         </choose>
     </sql>
 
-    <select id="selectRecruiting" resultType="com.moewadeul.basecamp.infra.query.BasecampSearchRow">
+    <select id="selectRecruiting" resultType="com.moewadeul.basecamp.query.BasecampSearchRow">
         SELECT b.id AS basecamp_id,
                b.title AS title,
                s.id AS spot_id,
@@ -57,7 +57,7 @@
                b.start_date AS start_date,
                b.end_date AS end_date,
                b.capacity AS capacity,
-               <include refid="com.moewadeul.basecamp.infra.query.BasecampSql.headcount"/> AS headcount,
+               <include refid="com.moewadeul.basecamp.query.BasecampSql.headcount"/> AS headcount,
                b.status AS status,
                b.min_trust_level AS min_trust_level,
                b.age_group_min AS age_group_min,
@@ -76,7 +76,7 @@
           AND b.start_date &lt;= #{condition.toDate}
         </if>
         <if test="condition.hasVacancy">
-          AND <include refid="com.moewadeul.basecamp.infra.query.BasecampSql.headcount"/> &lt; b.capacity
+          AND <include refid="com.moewadeul.basecamp.query.BasecampSql.headcount"/> &lt; b.capacity
         </if>
         <if test="!condition.spotTypes.isEmpty()">
           AND s.type IN
@@ -104,7 +104,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectViewerHistory" resultType="com.moewadeul.basecamp.infra.query.ViewerHistoryRow">
+    <select id="selectViewerHistory" resultType="com.moewadeul.basecamp.query.ViewerHistoryRow">
         SELECT b.id AS basecamp_id,
                m.status AS member_status,
                a.status AS application_status
@@ -118,18 +118,7 @@
           AND (m.id IS NOT NULL OR a.id IS NOT NULL)
     </select>
 
-    <select id="selectInProgressSchedules" resultType="com.moewadeul.basecamp.domain.BasecampSchedule">
-        SELECT b.id AS basecamp_id,
-               b.start_date AS start_date,
-               b.end_date AS end_date
-        FROM basecamp b
-        JOIN basecamp_member m ON m.basecamp_id = b.id
-        WHERE m.member_id = #{viewerId}
-          AND m.status = 'ACTIVE'
-          AND b.status IN ('RECRUITING', 'CLOSED', 'CONFIRMED')
-    </select>
-
-    <select id="selectSpotSummary" resultType="com.moewadeul.basecamp.infra.query.SpotSummaryRow">
+    <select id="selectSpotSummary" resultType="com.moewadeul.basecamp.query.SpotSummaryRow">
         SELECT s.id AS spot_id,
                s.name AS name,
                s.type AS type,

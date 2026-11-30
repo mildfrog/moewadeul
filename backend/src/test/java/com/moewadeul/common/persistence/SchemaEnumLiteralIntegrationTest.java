@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.program.domain.ProgramApplicationStatus;
+import com.moewadeul.program.enrollment.ProgramApplicationStatus;
 import com.moewadeul.publicdata.domain.SyncJobStatus;
 import com.moewadeul.spot.application.PublicSpotOperatingStatus;
 import com.moewadeul.spot.domain.SpotStatus;

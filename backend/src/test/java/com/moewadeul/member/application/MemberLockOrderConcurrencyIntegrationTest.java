@@ -6,9 +6,8 @@ import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.basecamp.application.lifecycle.BasecampSanctionCleanupService;
-import com.moewadeul.basecamp.application.membership.BasecampApprovalService;
-import com.moewadeul.basecamp.domain.RemovalCause;
+import com.moewadeul.basecamp.lifecycle.BasecampLifecycleFixture;
+import com.moewadeul.basecamp.membership.BasecampMembershipFixture;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
@@ -21,11 +20,8 @@ import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.profile.MyInfoService;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.program.application.ProgramApplyFixture;
-import com.moewadeul.program.application.enrollment.ProgramApplyService;
-import com.moewadeul.program.application.enrollment.ProgramPaymentService;
-import com.moewadeul.program.application.enrollment.ProgramSanctionCleanupService;
-import com.moewadeul.program.domain.ProgramCancelReason;
+import com.moewadeul.program.enrollment.ProgramApplyFixture;
+import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
 import com.moewadeul.trust.application.report.MemberReportActionCommand;
 import com.moewadeul.trust.application.report.MemberReportActionService;
 import com.moewadeul.trust.application.withdrawal.WithdrawalService;
@@ -69,19 +65,13 @@ class MemberLockOrderConcurrencyIntegrationTest {
     private MemberJpaRepository memberRepository;
 
     @Autowired
-    private BasecampApprovalService approvalService;
+    private BasecampMembershipFixture basecampMembership;
 
     @Autowired
-    private BasecampSanctionCleanupService basecampCleanupService;
+    private BasecampLifecycleFixture basecampLifecycle;
 
     @Autowired
-    private ProgramSanctionCleanupService programCleanupService;
-
-    @Autowired
-    private ProgramApplyService applyService;
-
-    @Autowired
-    private ProgramPaymentService paymentService;
+    private ProgramEnrollmentFixture programEnrollment;
 
     @Autowired
     private MemberReportActionService reportActionService;
@@ -112,7 +102,10 @@ class MemberLockOrderConcurrencyIntegrationTest {
             long basecamp = saveBasecamp(leader);
             firstBasecamp = firstBasecamp == 0 ? basecamp : firstBasecamp;
             long application = basecampFixture.insertApplication(basecamp, target, "PENDING", AT_INSTANT);
-            actions.add(() -> approvalService.approve(basecamp, application, leader));
+            actions.add(() -> {
+                basecampMembership.approve(basecamp, application, leader);
+                return null;
+            });
         }
         long report = saveReport(reporter, target, firstBasecamp);
         new SanctionRowFixture(jdbc)
@@ -128,18 +121,24 @@ class MemberLockOrderConcurrencyIntegrationTest {
             withdrawalService.withdraw(target, PASSWORD, "203.0.113.9");
             return null;
         });
-        actions.add(() -> applyService.apply(target, openProgram));
-        actions.add(() -> paymentService.cancel(target, pendingApplication));
+        actions.add(() -> {
+            programEnrollment.apply(target, openProgram);
+            return null;
+        });
+        actions.add(() -> {
+            programEnrollment.cancel(target, pendingApplication);
+            return null;
+        });
         actions.add(() -> myInfoService.update(
                 target,
                 new MyInfoUpdateCommand(
                         PatchField.of(TestSequence.nickname()), PatchField.absent(), PatchField.absent())));
         actions.add(() -> {
-            basecampCleanupService.cleanUp(target, RemovalCause.SANCTION);
+            basecampLifecycle.cleanUpSanctioned(target);
             return null;
         });
         actions.add(() -> {
-            programCleanupService.cleanUp(target, ProgramCancelReason.SANCTIONED);
+            programEnrollment.cleanUpSanctioned(target);
             return null;
         });
 

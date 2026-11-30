@@ -2,7 +2,6 @@ public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.a
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.aisearch.application.AiSearchUsageCleanupScheduler
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.aisearch.application.AiSearchUsageCleanupService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.aisearch.infra.OpenAiSpotQueryInterpreter
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.basecamp.application.lifecycle.BasecampSanctionCleanupService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.common.error.GlobalExceptionHandler
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.common.logging.ConstraintValueRedactingLogCustomizer
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.common.scheduling.ScheduledJobMetrics
@@ -28,16 +27,10 @@ public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.m
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.domain.signup.DisposableEmailDomainSource
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.infra.MemberJpaRepository
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.member.infra.signup.DisposableEmailDomainJpaRepository
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.catalog.ProgramLimits
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.enrollment.ProgramPaymentExpiryService
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.application.enrollment.ProgramSanctionCleanupService
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.domain.PaymentStatus
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.program.infra.ProgramApplicationJpaRepository
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.publicdata.application.park.ParkBoundaryLoadService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.publicdata.infra.gocamping.GoCampingApiException
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.spot.application.bakji.BakjiReportContentCleanupService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.spot.infra.SpotJpaRepository
-public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.trip.domain.TripErrorCode
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.trust.application.identity.CiRetentionCleanupService
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.trust.application.report.ReportContentCleanupScheduler
 public 이지만 자기 패키지 밖에서 쓰이지 않는다: com.moewadeul.trust.application.report.ReportContentCleanupService
