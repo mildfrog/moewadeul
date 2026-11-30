@@ -109,6 +109,12 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[NFR-11] 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
+    void adminResponsesHaveNoPersonalContactFields() {
+        ArchitectureRules.adminResponsesHidePersonalContactRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
     @DisplayName("행사 신청과 베이스캠프 합류는 자체 잠금 설계가 있어 신고용 쓰기 허가를 거치지 않는다")
     void programAndBasecampDoNotUseRowLockWritePermits() {
         noClasses()

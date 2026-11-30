@@ -1,5 +1,6 @@
 package com.moewadeul.common.architecture;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -10,6 +11,8 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ArchitectureRulesTest {
 
@@ -31,7 +34,8 @@ class ArchitectureRulesTest {
         DOMAIN_PORT(ArchitectureRules::domainPortRule),
         API_EXTERNAL_ADAPTER(ArchitectureRules::apiExternalAdapterRule),
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
-        NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule);
+        NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
+        ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
         private final Function<String, ArchRule> factory;
 
@@ -259,6 +263,32 @@ class ArchitectureRulesTest {
                 "violation.r13.now",
                 "member.application.MemberExpiryService",
                 "member.application.MemberClockFactory");
+    }
+
+    @Test
+    @DisplayName("[NFR-11] /api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 email·phone·contact·ci 이름 필드를 찾는다")
+    void adminResponseRuleRejectsPersonalContactFields() {
+        assertOnlyRuleFails(
+                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
+                "violation.nfr11.leak",
+                "admin.api.ContactBlock.phoneNumber",
+                "admin.api.AdminSanctionController$SanctionDetail.memberCI");
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
+                .hasMessageNotContaining("ProfileResponse");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
+    @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
+    void personalContactNamesAreDetected(String fieldName) {
+        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"city", "specificArea", "ciphertext", "social", "nickname", "id", "decimal"})
+    @DisplayName("[NFR-11] ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
+    void wordsContainingTheLettersAreNotDetected(String fieldName) {
+        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isFalse();
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {
