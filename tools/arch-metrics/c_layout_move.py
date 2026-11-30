@@ -102,6 +102,7 @@ def main() -> int:
                 renames[fqcn(src_root, path)] = f"{target}.{name}"
 
     new_package_of = {new.rsplit(".", 1)[1]: new.rsplit(".", 1)[0] for new in renames.values()}
+    old_package_of = {old.rsplit(".", 1)[1]: old.rsplit(".", 1)[0] for old in renames}
     old_packages = {old.rsplit(".", 1)[0] for old in renames}
     for xml in sorted(mapper_root.rglob("*.xml")):
         namespace = NAMESPACE.search(xml.read_text(encoding="utf-8"))
@@ -126,7 +127,8 @@ def main() -> int:
     def rewrite_fqcns(text):
         return pattern.sub(lambda m: renames[m.group(1)], text)
 
-    def fix_imports(text, own_package, own_name):
+    # 같은 패키지라 import 없이 쓰던 이름만 새 import가 필요하다. 다른 패키지의 같은 이름(중첩 타입 등)은 원래 이 클래스가 아니다.
+    def fix_imports(text, own_package, old_own_package, own_name):
         imports = IMPORT.findall(text)
         imported_simple = {target.rsplit(".", 1)[1] for static, target in imports if not static}
 
@@ -144,6 +146,7 @@ def main() -> int:
                 for t in TOKEN.findall(body)
                 if t in new_package_of
                 and t != own_name
+                and old_package_of[t] == old_own_package
                 and new_package_of[t] != own_package
                 and t not in imported_simple
             }
@@ -159,13 +162,14 @@ def main() -> int:
         for path in src_root.rglob("*.java"):
             text = path.read_text(encoding="utf-8")
             new = rewrite_fqcns(text)
-            match = PACKAGE.search(new)
-            own_package = match.group(1) if match else ""
+            match = PACKAGE.search(text)
+            old_own_package = match.group(1) if match else ""
+            own_package = old_own_package
             if path in moved:
                 own_package = fqcn(src_root, path).rsplit(".", 1)[0]
                 new = PACKAGE.sub(f"package {own_package};", new, count=1)
             if path in moved or own_package in old_packages or new != text:
-                new = fix_imports(new, own_package, path.stem)
+                new = fix_imports(new, own_package, old_own_package, path.stem)
             if new != text:
                 path.write_text(new, encoding="utf-8")
 
