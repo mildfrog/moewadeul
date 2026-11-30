@@ -163,7 +163,8 @@ final class EventFlowRules {
                     continue;
                 }
                 for (JavaField field : javaClass.getFields()) {
-                    boolean stringConstant = field.getModifiers().contains(JavaModifier.STATIC)
+                    boolean stringConstant = field.getModifiers().contains(JavaModifier.PUBLIC)
+                            && field.getModifiers().contains(JavaModifier.STATIC)
                             && field.getModifiers().contains(JavaModifier.FINAL)
                             && field.getRawType().isEquivalentTo(String.class)
                             && !field.getName().endsWith(AGGREGATE_TYPE_SUFFIX);

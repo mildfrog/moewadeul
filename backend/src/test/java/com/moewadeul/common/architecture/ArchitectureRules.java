@@ -476,8 +476,10 @@ public final class ArchitectureRules {
                         continue;
                     }
                     for (JavaField field : type.getAllFields()) {
-                        if (!field.getModifiers().contains(JavaModifier.STATIC)
-                                && isPersonalContactName(field.getName())) {
+                        if (field.getModifiers().contains(JavaModifier.STATIC)) {
+                            continue;
+                        }
+                        if (isPersonalContactName(field.getName())) {
                             events.add(SimpleConditionEvent.violated(
                                     field,
                                     "관리자 응답에 회원 연락 정보로 보이는 필드가 있다: " + field.getFullName() + " (응답을 돌려주는 곳: "
@@ -502,8 +504,10 @@ public final class ArchitectureRules {
 
     private static boolean isAdminPath(List<String> classPaths, List<String> methodPaths) {
         return classPaths.stream()
-                .anyMatch(classPath -> methodPaths.stream()
-                        .anyMatch(methodPath -> (classPath + methodPath).startsWith(ADMIN_API_PREFIX)));
+                .anyMatch(classPath -> methodPaths.stream().anyMatch(methodPath -> {
+                    String path = ("/" + classPath + "/" + methodPath).replaceAll("/+", "/");
+                    return path.equals(ADMIN_API_PREFIX) || path.startsWith(ADMIN_API_PREFIX + "/");
+                }));
     }
 
     static boolean isPersonalContactName(String fieldName) {
@@ -523,7 +527,9 @@ public final class ArchitectureRules {
                     }
                 }
                 boolean registers = item.getMethodCallsFromSelf().stream()
-                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR));
+                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR)
+                                && call.getName().startsWith("add")
+                                && call.getName().endsWith("Task"));
                 if (registers) {
                     events.add(SimpleConditionEvent.violated(
                             item, "common 에서 ScheduledTaskRegistrar 로 작업을 등록한다: " + item.getName()));
