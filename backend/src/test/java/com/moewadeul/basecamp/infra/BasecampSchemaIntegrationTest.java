@@ -184,7 +184,11 @@ class BasecampSchemaIntegrationTest {
     }
 
     private void insertBasecampMember(long basecampId, long memberId) {
-        new BasecampFixture(jdbcTemplate).insertMember(basecampId, memberId, "MEMBER", "ACTIVE", AT);
+        jdbcTemplate.update(
+                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
+                        + " VALUES (?, ?, 'MEMBER', 'ACTIVE', NOW(6), NOW(6), NOW(6))",
+                basecampId,
+                memberId);
     }
 
     private int count(String table) {
