@@ -15,7 +15,7 @@ import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
 import com.moewadeul.program.enrollment.SoldOutProgramsResetExtension;
-import com.moewadeul.weather.application.WeatherCacheResetExtension;
+import com.moewadeul.weather.forecast.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

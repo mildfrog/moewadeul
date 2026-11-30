@@ -1,0 +1,5 @@
+package com.moewadeul.spot.park;
+
+import java.time.LocalDate;
+
+public record ProtectedAreaUpdateRow(long id, LocalDate sourceDate, String boundaryWkt) {}

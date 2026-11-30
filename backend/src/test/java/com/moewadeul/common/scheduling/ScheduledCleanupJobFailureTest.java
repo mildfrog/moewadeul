@@ -5,8 +5,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import com.moewadeul.aisearch.application.AiSearchUsageCleanupScheduler;
-import com.moewadeul.aisearch.application.AiSearchUsageCleanupService;
+import com.moewadeul.aisearch.interpret.AiSearchUsageCleanupScheduler;
+import com.moewadeul.aisearch.interpret.AiSearchUsageCleanupService;
 import com.moewadeul.member.application.login.LoginHistoryCleanupScheduler;
 import com.moewadeul.member.application.login.LoginHistoryCleanupService;
 import com.moewadeul.member.application.verification.EmailVerificationCleanupScheduler;

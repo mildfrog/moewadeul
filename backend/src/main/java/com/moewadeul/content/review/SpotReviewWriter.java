@@ -4,7 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.image.application.ImageView;
-import com.moewadeul.spot.application.ActiveSpotChecker;
+import com.moewadeul.spot.place.ActiveSpotChecker;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

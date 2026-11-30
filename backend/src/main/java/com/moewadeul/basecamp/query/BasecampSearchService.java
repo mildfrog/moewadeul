@@ -7,7 +7,7 @@ import com.moewadeul.basecamp.query.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.TrustLevel;
-import com.moewadeul.spot.application.SpotSearchBox;
+import com.moewadeul.spot.place.SpotSearchBox;
 import com.moewadeul.trust.application.profile.TrustSummaryService;
 import java.util.HashMap;
 import java.util.List;

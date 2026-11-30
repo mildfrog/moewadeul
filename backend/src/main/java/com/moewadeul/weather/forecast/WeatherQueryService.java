@@ -1,0 +1,66 @@
+package com.moewadeul.weather.forecast;
+
+import com.moewadeul.common.external.ExternalApiMetrics;
+import com.moewadeul.common.time.KoreaTime;
+import com.moewadeul.common.transaction.OutsideTransaction;
+import com.moewadeul.weather.forecast.WeatherForecast.MidTermForecast;
+import com.moewadeul.weather.forecast.WeatherForecast.ShortTermForecast;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class WeatherQueryService {
+
+    private static final String API = "kma";
+
+    private static final String MID_LAND_FCST = "getMidLandFcst";
+    private static final String MID_TA = "getMidTa";
+
+    private final KmaClient kmaClient;
+    private final WeatherCaches caches;
+    private final MidTermRegions midTermRegions;
+    private final ExternalApiMetrics metrics;
+    private final Clock clock;
+
+    public Optional<WeatherForecast> forecast(int nx, int ny, double lat, double lng) {
+        OutsideTransaction.require("기상청 응답을 기다리는 동안 DB 커넥션을 쥐면 안 된다.");
+        try {
+            return Optional.of(fetchForecast(nx, ny, lat, lng));
+        } catch (KmaApiException e) {
+            log.warn("기상청 날씨를 받지 못해 날씨 없이 응답한다. reason={}", e.getMessage());
+            metrics.recordFallback(API);
+            return Optional.empty();
+        } catch (WeatherCacheBusyException e) {
+            log.warn("기상청 응답을 기다리는 자리가 없어 날씨 없이 응답한다. reason={}", e.getMessage());
+            metrics.recordCacheBusy(API);
+            return Optional.empty();
+        }
+    }
+
+    private WeatherForecast fetchForecast(int nx, int ny, double lat, double lng) {
+        Instant now = clock.instant();
+        LocalDateTime base = KmaBaseTimes.shortTermBase(now);
+        List<ShortTermForecast> published = caches.shortTerm(
+                base, nx, ny, () -> KmaForecastConverter.toShortTerm(kmaClient.getVilageFcst(base, nx, ny)));
+        List<ShortTermForecast> shortTerm = KmaForecastConverter.upcoming(published, now);
+
+        MidTermRegion region = midTermRegions.nearest(lat, lng);
+        LocalDateTime tmFc = KmaBaseTimes.midTermBase(now);
+        Optional<KmaMidTermItem> land = caches.midTerm(
+                MID_LAND_FCST, region.landRegId(), tmFc, () -> kmaClient.getMidLandFcst(region.landRegId(), tmFc));
+        Optional<KmaMidTermItem> ta =
+                caches.midTerm(MID_TA, region.taRegId(), tmFc, () -> kmaClient.getMidTa(region.taRegId(), tmFc));
+        List<MidTermForecast> midTerm =
+                KmaForecastConverter.toMidTerm(land, ta, tmFc.toLocalDate(), KoreaTime.dateOf(now));
+
+        return new WeatherForecast(WeatherForecast.KMA_SOURCE, shortTerm, midTerm);
+    }
+}

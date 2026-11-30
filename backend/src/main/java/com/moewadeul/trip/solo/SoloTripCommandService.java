@@ -3,7 +3,7 @@ package com.moewadeul.trip.solo;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.schedule.CampingSchedule;
 import com.moewadeul.common.time.KoreaTime;
-import com.moewadeul.spot.application.ActiveSpotChecker;
+import com.moewadeul.spot.place.ActiveSpotChecker;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
