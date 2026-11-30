@@ -1,10 +1,11 @@
 package com.moewadeul.content.moderation;
 
 import com.moewadeul.common.moderation.ModerationResult;
+import com.moewadeul.content.post.CommunityPostStatus;
 
-record CommunityPostStatusResponse(long postId, String status) {
+record CommunityPostStatusResponse(long postId, CommunityPostStatus status) {
 
     static CommunityPostStatusResponse from(ModerationResult result) {
-        return new CommunityPostStatusResponse(result.targetId(), result.status());
+        return new CommunityPostStatusResponse(result.targetId(), CommunityPostStatus.valueOf(result.status()));
     }
 }

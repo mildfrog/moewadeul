@@ -12,6 +12,7 @@ public class SanctionLiftFixture {
     }
 
     public String lift(long sanctionId, String reason, long adminId) {
-        return service.lift(sanctionId, reason, adminId).status();
+        return service.lift(sanctionId, SanctionLiftReason.valueOf(reason), adminId)
+                .status();
     }
 }

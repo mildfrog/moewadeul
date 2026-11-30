@@ -1,5 +1,5 @@
 package com.moewadeul.trust.sanction;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-record SanctionLiftRequest(@NotBlank String reason) {}
+record SanctionLiftRequest(@NotNull SanctionLiftReason reason) {}

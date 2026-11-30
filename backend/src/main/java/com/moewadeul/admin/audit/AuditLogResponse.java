@@ -1,6 +1,7 @@
 package com.moewadeul.admin.audit;
 
 import com.moewadeul.common.audit.AdminAuditAction;
+import com.moewadeul.common.audit.AdminAuditTargetType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;
@@ -11,7 +12,7 @@ record AuditLogResponse(
         long auditLogId,
         long adminId,
         AdminAuditAction action,
-        String targetType,
+        AdminAuditTargetType targetType,
         long targetId,
         @Schema(implementation = Map.class) @Nullable JsonNode detail,
         Instant createdAt) {

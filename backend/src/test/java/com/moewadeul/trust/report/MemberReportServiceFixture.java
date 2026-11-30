@@ -1,5 +1,7 @@
 package com.moewadeul.trust.report;
 
+import com.moewadeul.trust.sanction.SanctionType;
+
 public class MemberReportServiceFixture {
 
     private final MemberReportService reportService;
@@ -16,8 +18,13 @@ public class MemberReportServiceFixture {
 
     public Acted act(
             long reportId, long adminId, String sanctionType, String sanctionReason, boolean hideReview, String note) {
-        MemberReportActionResult result = actionService.act(
-                new MemberReportActionCommand(reportId, adminId, sanctionType, sanctionReason, hideReview, note));
+        MemberReportActionResult result = actionService.act(new MemberReportActionCommand(
+                reportId,
+                adminId,
+                sanctionType == null ? null : SanctionType.valueOf(sanctionType),
+                sanctionReason,
+                hideReview,
+                note));
         return new Acted(
                 result.reportId(), result.status(), result.sanctionId(), result.targetMemberId(), result.suspended());
     }

@@ -20,6 +20,7 @@ import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.spot.place.SpotErrorCode;
+import com.moewadeul.spot.place.SpotStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +81,7 @@ class AdminSpotControllerTest {
                 9L,
                 "BAKJI",
                 "능선 끝 평지",
-                "PENDING_REVIEW",
+                SpotStatus.PENDING_REVIEW,
                 37.25,
                 127.25,
                 true,
@@ -93,7 +94,7 @@ class AdminSpotControllerTest {
                 10L,
                 "CAMPSITE",
                 "야영장",
-                "PENDING_REVIEW",
+                SpotStatus.PENDING_REVIEW,
                 37.3,
                 127.3,
                 false,

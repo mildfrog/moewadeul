@@ -63,9 +63,11 @@ class AdminSanctionControllerTest {
     @Test
     @DisplayName("[SN-15] 제재 해제는 사유를 서비스에 넘기고 제재 ID와 상태를 응답하며, 적용 중이 아니면 409 SANCTION_INVALID_STATE이다")
     void liftReturnsStatusOrConflict() {
-        when(sanctionLiftService.lift(3L, "END_EARLY", ADMIN_ID)).thenReturn(new SanctionLiftResult(3L, "ENDED_EARLY"));
-        when(sanctionLiftService.lift(5L, "REVOKE", ADMIN_ID)).thenReturn(new SanctionLiftResult(5L, "REVOKED"));
-        when(sanctionLiftService.lift(4L, "END_EARLY", ADMIN_ID))
+        when(sanctionLiftService.lift(3L, SanctionLiftReason.END_EARLY, ADMIN_ID))
+                .thenReturn(new SanctionLiftResult(3L, "ENDED_EARLY"));
+        when(sanctionLiftService.lift(5L, SanctionLiftReason.REVOKE, ADMIN_ID))
+                .thenReturn(new SanctionLiftResult(5L, "REVOKED"));
+        when(sanctionLiftService.lift(4L, SanctionLiftReason.END_EARLY, ADMIN_ID))
                 .thenThrow(new BusinessException(TrustErrorCode.SANCTION_INVALID_STATE));
 
         MvcTestResult endedEarly = post(admin(), SANCTIONS + "/3/lift", "{\"reason\":\"END_EARLY\"}");

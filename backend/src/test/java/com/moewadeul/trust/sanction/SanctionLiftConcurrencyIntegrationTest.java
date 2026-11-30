@@ -64,7 +64,7 @@ class SanctionLiftConcurrencyIntegrationTest {
             long permanentReportId = sanctionFixture.receiveReport(targetId);
 
             runConcurrently(List.of(
-                    () -> sanctionLiftService.lift(suspensionId, SanctionLiftReason.END_EARLY.name(), adminId),
+                    () -> sanctionLiftService.lift(suspensionId, SanctionLiftReason.END_EARLY, adminId),
                     () -> sanctionFixture.confirmReport(permanentReportId, adminId, SanctionType.PERMANENT, "심각한 위반")));
 
             Map<String, Object> member =

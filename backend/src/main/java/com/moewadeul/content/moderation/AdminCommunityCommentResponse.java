@@ -1,6 +1,8 @@
 package com.moewadeul.content.moderation;
 
 import com.moewadeul.common.moderation.AdminModerationReports;
+import com.moewadeul.content.comment.CommunityCommentStatus;
+import com.moewadeul.content.post.CommunityPostStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -8,10 +10,10 @@ import java.util.Map;
 record AdminCommunityCommentResponse(
         long commentId,
         long postId,
-        String postStatus,
+        CommunityPostStatus postStatus,
         String content,
         AdminModerationReports.Member author,
-        String status,
+        CommunityCommentStatus status,
         long reportCount,
         Map<String, Long> reasonCounts,
         List<AdminModerationReports.RecentReport> recentReports,

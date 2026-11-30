@@ -54,7 +54,7 @@ class AdminSpotQueryService {
                 row.spotId(),
                 row.type().name(),
                 row.name(),
-                row.status().name(),
+                row.status(),
                 row.lat(),
                 row.lng(),
                 row.parkWarning(),
