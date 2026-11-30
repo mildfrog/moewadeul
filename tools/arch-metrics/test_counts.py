@@ -6,7 +6,8 @@
 - assertThat: `assertThat(` 호출 수(`assertThatThrownBy` 같은 다른 이름은 따로 세지 않는다)
 - 대상: backend/src/test/java 아래 .java 파일. 줄 주석과 블록 주석은 세지 않는다.
 - 파일이 이름 그대로 있어야 비교한다. 없어졌거나 새로 생긴 파일은 따로 낸다.
-- 변경된 파일이 하나라도 있으면 종료 코드 1로 끝난다. 리팩터링 전후로 테스트가 줄거나 늘지 않았는지 보는 데 쓴다.
+- 변경·삭제된 파일, 또는 @Test나 assertThat이 하나라도 있는 새 파일이 있으면 종료 코드 1로 끝난다. 테스트가 없는 새 파일(빌더 같은 지원 코드)은 목록에만 올린다.
+- 리팩터링 전후로 테스트가 줄거나 늘지 않았는지 보는 데 쓴다.
 """
 
 import argparse
@@ -71,10 +72,11 @@ def main():
     for name in added:
         print(f"추가 {name}: @Test {head[name][0]}, assertThat {head[name][1]}")
 
-    if changed or removed or added:
-        print(f"차이 있음: 변경 {len(changed)}, 삭제 {len(removed)}, 추가 {len(added)}")
+    added_with_tests = [name for name in added if head[name] != (0, 0)]
+    if changed or removed or added_with_tests:
+        print(f"차이 있음: 변경 {len(changed)}, 삭제 {len(removed)}, 테스트가 있는 추가 {len(added_with_tests)}")
         sys.exit(1)
-    print("파일별 @Test 수와 assertThat 수가 모두 같다.")
+    print("기존 파일의 @Test 수와 assertThat 수가 모두 같다.")
 
 
 if __name__ == "__main__":
