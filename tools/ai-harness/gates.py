@@ -19,7 +19,15 @@ MODULE_PATH = re.compile(r"^backend/src/main/java/com/moewadeul/([^/]+)/(.*)$")
 MAPPER_PATH = re.compile(r"^backend/src/main/resources/mapper/([^/]+)/")
 COMMON_MODULE = "common"
 # 구현하던 Claude가 같은 워크트리에서 테스트를 돌렸으면 Gradle이 UP-TO-DATE로 건너뛴다. 검증받는 쪽이 만든 결과를 믿지 않으려고 다시 돈다.
-GRADLE_RUN = ["--rerun", "--console=plain"]
+# 스레드를 여럿 띄우는 통합 테스트는 concurrencyTest에 따로 있다. --tests와 --rerun은 바로 앞 태스크에만 붙어서 태스크마다 넘긴다.
+INTEGRATION_TASKS = ("integrationTest", "concurrencyTest")
+
+
+def gradle_integration(filters: list[str]) -> list[str]:
+    command = ["./gradlew"]
+    for task in INTEGRATION_TASKS:
+        command += [task, *filters, "--rerun"]
+    return command + ["--console=plain"]
 LOG_TAIL_LINES = 200
 LOG_TAIL_CHARS = 12000
 REVIEW_TOOLS = "Read,Glob,Grep,Bash(git diff:*)"
@@ -86,7 +94,7 @@ def changed_files(worktree: Path) -> list[str]:
 
 
 def integration_command(ctx: GateContext) -> list[str]:
-    full = ["./gradlew", "integrationTest", *GRADLE_RUN]
+    full = gradle_integration([])
     modules: set[str] = set()
     api_changed = False
     for path in ctx.changed:
@@ -99,12 +107,12 @@ def integration_command(ctx: GateContext) -> list[str]:
             return full
         modules.add(module)
         api_changed = api_changed or bool(java and java.group(2).startswith("api/"))
-    command = ["./gradlew", "integrationTest"]
+    filters: list[str] = []
     for module in sorted(modules):
-        command += ["--tests", f"com.moewadeul.{module}.*"]
+        filters += ["--tests", f"com.moewadeul.{module}.*"]
     if api_changed:
-        command += ["--tests", "com.moewadeul.common.security.EndpointAuthorizationCoverageIntegrationTest"]
-    return command + GRADLE_RUN
+        filters += ["--tests", "com.moewadeul.common.security.EndpointAuthorizationCoverageIntegrationTest"]
+    return gradle_integration(filters)
 
 
 def gitleaks_command(ctx: GateContext) -> list[str]:

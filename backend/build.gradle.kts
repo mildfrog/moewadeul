@@ -87,6 +87,8 @@ fun Test.useIntegrationJvm() {
     maxHeapSize = "1g"
     shouldRunAfter(tasks.test)
     onlyTestShard()
+    // 모듈 단위로 --tests를 주면 그 모듈에 동시성 테스트가 없어 한쪽 태스크가 고를 테스트가 없을 수 있다(tools/ai-harness 게이트).
+    filter.isFailOnNoMatchingTests = false
 }
 
 // CI는 통합 테스트를 러너 여러 대에 나눠 -PtestShard=1/2처럼 넘긴다. 패키지를 뺀 클래스 이름의 해시로 나눈다.
