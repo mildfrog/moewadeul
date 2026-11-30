@@ -5,7 +5,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -16,10 +18,15 @@ import com.tngtech.archunit.lang.ConditionEvent;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public final class ArchitectureRules {
 
@@ -56,6 +63,42 @@ public final class ArchitectureRules {
             "publicdata", Set.of("spot"),
             "trust", Set.of("member"));
 
+    /**
+     * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
+     * 05 4절 그림의 점선 의존이 이 표다. 표에 줄을 더하는 것은 모듈 사이에 새 의존이 생긴다는 뜻이다.
+     */
+    static final Map<String, Map<String, Set<String>>> ALLOWED_EVENT_FLOWS = Map.of(
+            "basecamp",
+                    Map.of(
+                            "BASECAMP_APPLIED", Set.of("notification"),
+                            "BASECAMP_APPROVED", Set.of("notification"),
+                            "BASECAMP_REJECTED", Set.of("notification"),
+                            "BASECAMP_KICKED", Set.of("notification"),
+                            "BASECAMP_MEMBER_CHANGED", Set.of("notification"),
+                            "BASECAMP_CONFIRMED", Set.of("notification"),
+                            "BASECAMP_CANCELED", Set.of("notification"),
+                            "BASECAMP_COMPLETED", Set.of("notification")),
+            "program",
+                    Map.of(
+                            "PROGRAM_APPLICATION_CONFIRMED", Set.of("notification"),
+                            "PROGRAM_APPLICATION_CANCELED", Set.of("notification"),
+                            "PROGRAM_APPLICATION_EXPIRED", Set.of("notification"),
+                            "PROGRAM_SEAT_RELEASED", Set.of("notification")),
+            "trust",
+                    Map.of(
+                            "MEMBER_REPORT_RESOLVED", Set.of("notification"),
+                            "SANCTION_CONFIRMED", Set.of("notification"),
+                            "SANCTION_BASECAMP_CLEANUP", Set.of("basecamp"),
+                            "SANCTION_PROGRAM_CLEANUP", Set.of("program"),
+                            "WITHDRAWAL_BASECAMP_CLEANUP", Set.of("basecamp"),
+                            "WITHDRAWAL_PROGRAM_CLEANUP", Set.of("program"),
+                            "WITHDRAWAL_MEMORY_CLEANUP", Set.of("memory")),
+            "member",
+                    Map.of(
+                            "MEMBER_SESSION_CLEANUP", Set.of("member"),
+                            "PASSWORD_RESET_REQUESTED", Set.of("member"),
+                            "EMAIL_VERIFICATION_REQUESTED", Set.of("member")));
+
     private static final String APPLIER_SUFFIX = "Applier";
 
     private static final String APPLICATION = "application";
@@ -70,6 +113,11 @@ public final class ArchitectureRules {
     private static final Set<String> JOB_RUNNER_ENTRY_METHODS = Set.of("run", "runCountingFailures");
     private static final String SCHEDULED_TASK_REGISTRAR =
             "org.springframework.scheduling.config.ScheduledTaskRegistrar";
+
+    private static final String REQUEST_MAPPING = "org.springframework.web.bind.annotation.RequestMapping";
+    private static final String ADMIN_API_PREFIX = "/api/admin";
+    private static final Set<String> PERSONAL_CONTACT_NAME_TOKENS =
+            Set.of("email", "emails", "phone", "phones", "contact", "contacts", "ci", "cis");
 
     private static final String CLOCK = "java.time.Clock";
     private static final Set<String> TIME_TYPES_WITH_NOW = Set.of(
@@ -242,6 +290,19 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    public static ArchRule commonHasNoSchedulerRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .and(DescribedPredicate.describe(
+                        "are in common",
+                        javaClass -> scope.locate(javaClass)
+                                .filter(l -> COMMON.equals(l.module()))
+                                .isPresent()))
+                .should(notRegisterSchedules())
+                .as("자기 스케줄러가 있는 기능은 common 이 아니라 최상위 모듈로 만든다")
+                .allowEmptyShould(true);
+    }
+
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -250,6 +311,18 @@ public final class ArchitectureRules {
                         javaClass -> !javaClass.getName().equals(rootPackage + "." + CLOCK_CONFIG)))
                 .should(notReadSystemClock())
                 .as("운영 코드는 주입받은 Clock 으로만 시각을 읽는다(ClockConfig 만 시스템 시계를 만든다)")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule eventFlowRule(String rootPackage) {
+        return EventFlowRules.eventFlowRule(rootPackage, ALLOWED_EVENT_FLOWS);
+    }
+
+    public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .should(adminResponsesHavePersonalContactFields(scope))
+                .as("관리자 API 응답에는 이메일·전화번호·연락 수단·연계정보 필드를 두지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -369,6 +442,98 @@ public final class ArchitectureRules {
                             item,
                             "ScheduledTaskRegistrar 로 등록한 작업이 ScheduledJobRunner 를 거치지 않아 실패가 moewadeul.scheduled.job.failures 에 잡히지 않는다: "
                                     + item.getName()));
+                }
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> adminResponsesHavePersonalContactFields(Scope scope) {
+        return new ArchCondition<>("expose no email, phone, contact or ci field in /api/admin responses") {
+            @Override
+            public void check(JavaClass controller, ConditionEvents events) {
+                List<String> classPaths = requestPaths(controller.tryGetAnnotationOfType(REQUEST_MAPPING));
+                for (JavaMethod method : controller.getMethods()) {
+                    List<String> methodPaths = method.getAnnotations().stream()
+                            .filter(annotation ->
+                                    annotation.getRawType().getName().equals(REQUEST_MAPPING)
+                                            || annotation.getRawType().isMetaAnnotatedWith(REQUEST_MAPPING))
+                            .findFirst()
+                            .map(annotation -> requestPaths(Optional.of(annotation)))
+                            .orElse(null);
+                    if (methodPaths != null && isAdminPath(classPaths, methodPaths)) {
+                        checkResponse(method, events);
+                    }
+                }
+            }
+
+            private void checkResponse(JavaMethod method, ConditionEvents events) {
+                Set<JavaClass> visited = new HashSet<>();
+                Deque<JavaClass> pending =
+                        new ArrayDeque<>(method.getReturnType().getAllInvolvedRawTypes());
+                while (!pending.isEmpty()) {
+                    JavaClass popped = pending.pop();
+                    JavaClass type = popped.isArray() ? popped.getBaseComponentType() : popped;
+                    if (scope.locate(type).isEmpty() || !visited.add(type)) {
+                        continue;
+                    }
+                    for (JavaField field : type.getAllFields()) {
+                        if (field.getModifiers().contains(JavaModifier.STATIC)) {
+                            continue;
+                        }
+                        if (isPersonalContactName(field.getName())) {
+                            events.add(SimpleConditionEvent.violated(
+                                    field,
+                                    "관리자 응답에 회원 연락 정보로 보이는 필드가 있다: " + field.getFullName() + " (응답을 돌려주는 곳: "
+                                            + method.getFullName() + ")"));
+                        }
+                        pending.addAll(field.getType().getAllInvolvedRawTypes());
+                    }
+                }
+            }
+        };
+    }
+
+    private static List<String> requestPaths(Optional<? extends JavaAnnotation<?>> mapping) {
+        List<String> paths = mapping.stream()
+                .flatMap(annotation -> Stream.of("value", "path").map(annotation::get))
+                .flatMap(Optional::stream)
+                .flatMap(value -> value instanceof Object[] array ? Stream.of(array) : Stream.of(value))
+                .map(String::valueOf)
+                .toList();
+        return paths.isEmpty() ? List.of("") : paths;
+    }
+
+    private static boolean isAdminPath(List<String> classPaths, List<String> methodPaths) {
+        return classPaths.stream()
+                .anyMatch(classPath -> methodPaths.stream().anyMatch(methodPath -> {
+                    String path = ("/" + classPath + "/" + methodPath).replaceAll("/+", "/");
+                    return path.equals(ADMIN_API_PREFIX) || path.startsWith(ADMIN_API_PREFIX + "/");
+                }));
+    }
+
+    static boolean isPersonalContactName(String fieldName) {
+        return Stream.of(fieldName.split("_|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])"))
+                .map(token -> token.toLowerCase(Locale.ROOT))
+                .anyMatch(PERSONAL_CONTACT_NAME_TOKENS::contains);
+    }
+
+    private static ArchCondition<JavaClass> notRegisterSchedules() {
+        return new ArchCondition<>("not declare @Scheduled methods or register tasks on ScheduledTaskRegistrar") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                for (JavaMethod method : item.getMethods()) {
+                    if (method.isAnnotatedWith(SCHEDULED) || method.isAnnotatedWith(SCHEDULES)) {
+                        events.add(SimpleConditionEvent.violated(
+                                method, "common 에 @Scheduled 메서드가 있다: " + method.getFullName()));
+                    }
+                }
+                boolean registers = item.getMethodCallsFromSelf().stream()
+                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR)
+                                && call.getName().startsWith("add")
+                                && call.getName().endsWith("Task"));
+                if (registers) {
+                    events.add(SimpleConditionEvent.violated(
+                            item, "common 에서 ScheduledTaskRegistrar 로 작업을 등록한다: " + item.getName()));
                 }
             }
         };

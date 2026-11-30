@@ -78,6 +78,15 @@ tasks.test {
     }
 }
 
+// 동결 규칙의 기록(src/test/resources/archunit_store)은 기본으로 읽기 전용이다(archunit.properties). CI는 이 옵션을 주지 않는다.
+// 새 동결 규칙을 만들거나 고친 위반을 기록에서 지울 때만 로컬에서 -PupdateArchUnitStore 로 돌린다.
+if (providers.gradleProperty("updateArchUnitStore").isPresent) {
+    tasks.withType<Test>().configureEach {
+        systemProperty("archunit.freeze.store.default.allowStoreCreation", "true")
+        systemProperty("archunit.freeze.store.default.allowStoreUpdate", "true")
+    }
+}
+
 // 통합 테스트 공통 설정이다. 우리는 UTC가 아닌 JVM에서도 시각이 UTC로 저장되는지 확인하려고, 일부러 한국 표준시(KST)로 JVM을 띄운다.
 // 캐시된 스프링 컨텍스트가 늘면 기본 512MB 힙에서 KmaClientIntegrationTest가 OOM이나 시간 초과로 끝났다(#839).
 fun Test.useIntegrationJvm() {

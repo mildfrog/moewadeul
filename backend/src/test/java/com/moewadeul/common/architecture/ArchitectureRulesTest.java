@@ -1,15 +1,20 @@
 package com.moewadeul.common.architecture;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ArchitectureRulesTest {
 
@@ -31,7 +36,9 @@ class ArchitectureRulesTest {
         DOMAIN_PORT(ArchitectureRules::domainPortRule),
         API_EXTERNAL_ADAPTER(ArchitectureRules::apiExternalAdapterRule),
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
-        NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule);
+        NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
+        COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
+        ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
         private final Function<String, ArchRule> factory;
 
@@ -259,6 +266,87 @@ class ArchitectureRulesTest {
                 "violation.r13.now",
                 "member.application.MemberExpiryService",
                 "member.application.MemberClockFactory");
+    }
+
+    @Test
+    @DisplayName("[NFR-11] /api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 email·phone·contact·ci 이름 필드를 찾는다")
+    void adminResponseRuleRejectsPersonalContactFields() {
+        assertOnlyRuleFails(
+                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
+                "violation.nfr11.leak",
+                "admin.api.ContactBlock.phoneNumber",
+                "admin.api.AdminSanctionController$SanctionDetail.memberCI",
+                "admin.api.AdminJoinedController$LedgerRow.contact",
+                "admin.api.AdminSanctionController$ArrayRow.phone");
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
+                .hasMessageNotContaining("ProfileResponse");
+    }
+
+    @Test
+    @DisplayName("[ADR-012] common의 계층 없는 패키지와 계층 패키지 어디서든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
+    void commonSchedulerRuleRejectsSchedulersInCommon() {
+        assertOnlyRuleFails(
+                Rule.COMMON_NO_SCHEDULER,
+                "violation.r14.common",
+                "common.job.NightlyScheduler.run",
+                "common.image.application.ImageScheduler");
+        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.check("violation.r14.common"))
+                .hasMessageNotContaining("MemberCleanupScheduler");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
+    @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
+    void personalContactNamesAreDetected(String fieldName) {
+        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"city", "specificArea", "ciphertext", "social", "nickname", "id", "decimal"})
+    @DisplayName("[NFR-11] ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
+    void wordsContainingTheLettersAreNotDetected(String fieldName) {
+        assertThat(ArchitectureRules.isPersonalContactName(fieldName)).isFalse();
+    }
+
+    private static final Map<String, Map<String, Set<String>>> DEMO_FLOWS =
+            Map.of("trust", Map.of("DEMO_PING", Set.of("member")));
+
+    @Test
+    @DisplayName("[ADR-005] 표와 처리기·기록하는 코드가 모두 맞으면 이벤트 흐름 규칙을 통과한다")
+    void eventFlowRuleAcceptsMatchingTable() {
+        assertThatCode(() -> eventFlowCheck("compliant")).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 처리기가 표에 없는 이벤트를 받도록 바뀌면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsHandlerAcceptingEventOutsideTable() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e1.handler"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("이벤트 DEMO_OTHER 을(를) 처리하는 모듈이 표와 다르다")
+                .hasMessageContaining("표: [], 처리기: [member]")
+                .hasMessageContaining("선언된 이벤트 DEMO_OTHER 이(가) ALLOWED_EVENT_FLOWS 표에 없다");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 표에 없는 모듈이 이벤트 이름을 쓰면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsUnlistedModuleUsingEvent() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e2.producer"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("이벤트 DEMO_PING 을(를) 코드에서 쓰는 모듈이 표와 다르다")
+                .hasMessageContaining("코드: [basecamp, member, trust]");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 처리기가 이벤트 이름을 필드에 들고 있어 읽을 수 없으면 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsHandlerWhoseEventTypesCannotBeRead() {
+        assertThatThrownBy(() -> eventFlowCheck("violation.e3.unreadable"))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("PingHandler 의 eventTypes() 를 생성자 없이 읽지 못한다");
+    }
+
+    private static void eventFlowCheck(String subRoot) {
+        EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
+                .check(fixtureClasses);
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {
