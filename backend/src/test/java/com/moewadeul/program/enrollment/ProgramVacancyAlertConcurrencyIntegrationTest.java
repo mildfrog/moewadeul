@@ -7,10 +7,14 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.program.catalog.ProgramCatalogFixture;
 import com.moewadeul.program.catalog.ProgramErrorCode;
 import com.moewadeul.program.catalog.ProgramRepository;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
@@ -43,6 +47,12 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
 
     @Autowired
     private ProgramPaymentService paymentService;
+
+    @Autowired
+    private ProgramPaymentExpiryApplier expiryApplier;
+
+    @Autowired
+    private ProgramCatalogFixture catalog;
 
     @Autowired
     private MemberRepositoryFixture memberRepository;
@@ -151,6 +161,59 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         subscribeOutcome(subscribe);
 
         assertAlertNotStranded();
+    }
+
+    @Test
+    @DisplayName("[F-20][PG-07] 만료로 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
+    void expiryAlertLockDoesNotBlockSubscribeOfNeighborProgram() throws Exception {
+        long neighborProgramId = saveFullProgramWithAlerts();
+        long releasedProgramId = fixture.saveProgram(CAPACITY, false);
+        long expiringMember = fixture.saveMember();
+        Instant now = MutableClock.DEFAULT_INSTANT;
+        long applicationId =
+                fixture.saveApplication(releasedProgramId, expiringMember, "PENDING_PAYMENT", now.minusSeconds(60));
+        fixture.saveVacancyAlerts(releasedProgramId, fixture.saveEmailVerifiedMembers(3));
+        long newSubscriber = fixture.saveMember();
+        pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
+
+        Future<Boolean> expire = executor.submit(
+                () -> expiryApplier.expire(new ExpiryTarget(applicationId, expiringMember, releasedProgramId), now));
+        awaitPaused();
+
+        Future<Boolean> subscribe =
+                executor.submit(() -> vacancyAlertService.subscribe(newSubscriber, neighborProgramId));
+        assertThat(subscribe).succeedsWithin(Duration.ofSeconds(3)).isEqualTo(true);
+        resume.countDown();
+        assertThat(expire.get(60, TimeUnit.SECONDS)).isTrue();
+    }
+
+    @Test
+    @DisplayName("[F-17][PG-07] 정원을 늘려 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
+    void capacityIncreaseAlertLockDoesNotBlockSubscribeOfNeighborProgram() throws Exception {
+        long neighborProgramId = saveFullProgramWithAlerts();
+        long releasedProgramId = fixture.saveProgram(CAPACITY, false);
+        fixture.fillSeats(releasedProgramId, CAPACITY);
+        fixture.saveVacancyAlerts(releasedProgramId, fixture.saveEmailVerifiedMembers(3));
+        long adminId = fixture.saveMember();
+        long newSubscriber = fixture.saveMember();
+        pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
+
+        Future<?> revise = executor.submit(() -> catalog.reviseCapacity(adminId, releasedProgramId, CAPACITY + 1));
+        awaitPaused();
+
+        Future<Boolean> subscribe =
+                executor.submit(() -> vacancyAlertService.subscribe(newSubscriber, neighborProgramId));
+        assertThat(subscribe).succeedsWithin(Duration.ofSeconds(3)).isEqualTo(true);
+        resume.countDown();
+        revise.get(60, TimeUnit.SECONDS);
+    }
+
+    // 이 다음에 만드는 행사의 알림 행은 유니크 인덱스에서 이 행사의 알림 행 바로 뒤에 놓인다.
+    private long saveFullProgramWithAlerts() {
+        long neighborProgramId = fixture.saveProgram(CAPACITY, false);
+        fixture.fillSeats(neighborProgramId, CAPACITY);
+        fixture.saveVacancyAlerts(neighborProgramId, fixture.saveEmailVerifiedMembers(3));
+        return neighborProgramId;
     }
 
     private void assertAlertNotStranded() {
