@@ -31,14 +31,12 @@ public final class ArchitectureRules {
             "spot",
             "publicdata",
             "weather",
-            "review",
+            "content",
             "basecamp",
             "program",
             "notification",
             "outbox",
-            "community",
             "trip",
-            "memory",
             "aisearch",
             "admin",
             "idempotency",
@@ -46,15 +44,13 @@ public final class ArchitectureRules {
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.of(
-            "community", Set.of("spot", "idempotency"),
+            "content", Set.of("spot", "idempotency", "moderation"),
             "basecamp", Set.of("trust", "spot", "idempotency"),
             "program", Set.of("trust", "spot", "idempotency"),
-            "review", Set.of("spot"),
             "trip", Set.of("spot", "idempotency"),
-            "memory", Set.of("spot", "idempotency"),
-            "spot", Set.of("weather"),
+            "spot", Set.of("weather", "moderation"),
             "publicdata", Set.of("spot"),
-            "trust", Set.of("member"));
+            "trust", Set.of("member", "moderation"));
 
     /**
      * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
@@ -85,7 +81,7 @@ public final class ArchitectureRules {
                             "SANCTION_PROGRAM_CLEANUP", Set.of("program"),
                             "WITHDRAWAL_BASECAMP_CLEANUP", Set.of("basecamp"),
                             "WITHDRAWAL_PROGRAM_CLEANUP", Set.of("program"),
-                            "WITHDRAWAL_MEMORY_CLEANUP", Set.of("memory")),
+                            "WITHDRAWAL_MEMORY_CLEANUP", Set.of("content")),
             "member",
                     Map.of(
                             "MEMBER_SESSION_CLEANUP", Set.of("member"),
@@ -120,10 +116,11 @@ public final class ArchitectureRules {
     private static final List<String> DOMAIN_ANNOTATIONS =
             List.of("jakarta.persistence.Entity", "jakarta.persistence.Embeddable");
     private static final List<String> APPLICATION_ANNOTATIONS = List.of("org.springframework.stereotype.Service");
-    private static final List<String> INFRA_SUFFIXES = List.of("JpaRepository", "Row", "Client", "Adapter");
+    private static final List<String> INFRA_SUFFIXES = List.of("JpaRepository", "Row", "Client", "Adapter", "Mapper");
     private static final List<String> API_SUFFIXES = List.of("Request", "Response");
     private static final List<String> APPLICATION_SUFFIXES =
-            List.of("Service", "Applier", "Command", "Result", "Scheduler");
+            List.of("Service", "Applier", "Command", "Result", "Scheduler", "Item", "Summary", "View", "Query");
+    private static final String COMPONENT = "org.springframework.stereotype.Component";
 
     private static final String SCHEDULED = "org.springframework.scheduling.annotation.Scheduled";
     private static final String SCHEDULES = "org.springframework.scheduling.annotation.Schedules";
@@ -662,6 +659,9 @@ public final class ArchitectureRules {
             return API;
         }
         if (hasAnySuffix(type, APPLICATION_SUFFIXES)) {
+            return APPLICATION;
+        }
+        if (hasAnyAnnotation(type, List.of(COMPONENT))) {
             return APPLICATION;
         }
         return DOMAIN;

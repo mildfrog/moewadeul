@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.content.review.SpotReviewMapper">
+
+    <select id="selectBySpot" resultType="com.moewadeul.content.review.SpotReviewRow">
+        SELECT r.id AS review_id,
+               r.member_id AS author_id,
+               m.nickname AS author_nickname,
+               r.visited_date AS visited_date,
+               r.rating AS rating,
+               r.content AS content,
+               r.created_at AS created_at
+        FROM spot_review r
+        JOIN member m ON m.id = r.member_id
+        WHERE r.spot_id = #{spotId}
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectById" resultType="com.moewadeul.content.review.SpotReviewRow">
+        SELECT r.id AS review_id,
+               r.member_id AS author_id,
+               m.nickname AS author_nickname,
+               r.visited_date AS visited_date,
+               r.rating AS rating,
+               r.content AS content,
+               r.created_at AS created_at
+        FROM spot_review r
+        JOIN member m ON m.id = r.member_id
+        WHERE r.id = #{reviewId}
+    </select>
+
+</mapper>

@@ -2,7 +2,6 @@ package com.moewadeul.moderation.cleanup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.common.moderation.ReportContentCleanup;
 import com.moewadeul.common.scheduling.ScheduledJobMetrics;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

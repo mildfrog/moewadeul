@@ -1,6 +1,5 @@
 package com.moewadeul.moderation.cleanup;
 
-import com.moewadeul.common.moderation.ReportContentCleanup;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
 import com.moewadeul.common.time.KoreaTime;
 import java.util.List;

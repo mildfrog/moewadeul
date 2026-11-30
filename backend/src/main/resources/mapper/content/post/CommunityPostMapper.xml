@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.content.post.CommunityPostMapper">
+
+    <sql id="postColumns">
+        p.id AS post_id,
+        p.title AS title,
+        p.member_id AS author_id,
+        m.nickname AS author_nickname,
+        s.id AS spot_id,
+        s.name AS spot_name,
+        (SELECT COALESCE(i.thumbnail_object_key, i.object_key)
+         FROM community_image i WHERE i.post_id = p.id ORDER BY i.display_order LIMIT 1) AS thumbnail_key,
+        (SELECT COUNT(*) FROM community_image i2 WHERE i2.post_id = p.id) AS image_count,
+        p.like_count AS like_count,
+        (SELECT COUNT(*) FROM community_comment c WHERE c.post_id = p.id AND c.status = 'ACTIVE') AS comment_count,
+        p.view_count AS view_count,
+        p.created_at AS created_at,
+        p.updated_at AS updated_at
+    </sql>
+
+    <sql id="postJoins">
+        JOIN member m ON m.id = p.member_id
+        LEFT JOIN spot s ON s.id = p.spot_id AND s.status = 'ACTIVE'
+    </sql>
+
+    <sql id="conditionJoins">
+        <if test="condition.keyword != null and condition.searchType == 'AUTHOR'">
+            JOIN member m ON m.id = p.member_id
+        </if>
+    </sql>
+
+    <sql id="activeListConditions">
+        <where>
+            p.status = 'ACTIVE'
+            <if test="condition.spotId != null">
+                AND p.spot_id = #{condition.spotId}
+            </if>
+            <if test="condition.minLikeCount != null">
+                AND p.like_count &gt;= #{condition.minLikeCount}
+            </if>
+            <if test="condition.minPostId != null">
+                AND p.id &gt;= #{condition.minPostId}
+            </if>
+            <if test="condition.cursor != null">
+                AND p.id &lt; #{condition.cursor}
+            </if>
+            <if test="condition.keyword != null">
+                <choose>
+                    <when test="condition.searchType == 'TITLE'">
+                        AND p.title LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\'
+                    </when>
+                    <when test="condition.searchType == 'CONTENT'">
+                        AND p.content LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\'
+                    </when>
+                    <when test="condition.searchType == 'AUTHOR'">
+                        AND m.nickname LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\'
+                    </when>
+                    <otherwise>
+                        AND (p.title LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\'
+                             OR p.content LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\')
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectActive" resultType="com.moewadeul.content.post.CommunityPostRow">
+        SELECT
+        <include refid="postColumns"/>,
+               LEFT(p.content, 100) AS text,
+               NULL AS liked_by_me
+        FROM (
+            SELECT p.id
+            FROM community_post p
+            <include refid="conditionJoins"/>
+            <include refid="activeListConditions"/>
+            ORDER BY p.id DESC
+            LIMIT #{limit}
+        ) picked
+        JOIN community_post p ON p.id = picked.id
+        <include refid="postJoins"/>
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="selectActiveIdAfter" resultType="long">
+        SELECT p.id
+        FROM community_post p
+        WHERE p.status = 'ACTIVE'
+        ORDER BY p.id DESC
+        LIMIT 1 OFFSET #{offset}
+    </select>
+
+    <select id="selectActiveById" resultType="com.moewadeul.content.post.CommunityPostRow">
+        SELECT
+        <include refid="postColumns"/>,
+               p.content AS text,
+        <choose>
+            <when test="viewerId != null">
+                EXISTS (SELECT 1 FROM community_post_like lk WHERE lk.post_id = p.id AND lk.member_id = #{viewerId}) AS liked_by_me
+            </when>
+            <otherwise>
+                NULL AS liked_by_me
+            </otherwise>
+        </choose>
+        FROM community_post p
+        <include refid="postJoins"/>
+        WHERE p.id = #{postId}
+          AND p.status = 'ACTIVE'
+    </select>
+
+    <update id="addViewCount">
+        UPDATE community_post
+        SET view_count = view_count + #{views}
+        WHERE id = #{postId}
+          AND status = 'ACTIVE'
+    </update>
+
+</mapper>
