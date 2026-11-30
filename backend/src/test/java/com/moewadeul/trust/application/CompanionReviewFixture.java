@@ -1,10 +1,16 @@
 package com.moewadeul.trust.application;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.IdentityVerificationFixture;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public final class CompanionReviewFixture {
 
     private static final String AT = "2026-09-01 03:00:00";
+    private static final Instant AT_INSTANT = Instant.parse("2026-09-01T03:00:00Z");
 
     private final JdbcTemplate jdbc;
     private final MemberJpaRepository memberRepository;
@@ -29,34 +36,19 @@ public final class CompanionReviewFixture {
 
     public long saveVerifiedMember(String nickname) {
         long memberId = saveMember(nickname);
-        jdbc.update(
-                "INSERT INTO identity_verification (member_id, birth_year, gender, ci_hash, provider, verified_at,"
-                        + " created_at, updated_at) VALUES (?, 2007, 'MALE', ?, 'FAKE', ?, ?, ?)",
-                memberId,
-                "%064d".formatted(memberId),
-                AT,
-                AT,
-                AT);
+        new IdentityVerificationFixture(jdbc).verify(memberId, AT_INSTANT);
         return memberId;
     }
 
     public long saveBasecamp(String status, Instant completedAt) {
         long leaderId = saveVerifiedMember(TestSequence.nickname());
-        jdbc.update("INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                + " VALUES ('BAKJI', '개머리언덕', ST_GeomFromText('POINT(37.25 127.25)', 4326), 60, 127, 'ACTIVE',"
-                + " NOW(6), NOW(6))");
-        long spotId = jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " completed_at, created_at, updated_at)"
-                        + " VALUES (?, ?, '굴업도 주말 1박', '함께 가요', '2026-09-20', '2026-09-22', 4, ?, ?, ?, ?)",
-                leaderId,
-                spotId,
-                status,
-                completedAt == null ? null : LocalDateTime.ofInstant(completedAt, ZoneOffset.UTC),
-                AT,
-                AT);
-        long basecampId = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        long spotId = new SpotFixture(jdbc).insert(aSpot().name("개머리언덕"));
+        BasecampFixture basecamps = new BasecampFixture(jdbc);
+        long basecampId = basecamps.insert(aBasecamp(leaderId, spotId)
+                .dates(LocalDate.of(2026, 9, 20), LocalDate.of(2026, 9, 22))
+                .status(status)
+                .completedAt(completedAt)
+                .createdAt(AT_INSTANT));
         insertMember(basecampId, leaderId, "LEADER", "ACTIVE");
         return basecampId;
     }
@@ -82,29 +74,11 @@ public final class CompanionReviewFixture {
     }
 
     public void insertMember(long basecampId, long memberId, String role, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, left_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                basecampId,
-                memberId,
-                role,
-                status,
-                AT,
-                "ACTIVE".equals(status) ? null : AT,
-                AT,
-                AT);
+        new BasecampFixture(jdbc).insertMember(basecampId, memberId, role, status, AT_INSTANT);
     }
 
     public void insertApplication(long basecampId, long applicantId, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-                basecampId,
-                applicantId,
-                status,
-                AT,
-                AT,
-                AT);
+        new BasecampFixture(jdbc).insertApplication(basecampId, applicantId, status, AT_INSTANT);
     }
 
     public void insertEarlyLeaver(long basecampId, long memberId, Instant leftAt) {

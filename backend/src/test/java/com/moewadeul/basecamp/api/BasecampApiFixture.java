@@ -1,14 +1,19 @@
 package com.moewadeul.basecamp.api;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import jakarta.servlet.http.Cookie;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +31,7 @@ public final class BasecampApiFixture {
     private static final String SESSION_COOKIE = "SESSION";
     private static final String LOCAL_IP = "127.0.0.1";
     private static final int ADULT_BIRTH_YEAR = 2007;
-    private static final String AT_DEFAULT_INSTANT = "2026-10-05 03:00:00";
+    private static final Instant AT_DEFAULT_INSTANT = Instant.parse("2026-10-05T03:00:00Z");
 
     private final MockMvcTester mvc;
     private final MemberJpaRepository memberRepository;
@@ -107,12 +112,7 @@ public final class BasecampApiFixture {
     }
 
     public long insertSpot(String name, double lat, double lng) {
-        jdbc.update(
-                "INSERT INTO spot (type, name, location, weather_nx, weather_ny, status, created_at, updated_at)"
-                        + " VALUES ('BAKJI', ?, ST_GeomFromText(?, 4326), 60, 127, 'ACTIVE', NOW(6), NOW(6))",
-                name,
-                "POINT(%s %s)".formatted(lat, lng));
-        return jdbc.queryForObject("SELECT MAX(id) FROM spot", Long.class);
+        return new SpotFixture(jdbc).insert(aSpot().name(name).at(lat, lng));
     }
 
     public void setSpotStatus(long spotId, String status) {
@@ -120,44 +120,21 @@ public final class BasecampApiFixture {
     }
 
     public long insertBasecamp(Member leader, long spotId, String status, LocalDate startDate) {
-        jdbc.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity, status,"
-                        + " created_at, updated_at) VALUES (?, ?, '굴업도 주말 1박', '함께 가요', ?, ?, 4, ?, ?, ?)",
-                leader.getId(),
-                spotId,
-                startDate,
-                startDate.plusDays(2),
-                status,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT);
-        long id = jdbc.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        BasecampFixture basecamps = new BasecampFixture(jdbc);
+        long id = basecamps.insert(aBasecamp(leader.getId(), spotId)
+                .status(status)
+                .startDate(startDate)
+                .createdAt(AT_DEFAULT_INSTANT));
         insertMemberRow(id, leader, "LEADER", "ACTIVE");
         return id;
     }
 
     public void insertMemberRow(long basecampId, Member member, String role, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                basecampId,
-                member.getId(),
-                role,
-                status,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT);
+        new BasecampFixture(jdbc).insertMember(basecampId, member.getId(), role, status, AT_DEFAULT_INSTANT, null);
     }
 
     public void insertApplicationRow(long basecampId, Member applicant, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-                basecampId,
-                applicant.getId(),
-                status,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT,
-                AT_DEFAULT_INSTANT);
+        new BasecampFixture(jdbc).insertApplication(basecampId, applicant.getId(), status, AT_DEFAULT_INSTANT);
     }
 
     public void setClosedReason(long basecampId, String status, String closedReason) {

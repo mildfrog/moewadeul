@@ -1,14 +1,17 @@
 package com.moewadeul.basecamp.infra;
 
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.domain.MemberStatus;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +25,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class BasecampSchemaIntegrationTest {
+
+    @Autowired
+    private BasecampFixture basecampFixture;
 
     @Autowired
     private MemberFixture memberFixture;
@@ -164,15 +170,11 @@ class BasecampSchemaIntegrationTest {
     }
 
     private long insertBasecamp(long leaderId, long spotId, int capacity) {
-        jdbcTemplate.update(
-                "INSERT INTO basecamp (leader_id, spot_id, title, description, start_date, end_date, capacity,"
-                        + " status, created_at, updated_at)"
-                        + " VALUES (?, ?, '함께 가는 백패킹', '초보도 환영합니다', '2026-11-01', '2026-11-02', ?,"
-                        + " 'RECRUITING', NOW(6), NOW(6))",
-                leaderId,
-                spotId,
-                capacity);
-        return jdbcTemplate.queryForObject("SELECT MAX(id) FROM basecamp", Long.class);
+        return basecampFixture.insert(aBasecamp(leaderId, spotId)
+                .title("함께 가는 백패킹")
+                .description("초보도 환영합니다")
+                .dates(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2))
+                .capacity(capacity));
     }
 
     private void insertApplication(long basecampId, long applicantId) {
