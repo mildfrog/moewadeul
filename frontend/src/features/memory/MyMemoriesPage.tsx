@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { fetchMyMemories } from '../../api/memories';
-import type { MemorySummary } from '../../api/types';
+
 import { Link } from '../../app/router';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
@@ -8,6 +8,7 @@ import { HubLayout } from '../../components/HubLayout';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { useRequireAuth } from '../../app/session/useRequireAuth';
@@ -15,33 +16,15 @@ import type { MemoryCellItem } from './memoryItems';
 import { MEMORY_STATUS_LABEL } from './memoryLabels';
 import { MemoryMapGrid } from './MemoryMapGrid';
 
-type LoadResult = { attempt: number; memories: MemorySummary[] } | { attempt: number; error: unknown };
-
 export function MyMemoriesPage() {
   const session = useRequireAuth();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
   const authenticated = session.status === 'authenticated';
+  const { state, reload } = useResource(authenticated ? ['my-memories'] : null, fetchMyMemories);
 
   useDocumentTitle('내 기록 지도 · 뫼와들');
 
-  useEffect(() => {
-    if (!authenticated) return;
-    const controller = new AbortController();
-    fetchMyMemories(controller.signal).then(
-      (memories) => {
-        if (!controller.signal.aborted) setResult({ attempt, memories });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ attempt, error });
-      },
-    );
-    return () => controller.abort();
-  }, [authenticated, attempt]);
-
-  const current = result?.attempt === attempt ? result : null;
-  const memories = current && 'memories' in current ? current.memories : null;
-  const showSkeleton = useDelayedFlag(authenticated && current === null);
+  const memories = state.status === 'ready' ? state.data : null;
+  const showSkeleton = useDelayedFlag(authenticated && state.status === 'loading');
 
   const items = useMemo<MemoryCellItem[]>(
     () =>
@@ -68,7 +51,7 @@ export function MyMemoriesPage() {
   }
 
   let body;
-  if (current === null) {
+  if (state.status === 'loading') {
     body = (
       <div aria-busy="true">
         {showSkeleton && (
@@ -79,12 +62,12 @@ export function MyMemoriesPage() {
         )}
       </div>
     );
-  } else if ('error' in current) {
+  } else if (state.status === 'error') {
     body = (
       <div role="alert" className="flex flex-col gap-3">
-        <ErrorNotice title="기록을 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="기록을 불러오지 못했어요" error={state.error} />
         <div>
-          <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+          <Button variant="secondary" onClick={reload}>
             다시 불러오기
           </Button>
         </div>

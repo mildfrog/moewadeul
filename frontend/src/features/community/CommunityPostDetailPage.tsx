@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { hideCommunityPost } from '../../api/admin';
 import { deletePost, getPost, likePost, unlikePost } from '../../api/community';
 import { ApiError } from '../../api/client';
@@ -13,6 +13,7 @@ import { Icon } from '../../components/icons';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatKstDateTime, formatRelativeKst } from '../../lib/datetime';
 import { withNext } from '../../app/session/nextPath';
@@ -25,34 +26,19 @@ import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 
 const ADMIN_HIDDEN_POSTS_PATH = '/admin/community?kind=post&tab=hidden';
 
-type LoadResult = { postId: number; post: CommunityPostDetail } | { postId: number; error: unknown };
-
 export function CommunityPostDetailPage({ postId }: { postId: number }) {
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const {
+    state,
+    refresh: reload,
+    update,
+  } = useResource(['community-post', postId, viewerEpoch], (signal) => getPost(postId, signal));
   const imageRetried = useRef(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getPost(postId, controller.signal).then(
-      (post) => {
-        if (!controller.signal.aborted) setResult({ postId, post });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ postId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [postId, attempt, viewerEpoch]);
-
-  const current = result?.postId === postId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const loadedTitle = current !== null && 'post' in current ? current.post.title : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const loadedTitle = state.status === 'ready' ? state.data.title : null;
 
   useDocumentTitle(loadedTitle ? `${loadedTitle} · 뫼와들` : '커뮤니티 · 뫼와들');
-
-  const reload = () => setAttempt((value) => value + 1);
 
   function handleImageError() {
     if (imageRetried.current) return;
@@ -61,19 +47,12 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
   }
 
   function applyLike(response: CommunityLikeResponse) {
-    setResult((previous) =>
-      previous !== null && 'post' in previous
-        ? {
-            ...previous,
-            post: { ...previous.post, likedByMe: response.liked, likeCount: response.likeCount },
-          }
-        : previous,
-    );
+    update((post) => ({ ...post, likedByMe: response.liked, likeCount: response.likeCount }));
   }
 
-  const asideNode = <PostAside post={current !== null && 'post' in current ? current.post : null} />;
+  const asideNode = <PostAside post={state.status === 'ready' ? state.data : null} />;
 
-  if (current === null) {
+  if (state.status === 'loading') {
     return (
       <HubLayout title="커뮤니티" breadcrumb={<BackToCommunity />} aside={asideNode}>
         <div aria-busy="true">
@@ -88,8 +67,8 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
     );
   }
 
-  if ('post' in current) {
-    const post = current.post;
+  if (state.status === 'ready') {
+    const post = state.data;
     return (
       <HubLayout title={post.title} breadcrumb={<BackToCommunity />} aside={asideNode} titleInContent>
         <PostContent
@@ -109,7 +88,7 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
     );
   }
 
-  if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     return (
       <HubLayout title="글을 찾을 수 없어요" breadcrumb={<BackToCommunity />} aside={asideNode}>
         <EmptyState framed title="삭제됐거나 볼 수 없는 글이에요" />
@@ -120,7 +99,7 @@ export function CommunityPostDetailPage({ postId }: { postId: number }) {
   return (
     <HubLayout title="커뮤니티" breadcrumb={<BackToCommunity />} aside={asideNode}>
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="글을 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="글을 불러오지 못했어요" error={state.error} />
         <div>
           <Button variant="secondary" onClick={reload}>
             다시 불러오기

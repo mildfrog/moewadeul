@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
 import { createIdempotentRunner } from '../../api/idempotency';
 import { createMemory, getMemory, requestMemoryImageUpload, updateMemory } from '../../api/memories';
-import { fetchSpotDetail } from '../../api/spots';
+
 import type { MemoryDetail, MemoryUpdateRequest, MemoryVisibility } from '../../api/types';
 import { Link, navigate, useLocation } from '../../app/router';
 import { Button } from '../../components/Button';
@@ -29,6 +29,9 @@ import { useSaveOutlivingScreen } from '../../app/saveNotice/saveNotices';
 import { useDraftCapture, useRestoredDraft } from '../../app/session/formDraft';
 import { useSession } from '../../app/session/session';
 import { useRequireAuth } from '../../app/session/useRequireAuth';
+import { useNamedSpot } from '../../components/useNamedSpot';
+import type { LinkedSpot } from '../../components/useNamedSpot';
+import { OwnerEditLoader } from '../../components/OwnerEditLoader';
 import { LocationLabel } from '../../components/LocationLabel';
 import {
   MEMORY_CONTENT_MAX,
@@ -138,67 +141,25 @@ function CreateForm() {
   return <MemoryForm mode="create" position={position} initialSpot={spotId === null ? null : { spotId, name: null }} />;
 }
 
-type EditLoadResult = { memory: MemoryDetail } | { error: unknown };
-
 function EditLoader({ memoryId, myMemberId }: { memoryId: number; myMemberId: number }) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<EditLoadResult | null>(null);
-  const showSkeleton = useDelayedFlag(result === null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getMemory(memoryId, controller.signal).then(
-      (memory) => {
-        if (!controller.signal.aborted) setResult({ memory });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ error });
-      },
-    );
-    return () => controller.abort();
-  }, [memoryId, attempt]);
-
-  const notMine = result !== null && 'memory' in result && result.memory.author.memberId !== myMemberId;
-  useEffect(() => {
-    if (notMine) navigate(`/memories/${memoryId}`, { replace: true });
-  }, [notMine, memoryId]);
-
-  if (result === null || notMine) {
-    return showSkeleton ? (
-      <div className="rounded-sheet bg-fill p-4 sm:p-5">
-        <Skeleton className="h-64 w-full" />
-      </div>
-    ) : null;
-  }
-  if ('error' in result) {
-    if (result.error instanceof ApiError && result.error.code === 'NOT_FOUND') {
-      return <EmptyState framed title="기록을 찾을 수 없어요" description="삭제됐거나 볼 수 없는 기록이에요." />;
-    }
-    return (
-      <div className="flex flex-col gap-3">
-        <Notice tone="danger" title="기록을 불러오지 못했어요">
-          {toUserMessage(result.error)}
-        </Notice>
-        <div>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setResult(null);
-              setAttempt((value) => value + 1);
-            }}
-          >
-            다시 불러오기
-          </Button>
-        </div>
-      </div>
-    );
-  }
-  const { memory } = result;
-  const position = memory.lat !== undefined && memory.lng !== undefined ? { lat: memory.lat, lng: memory.lng } : null;
-  return <MemoryForm mode="edit" memory={memory} position={position} initialSpot={memory.spot ?? null} />;
+  return (
+    <OwnerEditLoader
+      resourceKey={['memory', memoryId]}
+      load={(signal) => getMemory(memoryId, signal)}
+      authorId={(memory) => memory.author.memberId}
+      myMemberId={myMemberId}
+      detailPath={`/memories/${memoryId}`}
+      notFound={{ title: '기록을 찾을 수 없어요', description: '삭제됐거나 볼 수 없는 기록이에요.' }}
+      failedTitle="기록을 불러오지 못했어요"
+    >
+      {(memory) => {
+        const position =
+          memory.lat !== undefined && memory.lng !== undefined ? { lat: memory.lat, lng: memory.lng } : null;
+        return <MemoryForm mode="edit" memory={memory} position={position} initialSpot={memory.spot ?? null} />;
+      }}
+    </OwnerEditLoader>
+  );
 }
-
-type LinkedSpot = { spotId: number; name: string | null };
 
 type FormField = 'visitedDate' | 'nights' | 'content' | 'visibility' | 'imageIds';
 type FormFieldErrors = Partial<Record<FormField, string>>;
@@ -230,7 +191,8 @@ function MemoryForm(props: MemoryFormProps) {
   const [nights, setNights] = useState(draft?.nights ?? String(initial?.nights ?? 1));
   const [content, setContent] = useState(draft?.content ?? initial?.content ?? '');
   const [visibility, setVisibility] = useState<MemoryVisibility>(draft?.visibility ?? initial?.visibility ?? 'PRIVATE');
-  const [spot, setSpot] = useState<LinkedSpot | null>(draft ? draft.spot : props.initialSpot);
+  const [linkedSpot, setSpot] = useState<LinkedSpot | null>(draft ? draft.spot : props.initialSpot);
+  const spot = useNamedSpot(linkedSpot);
   const uploads = useImageUploads({
     max: MEMORY_MAX_IMAGES,
     initial: initial?.images,
@@ -252,24 +214,6 @@ function MemoryForm(props: MemoryFormProps) {
     spot,
     images: restorableImages(uploads.images),
   });
-
-  const unnamedSpotId = spot !== null && spot.name === null ? spot.spotId : null;
-  useEffect(() => {
-    if (unnamedSpotId === null) return;
-    const controller = new AbortController();
-    fetchSpotDetail(unnamedSpotId, controller.signal).then(
-      (detail) => {
-        if (controller.signal.aborted) return;
-        setSpot((previous) =>
-          previous !== null && previous.spotId === unnamedSpotId
-            ? { spotId: unnamedSpotId, name: detail.name }
-            : previous,
-        );
-      },
-      () => undefined,
-    );
-    return () => controller.abort();
-  }, [unnamedSpotId]);
 
   const { uploading, failed } = uploads;
 

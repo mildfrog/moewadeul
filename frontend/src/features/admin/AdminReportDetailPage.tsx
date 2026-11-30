@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { actionReport, dismissReport, fetchAdminMemberReport, liftSanction, startReportReview } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
@@ -22,6 +22,7 @@ import { SelectField } from '../../components/SelectField';
 import { Skeleton } from '../../components/Skeleton';
 import { TextArea } from '../../components/TextArea';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { formatKstDateTime, formatLocalDate } from '../../lib/datetime';
 import {
   REPORT_KIND_LABELS,
@@ -61,9 +62,6 @@ function toFailure(error: unknown): Failure {
   return { message: toUserMessage(error), error };
 }
 
-type DetailState =
-  { status: 'loading' } | ({ status: 'error' } & Failure) | { status: 'ready'; detail: AdminReportDetail };
-
 export function AdminReportDetailPage({ reportId }: { reportId: number }) {
   return (
     <AdminPage title="신고 상세" current="/admin/reports">
@@ -73,41 +71,19 @@ export function AdminReportDetailPage({ reportId }: { reportId: number }) {
 }
 
 function ReportDetail({ reportId }: { reportId: number }) {
-  const [state, setState] = useState<DetailState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, reload, refresh } = useResource(['admin-report', reportId], (signal) =>
+    fetchAdminMemberReport(reportId, signal),
+  );
   const showSkeleton = useDelayedFlag(state.status === 'loading');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchAdminMemberReport(reportId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setState({ status: 'ready', detail });
-      },
-      (caught: unknown) => {
-        if (!controller.signal.aborted) setState({ status: 'error', ...toFailure(caught) });
-      },
-    );
-    return () => controller.abort();
-  }, [reportId, attempt]);
-
-  function reload() {
-    setAttempt((value) => value + 1);
-  }
 
   if (state.status === 'loading') return showSkeleton ? <Skeleton className="h-60 w-full" /> : null;
 
   if (state.status === 'error') {
     return (
       <div role="alert" className="flex flex-col gap-3">
-        <ErrorNotice title="신고를 불러오지 못했어요" error={state.error} message={state.message} />
+        <ErrorNotice title="신고를 불러오지 못했어요" error={state.error} message={toUserMessage(state.error)} />
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setState({ status: 'loading' });
-              reload();
-            }}
-          >
+          <Button variant="secondary" onClick={reload}>
             다시 불러오기
           </Button>
           <Link to="/admin/reports" className={buttonClassName('secondary')}>
@@ -118,15 +94,15 @@ function ReportDetail({ reportId }: { reportId: number }) {
     );
   }
 
-  const { detail } = state;
+  const detail = state.data;
   return (
     <div className="flex flex-col gap-4">
       <SummaryCard detail={detail} />
       {detail.basecamp && <BasecampCard basecamp={detail.basecamp} />}
       {detail.companionReview && <ReviewCard review={detail.companionReview} />}
       <ResultCard detail={detail} />
-      <ActionCard detail={detail} onChanged={reload} />
-      <SanctionHistoryCard items={detail.sanctionHistory} onChanged={reload} />
+      <ActionCard detail={detail} onChanged={refresh} />
+      <SanctionHistoryCard items={detail.sanctionHistory} onChanged={refresh} />
     </div>
   );
 }

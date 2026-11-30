@@ -10,6 +10,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { PanelBackBar } from '../../components/PanelBackBar';
 import { roundCoordinate } from '../../lib/geo';
 import type { LatLng } from '../../map/types';
@@ -35,8 +36,6 @@ type BakjiEditPanelProps = {
 };
 
 type Original = { name: string; lat: number; lng: number; bakji: BakjiDetail };
-
-type LoadResult = { attempt: number; detail: SpotDetail } | { attempt: number; error: unknown };
 
 export function BakjiEditPanel({
   spotId,
@@ -110,29 +109,14 @@ function EditLoader({
   onLoaded: (detail: SpotDetail) => void;
   onSubmitted: (response: BakjiSubmissionResponse) => void;
 }) {
-  const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState<LoadResult | null>(null);
+  const { state, reload } = useResource(['spot', spotId], (signal) => fetchSpotDetail(spotId, signal));
   const [result, setResult] = useState<BakjiSubmissionResponse | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSpotDetail(spotId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setLoaded({ attempt, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setLoaded({ attempt, error });
-      },
-    );
-    return () => controller.abort();
-  }, [spotId, attempt]);
-
-  const current = loaded && loaded.attempt === attempt ? loaded : null;
-  const detail = current && 'detail' in current ? current.detail : null;
+  const detail = state.status === 'ready' ? state.data : null;
   const bakji = detail?.bakji ?? null;
   const notMine = bakji !== null && bakji.reporter.memberId !== memberId;
   const editable = detail !== null && bakji !== null && !notMine ? detail : null;
-  const showSkeleton = useDelayedFlag(current === null);
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
 
   useEffect(() => {
     if (notMine) navigate(`/spots/${spotId}`, { replace: true });
@@ -146,7 +130,7 @@ function EditLoader({
   if (result) {
     return <BakjiResultView title="박지 정보를 수정했어요" linkLabel="수정한 박지 보기" result={result} />;
   }
-  if (current === null || notMine) return showSkeleton ? <FormSkeleton /> : null;
+  if (state.status === 'loading' || notMine) return showSkeleton ? <FormSkeleton /> : null;
   if (editable !== null && editable.bakji !== null) {
     return (
       <EditForm
@@ -163,15 +147,15 @@ function EditLoader({
   }
   if (
     detail !== null ||
-    ('error' in current && current.error instanceof ApiError && current.error.code === 'NOT_FOUND')
+    (state.status === 'error' && state.error instanceof ApiError && state.error.code === 'NOT_FOUND')
   ) {
     return <EmptyState title="박지를 찾을 수 없어요" description="삭제됐거나 숨겨진 박지예요." />;
   }
   return (
     <div className="flex flex-col gap-3">
-      <ErrorNotice title="박지 정보를 불러오지 못했어요" error={'error' in current ? current.error : null} />
+      <ErrorNotice title="박지 정보를 불러오지 못했어요" error={state.status === 'error' ? state.error : null} />
       <div>
-        <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+        <Button variant="secondary" onClick={reload}>
           다시 불러오기
         </Button>
       </div>

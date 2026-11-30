@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   addAdminDisposableEmailDomain,
@@ -13,13 +13,12 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { Skeleton } from '../../components/Skeleton';
 import { TextField } from '../../components/TextField';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { formatKstDateTime } from '../../lib/datetime';
 import { AdminPage } from './AdminGate';
 
 const DOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
 const DOMAIN_MAX_LENGTH = 253;
-
-type ListState = { items: AdminDisposableEmailDomain[]; error: null } | { items: null; error: unknown };
 
 export function AdminEmailDomainsPage() {
   return (
@@ -30,24 +29,8 @@ export function AdminEmailDomainsPage() {
 }
 
 function EmailDomains() {
-  const [tick, setTick] = useState(0);
-  const [list, setList] = useState<ListState | null>(null);
-  const showSkeleton = useDelayedFlag(list === null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchAdminDisposableEmailDomains(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setList({ items, error: null });
-      },
-      (caught: unknown) => {
-        if (!controller.signal.aborted) setList({ items: null, error: caught });
-      },
-    );
-    return () => controller.abort();
-  }, [tick]);
-
-  const reload = () => setTick((value) => value + 1);
+  const { state, refresh: reload } = useResource(['email-domains'], fetchAdminDisposableEmailDomains);
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
 
   return (
     <section className="flex flex-col gap-6" aria-label="가입 차단 도메인">
@@ -56,9 +39,9 @@ function EmailDomains() {
         영향이 없어요.
       </p>
       <AddDomainForm onAdded={reload} />
-      {list?.error != null && (
+      {state.status === 'error' && (
         <div role="alert" className="flex flex-col gap-3">
-          <ErrorNotice title="도메인 목록을 불러오지 못했어요" error={list.error} />
+          <ErrorNotice title="도메인 목록을 불러오지 못했어요" error={state.error} />
           <div>
             <Button variant="secondary" onClick={reload}>
               다시 불러오기
@@ -66,17 +49,17 @@ function EmailDomains() {
           </div>
         </div>
       )}
-      {list === null && showSkeleton && <Skeleton className="h-40 w-full" />}
-      {list?.items?.length === 0 && (
+      {state.status === 'loading' && showSkeleton && <Skeleton className="h-40 w-full" />}
+      {state.status === 'ready' && state.data.length === 0 && (
         <EmptyState
           framed
           title="직접 추가한 도메인이 없어요"
           description="위 입력란에서 차단할 도메인을 추가할 수 있어요."
         />
       )}
-      {list?.items != null && list.items.length > 0 && (
+      {state.status === 'ready' && state.data.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="추가한 도메인">
-          {list.items.map((item) => (
+          {state.data.map((item) => (
             <DomainRow key={item.id} item={item} onDeleted={reload} />
           ))}
         </ul>

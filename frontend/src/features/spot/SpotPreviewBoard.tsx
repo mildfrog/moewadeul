@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { serverTraceId, toUserMessage } from '../../api/errors';
 import { fetchSpotDetail } from '../../api/spots';
@@ -8,6 +7,7 @@ import { buttonClassName } from '../../components/buttonClass';
 import { Icon } from '../../components/icons';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { formatKstTime, formatLocalDate } from '../../lib/datetime';
 import { SPOT_TYPE_META, sourceLabel } from '../../lib/spotLabels';
 import { useSpotWeather } from './useSpotWeather';
@@ -18,28 +18,12 @@ type SpotPreviewBoardProps = {
   onClose: () => void;
 };
 
-type PreviewResult = { spotId: number; detail: SpotDetail } | { spotId: number; error: unknown };
-
 export function SpotPreviewBoard({ spotId, onClose }: SpotPreviewBoardProps) {
-  const [result, setResult] = useState<PreviewResult | null>(null);
+  const { state } = useResource(['spot', spotId], (signal) => fetchSpotDetail(spotId, signal));
   const weather = useSpotWeather(spotId);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSpotDetail(spotId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ spotId, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ spotId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [spotId]);
-
-  const current = result?.spotId === spotId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const detail = current && 'detail' in current ? current.detail : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const detail = state.status === 'ready' ? state.data : null;
 
   return (
     <section
@@ -71,7 +55,7 @@ export function SpotPreviewBoard({ spotId, onClose }: SpotPreviewBoardProps) {
         </button>
       </div>
 
-      {current === null ? (
+      {state.status === 'loading' ? (
         showSkeleton && (
           <div aria-busy="true" className="flex flex-col gap-3 p-5">
             <Skeleton className="h-5 w-2/3" />
@@ -81,9 +65,9 @@ export function SpotPreviewBoard({ spotId, onClose }: SpotPreviewBoardProps) {
         )
       ) : detail === null ? (
         <div role="alert" className="flex flex-col gap-1 p-5">
-          <p className="text-sm text-danger">{'error' in current ? toUserMessage(current.error) : null}</p>
-          {'error' in current && serverTraceId(current.error) && (
-            <p className="font-mono text-xs text-ink-muted">문의 번호 {serverTraceId(current.error)}</p>
+          <p className="text-sm text-danger">{state.status === 'error' ? toUserMessage(state.error) : null}</p>
+          {state.status === 'error' && serverTraceId(state.error) && (
+            <p className="font-mono text-xs text-ink-muted">문의 번호 {serverTraceId(state.error)}</p>
           )}
         </div>
       ) : (

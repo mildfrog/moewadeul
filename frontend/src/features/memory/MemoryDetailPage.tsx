@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { deleteMemory, getMemory } from '../../api/memories';
 import type { MemoryDetail } from '../../api/types';
@@ -13,6 +13,7 @@ import { Notice } from '../../components/Notice';
 import { Skeleton } from '../../components/Skeleton';
 import { StatusText } from '../../components/StatusText';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatLocalDate } from '../../lib/datetime';
 import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
@@ -25,38 +26,22 @@ import { MemoryLikeButton } from './MemoryLikeButton';
 import { MemoryPhotoCarousel } from './MemoryPhotoCarousel';
 import { MemoryReportDialog } from './MemoryReportDialog';
 
-type LoadResult = { memoryId: number; memory: MemoryDetail } | { memoryId: number; error: unknown };
-
 const CRUMB_LINK = 'inline-flex min-h-11 items-center gap-1 text-accent underline underline-offset-2';
 
 export function MemoryDetailPage({ memoryId }: { memoryId: number }) {
   const session = useSession();
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const { state, refresh: reload } = useResource(['memory', memoryId, viewerEpoch], (signal) =>
+    getMemory(memoryId, signal),
+  );
   const imageRetried = useRef(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getMemory(memoryId, controller.signal).then(
-      (memory) => {
-        if (!controller.signal.aborted) setResult({ memoryId, memory });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ memoryId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [memoryId, attempt, viewerEpoch]);
-
-  const current = result?.memoryId === memoryId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const title = current !== null && 'memory' in current ? titleOf(current.memory) : '기록';
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const title = state.status === 'ready' ? titleOf(state.data) : '기록';
 
   useDocumentTitle(`${title} · 뫼와들`);
 
-  const reload = () => setAttempt((value) => value + 1);
-  const authorId = current !== null && 'memory' in current ? current.memory.author.memberId : null;
+  const authorId = state.status === 'ready' ? state.data.author.memberId : null;
   const viewerIsAuthor = authorId !== null && session.status === 'authenticated' && session.me?.memberId === authorId;
   const breadcrumb = (
     <Link to={viewerIsAuthor ? '/me/memories' : '/memories'} className={CRUMB_LINK}>
@@ -65,7 +50,7 @@ export function MemoryDetailPage({ memoryId }: { memoryId: number }) {
     </Link>
   );
 
-  if (current === null) {
+  if (state.status === 'loading') {
     return (
       <HubLayout title="기록" breadcrumb={breadcrumb} width="narrow">
         <div aria-busy="true">
@@ -80,8 +65,8 @@ export function MemoryDetailPage({ memoryId }: { memoryId: number }) {
     );
   }
 
-  if ('memory' in current) {
-    const memory = current.memory;
+  if (state.status === 'ready') {
+    const memory = state.data;
     const mine = session.status === 'authenticated' && session.me?.memberId === memory.author.memberId;
     return (
       <HubLayout
@@ -103,7 +88,7 @@ export function MemoryDetailPage({ memoryId }: { memoryId: number }) {
     );
   }
 
-  if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     return (
       <HubLayout title="기록을 찾을 수 없어요" breadcrumb={breadcrumb} width="narrow">
         <EmptyState
@@ -118,7 +103,7 @@ export function MemoryDetailPage({ memoryId }: { memoryId: number }) {
   return (
     <HubLayout title="기록" breadcrumb={breadcrumb} width="narrow">
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="기록을 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="기록을 불러오지 못했어요" error={state.error} />
         <div>
           <Button variant="secondary" onClick={reload}>
             다시 불러오기

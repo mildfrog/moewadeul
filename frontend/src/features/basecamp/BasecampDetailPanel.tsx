@@ -15,6 +15,7 @@ import { StatusText } from '../../components/StatusText';
 import { Skeleton } from '../../components/Skeleton';
 import { TextArea } from '../../components/TextArea';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { departureInstant, formatLocalDate } from '../../lib/datetime';
 import { parseHttpsUrl } from '../../lib/url';
@@ -40,8 +41,6 @@ type BasecampDetailPanelProps = {
   onLoaded?: (detail: BasecampDetail) => void;
 };
 
-type DetailResult = { basecampId: number; detail: BasecampDetail } | { basecampId: number; error: unknown };
-
 const SECTION_CLASS = 'mt-8';
 const SECTION_TITLE_CLASS = 'mb-3 text-[1.1875rem] font-extrabold tracking-[-0.02em] text-ink';
 const BOARD_CLASS = 'overflow-hidden rounded-sheet bg-fill';
@@ -57,25 +56,11 @@ const CONFIRMED_SAFETY_RULES = [
 
 export function BasecampDetailPanel({ basecampId, onBack, onLoaded }: BasecampDetailPanelProps) {
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<DetailResult | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchBasecampDetail(basecampId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ basecampId, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ basecampId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [basecampId, attempt, viewerEpoch]);
-
-  const current = result && result.basecampId === basecampId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const loadedDetail = current && 'detail' in current ? current.detail : null;
+  const { state, refresh: reload } = useResource(['basecamp', basecampId, viewerEpoch], (signal) =>
+    fetchBasecampDetail(basecampId, signal),
+  );
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const loadedDetail = state.status === 'ready' ? state.data : null;
   const loadedTitle = loadedDetail?.title ?? null;
 
   const reportLoaded = useEffectEvent((detail: BasecampDetail) => onLoaded?.(detail));
@@ -85,14 +70,12 @@ export function BasecampDetailPanel({ basecampId, onBack, onLoaded }: BasecampDe
 
   useDocumentTitle(loadedTitle === null ? null : `${loadedTitle} · 뫼와들`, { resetOnLeave: true });
 
-  const reload = () => setAttempt((value) => value + 1);
-
   let body: ReactNode;
-  if (current === null) {
+  if (state.status === 'loading') {
     body = showSkeleton ? <DetailSkeleton /> : null;
-  } else if ('detail' in current) {
-    body = <DetailContent detail={current.detail} onChanged={reload} />;
-  } else if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  } else if (state.status === 'ready') {
+    body = <DetailContent detail={state.data} onChanged={reload} />;
+  } else if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     body = (
       <div className="px-4 py-4">
         <EmptyState title="베이스캠프를 찾을 수 없어요" description="삭제됐거나 주소가 잘못됐어요." />
@@ -101,7 +84,7 @@ export function BasecampDetailPanel({ basecampId, onBack, onLoaded }: BasecampDe
   } else {
     body = (
       <div className="flex flex-col gap-3 px-4 py-4">
-        <ErrorNotice title="베이스캠프를 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="베이스캠프를 불러오지 못했어요" error={state.error} />
         <div>
           <Button variant="secondary" onClick={reload}>
             다시 불러오기
@@ -114,7 +97,7 @@ export function BasecampDetailPanel({ basecampId, onBack, onLoaded }: BasecampDe
   return (
     <div className="flex min-h-full flex-col">
       <PanelBackBar label="베이스캠프 목록" onBack={onBack} />
-      <div aria-busy={current === null} className="flex flex-1 flex-col">
+      <div aria-busy={state.status === 'loading'} className="flex flex-1 flex-col">
         {body}
       </div>
     </div>

@@ -20,6 +20,7 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { Notice } from '../../components/Notice';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatKstMonthDay, formatKstTime, formatLocalDate } from '../../lib/datetime';
 import { parseHttpsUrl } from '../../lib/url';
@@ -42,9 +43,6 @@ type SpotDetailPanelProps = {
   onBakjiDeleted?: () => void;
 };
 
-type DetailResult =
-  { spotId: number; attempt: number; detail: SpotDetail } | { spotId: number; attempt: number; error: unknown };
-
 const SECTION_CLASS = 'mt-8';
 const SECTION_TITLE_CLASS = 'text-[1.1875rem] font-extrabold tracking-[-0.02em] text-ink';
 
@@ -57,26 +55,11 @@ function formatValue(value: number | null, unit: string): string {
 }
 
 export function SpotDetailPanel({ spotId, onBack, onLoaded, onBakjiDeleted }: SpotDetailPanelProps) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<DetailResult | null>(null);
+  const { state, reload } = useResource(['spot', spotId], (signal) => fetchSpotDetail(spotId, signal));
   const weather = useSpotWeather(spotId);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSpotDetail(spotId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ spotId, attempt, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ spotId, attempt, error });
-      },
-    );
-    return () => controller.abort();
-  }, [spotId, attempt]);
-
-  const current = result && result.spotId === spotId && result.attempt === attempt ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const loadedDetail = current && 'detail' in current ? current.detail : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const loadedDetail = state.status === 'ready' ? state.data : null;
   const loadedName = loadedDetail?.name ?? null;
 
   const reportLoaded = useEffectEvent((detail: SpotDetail) => onLoaded?.(detail));
@@ -87,18 +70,18 @@ export function SpotDetailPanel({ spotId, onBack, onLoaded, onBakjiDeleted }: Sp
   useDocumentTitle(loadedName === null ? null : `${loadedName} · 뫼와들`, { resetOnLeave: true });
 
   let body: ReactNode;
-  if (current === null) {
+  if (state.status === 'loading') {
     body = showSkeleton ? <DetailSkeleton /> : null;
-  } else if ('detail' in current) {
-    body = <DetailContent detail={current.detail} weather={weather} onBakjiDeleted={onBakjiDeleted} />;
-  } else if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  } else if (state.status === 'ready') {
+    body = <DetailContent detail={state.data} weather={weather} onBakjiDeleted={onBakjiDeleted} />;
+  } else if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     body = <EmptyState title="장소를 찾을 수 없어요" description="삭제됐거나 숨겨진 장소예요." />;
   } else {
     body = (
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="장소 정보를 불러오지 못했어요" error={current.error} />
+        <ErrorNotice title="장소 정보를 불러오지 못했어요" error={state.error} />
         <div>
-          <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+          <Button variant="secondary" onClick={reload}>
             다시 불러오기
           </Button>
         </div>
@@ -109,7 +92,7 @@ export function SpotDetailPanel({ spotId, onBack, onLoaded, onBakjiDeleted }: Sp
   return (
     <div className="flex flex-col">
       <PanelBackBar label="목록" onBack={onBack} />
-      <div aria-busy={current === null} className="px-4 pt-2 pb-8 lg:px-6">
+      <div aria-busy={state.status === 'loading'} className="px-4 pt-2 pb-8 lg:px-6">
         {body}
       </div>
     </div>
