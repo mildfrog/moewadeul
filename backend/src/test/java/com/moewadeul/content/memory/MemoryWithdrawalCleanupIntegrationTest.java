@@ -10,7 +10,7 @@ import com.moewadeul.common.testsupport.MemoryLikeRowFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.ImageUploadCommand;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxPublisher;
 import com.moewadeul.trust.application.withdrawal.WithdrawalService;
 import java.sql.Connection;
 import java.sql.DriverManager;

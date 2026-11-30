@@ -9,7 +9,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxPublisher;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.Map;

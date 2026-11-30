@@ -12,7 +12,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 
-import com.moewadeul.admin.application.audit.AuditLogQueryService;
+import com.moewadeul.admin.audit.AuditLogQueryService;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.paging.PageSlice;

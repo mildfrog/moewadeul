@@ -2,8 +2,8 @@ package com.moewadeul.content.comment;
 
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.web.PageResponse;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.application.IdempotentRequest;
+import com.moewadeul.idempotency.execution.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.IdempotentRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;

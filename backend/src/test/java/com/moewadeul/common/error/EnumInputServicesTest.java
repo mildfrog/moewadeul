@@ -9,15 +9,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.moewadeul.admin.application.audit.AuditLogQueryService;
-import com.moewadeul.admin.infra.audit.AdminAuditLogMapper;
+import com.moewadeul.admin.audit.AdminAuditLogMapper;
+import com.moewadeul.admin.audit.AuditLogQueryService;
 import com.moewadeul.common.audit.AdminAuditRecorder;
 import com.moewadeul.common.audit.AdminAuditTargetType;
 import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
-import com.moewadeul.idempotency.application.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.IdempotencyExecutor;
 import com.moewadeul.member.application.profile.MyInfoService;
 import com.moewadeul.member.application.profile.MyInfoUpdateCommand;
 import com.moewadeul.member.domain.Member;

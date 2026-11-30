@@ -11,7 +11,7 @@ import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.verification.EmailVerificationIssuer;
 import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.infra.MemberJpaRepository;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxPublisher;
 import com.moewadeul.program.application.ProgramApplyFixture;
 import com.moewadeul.program.application.enrollment.ProgramPaymentExpiryService;
 import jakarta.servlet.http.Cookie;

@@ -1,0 +1,43 @@
+# #1113의 이동. 대상 패키지: notification outbox idempotency admin
+notification.inbox:
+    NotificationController NotificationListRequest NotificationResponse UnreadCountResponse
+    NotificationItem NotificationQueryService NotificationReadService
+    Notification NotificationEmailStatus NotificationRepository NotificationJpaRepository
+    NotificationControllerTest NotificationApiIntegrationTest NotificationIndexIntegrationTest
+notification.setting:
+    NotificationSettingController NotificationSettingRequest NotificationSettingResponse
+    NotificationSettingItem NotificationSettingService
+    NotificationSetting NotificationSettingId NotificationSettingRepository NotificationSettingJpaRepository
+    NotificationSettingMemberLockMapper
+    NotificationSettingApiIntegrationTest NotificationSettingControllerTest NotificationSettingConcurrencyIntegrationTest
+    NotificationSettingServiceTest NotificationSettingTest
+notification.event:
+    NotificationEventTypes NotificationEventHandler NotificationWriter NotificationDraft NotificationTemplates
+    NotificationMailer NotificationMailFactory NotificationMailStore NotificationMailScheduler NotificationMailMetrics
+    NotificationMailProperties NotificationMailMapper NotificationMailRow NotificationMailBacklogRow
+    NotificationLabelsDriftTest NotificationEventHandlerTest NotificationTemplatesTest
+    NotificationMailFactoryTest NotificationMailerTest NotificationMailSchedulerTest
+    NotificationMailIntegrationTest NotificationMailMetricsIntegrationTest NotificationMailPickLockIntegrationTest
+    NotificationMailIndexIntegrationTest NotificationReliabilityIntegrationTest
+notification.retention:
+    NotificationRetentionScheduler NotificationRetentionService NotificationRetentionMapper
+    NotificationRetentionIntegrationTest
+outbox.relay:
+    OutboxPublisher OutboxPollingScheduler OutboxEventStore OutboxProperties OutboxMetrics
+    OutboxEventMapper OutboxMessageRow OutboxBacklogRow
+    OutboxPollingSchedulerTest OutboxMetricsTest OutboxMetricsIntegrationTest OutboxLaneIntegrationTest
+    OutboxReliabilityIntegrationTest RecordingOutboxEventHandler
+outbox.cleanup:
+    OutboxEventCleaner OutboxEventCleanupScheduler OutboxEventCleanupMapper
+    OutboxEventCleanupIntegrationTest
+idempotency.execution:
+    IdempotencyExecutor IdempotentRequest IdempotencyRecord IdempotencyRecordId IdempotencyRecordRepository
+    IdempotencyRecordJpaRepository
+    IdempotencyExecutorTest IdempotencyKeyWebTest IdempotencyExecutorIntegrationTest
+    IdempotencyExecutorConcurrencyIntegrationTest IdempotencyCompletionFailureIntegrationTest IdempotencyRecordTest
+idempotency.cleanup:
+    IdempotencyRecordCleaner IdempotencyRecordCleanupScheduler IdempotencyRecordMapper
+    IdempotencyRecordCleanupSchedulerTest IdempotencyRecordCleanupIntegrationTest
+admin.audit:
+    AuditLogController AuditLogResponse AuditLogView AuditLogQueryService AdminAuditLogMapper AdminAuditLogRow
+    AuditLogControllerTest

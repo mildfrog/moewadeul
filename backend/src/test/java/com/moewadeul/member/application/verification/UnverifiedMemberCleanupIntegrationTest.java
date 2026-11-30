@@ -27,7 +27,7 @@ import com.moewadeul.member.domain.Member;
 import com.moewadeul.member.domain.MemberStatus;
 import com.moewadeul.member.domain.verification.UnverifiedMemberPolicy;
 import com.moewadeul.member.infra.verification.UnverifiedMemberMapper;
-import com.moewadeul.outbox.application.OutboxPublisher;
+import com.moewadeul.outbox.relay.OutboxPublisher;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;

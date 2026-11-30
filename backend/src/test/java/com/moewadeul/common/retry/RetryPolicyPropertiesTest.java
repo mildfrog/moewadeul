@@ -2,8 +2,8 @@ package com.moewadeul.common.retry;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.moewadeul.notification.application.event.NotificationMailProperties;
-import com.moewadeul.outbox.application.OutboxProperties;
+import com.moewadeul.notification.event.NotificationMailProperties;
+import com.moewadeul.outbox.relay.OutboxProperties;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

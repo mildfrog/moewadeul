@@ -7,7 +7,7 @@ import com.moewadeul.content.moderation.ContentModerationFixture;
 import com.moewadeul.content.post.CommunityPostFixture;
 import com.moewadeul.content.report.ContentReportFixture;
 import com.moewadeul.member.application.login.LoginIpFailureLimiterResetExtension;
-import com.moewadeul.outbox.application.RecordingOutboxEventHandler;
+import com.moewadeul.outbox.relay.RecordingOutboxEventHandler;
 import com.moewadeul.program.application.enrollment.SoldOutProgramsResetExtension;
 import com.moewadeul.weather.application.WeatherCacheResetExtension;
 import java.lang.annotation.Documented;
