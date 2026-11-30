@@ -290,6 +290,19 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    public static ArchRule commonHasNoSchedulerRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .and(DescribedPredicate.describe(
+                        "are in common",
+                        javaClass -> scope.locate(javaClass)
+                                .filter(l -> COMMON.equals(l.module()))
+                                .isPresent()))
+                .should(notRegisterSchedules())
+                .as("자기 스케줄러가 있는 기능은 common 이 아니라 최상위 모듈로 만든다")
+                .allowEmptyShould(true);
+    }
+
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -497,6 +510,26 @@ public final class ArchitectureRules {
         return Stream.of(fieldName.split("_|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])"))
                 .map(token -> token.toLowerCase(Locale.ROOT))
                 .anyMatch(PERSONAL_CONTACT_NAME_TOKENS::contains);
+    }
+
+    private static ArchCondition<JavaClass> notRegisterSchedules() {
+        return new ArchCondition<>("not declare @Scheduled methods or register tasks on ScheduledTaskRegistrar") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                for (JavaMethod method : item.getMethods()) {
+                    if (method.isAnnotatedWith(SCHEDULED) || method.isAnnotatedWith(SCHEDULES)) {
+                        events.add(SimpleConditionEvent.violated(
+                                method, "common 에 @Scheduled 메서드가 있다: " + method.getFullName()));
+                    }
+                }
+                boolean registers = item.getMethodCallsFromSelf().stream()
+                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR));
+                if (registers) {
+                    events.add(SimpleConditionEvent.violated(
+                            item, "common 에서 ScheduledTaskRegistrar 로 작업을 등록한다: " + item.getName()));
+                }
+            }
+        };
     }
 
     private static ArchCondition<JavaClass> notReadSystemClock() {

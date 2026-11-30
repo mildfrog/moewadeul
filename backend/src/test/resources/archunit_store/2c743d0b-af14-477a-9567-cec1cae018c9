@@ -1,0 +1,3 @@
+common 에 @Scheduled 메서드가 있다: com.moewadeul.common.metrics.PolledMetricsScheduler.refresh()
+common 에 @Scheduled 메서드가 있다: com.moewadeul.common.moderation.ModerationReportContentCleanupScheduler.cleanUp()
+common 에서 ScheduledTaskRegistrar 로 작업을 등록한다: com.moewadeul.common.image.application.ImageCleanupScheduler

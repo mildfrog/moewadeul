@@ -37,6 +37,7 @@ class ArchitectureRulesTest {
         API_EXTERNAL_ADAPTER(ArchitectureRules::apiExternalAdapterRule),
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
         NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
+        COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
         private final Function<String, ArchRule> factory;
@@ -277,6 +278,18 @@ class ArchitectureRulesTest {
                 "admin.api.AdminSanctionController$SanctionDetail.memberCI");
         assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
                 .hasMessageNotContaining("ProfileResponse");
+    }
+
+    @Test
+    @DisplayName("[ADR-012] common의 계층 없는 패키지와 계층 패키지 어디서든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
+    void commonSchedulerRuleRejectsSchedulersInCommon() {
+        assertOnlyRuleFails(
+                Rule.COMMON_NO_SCHEDULER,
+                "violation.r14.common",
+                "common.job.NightlyScheduler.run",
+                "common.image.application.ImageScheduler");
+        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.check("violation.r14.common"))
+                .hasMessageNotContaining("MemberCleanupScheduler");
     }
 
     @ParameterizedTest
