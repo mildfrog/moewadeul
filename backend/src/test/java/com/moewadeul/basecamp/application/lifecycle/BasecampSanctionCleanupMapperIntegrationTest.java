@@ -3,8 +3,10 @@ package com.moewadeul.basecamp.application.lifecycle;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.infra.lifecycle.BasecampSanctionCleanupMapper;
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.member.infra.MemberJpaRepository;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,6 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 @IntegrationTest
 class BasecampSanctionCleanupMapperIntegrationTest {
+
+    private static final Instant APPLIED_AT = Instant.parse("2026-10-05T03:00:00Z");
 
     @Autowired
     private BasecampSanctionCleanupMapper mapper;
@@ -79,14 +83,6 @@ class BasecampSanctionCleanupMapperIntegrationTest {
     }
 
     private void insertApplication(long basecampId, long applicantId, String status) {
-        jdbc.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-                basecampId,
-                applicantId,
-                status,
-                BasecampAutoTransitionFixture.AT_DEFAULT_INSTANT,
-                BasecampAutoTransitionFixture.AT_DEFAULT_INSTANT,
-                BasecampAutoTransitionFixture.AT_DEFAULT_INSTANT);
+        new BasecampFixture(jdbc).insertApplication(basecampId, applicantId, status, APPLIED_AT);
     }
 }

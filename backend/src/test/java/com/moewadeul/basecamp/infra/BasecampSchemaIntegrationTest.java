@@ -5,10 +5,12 @@ import static com.moewadeul.member.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.member.domain.MemberStatus;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +24,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class BasecampSchemaIntegrationTest {
+
+    private static final Instant AT = Instant.parse("2026-11-01T00:00:00Z");
 
     @Autowired
     private MemberFixture memberFixture;
@@ -176,19 +180,11 @@ class BasecampSchemaIntegrationTest {
     }
 
     private void insertApplication(long basecampId, long applicantId) {
-        jdbcTemplate.update(
-                "INSERT INTO basecamp_application (basecamp_id, applicant_id, status, applied_at, created_at,"
-                        + " updated_at) VALUES (?, ?, 'PENDING', NOW(6), NOW(6), NOW(6))",
-                basecampId,
-                applicantId);
+        new BasecampFixture(jdbcTemplate).insertApplication(basecampId, applicantId, "PENDING", AT);
     }
 
     private void insertBasecampMember(long basecampId, long memberId) {
-        jdbcTemplate.update(
-                "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at, updated_at)"
-                        + " VALUES (?, ?, 'MEMBER', 'ACTIVE', NOW(6), NOW(6), NOW(6))",
-                basecampId,
-                memberId);
+        new BasecampFixture(jdbcTemplate).insertMember(basecampId, memberId, "MEMBER", "ACTIVE", AT);
     }
 
     private int count(String table) {

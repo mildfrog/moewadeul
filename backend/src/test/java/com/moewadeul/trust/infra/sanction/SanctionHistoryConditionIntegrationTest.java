@@ -1,9 +1,11 @@
 package com.moewadeul.trust.infra.sanction;
 
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
@@ -14,8 +16,6 @@ import com.moewadeul.trust.domain.sanction.SanctionType;
 import com.moewadeul.trust.infra.profile.TrustRecordMapper;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -85,13 +85,11 @@ class SanctionHistoryConditionIntegrationTest {
 
     private void insertSanction(long memberId, SanctionType type, SanctionStatus status) {
         Integer level = type == SanctionType.TEMPORARY_72H ? null : SanctionPolicy.levelOf(type);
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, status, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, '테스트', ?, ?, NOW(6), NOW(6))",
-                memberId,
-                type.name(),
-                level,
-                LocalDateTime.ofInstant(NOW.minus(Duration.ofDays(1)), ZoneOffset.UTC),
-                status.name());
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(memberId)
+                        .type(type.name())
+                        .level(level)
+                        .startsAt(NOW.minus(Duration.ofDays(1)))
+                        .status(status.name()));
     }
 }

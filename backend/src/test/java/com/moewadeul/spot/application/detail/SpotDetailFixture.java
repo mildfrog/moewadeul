@@ -6,6 +6,7 @@ import static com.moewadeul.member.domain.MemberBuilder.aMember;
 
 import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PublicSpotDetailFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.domain.MemberStatus;
@@ -60,12 +61,16 @@ final class SpotDetailFixture {
 
     void insertBasecampMembers(long basecampId, String status, int count) {
         for (int i = 0; i < count; i++) {
-            jdbcTemplate.update(
-                    "INSERT INTO basecamp_member (basecamp_id, member_id, role, status, joined_at, created_at,"
-                            + " updated_at) VALUES (?, ?, 'MEMBER', ?, NOW(6), NOW(6), NOW(6))",
-                    basecampId,
-                    memberFixture.save(aMember().status(MemberStatus.ACTIVE)).getId(),
-                    status);
+            new BasecampFixture(jdbcTemplate)
+                    .insertMember(
+                            basecampId,
+                            memberFixture
+                                    .save(aMember().status(MemberStatus.ACTIVE))
+                                    .getId(),
+                            "MEMBER",
+                            status,
+                            MutableClock.DEFAULT_INSTANT,
+                            null);
         }
     }
 }

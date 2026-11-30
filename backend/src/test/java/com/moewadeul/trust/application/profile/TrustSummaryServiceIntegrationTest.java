@@ -1,17 +1,17 @@
 package com.moewadeul.trust.application.profile;
 
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.infra.MemberJpaRepository;
 import com.moewadeul.trust.application.CompanionReviewFixture;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -270,13 +270,12 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     private void insertSanction(long memberId, String type, String status, Instant startsAt) {
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, status, created_at, updated_at)"
-                        + " VALUES (?, ?, 1, '테스트', ?, ?, NOW(6), NOW(6))",
-                memberId,
-                type,
-                LocalDateTime.ofInstant(startsAt, ZoneOffset.UTC),
-                status);
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(memberId)
+                        .type(type)
+                        .level(1)
+                        .startsAt(startsAt)
+                        .status(status));
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.moewadeul.member.application;
 
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.MemberReportRowFixture.aMemberReport;
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -12,6 +14,8 @@ import com.moewadeul.common.testsupport.BasecampFixture;
 import com.moewadeul.common.testsupport.IdentityVerificationFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MemberReportRowFixture;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.SpotFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.application.profile.MyInfoService;
@@ -47,7 +51,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class MemberLockOrderConcurrencyIntegrationTest {
 
     private static final String PASSWORD = "Valid-pass1";
-    private static final String AT = "2026-10-05 03:00:00";
     private static final Instant AT_INSTANT = Instant.parse("2026-10-05T03:00:00Z");
 
     @Autowired
@@ -112,13 +115,13 @@ class MemberLockOrderConcurrencyIntegrationTest {
             actions.add(() -> approvalService.approve(basecamp, application, leader));
         }
         long report = saveReport(reporter, target, firstBasecamp);
-        jdbc.update(
-                "INSERT INTO sanction (member_id, type, level, reason, starts_at, status, created_at, updated_at)"
-                        + " VALUES (?, 'WARNING', 1, '경고', ?, 'ACTIVE', ?, ?)",
-                target,
-                AT,
-                AT,
-                AT);
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(target)
+                        .type("WARNING")
+                        .level(1)
+                        .reason("경고")
+                        .startsAt(AT_INSTANT)
+                        .createdAt(AT_INSTANT));
         actions.add(() ->
                 reportActionService.act(new MemberReportActionCommand(report, admin, "SUSPEND_7D", "사유", false, "메모")));
         actions.add(() -> {
@@ -166,16 +169,11 @@ class MemberLockOrderConcurrencyIntegrationTest {
     }
 
     private long saveReport(long reporter, long target, long basecamp) {
-        jdbc.update(
-                "INSERT INTO member_report (reporter_id, target_member_id, basecamp_id, kind, type, content, urgent,"
-                        + " status, created_at, updated_at)"
-                        + " VALUES (?, ?, ?, 'MEMBER', 'NO_SHOW', '내용', 0, 'IN_REVIEW', ?, ?)",
-                reporter,
-                target,
-                basecamp,
-                AT,
-                AT);
-        return jdbc.queryForObject("SELECT MAX(id) FROM member_report", Long.class);
+        return new MemberReportRowFixture(jdbc)
+                .insert(aMemberReport(reporter, target, basecamp)
+                        .content("내용")
+                        .status("IN_REVIEW")
+                        .createdAt(AT_INSTANT));
     }
 
     private List<Throwable> runConcurrently(List<Callable<Object>> actions) throws Exception {
