@@ -37,19 +37,19 @@ public class MemberSuspensionService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void suspendTemporarily(LockedMember member, Instant until) {
-        member.member().suspendTemporarily(until, Instant.now(clock));
+        member.suspendTemporarily(until, Instant.now(clock));
         memberSessionCleanup.recordInTransaction(member.id());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void suspendPermanently(LockedMember member) {
-        member.member().suspendPermanently(Instant.now(clock));
+        member.suspendPermanently(Instant.now(clock));
         memberSessionCleanup.recordInTransaction(member.id());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void resyncSuspension(LockedMember member, boolean permanent, Instant latestEnd) {
-        member.member().resyncSuspension(permanent, latestEnd, Instant.now(clock));
+        member.resyncSuspension(permanent, latestEnd, Instant.now(clock));
     }
 
     @Transactional
