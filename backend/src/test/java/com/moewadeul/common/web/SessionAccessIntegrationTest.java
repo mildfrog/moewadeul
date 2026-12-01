@@ -1,7 +1,7 @@
 package com.moewadeul.common.web;
 
 import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
-import static com.moewadeul.member.account.MemberBuilder.aMember;
+import static com.moewadeul.member.account.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;

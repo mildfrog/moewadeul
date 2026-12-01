@@ -22,11 +22,12 @@ class ArchitectureRulesTest {
     private static final String FIXTURE_PACKAGE = "com.moewadeul.common.architecture.fixture";
     private static final String COMPLIANT = "compliant";
     // 앱의 컴포넌트·엔티티·매퍼 스캔이 com.moewadeul 아래를 모두 읽으므로, @Service·@Entity·@Mapper 를 단 픽스처는 그 밖에 둔다.
-    private static final String C_FIXTURE_PACKAGE = "archfixture.c";
+    private static final String LAYERED_FIXTURE_PACKAGE = "archfixture.layered";
 
     private static JavaClasses fixtureClasses;
 
     private enum Rule {
+        LAYER_PLACEMENT(ArchitectureRules::layerPlacementRule),
         MODULE_DEPENDENCY(ArchitectureRules::moduleDependencyRule),
         CROSS_MODULE_ACCESS(ArchitectureRules::crossModuleAccessRule),
         DOMAIN_INDEPENDENCE(ArchitectureRules::domainIndependenceRule),
@@ -61,7 +62,7 @@ class ArchitectureRulesTest {
 
     @BeforeAll
     static void importFixtureClasses() {
-        fixtureClasses = new ClassFileImporter().importPackages(FIXTURE_PACKAGE, C_FIXTURE_PACKAGE);
+        fixtureClasses = new ClassFileImporter().importPackages(FIXTURE_PACKAGE, LAYERED_FIXTURE_PACKAGE);
     }
 
     @Test
@@ -70,10 +71,10 @@ class ArchitectureRulesTest {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
                 "violation.nfr11.leak",
-                "admin.api.ContactBlock.phoneNumber",
-                "admin.api.AdminSanctionController$SanctionDetail.memberCI",
-                "admin.api.AdminJoinedController$LedgerRow.contact",
-                "admin.api.AdminSanctionController$ArrayRow.phone");
+                "admin.console.domain.ContactBlock.phoneNumber",
+                "admin.console.domain.AdminSanctionController$SanctionDetail.memberCI",
+                "admin.console.presentation.AdminJoinedController$LedgerRow.contact",
+                "admin.console.domain.AdminSanctionController$ArrayRow.phone");
         assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
                 .hasMessageNotContaining("ProfileResponse");
     }
@@ -84,8 +85,8 @@ class ArchitectureRulesTest {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
                 "violation.nfr11.sealed",
-                "admin.api.AdminRecipientController$ByMail.email",
-                "admin.api.AdminRecipientController$Circle.phone");
+                "admin.console.presentation.AdminRecipientController$ByMail.email",
+                "admin.console.presentation.AdminRecipientController$Circle.phone");
         assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.sealed"))
                 .hasMessageNotContaining("ByName")
                 .hasMessageNotContaining("radius");
@@ -97,13 +98,13 @@ class ArchitectureRulesTest {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
                 "violation.nfr11.opaque",
-                "admin.api.AdminOpaqueController$Envelope.payload",
-                "admin.api.AdminOpaqueController.map",
-                "admin.api.AdminOpaqueController.wildcard",
-                "admin.api.AdminOpaqueController.variable",
-                "admin.api.AdminOpaqueController.raw",
-                "admin.api.AdminOpaqueController$Holder.task",
-                "admin.api.AdminOpaqueController.open");
+                "admin.console.presentation.AdminOpaqueController$Envelope.payload",
+                "admin.console.presentation.AdminOpaqueController.map",
+                "admin.console.presentation.AdminOpaqueController.wildcard",
+                "admin.console.presentation.AdminOpaqueController.variable",
+                "admin.console.presentation.AdminOpaqueController.raw",
+                "admin.console.presentation.AdminOpaqueController$Holder.task",
+                "admin.console.presentation.AdminOpaqueController.open");
         assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.opaque"))
                 .hasMessageNotContaining("AdminOpaqueController.safe")
                 .hasMessageNotContaining("SafeRow");
@@ -112,7 +113,8 @@ class ArchitectureRulesTest {
     @Test
     @DisplayName("[NFR-11] 예외 표에 올린 필드의 알 수 없는 타입은 넘기고, 표에 올리지 않은 것은 계속 위반이다")
     void adminResponseRuleSkipsExemptedFieldsOnly() {
-        String payload = FIXTURE_PACKAGE + ".violation.nfr11.opaque.admin.api.AdminOpaqueController$Envelope.payload";
+        String payload = FIXTURE_PACKAGE
+                + ".violation.nfr11.opaque.admin.console.presentation.AdminOpaqueController$Envelope.payload";
         var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
                 FIXTURE_PACKAGE + ".violation.nfr11.opaque", Map.of(payload, "자유 형식 JSON이라 이름으로 볼 수 없다"));
         assertThatThrownBy(() -> rule.check(fixtureClasses))
@@ -125,217 +127,239 @@ class ArchitectureRulesTest {
     @DisplayName("[NFR-11] 예외 표의 키가 어떤 위반에도 맞지 않으면 오래된 키라 실패한다")
     void adminResponseRuleRejectsStaleExemptions() {
         var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
-                C_FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
+                LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
         assertThatThrownBy(() -> rule.check(fixtureClasses))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("com.example.Gone.field");
     }
 
     @Test
-    @DisplayName("[ADR-005] 기능 패키지 배치(C)에서 역할로 계층을 나누고 @ModuleApi 로 다른 모듈에 여는 구조는 모든 규칙을 통과한다")
-    void featureLayoutCompliantStructurePassesAllRules() {
+    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 @ModuleApi 로 다른 모듈에 여는 구조는 모든 규칙을 통과한다")
+    void compliantStructurePassesAllRules() {
         for (Rule rule : Rule.values()) {
-            assertThatCode(() -> rule.checkAt(C_FIXTURE_PACKAGE + "." + COMPLIANT))
+            assertThatCode(() -> rule.checkAt(LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT))
                     .as(rule.name())
                     .doesNotThrowAnyException();
         }
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치 모듈이 허용 목록에 없는 방향으로 의존하면 R1 위반이다")
-    void featureLayoutModuleDependencyRuleRejectsForbiddenDirection() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] 계층 패키지 밖에 있거나 역할과 다른 계층 패키지에 있는 모듈 클래스는 배치 규칙 위반이고, common 은 보지 않는다")
+    void layerPlacementRuleRejectsMisplacedClasses() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.LAYER_PLACEMENT,
+                "violation.r0.placement",
+                "spot.place.SpotNaming",
+                "spot.place.domain.SpotController",
+                "spot.place.application.SpotRow",
+                "spot.place.domain.detail.SpotDetail");
+        assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
+                .hasMessageNotContaining("common.support")
+                .hasMessageNotContaining("SpotService");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 모듈이 허용 목록에 없는 방향으로 의존하면 R1 위반이다")
+    void moduleDependencyRuleRejectsForbiddenDirection() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.direction",
-                "spot.place.SpotService",
-                "member.account.MemberLookup");
+                "spot.place.application.SpotService",
+                "member.account.domain.MemberLookup");
     }
 
     @Test
     @DisplayName("[ADR-005] common이 도메인 모듈에 의존하면 @ModuleApi 클래스여도 R1 위반이다")
-    void featureLayoutModuleDependencyRuleRejectsCommonDependingOnModule() {
-        assertOnlyRuleFailsInFeatureLayout(
-                Rule.MODULE_DEPENDENCY, "violation.r1.common", "common.support.Util", "member.account.MemberService");
+    void moduleDependencyRuleRejectsCommonDependingOnModule() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.MODULE_DEPENDENCY,
+                "violation.r1.common",
+                "common.support.Util",
+                "member.account.application.MemberService");
     }
 
     @Test
     @DisplayName("[ADR-005] 등록되지 않은 모듈의 클래스는 R1 위반이다")
-    void featureLayoutModuleDependencyRuleRejectsUnregisteredModule() {
-        assertOnlyRuleFailsInFeatureLayout(
-                Rule.MODULE_DEPENDENCY, "violation.r1.unregistered", "billing.invoice.InvoiceService");
+    void moduleDependencyRuleRejectsUnregisteredModule() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.MODULE_DEPENDENCY, "violation.r1.unregistered", "billing.invoice.application.InvoiceService");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치 모듈의 @ModuleApi 가 없는 클래스는 application 역할이어도 다른 모듈이 쓰면 R2 위반이다")
-    void featureLayoutCrossModuleAccessRuleRejectsClassesWithoutModuleApi() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] 모듈의 @ModuleApi 가 없는 클래스는 application 계층이어도 다른 모듈이 쓰면 R2 위반이다")
+    void crossModuleAccessRuleRejectsClassesWithoutModuleApi() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.CROSS_MODULE_ACCESS,
                 "violation.r2.internal",
-                "trip.solo.ReviewService",
-                "spot.place.SpotQueryService",
-                "spot.place.Spot>",
-                "content.post.PostService");
+                "trip.solo.application.ReviewService",
+                "spot.place.application.SpotQueryService",
+                "spot.place.domain.Spot>",
+                "content.post.application.PostService");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 @Entity·@Embeddable·역할 없는 클래스가 같은 모듈의 api·application·infra 역할에 의존하면 R3 위반이다")
-    void featureLayoutDomainIndependenceRuleRejectsOutwardDependency() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName(
+            "[ADR-005] @Entity·@Embeddable·역할 없는 클래스가 같은 모듈의 presentation·application·infrastructure 계층에 의존하면 R3 위반이다")
+    void domainIndependenceRuleRejectsOutwardDependency() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.DOMAIN_INDEPENDENCE,
                 "violation.r3.outward",
-                "spot.place.Spot.<init>",
-                "spot.place.SpotService",
-                "spot.place.SpotNaming",
-                "spot.place.SpotController",
-                "spot.place.SpotAddress",
-                "spot.place.SpotRow");
+                "spot.place.domain.Spot.<init>",
+                "spot.place.application.SpotService",
+                "spot.place.domain.SpotNaming",
+                "spot.place.presentation.SpotController",
+                "spot.place.domain.SpotAddress",
+                "spot.place.infrastructure.SpotRow");
     }
 
     @Test
     @DisplayName("[ADR-005] 모듈의 @Entity가 common의 application 역할에 의존하면 R3 위반이고, common 안의 의존은 출발점이 common이라 보지 않는다")
     void domainIndependenceRuleRejectsDependencyOnCommonOuterRoles() {
-        String root = C_FIXTURE_PACKAGE + ".violation.r3.common";
-        assertOnlyRuleFailsInFeatureLayout(
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r3.common";
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.DOMAIN_INDEPENDENCE,
                 "violation.r3.common",
-                "spot.place.Spot.<init>",
+                "spot.place.domain.Spot.<init>",
                 "common.media.MediaUploadService");
         assertThatThrownBy(() -> Rule.DOMAIN_INDEPENDENCE.checkAt(root))
                 .hasMessageNotContaining(root + ".common.media.Media.<init>");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 컨트롤러·*Response 가 *JpaRepository·*Row·저장소 포트를 쓰면 R4 위반이다")
-    void featureLayoutApiPersistenceRuleRejectsPersistenceDependency() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] 컨트롤러·*Response 가 *JpaRepository·*Row·저장소 포트를 쓰면 R4 위반이다")
+    void apiPersistenceRuleRejectsPersistenceDependency() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.API_PERSISTENCE,
                 "violation.r4.persistence",
-                "spot.place.SpotController",
-                "spot.place.SpotJpaRepository",
-                "spot.place.SpotResponse",
-                "spot.place.SpotRow",
-                "spot.place.SpotQueryController",
-                "spot.place.SpotRepository");
+                "spot.place.presentation.SpotController",
+                "spot.place.infrastructure.SpotJpaRepository",
+                "spot.place.presentation.SpotResponse",
+                "spot.place.infrastructure.SpotRow",
+                "spot.place.presentation.SpotQueryController",
+                "spot.place.domain.SpotRepository");
     }
 
     @Test
     @DisplayName("[ADR-005] 컨트롤러가 common의 infra 역할이나 이름이 저장소답지 않은 Spring Data 리포지토리를 쓰면 R4 위반이다")
     void apiPersistenceRuleRejectsCommonInfraAndUnnamedSpringData() {
-        assertOnlyRuleFailsInFeatureLayout(
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.API_PERSISTENCE,
                 "violation.r4.common",
-                "spot.place.SpotController",
+                "spot.place.presentation.SpotController",
                 "common.media.MediaRow",
-                "spot.place.SpotPhotoController",
-                "spot.place.SpotPhotoStore");
+                "spot.place.presentation.SpotPhotoController",
+                "spot.place.infrastructure.SpotPhotoStore");
     }
 
     @Test
     @DisplayName(
-            "[ADR-005] C 배치에서 @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 R5 위반이다")
-    void featureLayoutTransactionalPlacementRuleRejectsTransactionalOutsideApplication() {
-        assertOnlyRuleFailsInFeatureLayout(
+            "[ADR-005] @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 R5 위반이다")
+    void transactionalPlacementRuleRejectsTransactionalOutsideApplication() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.TRANSACTIONAL_PLACEMENT,
                 "violation.r5.misplaced",
-                "spot.place.Spot.rename",
-                "spot.place.SpotClient.call",
-                "spot.place.SpotNaming",
-                "spot.place.SpotController.show",
-                "spot.place.SpotTransaction",
-                "spot.place.SpotEditor",
+                "spot.place.domain.Spot.rename",
+                "spot.place.infrastructure.SpotClient.call",
+                "spot.place.domain.SpotNaming",
+                "spot.place.presentation.SpotController.show",
+                "spot.place.domain.SpotTransaction",
+                "spot.place.domain.SpotEditor",
                 "common.media.MediaUploadService.upload");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치의 public *Applier 는 R6 위반이다")
-    void featureLayoutApplierVisibilityRuleRejectsPublicApplier() {
-        assertOnlyRuleFailsInFeatureLayout(Rule.APPLIER_VISIBILITY, "violation.r6.exposed", "spot.place.SpotApplier");
+    @DisplayName("[ADR-005] public *Applier 는 R6 위반이다")
+    void applierVisibilityRuleRejectsPublicApplier() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.APPLIER_VISIBILITY, "violation.r6.exposed", "spot.place.application.SpotApplier");
     }
 
     @Test
-    @DisplayName("[ADR-012] C 배치의 @Scheduled·@Schedules 메서드가 run·runCountingFailures 를 부르지 않으면 R7 위반이다")
-    void featureLayoutScheduledJobRuleRejectsSchedulerBypassingRunner() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-012] @Scheduled·@Schedules 메서드가 run·runCountingFailures 를 부르지 않으면 R7 위반이다")
+    void scheduledJobRuleRejectsSchedulerBypassingRunner() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.SCHEDULED_JOB_RUNNER,
                 "violation.r7.bypass",
-                "spot.place.SpotCleanupScheduler.cleanUp",
-                "spot.place.SpotRegisterOnlyScheduler.cleanUp",
-                "spot.place.SpotMultiScheduleScheduler.cleanUp");
+                "spot.place.application.SpotCleanupScheduler.cleanUp",
+                "spot.place.application.SpotRegisterOnlyScheduler.cleanUp",
+                "spot.place.application.SpotMultiScheduleScheduler.cleanUp");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 *Service 가 아니거나 가드가 없는 *Service 가 *Applier 를 부르면 R8 위반이다")
-    void featureLayoutApplierCallerRuleRejectsUnguardedCallers() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] *Service 가 아니거나 가드가 없는 *Service 가 *Applier 를 부르면 R8 위반이다")
+    void applierCallerRuleRejectsUnguardedCallers() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLIER_CALLER,
                 "violation.r8.caller",
-                "spot.place.SpotCleanupScheduler",
-                "spot.place.SpotService");
+                "spot.place.application.SpotCleanupScheduler",
+                "spot.place.application.SpotService");
     }
 
     @Test
-    @DisplayName("[ADR-009] C 배치에서 *Service·@Service 가 *JpaRepository나 Spring Data 리포지토리를 쓰면 R9 위반이다")
-    void featureLayoutApplicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-009] *Service·@Service 가 *JpaRepository나 Spring Data 리포지토리를 쓰면 R9 위반이다")
+    void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLICATION_JPA_REPOSITORY,
                 "violation.r9.jpa",
-                "spot.place.SpotService",
-                "spot.place.SpotJpaRepository",
-                "spot.place.SpotFinder",
-                "spot.place.SpotStore");
+                "spot.place.application.SpotService",
+                "spot.place.infrastructure.SpotJpaRepository",
+                "spot.place.application.SpotFinder",
+                "spot.place.infrastructure.SpotStore");
     }
 
     @Test
-    @DisplayName("[ADR-009] C 배치에서 *Client 가 구현하는 역할 없는 인터페이스의 이름이 Repository로 끝나지 않으면 R10 위반이다")
-    void featureLayoutDomainPortRuleRejectsNonRepositoryPort() {
-        assertOnlyRuleFailsInFeatureLayout(
-                Rule.DOMAIN_PORT, "violation.r10.port", "spot.place.SpotGateway", "spot.place.SpotGatewayClient");
-        assertThatThrownBy(() -> Rule.DOMAIN_PORT.checkAt(C_FIXTURE_PACKAGE + ".violation.r10.port"))
+    @DisplayName("[ADR-009] *Client 가 구현하는 역할 없는 인터페이스의 이름이 Repository로 끝나지 않으면 R10 위반이다")
+    void domainPortRuleRejectsNonRepositoryPort() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.DOMAIN_PORT,
+                "violation.r10.port",
+                "spot.place.domain.SpotGateway",
+                "spot.place.infrastructure.SpotGatewayClient");
+        assertThatThrownBy(() -> Rule.DOMAIN_PORT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r10.port"))
                 .hasMessageNotContaining("SpotPolicy");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 컨트롤러·*Response 가 common.storage·common.mail 을 쓰면 R11 위반이다")
-    void featureLayoutApiExternalAdapterRuleRejectsStorageAndMailDependency() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] 컨트롤러·*Response 가 common.storage·common.mail 을 쓰면 R11 위반이다")
+    void apiExternalAdapterRuleRejectsStorageAndMailDependency() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.API_EXTERNAL_ADAPTER,
                 "violation.r11.adapter",
-                "spot.place.SpotController",
+                "spot.place.presentation.SpotController",
                 "common.storage.ImageStorage",
-                "spot.place.SpotNoticeResponse",
+                "spot.place.presentation.SpotNoticeResponse",
                 "common.mail.MailSender");
     }
 
     @Test
-    @DisplayName(
-            "[ADR-012] C 배치에서 ScheduledJobRunner 를 거치지 않거나 register 만 부르고 ScheduledTaskRegistrar 에 작업을 등록하면 R12 위반이다")
-    void featureLayoutScheduledTaskRegistrarRuleRejectsRegistrarBypassingRunner() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-012] ScheduledJobRunner 를 거치지 않거나 register 만 부르고 ScheduledTaskRegistrar 에 작업을 등록하면 R12 위반이다")
+    void scheduledTaskRegistrarRuleRejectsRegistrarBypassingRunner() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.SCHEDULED_TASK_REGISTRAR,
                 "violation.r12.registrar",
-                "spot.place.SpotTaskRegistrar",
-                "spot.place.SpotRegisterOnlyRegistrar");
+                "spot.place.domain.SpotTaskRegistrar",
+                "spot.place.domain.SpotRegisterOnlyRegistrar");
     }
 
     @Test
-    @DisplayName("[ADR-005] C 배치에서 now()·Clock.system*을 부르면 R13 위반이다")
-    void featureLayoutNoImplicitSystemClockRuleRejectsDirectSystemClockRead() {
-        assertOnlyRuleFailsInFeatureLayout(
+    @DisplayName("[ADR-005] now()·Clock.system*을 부르면 R13 위반이다")
+    void noImplicitSystemClockRuleRejectsDirectSystemClockRead() {
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.NO_IMPLICIT_SYSTEM_CLOCK,
                 "violation.r13.now",
-                "spot.place.SpotService",
-                "spot.place.SpotClockFactory");
+                "spot.place.application.SpotService",
+                "spot.place.domain.SpotClockFactory");
     }
 
     @Test
     @DisplayName("[ADR-012] common의 어느 패키지든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
     void commonSchedulerRuleRejectsSchedulersInCommon() {
-        assertOnlyRuleFailsInFeatureLayout(
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.COMMON_NO_SCHEDULER,
                 "violation.r14.common",
                 "common.job.NightlyScheduler.run",
                 "common.image.ImageScheduler");
-        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(C_FIXTURE_PACKAGE + ".violation.r14.common"))
+        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r14.common"))
                 .hasMessageNotContaining("SpotCleanupScheduler");
     }
 
@@ -343,19 +367,20 @@ class ArchitectureRulesTest {
     @DisplayName(
             "[ADR-005] public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드·타입 변수 경계·throws 에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
     void proxiedInterfaceRuleRejectsNonPublicTypesInPublicProxiedInterfaces() {
-        String root = C_FIXTURE_PACKAGE + ".violation.r15.proxy";
-        assertOnlyRuleFailsInFeatureLayout(
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r15.proxy";
+        assertOnlyRuleFailsInLayeredLayout(
                 Rule.PROXIED_INTERFACE_SIGNATURE,
                 "violation.r15.proxy",
-                "spot.place.SpotSearchMapper.selectCells(" + root + ".spot.place.SpotArea)",
-                "spot.place.SpotCellRow",
-                "spot.place.SpotSummaryRow$Badge",
-                "spot.place.SpotRepository.findNear(double, double) 이(가) public 이 아닌 타입을 쓴다: " + root
-                        + ".spot.place.Spot",
-                "spot.place.SpotSearchMapper.selectLock(long) 이(가) public 이 아닌 타입을 쓴다: " + root
-                        + ".spot.place.SpotLock",
-                "spot.place.SpotSearchMapper.lockOrThrow(long) 이(가) public 이 아닌 타입을 쓴다: " + root
-                        + ".spot.place.SpotLockedException");
+                "spot.place.infrastructure.SpotSearchMapper.selectCells(" + root
+                        + ".spot.place.infrastructure.SpotAreaRow)",
+                "spot.place.infrastructure.SpotCellRow",
+                "spot.place.infrastructure.SpotSummaryRow$Badge",
+                "spot.place.domain.SpotRepository.findNear(double, double) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.domain.Spot",
+                "spot.place.infrastructure.SpotSearchMapper.selectLock(long) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.infrastructure.SpotLockRow",
+                "spot.place.infrastructure.SpotSearchMapper.lockOrThrow(long) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.infrastructure.SpotLockRow$Locked");
         assertThatThrownBy(() -> Rule.PROXIED_INTERFACE_SIGNATURE.checkAt(root))
                 .hasMessageNotContaining("selectSummary")
                 .hasMessageNotContaining("countAll")
@@ -365,10 +390,12 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] C 배치의 /api/admin 응답에 email 필드가 있으면 위반이다")
-    void featureLayoutAdminResponseRuleRejectsPersonalContactFields() {
-        assertOnlyRuleFailsInFeatureLayout(
-                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT, "violation.nfr11.leak", "admin.audit.AuditEntryResponse.email");
+    @DisplayName("[NFR-11] /api/admin 응답에 email 필드가 있으면 위반이다")
+    void adminResponseRuleRejectsPersonalContactFieldsInLayeredModule() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
+                "violation.nfr11.leak",
+                "admin.audit.presentation.AuditEntryResponse.email");
     }
 
     @Test
@@ -454,8 +481,8 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsAt(failing, FIXTURE_PACKAGE + "." + subRoot, expectedFixtures);
     }
 
-    private static void assertOnlyRuleFailsInFeatureLayout(Rule failing, String subRoot, String... expectedFixtures) {
-        assertOnlyRuleFailsAt(failing, C_FIXTURE_PACKAGE + "." + subRoot, expectedFixtures);
+    private static void assertOnlyRuleFailsInLayeredLayout(Rule failing, String subRoot, String... expectedFixtures) {
+        assertOnlyRuleFailsAt(failing, LAYERED_FIXTURE_PACKAGE + "." + subRoot, expectedFixtures);
     }
 
     private static void assertOnlyRuleFailsAt(Rule failing, String root, String... expectedFixtures) {

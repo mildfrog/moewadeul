@@ -1,8 +1,8 @@
 package com.moewadeul.common.testsupport;
 
-import com.moewadeul.member.account.Member;
-import com.moewadeul.member.account.MemberRepository;
-import com.moewadeul.member.account.Nickname;
+import com.moewadeul.member.account.domain.Member;
+import com.moewadeul.member.account.domain.MemberRepository;
+import com.moewadeul.member.account.domain.Nickname;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;

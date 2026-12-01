@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.content.memory.MemoryMapper">
+<mapper namespace="com.moewadeul.content.memory.infrastructure.MemoryMapper">
 
-    <select id="selectById" resultType="com.moewadeul.content.memory.MemoryRow">
+    <select id="selectById" resultType="com.moewadeul.content.memory.infrastructure.MemoryRow">
         SELECT r.id AS memory_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,
@@ -42,7 +42,7 @@
         (SELECT COUNT(*) FROM memory_image i2 WHERE i2.memory_id = r.id) AS image_count
     </sql>
 
-    <select id="selectPublicFeed" resultType="com.moewadeul.content.memory.MemoryFeedRow">
+    <select id="selectPublicFeed" resultType="com.moewadeul.content.memory.infrastructure.MemoryFeedRow">
         SELECT r.id AS memory_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,
@@ -73,7 +73,7 @@
         SELECT EXISTS (SELECT 1 FROM member WHERE id = #{memberId} AND status &lt;&gt; 'WITHDRAWN')
     </select>
 
-    <select id="selectByMember" resultType="com.moewadeul.content.memory.MemorySummaryRow">
+    <select id="selectByMember" resultType="com.moewadeul.content.memory.infrastructure.MemorySummaryRow">
         SELECT r.id AS memory_id,
                s.id AS spot_id,
                s.name AS spot_name,

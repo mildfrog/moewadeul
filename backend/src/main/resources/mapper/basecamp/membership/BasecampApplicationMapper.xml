@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.basecamp.membership.BasecampApplicationMapper">
+<mapper namespace="com.moewadeul.basecamp.membership.infrastructure.BasecampApplicationMapper">
 
-    <select id="selectByStatus" resultType="com.moewadeul.basecamp.membership.BasecampApplicationRow">
+    <select id="selectByStatus" resultType="com.moewadeul.basecamp.membership.infrastructure.BasecampApplicationRow">
         SELECT a.id AS application_id,
                a.applicant_id AS applicant_id,
                a.status AS status,

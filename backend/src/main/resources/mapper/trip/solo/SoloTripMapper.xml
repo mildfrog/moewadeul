@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.trip.solo.SoloTripMapper">
+<mapper namespace="com.moewadeul.trip.solo.infrastructure.SoloTripMapper">
 
-    <select id="selectUpcomingByMember" resultType="com.moewadeul.trip.solo.SoloTripRow">
+    <select id="selectUpcomingByMember" resultType="com.moewadeul.trip.solo.infrastructure.SoloTripRow">
         SELECT t.id AS solo_trip_id,
                t.spot_id AS spot_id,
                s.name AS spot_name,

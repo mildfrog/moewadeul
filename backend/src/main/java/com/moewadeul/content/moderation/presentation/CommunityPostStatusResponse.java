@@ -1,0 +1,11 @@
+package com.moewadeul.content.moderation.presentation;
+
+import com.moewadeul.common.moderation.ModerationResult;
+import com.moewadeul.content.post.domain.CommunityPostStatus;
+
+record CommunityPostStatusResponse(long postId, CommunityPostStatus status) {
+
+    static CommunityPostStatusResponse from(ModerationResult result) {
+        return new CommunityPostStatusResponse(result.targetId(), CommunityPostStatus.valueOf(result.status()));
+    }
+}

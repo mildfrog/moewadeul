@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.member.verification.EmailVerificationMapper">
+<mapper namespace="com.moewadeul.member.verification.infrastructure.EmailVerificationMapper">
 
     <update id="incrementAttempt">
         UPDATE email_verification
@@ -21,7 +21,7 @@
           AND attempt_count &lt; #{maxAttempts}
     </update>
 
-    <select id="summarizeQueuedSendsByIpSince" resultType="com.moewadeul.member.verification.SendWindow">
+    <select id="summarizeQueuedSendsByIpSince" resultType="com.moewadeul.member.verification.domain.SendWindow">
         SELECT COUNT(*) AS count,
                MIN(o.created_at) AS oldestSentAt
         FROM outbox_event o

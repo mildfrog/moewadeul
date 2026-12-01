@@ -101,16 +101,17 @@ public final class ArchitectureRules {
      * 어떤 위반에도 맞지 않는 키가 남으면 규칙이 실패한다.
      */
     static final Map<String, String> ADMIN_RESPONSE_EXEMPTIONS = Map.of(
-            "com.moewadeul.admin.audit.AuditLogResponse.detail",
+            "com.moewadeul.admin.audit.presentation.AuditLogResponse.detail",
             "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
 
     private static final String APPLIER_SUFFIX = "Applier";
     private static final String PACKAGE_INFO = "package-info";
 
     private static final String APPLICATION = "application";
-    private static final String API = "api";
+    private static final String API = "presentation";
     private static final String DOMAIN = "domain";
-    private static final String INFRA = "infra";
+    private static final String INFRA = "infrastructure";
+    private static final Set<String> LAYERS = Set.of(API, APPLICATION, DOMAIN, INFRA);
 
     // 뿌리 패키지 기준 이름이라 규칙 시험 픽스처가 자기 뿌리 아래에 같은 애너테이션을 둘 수 있다.
     private static final String MODULE_API = "common.module.ModuleApi";
@@ -178,6 +179,15 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. 그래서 이 규칙은 동결하지 않는다. */
+    public static ArchRule layerPlacementRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .should(sitInLayerPackageMatchingRole(scope))
+                .as("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
+                .allowEmptyShould(true);
+    }
+
     public static ArchRule crossModuleAccessRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -197,30 +207,34 @@ public final class ArchitectureRules {
     public static ArchRule domainIndependenceRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(noDependency(scope, "keep domain independent of api, application and infra", (source, dep) -> {
-                    if (!DOMAIN.equals(source.sourceLayer())) {
-                        return Optional.empty();
-                    }
-                    return scope.locate(dep.getTargetClass())
-                            .filter(t -> t.module().equals(source.module()) || COMMON.equals(t.module()))
-                            .filter(t ->
-                                    API.equals(t.layer()) || APPLICATION.equals(t.layer()) || INFRA.equals(t.layer()))
-                            .map(t -> "domain 은(는) " + t.module() + " 의 " + t.layer() + " 에 의존할 수 없다");
-                }))
-                .as("domain 역할은 api·application·infra 역할에 의존하지 않는다")
+                .should(noDependency(
+                        scope,
+                        "keep domain independent of presentation, application and infrastructure",
+                        (source, dep) -> {
+                            if (!DOMAIN.equals(source.sourceLayer())) {
+                                return Optional.empty();
+                            }
+                            return scope.locate(dep.getTargetClass())
+                                    .filter(t -> t.module().equals(source.module()) || COMMON.equals(t.module()))
+                                    .filter(t -> API.equals(t.layer())
+                                            || APPLICATION.equals(t.layer())
+                                            || INFRA.equals(t.layer()))
+                                    .map(t -> "domain 은(는) " + t.module() + " 의 " + t.layer() + " 에 의존할 수 없다");
+                        }))
+                .as("domain 계층은 presentation·application·infrastructure 계층에 의존하지 않는다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule apiPersistenceRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(noDependency(scope, "keep api away from persistence", (source, dep) -> {
+                .should(noDependency(scope, "keep presentation away from persistence", (source, dep) -> {
                     if (!API.equals(source.sourceLayer())) {
                         return Optional.empty();
                     }
                     return persistenceReason(scope, dep.getTargetClass());
                 }))
-                .as("api 역할은 영속 계층을 직접 쓰지 않는다")
+                .as("presentation 계층은 영속 계층을 직접 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -238,7 +252,7 @@ public final class ArchitectureRules {
                     }
                     return Optional.empty();
                 }))
-                .as("application 역할은 *JpaRepository를 직접 쓰지 않는다")
+                .as("application 계층은 *JpaRepository를 직접 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -246,14 +260,14 @@ public final class ArchitectureRules {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
                 .should(domainPortsAreRepositories(scope))
-                .as("domain 역할에는 저장소가 아닌 외부 포트를 두지 않는다")
+                .as("domain 계층에는 저장소가 아닌 외부 포트를 두지 않는다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule apiExternalAdapterRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(noDependency(scope, "keep api away from external adapters", (source, dep) -> {
+                .should(noDependency(scope, "keep presentation away from external adapters", (source, dep) -> {
                     if (!API.equals(source.sourceLayer())) {
                         return Optional.empty();
                     }
@@ -262,9 +276,9 @@ public final class ArchitectureRules {
                             .map(name -> rootPackage + "." + COMMON + "." + name)
                             .filter(prefix -> packageName.equals(prefix) || packageName.startsWith(prefix + "."))
                             .findFirst()
-                            .map(prefix -> "api 은(는) " + prefix + " 패키지를 쓸 수 없다(application 결과로 받는다)");
+                            .map(prefix -> "presentation 은(는) " + prefix + " 패키지를 쓸 수 없다(application 결과로 받는다)");
                 }))
-                .as("api 역할은 common.storage·common.mail 을 직접 쓰지 않는다")
+                .as("presentation 계층은 common.storage·common.mail 을 직접 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -272,7 +286,7 @@ public final class ArchitectureRules {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
                 .should(transactionalOnlyInApplication(scope))
-                .as("@Transactional 은 application 역할에만 둔다")
+                .as("@Transactional 은 application 계층에만 둔다")
                 .allowEmptyShould(true);
     }
 
@@ -285,8 +299,15 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(String rootPackage) {
+        return publicClassesAreUsedOutsideTheirPackageRule(rootPackage, DescribedPredicate.alwaysTrue());
+    }
+
+    /** subjects 로 검사 대상을 운영 클래스로 좁히고 테스트 클래스는 사용처로만 세게 할 수 있다. */
+    public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(
+            String rootPackage, DescribedPredicate<? super JavaClass> subjects) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
+                .and(subjects)
                 .and(DescribedPredicate.describe(
                         "are public top-level classes",
                         javaClass -> javaClass.isTopLevelClass()
@@ -386,13 +407,13 @@ public final class ArchitectureRules {
     private static Optional<String> persistenceReason(Scope scope, JavaClass target) {
         Optional<Location> location = scope.locate(target);
         if (location.isPresent() && INFRA.equals(location.get().layer())) {
-            return Optional.of("api 은(는) infra 역할의 클래스를 쓸 수 없다");
+            return Optional.of("presentation 은(는) infrastructure 계층의 클래스를 쓸 수 없다");
         }
         if (location.isPresent() && hasPersistenceName(target)) {
-            return Optional.of("api 은(는) Repository·Mapper 클래스를 쓸 수 없다");
+            return Optional.of("presentation 은(는) Repository·Mapper 클래스를 쓸 수 없다");
         }
         if (target.isAssignableTo(SPRING_DATA_REPOSITORY)) {
-            return Optional.of("api 은(는) Spring Data 리포지토리를 쓸 수 없다");
+            return Optional.of("presentation 은(는) Spring Data 리포지토리를 쓸 수 없다");
         }
         return Optional.empty();
     }
@@ -451,8 +472,33 @@ public final class ArchitectureRules {
                         .ifPresent(sub -> events.add(SimpleConditionEvent.violated(
                                 item,
                                 "domain 인터페이스 " + item.getName() + " 을(를) 어댑터 " + sub.getName()
-                                        + " 이(가) 구현한다. 저장소가 아닌 포트는 application 역할로 두고,"
+                                        + " 이(가) 구현한다. 저장소가 아닌 포트는 application 계층에 두고,"
                                         + " 여러 모듈이 쓰면 common 에 application 역할로 둔다")));
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> sitInLayerPackageMatchingRole(Scope scope) {
+        return new ArchCondition<>("sit in a layer package that matches the class role") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                Optional<Location> location = scope.locate(item);
+                if (location.isEmpty()
+                        || location.get().shared()
+                        || item.getSimpleName().equals(PACKAGE_INFO)) {
+                    return;
+                }
+                String layer = location.get().layer();
+                String role = roleLayer(topLevelOf(item));
+                if (!LAYERS.contains(layer)) {
+                    events.add(SimpleConditionEvent.violated(
+                            item,
+                            "계층 패키지(presentation·application·domain·infrastructure) 밖에 있다: " + item.getName()
+                                    + " (역할로는 " + role + ")"));
+                } else if (!layer.equals(role)) {
+                    events.add(SimpleConditionEvent.violated(
+                            item, "역할은 " + role + " 인데 " + layer + " 패키지에 있다: " + item.getName()));
+                }
             }
         };
     }
@@ -702,7 +748,7 @@ public final class ArchitectureRules {
 
             private ConditionEvent violation(JavaClass item, String where) {
                 return SimpleConditionEvent.violated(
-                        item, "application 역할 밖에서 @Transactional 을 쓴다: " + where + " (" + item.getName() + ")");
+                        item, "application 계층 밖에서 @Transactional 을 쓴다: " + where + " (" + item.getName() + ")");
             }
         };
     }
@@ -728,7 +774,7 @@ public final class ArchitectureRules {
     }
 
     /**
-     * 기능 패키지 배치(C)에는 계층 패키지가 없어서 클래스의 역할로 계층을 정한다. common 도 같은 표로 읽는다. 애너테이션을 이름보다 먼저 보고,
+     * 클래스가 어느 계층 패키지에 있어야 하는지 정하는 표다. 계층 패키지가 없는 common 은 이 표로 계층을 읽는다. 애너테이션을 이름보다 먼저 보고,
      * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다.
      */
     private static String roleLayer(JavaClass type) {
@@ -760,7 +806,7 @@ public final class ArchitectureRules {
     }
 
     /**
-     * common 은 모든 모듈이 함께 쓰는 공유 커널이다. 도착점으로는 역할로 읽어서 모듈의 domain·api 가 common 의 바깥 역할에 기대지 못하게
+     * common 은 모든 모듈이 함께 쓰는 공유 커널이다. 도착점으로는 역할로 읽어서 모듈의 domain·presentation 이 common 의 바깥 역할에 기대지 못하게
      * 하고, 출발점으로는 계층 규칙에서 뺀다. 기록기처럼 application 과 infra 가 한 클래스에 섞인 기술 부품이 많기 때문이다.
      * 대신 common 에는 @Transactional 을 두지 못하고(isApplication), 모듈의 포트를 구현하면 어댑터로 본다(isAdapter).
      */
@@ -791,8 +837,13 @@ public final class ArchitectureRules {
             if (!packageName.startsWith(prefix)) {
                 return Optional.empty();
             }
-            String module = packageName.substring(prefix.length()).split("\\.")[0];
-            return Optional.of(new Location(module, roleLayer(topLevelOf(javaClass))));
+            String[] segments = packageName.substring(prefix.length()).split("\\.");
+            String module = segments[0];
+            if (COMMON.equals(module)) {
+                return Optional.of(new Location(module, roleLayer(topLevelOf(javaClass))));
+            }
+            String layer = segments.length == 3 ? segments[2] : "";
+            return Optional.of(new Location(module, layer));
         }
 
         boolean isModulePublic(JavaClass target) {

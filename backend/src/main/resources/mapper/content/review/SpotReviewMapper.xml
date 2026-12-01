@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.content.review.SpotReviewMapper">
+<mapper namespace="com.moewadeul.content.review.infrastructure.SpotReviewMapper">
 
-    <select id="selectBySpot" resultType="com.moewadeul.content.review.SpotReviewRow">
+    <select id="selectBySpot" resultType="com.moewadeul.content.review.infrastructure.SpotReviewRow">
         SELECT r.id AS review_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,
@@ -17,7 +17,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectById" resultType="com.moewadeul.content.review.SpotReviewRow">
+    <select id="selectById" resultType="com.moewadeul.content.review.infrastructure.SpotReviewRow">
         SELECT r.id AS review_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,

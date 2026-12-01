@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.content.like.CommunityPostLikeMapper">
+<mapper namespace="com.moewadeul.content.like.infrastructure.CommunityPostLikeMapper">
 
     <!-- 기본 키가 겹칠 때 ON DUPLICATE KEY UPDATE는 그 행에 배타적 레코드 잠금만 잡고 값은 그대로 둔다.
          INSERT IGNORE는 쓰지 않는다. 기본 키 중복뿐 아니라 외래 키 위반 같은 다른 오류까지 경고로 바꿔 삼키기 때문이다.
@@ -17,7 +17,7 @@
           AND member_id = #{memberId}
     </delete>
 
-    <select id="lockPostStatus" resultType="com.moewadeul.content.post.CommunityPostStatus">
+    <select id="lockPostStatus" resultType="com.moewadeul.content.post.domain.CommunityPostStatus">
         SELECT status
         FROM community_post
         WHERE id = #{postId}

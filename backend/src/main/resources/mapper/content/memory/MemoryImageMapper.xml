@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.content.memory.MemoryImageMapper">
+<mapper namespace="com.moewadeul.content.memory.infrastructure.MemoryImageMapper">
 
-    <select id="selectByNonEmptyMemoryIds" resultType="com.moewadeul.content.memory.MemoryImageRow">
+    <select id="selectByNonEmptyMemoryIds" resultType="com.moewadeul.content.memory.infrastructure.MemoryImageRow">
         SELECT id AS image_id, memory_id, object_key
         FROM memory_image
         WHERE memory_id IN
@@ -10,7 +10,7 @@
         ORDER BY memory_id, display_order
     </select>
 
-    <select id="selectUnattachedCreatedBefore" resultType="com.moewadeul.content.image.UnattachedImageRow">
+    <select id="selectUnattachedCreatedBefore" resultType="com.moewadeul.content.image.infrastructure.UnattachedImageRow">
         <include refid="com.moewadeul.content.image.AttachableImageSql.selectUnattachedCreatedBefore">
             <property name="table" value="memory_image"/>
             <property name="parentColumn" value="memory_id"/>
@@ -18,7 +18,7 @@
         </include>
     </select>
 
-    <select id="selectUnattachedByMember" resultType="com.moewadeul.content.image.UnattachedImageRow">
+    <select id="selectUnattachedByMember" resultType="com.moewadeul.content.image.infrastructure.UnattachedImageRow">
         SELECT id AS image_id, object_key, thumbnail_object_key AS thumbnail_key
         FROM memory_image
         WHERE member_id = #{memberId}

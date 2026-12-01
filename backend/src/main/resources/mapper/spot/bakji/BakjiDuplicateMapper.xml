@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.bakji.BakjiDuplicateMapper">
+<mapper namespace="com.moewadeul.spot.bakji.infrastructure.BakjiDuplicateMapper">
 
     <!-- POINT(x, y)는 SRID가 없는 점을 만들고, ST_SRID가 SRID 4326을 붙인다. MySQL은 SRID 4326 도형의 내부 저장 형식에서
          x를 경도, y를 위도로 읽는다. 그래서 중심점과 사각형의 각 꼭짓점에 경도를 먼저 넘긴다. -->
-    <select id="selectDuplicates" resultType="com.moewadeul.spot.bakji.BakjiDuplicateRow">
+    <select id="selectDuplicates" resultType="com.moewadeul.spot.bakji.infrastructure.BakjiDuplicateRow">
         SELECT s.id AS spot_id,
                s.name AS name,
                ST_Distance_Sphere(s.location, ST_SRID(POINT(#{dup.centerLng}, #{dup.centerLat}), 4326))

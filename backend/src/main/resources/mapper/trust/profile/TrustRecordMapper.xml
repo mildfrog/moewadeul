@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.trust.profile.TrustRecordMapper">
+<mapper namespace="com.moewadeul.trust.profile.infrastructure.TrustRecordMapper">
 
-    <select id="selectCompanionRecord" resultType="com.moewadeul.trust.profile.TrustRecordRow">
+    <select id="selectCompanionRecord" resultType="com.moewadeul.trust.profile.infrastructure.TrustRecordRow">
         SELECT (SELECT COUNT(*)
                 FROM basecamp_member bm
                 JOIN basecamp b ON b.id = bm.basecamp_id
@@ -31,7 +31,7 @@
                          AND s.starts_at &gt;= #{recentSince}) AS recent_sanction
     </select>
 
-    <select id="selectRevealedTagCounts" resultType="com.moewadeul.trust.profile.TagCountRow">
+    <select id="selectRevealedTagCounts" resultType="com.moewadeul.trust.profile.infrastructure.TagCountRow">
         SELECT t.tag AS tag,
                COUNT(*) AS count
         FROM companion_review r

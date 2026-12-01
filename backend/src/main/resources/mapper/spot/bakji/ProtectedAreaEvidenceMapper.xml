@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.bakji.ProtectedAreaEvidenceMapper">
+<mapper namespace="com.moewadeul.spot.bakji.infrastructure.ProtectedAreaEvidenceMapper">
 
-    <select id="selectAreaEvidence" resultType="com.moewadeul.spot.bakji.ProtectedAreaEvidenceRow">
+    <select id="selectAreaEvidence" resultType="com.moewadeul.spot.bakji.infrastructure.ProtectedAreaEvidenceRow">
         SELECT name, source, source_date
         FROM protected_area
         WHERE id = #{id}

@@ -1,9 +1,0 @@
-package com.moewadeul.member.signup;
-
-record SignupCommand(String email, String password, String nickname, String requestIp) {
-
-    @Override
-    public String toString() {
-        return "SignupCommand[nickname=" + nickname + "]";
-    }
-}

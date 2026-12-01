@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.aisearch.interpret.AiSearchUsageMapper">
+<mapper namespace="com.moewadeul.aisearch.interpret.infrastructure.AiSearchUsageMapper">
 
     <!--
         INSERT IGNORE 대신 ON DUPLICATE KEY UPDATE를 쓴다. 행이 이미 있으면 INSERT IGNORE는 그 행에 공유 잠금만 얻는다.
@@ -38,7 +38,7 @@
           AND usage_date = #{date}
     </update>
 
-    <select id="sumTokensOn" resultType="com.moewadeul.aisearch.interpret.TokenTotals">
+    <select id="sumTokensOn" resultType="com.moewadeul.aisearch.interpret.domain.TokenTotals">
         SELECT CAST(COALESCE(SUM(input_tokens), 0) AS SIGNED) AS inputTokens,
                CAST(COALESCE(SUM(output_tokens), 0) AS SIGNED) AS outputTokens
         FROM ai_search_usage
