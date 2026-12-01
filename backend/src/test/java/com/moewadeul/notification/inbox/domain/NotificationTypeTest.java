@@ -1,7 +1,8 @@
-package com.moewadeul.notification.event.domain;
+package com.moewadeul.notification.inbox.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.notification.event.domain.NotificationEventTypes;
 import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

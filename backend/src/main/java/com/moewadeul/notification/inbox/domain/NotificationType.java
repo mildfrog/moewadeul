@@ -1,4 +1,4 @@
-package com.moewadeul.notification.event.domain;
+package com.moewadeul.notification.inbox.domain;
 
 public enum NotificationType {
     BASECAMP_APPLIED,
