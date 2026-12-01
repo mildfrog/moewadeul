@@ -48,17 +48,17 @@ public final class ArchitectureRules {
             "aisearch",
             "admin",
             "idempotency",
-            "moderation",
+            "reportretention",
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.of(
-            "content", Set.of("spot", "idempotency", "moderation"),
+            "content", Set.of("spot", "idempotency", "reportretention"),
             "basecamp", Set.of("trust", "spot", "idempotency"),
             "program", Set.of("trust", "spot", "idempotency"),
             "trip", Set.of("spot", "idempotency"),
-            "spot", Set.of("weather", "moderation"),
+            "spot", Set.of("weather", "reportretention"),
             "publicdata", Set.of("spot"),
-            "trust", Set.of("member", "moderation"));
+            "trust", Set.of("member", "reportretention"));
 
     /**
      * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
@@ -103,6 +103,20 @@ public final class ArchitectureRules {
     static final Map<String, String> ADMIN_RESPONSE_EXEMPTIONS = Map.of(
             "com.moewadeul.admin.audit.presentation.AuditLogResponse.detail",
             "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
+
+    /**
+     * 지금 남아 있는 기능 사이 순환이다. 키는 순환에 든 기능(<모듈>.<기능>) 전체이고 값은 남겨 둔 이유다.
+     * 순환이 줄거나 사라지면 키가 맞지 않아 규칙이 실패하므로, 표는 줄기만 한다.
+     */
+    static final Map<Set<String>, String> KNOWN_FEATURE_CYCLES = Map.of(
+            Set.of(
+                    "trust.companion",
+                    "trust.identity",
+                    "trust.profile",
+                    "trust.report",
+                    "trust.sanction",
+                    "trust.withdrawal"),
+            "신뢰 요약과 오류 코드가 profile에 있어 하위 기능이 profile을 부른다(#1164)");
 
     private static final String APPLIER_SUFFIX = "Applier";
     private static final String PACKAGE_INFO = "package-info";
@@ -185,6 +199,18 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(sitInLayerPackageMatchingRole(scope))
                 .as("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule featureCycleRule(String rootPackage) {
+        return featureCycleRule(rootPackage, Map.of());
+    }
+
+    public static ArchRule featureCycleRule(String rootPackage, Map<Set<String>, String> knownCycles) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .should(FeatureCycles.notFormCycles(scope::featureOf, knownCycles))
+                .as("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -844,6 +870,20 @@ public final class ArchitectureRules {
             }
             String layer = segments.length == 3 ? segments[2] : "";
             return Optional.of(new Location(module, layer));
+        }
+
+        /** 모듈 클래스가 속한 <모듈>.<기능>이다. common 과 기능 패키지 밖의 클래스는 비어 있다. */
+        Optional<String> featureOf(JavaClass javaClass) {
+            String prefix = rootPackage + ".";
+            String packageName = javaClass.getPackageName();
+            if (!packageName.startsWith(prefix)) {
+                return Optional.empty();
+            }
+            String[] segments = packageName.substring(prefix.length()).split("\\.");
+            if (COMMON.equals(segments[0]) || segments.length < 2) {
+                return Optional.empty();
+            }
+            return Optional.of(segments[0] + "." + segments[1]);
         }
 
         boolean isModulePublic(JavaClass target) {
