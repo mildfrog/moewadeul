@@ -179,6 +179,7 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. 그래서 이 규칙은 동결하지 않는다. */
     public static ArchRule layerPlacementRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -482,7 +483,9 @@ public final class ArchitectureRules {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
                 Optional<Location> location = scope.locate(item);
-                if (location.isEmpty() || location.get().shared()) {
+                if (location.isEmpty()
+                        || location.get().shared()
+                        || item.getSimpleName().equals(PACKAGE_INFO)) {
                     return;
                 }
                 String layer = location.get().layer();

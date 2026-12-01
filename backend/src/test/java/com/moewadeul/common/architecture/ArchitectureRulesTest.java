@@ -151,9 +151,11 @@ class ArchitectureRulesTest {
                 "violation.r0.placement",
                 "spot.place.SpotNaming",
                 "spot.place.domain.SpotController",
-                "spot.place.application.SpotRow");
+                "spot.place.application.SpotRow",
+                "spot.place.domain.detail.SpotDetail");
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
-                .hasMessageNotContaining("common.support");
+                .hasMessageNotContaining("common.support")
+                .hasMessageNotContaining("SpotService");
     }
 
     @Test
