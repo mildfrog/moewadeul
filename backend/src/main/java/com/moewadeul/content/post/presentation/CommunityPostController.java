@@ -6,7 +6,7 @@ import com.moewadeul.content.post.application.CommunityPostCommandService;
 import com.moewadeul.content.post.application.CommunityPostQueryService;
 import com.moewadeul.content.post.application.CommunityPostWriteCommand;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -98,7 +98,7 @@ class CommunityPostController {
         long memberId = loginMember.memberId();
         CommunityPostWriteCommand command = request.toCommand();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(memberId, idempotencyKey, "POST /api/community/posts", request),
+                new IdempotentCommand(memberId, idempotencyKey, "POST /api/community/posts", request),
                 HttpStatus.CREATED,
                 CommunityPostCreatedResponse.class,
                 () -> communityPostCommandService.precheckWrite(memberId, command),

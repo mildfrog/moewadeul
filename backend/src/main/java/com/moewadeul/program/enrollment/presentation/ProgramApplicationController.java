@@ -2,7 +2,7 @@ package com.moewadeul.program.enrollment.presentation;
 
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.program.enrollment.application.ProgramPaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -40,7 +40,7 @@ class ProgramApplicationController {
             @AuthenticationPrincipal LoginMember loginMember) {
         long memberId = loginMember.memberId();
         return idempotencyExecutor.executeReadCommitted(
-                new IdempotentRequest(
+                new IdempotentCommand(
                         memberId, idempotencyKey, "POST /api/program-applications/" + applicationId + "/pay", request),
                 HttpStatus.OK,
                 ProgramPayResponse.class,

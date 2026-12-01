@@ -8,7 +8,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.ProgramEvents;
 import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.catalog.domain.ProgramChange;
 import com.moewadeul.program.catalog.domain.ProgramDetails;
@@ -53,7 +53,7 @@ public class ProgramAdminService {
 
     public long createOnce(long adminId, String idempotencyKey, ProgramCreateCommand command) {
         return idempotencyExecutor.execute(
-                new IdempotentRequest(adminId, idempotencyKey, "POST /api/admin/programs", command),
+                new IdempotentCommand(adminId, idempotencyKey, "POST /api/admin/programs", command),
                 HttpStatus.CREATED,
                 Long.class,
                 () -> create(adminId, command));

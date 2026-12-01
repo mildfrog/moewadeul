@@ -5,7 +5,7 @@ import com.moewadeul.common.web.PageResponse;
 import com.moewadeul.content.comment.application.CommunityCommentCommandService;
 import com.moewadeul.content.comment.application.CommunityCommentQueryService;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -76,7 +76,7 @@ class CommunityCommentController {
             @Valid @RequestBody CommunityCommentCreateRequest request) {
         long memberId = loginMember.memberId();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(
+                new IdempotentCommand(
                         memberId, idempotencyKey, "POST /api/community/posts/" + postId + "/comments", request),
                 HttpStatus.CREATED,
                 CommunityCommentCreatedResponse.class,

@@ -7,7 +7,6 @@ import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -55,12 +54,12 @@ public class IdempotencyExecutor {
     }
 
     public <T> T execute(
-            IdempotentRequest request, HttpStatus successStatus, Class<T> responseType, Supplier<T> action) {
+            IdempotentCommand request, HttpStatus successStatus, Class<T> responseType, Supplier<T> action) {
         return execute(request, successStatus, responseType, () -> {}, action);
     }
 
     public <T> T execute(
-            IdempotentRequest request,
+            IdempotentCommand request,
             HttpStatus successStatus,
             Class<T> responseType,
             Runnable precheckOutsideTransaction,
@@ -70,7 +69,7 @@ public class IdempotencyExecutor {
 
     // 여기서 던지면 멱등성 기록이 남지 않는다. 같은 키로 다시 보내도 이 검사를 다시 받는다.
     public <T> T execute(
-            IdempotentRequest request,
+            IdempotentCommand request,
             HttpStatus successStatus,
             Class<T> responseType,
             Runnable rejectBeforeClaim,
@@ -87,12 +86,12 @@ public class IdempotencyExecutor {
     }
 
     public <T> T executeReadCommitted(
-            IdempotentRequest request, HttpStatus successStatus, Class<T> responseType, Supplier<T> action) {
+            IdempotentCommand request, HttpStatus successStatus, Class<T> responseType, Supplier<T> action) {
         return claimAndRun(request, successStatus, responseType, () -> {}, () -> {}, readCommittedTemplate, action);
     }
 
     private <T> T claimAndRun(
-            IdempotentRequest request,
+            IdempotentCommand request,
             HttpStatus successStatus,
             Class<T> responseType,
             Runnable rejectBeforeClaim,
@@ -152,7 +151,7 @@ public class IdempotencyExecutor {
         return key;
     }
 
-    private String hash(IdempotentRequest request) {
+    private String hash(IdempotentCommand request) {
         String source = request.operation() + "\n" + payloadJson(request.payload());
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(source.getBytes(StandardCharsets.UTF_8));

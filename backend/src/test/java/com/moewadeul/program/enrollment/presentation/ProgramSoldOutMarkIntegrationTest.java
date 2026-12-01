@@ -11,8 +11,8 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.idempotency.execution.domain.IdempotencyFixture;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import com.moewadeul.program.catalog.application.ProgramCatalogFixture;
 import com.moewadeul.program.enrollment.application.ProgramApplyFixture;
 import com.moewadeul.program.enrollment.application.ProgramApplyService;
@@ -329,7 +329,7 @@ class ProgramSoldOutMarkIntegrationTest {
     private long applyPastMark(long memberId, long programId, String key) {
         return idempotencyExecutor
                 .execute(
-                        new IdempotentRequest(memberId, key, operation(programId), null),
+                        new IdempotentCommand(memberId, key, operation(programId), null),
                         HttpStatus.CREATED,
                         ProgramApplyResponse.class,
                         () -> applyService.rejectIfSoldOutWithoutLock(memberId, programId),

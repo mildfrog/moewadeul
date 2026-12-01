@@ -13,7 +13,6 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -99,7 +98,7 @@ class IdempotencyExecutorTest {
         BusinessException rejected = new BusinessException(CommonErrorCode.NOT_FOUND);
 
         assertThatThrownBy(() -> executor.execute(
-                        new IdempotentRequest(1L, "key-1", "POST /a", null),
+                        new IdempotentCommand(1L, "key-1", "POST /a", null),
                         HttpStatus.CREATED,
                         String.class,
                         () -> {
@@ -115,7 +114,7 @@ class IdempotencyExecutorTest {
     @DisplayName("[NFR-03] 키 형식 검사는 선점 전 검사보다 먼저다")
     void keyValidationPrecedesRejectBeforeClaim() {
         assertThatThrownBy(() -> executor.execute(
-                        new IdempotentRequest(1L, null, "POST /a", null),
+                        new IdempotentCommand(1L, null, "POST /a", null),
                         HttpStatus.CREATED,
                         String.class,
                         () -> {
@@ -138,7 +137,7 @@ class IdempotencyExecutorTest {
     private String execute(String key, String operation, Object payload) {
         when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         return executor.execute(
-                new IdempotentRequest(1L, key, operation, payload), HttpStatus.CREATED, String.class, () -> "ok");
+                new IdempotentCommand(1L, key, operation, payload), HttpStatus.CREATED, String.class, () -> "ok");
     }
 
     private String hashOf(String operation, Object payload) {

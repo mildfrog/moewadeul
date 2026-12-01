@@ -1,4 +1,4 @@
-package com.moewadeul.idempotency.execution.presentation;
+package com.moewadeul.idempotency.execution.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,7 +6,6 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -78,7 +77,7 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
                 .isEqualTo(1);
 
         Result replayed = executor.execute(
-                new IdempotentRequest(memberId, "key-1", OPERATION, null),
+                new IdempotentCommand(memberId, "key-1", OPERATION, null),
                 HttpStatus.CREATED,
                 Result.class,
                 () -> new Result(99));
@@ -91,7 +90,7 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
     void abandonedClaimIsTakenOverOnce() throws Exception {
         long memberId = memberFixture.save().getId();
         executor.execute(
-                new IdempotentRequest(memberId, "key-1", OPERATION, null),
+                new IdempotentCommand(memberId, "key-1", OPERATION, null),
                 HttpStatus.CREATED,
                 Result.class,
                 () -> new Result(0));
@@ -126,7 +125,7 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
                     start.await();
                     try {
                         return executor.execute(
-                                new IdempotentRequest(memberId, "key-1", OPERATION, null),
+                                new IdempotentCommand(memberId, "key-1", OPERATION, null),
                                 HttpStatus.CREATED,
                                 Result.class,
                                 action);
