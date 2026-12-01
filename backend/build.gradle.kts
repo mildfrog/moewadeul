@@ -10,9 +10,9 @@ buildscript {
 plugins {
     java
     jacoco
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.diffplug.spotless") version "8.11.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.moewadeul"
@@ -37,14 +37,14 @@ dependencies {
     implementation("org.flywaydb:flyway-mysql")
     implementation("org.hibernate.orm:hibernate-spatial")
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-session-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-mail")
     // 기상청·천문연 결과를 메모리에 잠시 둔다. 버전은 Spring Boot가 관리한다.
     implementation("com.github.ben-manes.caffeine:caffeine")
     // AWS SDK는 Spring Boot가 버전을 관리하지 않는다. BOM으로 SDK 모듈들의 버전을 하나로 맞춘다.
-    implementation(platform("software.amazon.awssdk:bom:2.59.4"))
+    implementation(platform("software.amazon.awssdk:bom:2.59.10"))
     implementation("software.amazon.awssdk:s3")
 
     compileOnly("org.projectlombok:lombok")
