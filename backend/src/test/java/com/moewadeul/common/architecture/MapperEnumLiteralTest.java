@@ -2,11 +2,11 @@ package com.moewadeul.common.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.spot.park.ProtectedAreaSource;
-import com.moewadeul.spot.park.ProtectedAreaType;
-import com.moewadeul.spot.place.SpotType;
-import com.moewadeul.spot.publicspot.PublicSpotOperatingStatus;
-import com.moewadeul.spot.publicspot.PublicSpotSource;
+import com.moewadeul.spot.park.domain.ProtectedAreaSource;
+import com.moewadeul.spot.park.domain.ProtectedAreaType;
+import com.moewadeul.spot.place.domain.SpotType;
+import com.moewadeul.spot.publicspot.domain.PublicSpotOperatingStatus;
+import com.moewadeul.spot.publicspot.domain.PublicSpotSource;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;

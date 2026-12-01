@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.basecamp.query.BasecampSearchMapper">
+<mapper namespace="com.moewadeul.basecamp.query.infrastructure.BasecampSearchMapper">
 
     <!-- MBRIntersects 조건은 MySQL이 spot.location의 공간 인덱스로 후보를 좁히게 하려고 둔다. SRID 4326 다각형의 변은 위도선이 아니라
          지구 위의 최단 경로(측지선)라서, 다각형만으로는 화면 사각형과 정확히 같은 영역이 되지 않는다. 그래서 영역 조회는 그 뒤에
@@ -46,7 +46,7 @@
         </choose>
     </sql>
 
-    <select id="selectRecruiting" resultType="com.moewadeul.basecamp.query.BasecampSearchRow">
+    <select id="selectRecruiting" resultType="com.moewadeul.basecamp.query.infrastructure.BasecampSearchRow">
         SELECT b.id AS basecamp_id,
                b.title AS title,
                s.id AS spot_id,
@@ -104,7 +104,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectViewerHistory" resultType="com.moewadeul.basecamp.query.ViewerHistoryRow">
+    <select id="selectViewerHistory" resultType="com.moewadeul.basecamp.query.infrastructure.ViewerHistoryRow">
         SELECT b.id AS basecamp_id,
                m.status AS member_status,
                a.status AS application_status
@@ -118,7 +118,7 @@
           AND (m.id IS NOT NULL OR a.id IS NOT NULL)
     </select>
 
-    <select id="selectSpotSummary" resultType="com.moewadeul.basecamp.query.SpotSummaryRow">
+    <select id="selectSpotSummary" resultType="com.moewadeul.basecamp.query.infrastructure.SpotSummaryRow">
         SELECT s.id AS spot_id,
                s.name AS name,
                s.type AS type,

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.trust.companion.CompanionReviewMapper">
+<mapper namespace="com.moewadeul.trust.companion.infrastructure.CompanionReviewMapper">
 
-    <select id="selectWriteContext" resultType="com.moewadeul.trust.companion.CompanionReviewWriteContextRow">
+    <select id="selectWriteContext" resultType="com.moewadeul.trust.companion.infrastructure.CompanionReviewWriteContextRow">
         SELECT b.status = 'COMPLETED' AS basecamp_completed,
                b.completed_at AS completed_at,
                EXISTS (SELECT 1 FROM basecamp_member bm
@@ -16,7 +16,7 @@
         WHERE b.id = #{basecampId}
     </select>
 
-    <select id="selectPending" resultType="com.moewadeul.trust.companion.CompanionReviewPendingRow">
+    <select id="selectPending" resultType="com.moewadeul.trust.companion.infrastructure.CompanionReviewPendingRow">
         SELECT b.id AS basecamp_id,
                b.title AS basecamp_title,
                b.completed_at AS completed_at,
@@ -34,7 +34,7 @@
     </select>
 
     <!-- 태그는 후기마다 최대 7개라서 GROUP_CONCAT 결과가 기본 길이 제한(1024바이트)을 넘지 않는다. -->
-    <select id="selectReceived" resultType="com.moewadeul.trust.companion.CompanionReviewReceivedRow">
+    <select id="selectReceived" resultType="com.moewadeul.trust.companion.infrastructure.CompanionReviewReceivedRow">
         SELECT r.id AS review_id,
                r.basecamp_id AS basecamp_id,
                b.title AS basecamp_title,
@@ -55,7 +55,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectPublicByReviewee" resultType="com.moewadeul.trust.companion.CompanionReviewPublicRow">
+    <select id="selectPublicByReviewee" resultType="com.moewadeul.trust.companion.infrastructure.CompanionReviewPublicRow">
         SELECT (SELECT GROUP_CONCAT(t.tag) FROM companion_review_tag t WHERE t.review_id = r.id) AS tags,
                r.comment AS comment,
                r.created_at AS created_at

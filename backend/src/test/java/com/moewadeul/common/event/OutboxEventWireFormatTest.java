@@ -2,9 +2,9 @@ package com.moewadeul.common.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.member.account.MemberSessionCleanup;
-import com.moewadeul.member.password.PasswordResetEventsFixture;
-import com.moewadeul.member.verification.EmailVerificationEvents;
+import com.moewadeul.member.account.application.MemberSessionCleanup;
+import com.moewadeul.member.password.domain.PasswordResetEventsFixture;
+import com.moewadeul.member.verification.domain.EmailVerificationEvents;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

@@ -16,7 +16,7 @@ from pathlib import Path
 MIGRATION_DIR = "backend/src/main/resources/db/migration/"
 TEST_DIR = "backend/src/test/"
 INDEX_SHAPE = re.compile(r"^[+-]\s*(?!--)(?!.*PRIMARY\s+KEY).*\b(INDEX|KEY)\b", re.IGNORECASE)
-EXAMPLE_TEST = "backend/src/test/java/com/moewadeul/content/review/SpotReviewIndexIntegrationTest.java"
+EXAMPLE_TEST = "backend/src/test/java/com/moewadeul/content/review/application/SpotReviewIndexIntegrationTest.java"
 
 
 def git(*args: str) -> str:

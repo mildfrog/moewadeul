@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.publicspot.PublicSpotMapper">
+<mapper namespace="com.moewadeul.spot.publicspot.infrastructure.PublicSpotMapper">
 
-    <select id="selectBySourceAndExternalIds" resultType="com.moewadeul.spot.publicspot.PublicSpotRow">
+    <select id="selectBySourceAndExternalIds" resultType="com.moewadeul.spot.publicspot.infrastructure.PublicSpotRow">
         SELECT d.spot_id AS spot_id,
                d.external_id AS external_id,
                s.name AS name,
@@ -156,7 +156,7 @@
         </foreach>
     </select>
 
-    <select id="selectSettings" resultType="com.moewadeul.spot.publicspot.PublicSpotSettingRow">
+    <select id="selectSettings" resultType="com.moewadeul.spot.publicspot.infrastructure.PublicSpotSettingRow">
         SELECT spot_id AS spot_id,
                setting AS setting
         FROM public_spot_setting
@@ -182,7 +182,7 @@
         </foreach>
     </insert>
 
-    <select id="selectLocationsBySource" resultType="com.moewadeul.spot.publicspot.PublicSpotLocationRow">
+    <select id="selectLocationsBySource" resultType="com.moewadeul.spot.publicspot.infrastructure.PublicSpotLocationRow">
         SELECT d.external_id AS external_id,
                s.name AS name,
                ST_Latitude(s.location) AS latitude,
