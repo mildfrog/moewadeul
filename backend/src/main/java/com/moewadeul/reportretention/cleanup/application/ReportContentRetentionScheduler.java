@@ -1,8 +1,8 @@
-package com.moewadeul.moderation.cleanup.application;
+package com.moewadeul.reportretention.cleanup.application;
 
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
 import com.moewadeul.common.time.KoreaTime;
-import com.moewadeul.moderation.cleanup.domain.ReportContentCleanup;
+import com.moewadeul.reportretention.cleanup.domain.ReportContentCleanup;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,12 +14,12 @@ import org.springframework.stereotype.Component;
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
-class ModerationReportContentCleanupScheduler {
+class ReportContentRetentionScheduler {
 
     private final List<ReportContentCleanup> cleanups;
     private final ScheduledJobRunner jobRunner;
 
-    public ModerationReportContentCleanupScheduler(List<ReportContentCleanup> cleanups, ScheduledJobRunner jobRunner) {
+    public ReportContentRetentionScheduler(List<ReportContentCleanup> cleanups, ScheduledJobRunner jobRunner) {
         this.cleanups = cleanups;
         this.jobRunner = jobRunner;
         cleanups.forEach(cleanup -> jobRunner.register(jobName(cleanup)));

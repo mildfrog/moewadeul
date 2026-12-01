@@ -1,10 +1,10 @@
-package com.moewadeul.moderation.cleanup.application;
+package com.moewadeul.reportretention.cleanup.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.scheduling.ScheduledJobMetrics;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
-import com.moewadeul.moderation.cleanup.domain.ReportContentCleanup;
+import com.moewadeul.reportretention.cleanup.domain.ReportContentCleanup;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
@@ -14,7 +14,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class ModerationReportContentCleanupSchedulerTest {
+class ReportContentRetentionSchedulerTest {
 
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
@@ -23,7 +23,7 @@ class ModerationReportContentCleanupSchedulerTest {
     @Test
     @DisplayName("[NFR-09][PV-07] 대상 하나가 실패해도 나머지 대상의 신고 내용을 지우고, 실패는 그 대상의 작업 실패로만 센다")
     void continuesAfterOneTargetFails() {
-        new ModerationReportContentCleanupScheduler(
+        new ReportContentRetentionScheduler(
                         List.of(cleanup("community", false), cleanup("memory", true), cleanup("bakji", false)), runner)
                 .cleanUp();
 

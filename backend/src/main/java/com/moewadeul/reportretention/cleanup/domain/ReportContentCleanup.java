@@ -1,4 +1,4 @@
-package com.moewadeul.moderation.cleanup.domain;
+package com.moewadeul.reportretention.cleanup.domain;
 
 import com.moewadeul.common.batch.BatchDeletion;
 import com.moewadeul.common.module.ModuleApi;

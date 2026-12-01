@@ -1,4 +1,4 @@
-package com.moewadeul.moderation.cleanup.domain;
+package com.moewadeul.reportretention.cleanup.domain;
 
 import static com.moewadeul.common.testsupport.BakjiReportFixture.aBakjiReport;
 import static com.moewadeul.common.testsupport.CommunityCommentRowFixture.aCommunityCommentRow;
