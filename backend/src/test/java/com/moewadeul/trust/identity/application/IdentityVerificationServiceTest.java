@@ -16,7 +16,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.member.account.application.MemberWithdrawalService;
+import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.CiHash;
 import com.moewadeul.trust.identity.domain.CiHasher;
 import com.moewadeul.trust.identity.domain.IdentityProvider;

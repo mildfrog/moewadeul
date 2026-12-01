@@ -2,7 +2,7 @@ package com.moewadeul.trust.withdrawal.application;
 
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.account.application.MemberSessionCleanup;
-import com.moewadeul.member.account.application.MemberWithdrawalService;
+import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

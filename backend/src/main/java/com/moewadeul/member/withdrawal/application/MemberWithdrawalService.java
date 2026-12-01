@@ -1,9 +1,10 @@
-package com.moewadeul.member.account.application;
+package com.moewadeul.member.withdrawal.application;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
+import com.moewadeul.member.account.application.MemberSessionCleanup;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.account.domain.MemberErrorCode;
 import com.moewadeul.member.account.domain.MemberRepository;
