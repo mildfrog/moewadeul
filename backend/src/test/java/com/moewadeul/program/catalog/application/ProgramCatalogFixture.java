@@ -1,8 +1,11 @@
 package com.moewadeul.program.catalog.application;
 
 import com.moewadeul.common.patch.PatchField;
-import com.moewadeul.program.catalog.infrastructure.ProgramDetailRow;
-import com.moewadeul.program.catalog.infrastructure.ProgramQueryMapper;
+import com.moewadeul.program.management.application.ProgramAdminService;
+import com.moewadeul.program.management.application.ProgramReviseCommand;
+import com.moewadeul.program.query.application.ProgramQueryService;
+import com.moewadeul.program.query.infrastructure.ProgramDetailRow;
+import com.moewadeul.program.query.infrastructure.ProgramQueryMapper;
 import java.time.Instant;
 
 public class ProgramCatalogFixture {
