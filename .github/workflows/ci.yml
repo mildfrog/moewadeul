@@ -156,24 +156,24 @@ jobs:
           pattern: jacoco-*
           path: coverage
 
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # JaCoCo CLI를 curl로 받으면 Maven Central이 러너 IP에 429를 돌려줘 실패했다. Gradle 캐시를 거쳐 받는다.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
       - name: JaCoCo 실행 정보 합치기
-        env:
-          JACOCO_CLI_SHA256: d2b74b20b415163c1f53261e7c5ef4445b788327094208ff821e0c2baf9bc8f1
+        working-directory: backend
         run: |
-          curl -sSfL -o jacococli.jar https://repo1.maven.org/maven2/org/jacoco/org.jacoco.cli/0.8.15/org.jacoco.cli-0.8.15-nodeps.jar
-          echo "${JACOCO_CLI_SHA256}  jacococli.jar" | sha256sum -c -
-          find coverage -name '*.exec' -print
-          mkdir -p jacoco
-          java -jar jacococli.jar report $(find coverage -name '*.exec') \
-            --classfiles coverage/jacoco-unit/classes/java/main \
-            --sourcefiles backend/src/main/java \
-            --xml jacoco/jacocoTestReport.xml \
-            --html jacoco/html
+          find ../coverage -name '*.exec' -print
+          ./gradlew jacocoMergedReport --console=plain
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jacoco-report
-          path: jacoco/
+          path: backend/build/reports/jacoco/jacocoMergedReport/
           retention-days: 14
           if-no-files-found: error
 

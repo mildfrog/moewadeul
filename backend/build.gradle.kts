@@ -195,6 +195,18 @@ tasks.jacocoTestReport {
     }
 }
 
+// CI의 check 작업은 다른 러너가 올린 실행 정보와 클래스 파일로 리포트를 합친다. 실행 정보의 클래스 ID가 맞아야 해서 다시 컴파일한 클래스는 쓰지 않는다.
+tasks.register<JacocoReport>("jacocoMergedReport") {
+    val coverage = layout.projectDirectory.dir(providers.gradleProperty("coverageDir").orElse("../coverage"))
+    executionData(coverage.map { it.asFileTree.matching { include("**/*.exec") } })
+    classDirectories.setFrom(coverage.map { it.dir("jacoco-unit/classes/java/main") })
+    sourceDirectories.setFrom(layout.projectDirectory.dir("src/main/java"))
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
 tasks.check {
     dependsOn(integrationTest, concurrencyTest, tasks.jacocoTestReport)
 }
