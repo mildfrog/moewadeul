@@ -1,0 +1,202 @@
+package com.moewadeul.member.account;
+
+import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
+import static com.moewadeul.common.testsupport.MemberReportRowFixture.aMemberReport;
+import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
+import static com.moewadeul.common.testsupport.SpotFixture.aSpot;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.moewadeul.basecamp.lifecycle.BasecampLifecycleFixture;
+import com.moewadeul.basecamp.membership.BasecampMembershipFixture;
+import com.moewadeul.common.patch.PatchField;
+import com.moewadeul.common.testsupport.BasecampFixture;
+import com.moewadeul.common.testsupport.IdentityVerificationFixture;
+import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.MemberReportRowFixture;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import com.moewadeul.common.testsupport.SanctionRowFixture;
+import com.moewadeul.common.testsupport.SpotFixture;
+import com.moewadeul.common.testsupport.TestSequence;
+import com.moewadeul.member.profile.MyInfoService;
+import com.moewadeul.member.profile.MyInfoUpdateCommand;
+import com.moewadeul.program.enrollment.ProgramApplyFixture;
+import com.moewadeul.program.enrollment.ProgramEnrollmentFixture;
+import com.moewadeul.trust.report.MemberReportServiceFixture;
+import com.moewadeul.trust.withdrawal.WithdrawalService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+@Tag("concurrency")
+@IntegrationTest
+class MemberLockOrderConcurrencyIntegrationTest {
+
+    private static final String PASSWORD = "Valid-pass1";
+    private static final Instant AT_INSTANT = Instant.parse("2026-10-05T03:00:00Z");
+
+    @Autowired
+    private IdentityVerificationFixture identityVerificationFixture;
+
+    @Autowired
+    private BasecampFixture basecampFixture;
+
+    @Autowired
+    private SpotFixture spotFixture;
+
+    @Autowired
+    private MemberFixture memberFixture;
+
+    @Autowired
+    private MemberRepositoryFixture memberRepository;
+
+    @Autowired
+    private BasecampMembershipFixture basecampMembership;
+
+    @Autowired
+    private BasecampLifecycleFixture basecampLifecycle;
+
+    @Autowired
+    private ProgramEnrollmentFixture programEnrollment;
+
+    @Autowired
+    private MemberReportServiceFixture reportActionService;
+
+    @Autowired
+    private WithdrawalService withdrawalService;
+
+    @Autowired
+    private MyInfoService myInfoService;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @RepeatedTest(10)
+    @DisplayName("[SN-04] 한 회원을 두고 승인, 제재, 탈퇴, 행사 신청과 취소, 내 정보 수정, 정리 작업이 동시에 돌아도 잠금 실패가 나지 않는다")
+    void everyPathTouchingOneMemberAvoidsLockFailures() throws Exception {
+        long target = saveVerifiedMember();
+        long admin = memberFixture.save().getId();
+        long reporter = memberFixture.save().getId();
+        ProgramApplyFixture programs = new ProgramApplyFixture(jdbc, memberRepository);
+        long appliedProgram = programs.saveProgram(5, false);
+        long pendingApplication = programs.saveApplication(appliedProgram, target, "PENDING_PAYMENT");
+        long openProgram = programs.saveProgram(5, false);
+        List<Callable<Object>> actions = new ArrayList<>();
+        long firstBasecamp = 0;
+        for (int i = 0; i < 3; i++) {
+            long leader = memberFixture.save().getId();
+            long basecamp = saveBasecamp(leader);
+            firstBasecamp = firstBasecamp == 0 ? basecamp : firstBasecamp;
+            long application = basecampFixture.insertApplication(basecamp, target, "PENDING", AT_INSTANT);
+            actions.add(() -> {
+                basecampMembership.approve(basecamp, application, leader);
+                return null;
+            });
+        }
+        long report = saveReport(reporter, target, firstBasecamp);
+        new SanctionRowFixture(jdbc)
+                .insert(aSanction(target)
+                        .type("WARNING")
+                        .level(1)
+                        .reason("경고")
+                        .startsAt(AT_INSTANT)
+                        .createdAt(AT_INSTANT));
+        actions.add(() -> reportActionService.act(report, admin, "SUSPEND_7D", "사유", false, "메모"));
+        actions.add(() -> {
+            withdrawalService.withdraw(target, PASSWORD, "203.0.113.9");
+            return null;
+        });
+        actions.add(() -> {
+            programEnrollment.apply(target, openProgram);
+            return null;
+        });
+        actions.add(() -> {
+            programEnrollment.cancel(target, pendingApplication);
+            return null;
+        });
+        actions.add(() -> myInfoService.update(
+                target,
+                new MyInfoUpdateCommand(
+                        PatchField.of(TestSequence.nickname()), PatchField.absent(), PatchField.absent())));
+        actions.add(() -> {
+            basecampLifecycle.cleanUpSanctioned(target);
+            return null;
+        });
+        actions.add(() -> {
+            programEnrollment.cleanUpSanctioned(target);
+            return null;
+        });
+
+        List<Throwable> failures = runConcurrently(actions);
+
+        assertThat(failures).noneMatch(failure -> failure instanceof PessimisticLockingFailureException);
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM sanction WHERE member_id = ? AND type = 'SUSPEND_7D'",
+                        Integer.class,
+                        target))
+                .as("정지 제재가 실제로 확정돼 회원 행을 바꿨다")
+                .isEqualTo(1);
+    }
+
+    private long saveVerifiedMember() {
+        long memberId = memberFixture.saveWithPassword(PASSWORD).getId();
+        identityVerificationFixture.verify(memberId, 1990, "MALE", AT_INSTANT);
+        return memberId;
+    }
+
+    private long saveBasecamp(long leader) {
+        long spot = spotFixture.insert(aSpot().name("개머리언덕"));
+        long basecamp = basecampFixture.insert(
+                aBasecamp(leader, spot).title("주말 1박").capacity(3).createdAt(AT_INSTANT));
+        basecampFixture.insertMember(basecamp, leader, "LEADER", "ACTIVE", AT_INSTANT);
+        return basecamp;
+    }
+
+    private long saveReport(long reporter, long target, long basecamp) {
+        return new MemberReportRowFixture(jdbc)
+                .insert(aMemberReport(reporter, target, basecamp)
+                        .content("내용")
+                        .status("IN_REVIEW")
+                        .createdAt(AT_INSTANT));
+    }
+
+    private List<Throwable> runConcurrently(List<Callable<Object>> actions) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(actions.size());
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<Object>> futures = new ArrayList<>();
+            for (Callable<Object> action : actions) {
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    return action.call();
+                }));
+            }
+            start.countDown();
+            List<Throwable> failures = new ArrayList<>();
+            for (Future<Object> future : futures) {
+                try {
+                    future.get(60, TimeUnit.SECONDS);
+                } catch (ExecutionException e) {
+                    failures.add(e.getCause());
+                }
+            }
+            return failures;
+        } finally {
+            executor.shutdown();
+            assertThat(executor.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+        }
+    }
+}

@@ -1,0 +1,11 @@
+package com.moewadeul.member.login;
+
+import java.time.Instant;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+interface LoginHistoryCleanupMapper {
+
+    int deleteOlderThan(@Param("cutoff") Instant cutoff, @Param("limit") int limit);
+}

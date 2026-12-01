@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.spot.infra.map.SpotAreaMapper">
+<mapper namespace="com.moewadeul.spot.map.SpotAreaMapper">
 
     <sql id="filterJoins">
         <if test="area.hasWater or area.hasToilet">
@@ -30,7 +30,7 @@
     </sql>
 
     <sql id="closedToday">
-        <include refid="com.moewadeul.spot.infra.map.SpotClosureSql.closedToday">
+        <include refid="com.moewadeul.spot.map.SpotClosureSql.closedToday">
             <property name="condition" value="area"/>
         </include>
     </sql>
@@ -62,21 +62,21 @@
     <!-- resultType으로 record를 읽고 생성자 인자 이름 기반 자동 매핑이 켜져 있으면, MyBatis가 행마다 생성자 매개변수 이름을 다시 찾는다.
          묶음 조회는 한 요청에 수백 행을 돌려주므로 이 비용이 CPU의 큰 몫을 차지했다. resultMap에 생성자 인자를 적어 두면 매퍼를 불러올 때 매핑이 한 번 정해진다.
          인자 순서와 타입은 각 record의 생성자와 같아야 한다. -->
-    <resultMap id="spotMarkerRowMap" type="com.moewadeul.spot.infra.map.SpotMarkerRow">
+    <resultMap id="spotMarkerRowMap" type="com.moewadeul.spot.map.SpotMarkerRow">
         <constructor>
             <arg column="spot_id" javaType="_long" name="spotId"/>
-            <arg column="type" javaType="com.moewadeul.spot.domain.SpotType" name="type"/>
+            <arg column="type" javaType="com.moewadeul.spot.place.SpotType" name="type"/>
             <arg column="name" javaType="string" name="name"/>
             <arg column="lat" javaType="_double" name="lat"/>
             <arg column="lng" javaType="_double" name="lng"/>
             <arg column="park_warning" javaType="_boolean" name="parkWarning"/>
-            <arg column="operating_status" javaType="com.moewadeul.spot.application.PublicSpotOperatingStatus" name="operatingStatus"/>
+            <arg column="operating_status" javaType="com.moewadeul.spot.publicspot.PublicSpotOperatingStatus" name="operatingStatus"/>
             <arg column="closed_from" javaType="java.time.LocalDate" name="closedFrom"/>
             <arg column="closed_until" javaType="java.time.LocalDate" name="closedUntil"/>
         </constructor>
     </resultMap>
 
-    <resultMap id="spotClusterRowMap" type="com.moewadeul.spot.infra.map.SpotClusterRow">
+    <resultMap id="spotClusterRowMap" type="com.moewadeul.spot.map.SpotClusterRow">
         <constructor>
             <arg column="lat" javaType="_double" name="lat"/>
             <arg column="lng" javaType="_double" name="lng"/>

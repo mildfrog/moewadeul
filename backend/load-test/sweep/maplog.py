@@ -31,8 +31,8 @@ def canon(s):
 LEDGER_ALIAS = {
     canon("SELECT COUNT(m) > 0 FROM Member m WHERE m.nickname = :__$synthetic$__1"): "MemberJpaRepository.existsByNickname",
     canon("SELECT COUNT(m) > 0 FROM Member m WHERE m.nickname = :__$synthetic$__1 AND m.id <> :__$synthetic$__2"): "MemberJpaRepository.existsByNicknameAndIdNot",
-    canon("SELECT new com.moewadeul.member.domain.verification.SendWindow(COUNT(e), MIN(e.createdAt)) FROM EmailVerification e WHERE e.memberId = :memberId AND e.createdAt > :since"): "EmailVerificationJpaRepository.MIN",
-    canon("SELECT new com.moewadeul.member.domain.verification.SendWindow(COUNT(e), MIN(e.createdAt)) FROM EmailVerification e WHERE e.requestIp = :requestIp AND e.createdAt > :since"): "EmailVerificationJpaRepository.MIN",
+    canon("SELECT new com.moewadeul.member.verification.SendWindow(COUNT(e), MIN(e.createdAt)) FROM EmailVerification e WHERE e.memberId = :memberId AND e.createdAt > :since"): "EmailVerificationJpaRepository.MIN",
+    canon("SELECT new com.moewadeul.member.verification.SendWindow(COUNT(e), MIN(e.createdAt)) FROM EmailVerification e WHERE e.requestIp = :requestIp AND e.createdAt > :since"): "EmailVerificationJpaRepository.MIN",
 }
 
 

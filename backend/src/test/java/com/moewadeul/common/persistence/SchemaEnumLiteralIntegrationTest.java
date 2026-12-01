@@ -3,11 +3,11 @@ package com.moewadeul.common.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.domain.MemberStatus;
-import com.moewadeul.program.domain.ProgramApplicationStatus;
-import com.moewadeul.publicdata.domain.SyncJobStatus;
-import com.moewadeul.spot.application.PublicSpotOperatingStatus;
-import com.moewadeul.spot.domain.SpotStatus;
+import com.moewadeul.member.account.MemberStatus;
+import com.moewadeul.program.enrollment.ProgramApplicationStatus;
+import com.moewadeul.publicdata.job.SyncJobStatusFixture;
+import com.moewadeul.spot.place.SpotStatus;
+import com.moewadeul.spot.publicspot.PublicSpotOperatingStatus;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -36,7 +36,7 @@ class SchemaEnumLiteralIntegrationTest {
             new ComparedExpression("member", "status"), MemberStatus.class,
             new ComparedExpression("program_application", "status"), ProgramApplicationStatus.class,
             new ComparedExpression("public_spot_detail", "operating_status"), PublicSpotOperatingStatus.class,
-            new ComparedExpression("sync_job_run", "status"), SyncJobStatus.class,
+            new ComparedExpression("sync_job_run", "status"), SyncJobStatusFixture.type(),
             new ComparedExpression("spot", "new.status"), SpotStatus.class,
             new ComparedExpression("spot", "old.status"), SpotStatus.class,
             new ComparedExpression("bakji_detail", "v_status"), SpotStatus.class);

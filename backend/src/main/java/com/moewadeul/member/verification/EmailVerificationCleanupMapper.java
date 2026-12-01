@@ -1,0 +1,11 @@
+package com.moewadeul.member.verification;
+
+import java.time.Instant;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+interface EmailVerificationCleanupMapper {
+
+    int deleteOlderThan(@Param("cutoff") Instant cutoff, @Param("limit") int limit);
+}

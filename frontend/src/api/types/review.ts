@@ -1,27 +1,9 @@
-export interface SpotReviewAuthor {
-  memberId: number;
-  nickname: string;
-}
+import type { Schemas } from './helpers';
 
-export interface SpotReview {
-  reviewId: number;
-  author: SpotReviewAuthor;
-  visitedDate: string;
-  rating: number;
-  content: string;
-  images: { imageId: number; url: string }[];
-  createdAt: string;
-}
+export type SpotReviewAuthor = Schemas['SpotReviewItemResponse.Author'];
 
-export interface SpotReviewCreateRequest {
-  visitedDate: string;
-  rating: number;
-  content: string;
-  imageIds?: number[];
-}
+export type SpotReview = Schemas['SpotReviewItemResponse'];
 
-export interface SpotReviewUpdateRequest {
-  rating: number;
-  content: string;
-  imageIds?: number[];
-}
+export type SpotReviewCreateRequest = Schemas['SpotReviewCreateRequest'];
+
+export type SpotReviewUpdateRequest = Schemas['SpotReviewUpdateRequest'];

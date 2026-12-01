@@ -1,0 +1,100 @@
+# #1114의 이동. 대상 패키지: basecamp program trip
+# 이미 있던 하위 패키지를 기능으로 썼다. 여러 기능이 쓰는 애그리거트는 그것을 만들고 상태를 바꾸는 기능에 둔다
+# (Basecamp는 lifecycle, Program은 catalog, ProgramApplication·Payment는 enrollment).
+basecamp.lifecycle:
+    BasecampLifecycleController BasecampContactRequest BasecampOpenRequest BasecampOpenResponse
+    BasecampReviseRequest BasecampStatusResponse
+    BasecampAutoTransitionApplier BasecampAutoTransitionScheduler BasecampAutoTransitionService
+    BasecampContactCleanupScheduler BasecampContactCleanupService BasecampEditService
+    BasecampOpenCommand BasecampOpenResult BasecampOpenService BasecampReviseCommand
+    BasecampSanctionCleanupApplier BasecampSanctionCleanupService BasecampStatusResult BasecampTransitionService
+    JoinConditions SanctionBasecampCleanupHandler WithdrawalBasecampCleanupHandler
+    Basecamp BasecampApplication BasecampApplicationStatus BasecampDetails BasecampErrorCode BasecampMember
+    BasecampMemberRole BasecampMemberStatus BasecampOpenPolicy BasecampRelation BasecampRepository
+    BasecampRevision BasecampSchedule BasecampStatus CancelReason Capacity ClosedReason JoinCondition
+    KickReason MemberRemoval RemovalCause
+    BasecampJpaRepository BasecampLockMapper
+    BasecampAutoTransitionMapper BasecampContactCleanupMapper BasecampSanctionCleanupMapper
+    BasecampApiFixture
+    BasecampContactVisibilityApiIntegrationTest BasecampEditApiIntegrationTest BasecampLifecycleControllerTest
+    BasecampOpenApiIntegrationTest BasecampTransitionApiIntegrationTest
+    BasecampAutoTransitionConcurrencyIntegrationTest BasecampAutoTransitionFixture
+    BasecampAutoTransitionIntegrationTest BasecampAutoTransitionRuleIntegrationTest
+    BasecampAutoTransitionSchedulerTest BasecampAutoTransitionServiceTest BasecampContactCleanupIntegrationTest
+    BasecampContactCleanupSchedulerTest BasecampOpenConcurrencyIntegrationTest BasecampOpenSanctionIntegrationTest
+    BasecampSanctionCleanupMapperIntegrationTest WithdrawalBasecampCleanupIntegrationTest
+    BasecampActiveMemberIdsTest BasecampApplyTest BasecampApproveTest BasecampAssertions BasecampBuilder
+    BasecampOpenPolicyTest BasecampOpenTest BasecampRelationTest BasecampStateActionTest BasecampTransitionTest
+    CapacityTest ContactVisibilityTest EarlyLeaveTest JoinConditionTest MemberRemovalTest
+    BasecampJpaRepositoryIntegrationTest BasecampSchemaIntegrationTest BasecampStatusIndexIntegrationTest
+basecamp.membership:
+    BasecampMembershipController BasecampApplicationListRequest BasecampApplicationResponse BasecampApplyRequest
+    BasecampApplyResponse BasecampApproveResponse BasecampKickRequest BasecampRejectResponse
+    BasecampApplicationCancelService BasecampApplicationItem BasecampApplicationListQuery
+    BasecampApplicationListService BasecampApplyCommand BasecampApplyResult BasecampApplyService
+    BasecampApprovalService BasecampApproveResult BasecampMembershipService BasecampRejectResult
+    BasecampApplicationMapper BasecampApplicationRow
+    BasecampApplyApiIntegrationTest BasecampApprovalApiIntegrationTest BasecampApprovalNotificationIntegrationTest
+    BasecampMembershipApiIntegrationTest BasecampMembershipControllerTest
+    BasecampApplyConcurrencyIntegrationTest BasecampApprovalConcurrencyIntegrationTest
+    BasecampMembershipConcurrencyIntegrationTest
+# 참가 조건 판정은 조회(목록·상세)가 주로 쓰고, 판정에 쓰는 이력도 조회 매퍼가 읽는다.
+basecamp.query:
+    BasecampQueryController BasecampDetailResponse BasecampSearchItemResponse BasecampSearchRequest
+    MyBasecampListRequest MyBasecampResponse
+    BasecampDetail BasecampDetailQueryService BasecampSearchItem BasecampSearchQuery BasecampSearchService
+    BasecampSpotType MyBasecampItem MyBasecampListQuery MyBasecampListService
+    JoinApplicants JoinConditionSummary JoinEligibility JoinEligibilityChecker JoinEligibilityPolicy
+    JoinUnmetReason PriorRelation
+    BasecampSearchCondition BasecampSearchMapper BasecampSearchRow MyBasecampMapper MyBasecampRow
+    SpotSummaryRow ViewerHistoryRow BasecampSql
+    BasecampDetailApiIntegrationTest BasecampQueryControllerTest BasecampSearchApiIntegrationTest
+    MyBasecampApiIntegrationTest BasecampSpotTypeTest JoinEligibilityPolicyTest PriorRelationTest
+    BasecampSearchMapperIntegrationTest
+program.catalog:
+    AdminProgramController AdminProgramApplicantResponse AdminProgramCancelResponse AdminProgramCreateRequest
+    AdminProgramCreateResponse AdminProgramDetailResponse AdminProgramReviseRequest
+    ProgramCatalogController MyProgramApplicationListRequest MyProgramApplicationResponse ProgramDetailResponse
+    ProgramListRequest ProgramPageResponse
+    MyProgramApplicationItem MyProgramApplicationQuery ProgramAdminService ProgramApplicantItem
+    ProgramApplicantQuery ProgramAuditDetails ProgramCancelResult ProgramCreateCommand ProgramDetail
+    ProgramLimits ProgramListQuery ProgramPage ProgramQueryService ProgramReviseCommand ProgramSummary
+    Program ProgramChange ProgramDetails ProgramErrorCode ProgramPhase ProgramRepository ProgramRevision
+    ProgramStatus ProgramJpaRepository
+    MyApplicationRow MyProgramApplicationRow ProgramApplicantRow ProgramDetailRow ProgramListRow ProgramQueryMapper
+    AdminProgramApiIntegrationTest AdminProgramControllerTest MyProgramApplicationApiIntegrationTest
+    ProgramCatalogControllerTest ProgramDetailVacancyAlertIntegrationTest ProgramTest
+    ProgramPhaseSqlParityIntegrationTest
+program.enrollment:
+    ProgramApplicationController ProgramEnrollmentController PaymentMethod ProgramApplicationCancelResponse
+    ProgramApplyResponse ProgramPayRequest ProgramPayResponse
+    ProgramApplicationCancelResult ProgramApplicationLocker ProgramApplyResult ProgramApplyService
+    ProgramPaymentExpiryApplier ProgramPaymentExpiryScheduler ProgramPaymentExpiryService
+    ProgramPaymentExpiryWriter ProgramPaymentService ProgramPayResult ProgramSanctionCleanupApplier
+    ProgramSanctionCleanupService ProgramSeatReleaseRecorder ProgramVacancyAlertService
+    SanctionProgramCleanupHandler SoldOutPrograms WithdrawalProgramCleanupHandler
+    Payment PaymentRepository PaymentStatus ProgramApplication ProgramApplicationRepository
+    ProgramApplicationStatus ProgramCancelReason ProgramVacancyAlert ProgramVacancyAlertRepository
+    PaymentJpaRepository ProgramApplicationJpaRepository ProgramSeatHolderCounter ProgramSeatHolderCounterImpl
+    ProgramVacancyAlertJpaRepository ProgramSeatSql
+    ExpiryTarget ProgramApplicationMapper ProgramPaymentExpiryMapper SeatClaim
+    ProgramApplicationControllerTest ProgramApplicationOwnerApiIntegrationTest ProgramEnrollmentControllerTest
+    ProgramPaymentNotificationIntegrationTest ProgramSoldOutMarkIntegrationTest
+    ProgramApplicationLockerIntegrationTest ProgramApplyConcurrencyIntegrationTest
+    ProgramApplyServiceIntegrationTest ProgramPaymentConcurrencyIntegrationTest
+    ProgramPaymentExpiryConcurrencyIntegrationTest ProgramPaymentExpirySchedulerTest
+    ProgramPaymentExpiryServiceIntegrationTest ProgramPaymentExpiryServiceTest ProgramPaymentServiceIntegrationTest
+    ProgramReadCommittedGuardIntegrationTest ProgramSanctionCleanupIntegrationTest
+    ProgramSeatLockOrderIntegrationTest ProgramSeatReleaseBurstIntegrationTest ProgramSeatReleaseIntegrationTest
+    ProgramSeatReleaseSnapshotIntegrationTest ProgramSeatRoundsMeasureTest
+    ProgramVacancyAlertConcurrencyIntegrationTest ProgramVacancyAlertServiceIntegrationTest
+    SoldOutProgramsResetExtension SoldOutProgramsTest WithdrawalProgramCleanupIntegrationTest ProgramApplyFixture
+    PaymentTest ProgramApplicationTest
+    ProgramApplicationMapperIntegrationTest ProgramPaymentExpiryIndexIntegrationTest
+    ProgramPaymentExpirySqlParityIntegrationTest ProgramSeatSqlParityIntegrationTest
+trip.solo:
+    SoloTripController SoloTripItemResponse SoloTripRegisteredResponse SoloTripRegisterRequest
+    SoloTripCommandService SoloTripItem SoloTripQueryService SoloTripRegisterCommand
+    SoloTrip SoloTripRepository TripErrorCode
+    SoloTripJpaRepository SoloTripMapper SoloTripMemberLockMapper SoloTripRow
+    SoloTripApiIntegrationTest SoloTripRegisterConcurrencyIntegrationTest SoloTripServiceIntegrationTest SoloTripTest

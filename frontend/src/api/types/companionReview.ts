@@ -1,44 +1,23 @@
-export interface PendingCompanionTarget {
-  memberId: number;
-  nickname: string;
-}
+import type { Schemas, With } from './helpers';
 
-export interface PendingCompanionReview {
-  basecampId: number;
-  basecampTitle: string;
-  completedAt: string;
-  deadline: string;
-  targets: PendingCompanionTarget[];
-}
+export type PendingCompanionTarget = Schemas['PendingCompanionReviewResponse.TargetResponse'];
 
-export interface CompanionReviewCreateRequest {
-  revieweeId: number;
-  rejoinWanted: boolean;
-  tags?: string[];
-  comment?: string;
-}
+export type PendingCompanionReview = Schemas['PendingCompanionReviewResponse'];
 
-export interface RevealedReceivedCompanionReview {
-  reviewId: number;
-  basecampId: number;
-  basecampTitle: string;
-  reviewer: { memberId: number; nickname: string };
-  rejoinWanted: boolean;
-  tags: string[];
-  comment: string | null;
-  createdAt: string;
-  revealed: true;
-}
+export type CompanionReviewCreateRequest = Schemas['CompanionReviewWriteRequest'];
 
-export interface SealedReceivedCompanionReview {
-  basecampId: number;
-  revealed: false;
-}
+export type CompanionReviewTag = NonNullable<CompanionReviewCreateRequest['tags']>[number];
+
+export type RevealedReceivedCompanionReview = With<
+  Schemas['ReceivedCompanionReviewResponse.Revealed'],
+  { revealed: true }
+>;
+
+export type SealedReceivedCompanionReview = With<
+  Schemas['ReceivedCompanionReviewResponse.Sealed'],
+  { revealed: false }
+>;
 
 export type ReceivedCompanionReview = RevealedReceivedCompanionReview | SealedReceivedCompanionReview;
 
-export interface PublicCompanionReview {
-  tags: string[];
-  comment: string | null;
-  createdAt: string;
-}
+export type PublicCompanionReview = Schemas['PublicCompanionReviewResponse'];

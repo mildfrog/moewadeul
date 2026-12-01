@@ -9,12 +9,12 @@
 - `post-list` 목록에 새 글이 링크로 보인다.
 - `post-search` `글 검색` 양식으로 제목·내용·글쓴이를 찾는다.
 - `post-comment` 상세의 `댓글` 양식으로 댓글을 남긴다.
-- `post-spot` 장소 상세의 `이 장소로 글쓰기`로 들어오면 장소가 연결된다.
+- `post-spot` 장소 상세의 `이 장소 글쓰기`로 들어오면 장소가 연결된다.
 
 ## How to get to it (user POV)
 
 - 헤더 `주 메뉴`의 `커뮤니티` 링크 → `/community`.
-- 글쓰기 화면은 주소 `/community/new`, 또는 장소 상세의 `이 장소로 글쓰기`(`/community/new?spotId=<id>`).
+- 글쓰기 화면은 주소 `/community/new`, 또는 장소 상세의 `이 장소 글쓰기`(`/community/new?spotId=<id>`).
 - 장소 상세의 `이 장소 글 보기`(`/community?spotId=<id>`).
 
 ## Driving it with Playwright

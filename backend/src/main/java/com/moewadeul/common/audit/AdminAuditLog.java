@@ -19,7 +19,7 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "admin_audit_log")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AdminAuditLog {
+class AdminAuditLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

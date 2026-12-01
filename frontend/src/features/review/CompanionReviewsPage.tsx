@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import {
   createCompanionReview,
@@ -6,6 +6,7 @@ import {
   fetchReceivedCompanionReviews,
 } from '../../api/companionReviews';
 import type {
+  CompanionReviewTag,
   PageRequest,
   PendingCompanionReview,
   PendingCompanionTarget,
@@ -27,6 +28,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { UnderlineTabs } from '../../components/UnderlineTabs';
 import { TextArea } from '../../components/TextArea';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { usePagedList } from '../../components/usePagedList';
 import { daysUntilKst, formatKstDateTime } from '../../lib/datetime';
@@ -87,34 +89,15 @@ export function CompanionReviewsPage() {
   );
 }
 
-type PendingResult =
-  { attempt: number; items: PendingCompanionReview[] } | { attempt: number; error: { cause: unknown } };
-
 function PendingTab({ trustLevel }: { trustLevel: number }) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<PendingResult | null>(null);
   const [writing, setWriting] = useState<{ review: PendingCompanionReview; target: PendingCompanionTarget } | null>(
     null,
   );
   const [done, setDone] = useState<string | null>(null);
   const eligible = trustLevel >= 1;
+  const { state, reload } = useResource(eligible ? ['pending-companion-reviews'] : null, fetchPendingCompanionReviews);
 
-  useEffect(() => {
-    if (!eligible) return;
-    const controller = new AbortController();
-    fetchPendingCompanionReviews(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setResult({ attempt, items });
-      },
-      (caught: unknown) => {
-        if (!controller.signal.aborted) setResult({ attempt, error: { cause: caught } });
-      },
-    );
-    return () => controller.abort();
-  }, [eligible, attempt]);
-
-  const current = result?.attempt === attempt ? result : null;
-  const showSkeleton = useDelayedFlag(eligible && current === null);
+  const showSkeleton = useDelayedFlag(eligible && state.status === 'loading');
 
   if (!eligible) {
     return (
@@ -129,13 +112,13 @@ function PendingTab({ trustLevel }: { trustLevel: number }) {
       </div>
     );
   }
-  if (current === null) return showSkeleton ? <Skeleton className="h-40 w-full" /> : null;
-  if ('error' in current) {
+  if (state.status === 'loading') return showSkeleton ? <Skeleton className="h-40 w-full" /> : null;
+  if (state.status === 'error') {
     return (
       <div className="flex flex-col gap-3">
-        <ErrorNotice title="작성할 후기를 불러오지 못했어요" error={current.error.cause} />
+        <ErrorNotice title="작성할 후기를 불러오지 못했어요" error={state.error} />
         <div>
-          <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+          <Button variant="secondary" onClick={reload}>
             다시 불러오기
           </Button>
         </div>
@@ -150,14 +133,14 @@ function PendingTab({ trustLevel }: { trustLevel: number }) {
           {done}
         </p>
       )}
-      {current.items.length === 0 ? (
+      {state.data.length === 0 ? (
         <EmptyState
           framed
           title="작성할 후기가 없어요"
           description="베이스캠프 일정을 마치면 14일 이내에 동행 후기를 남길 수 있어요."
         />
       ) : (
-        current.items.map((review) => (
+        state.data.map((review) => (
           <PageCard key={review.basecampId} title={review.basecampTitle}>
             <p className="font-mono text-sm tabular-nums text-ink-muted">
               {formatKstDateTime(review.completedAt)} 완료 · {deadlineText(review.deadline)}
@@ -188,7 +171,7 @@ function PendingTab({ trustLevel }: { trustLevel: number }) {
           onSubmitted={() => {
             setDone(`${writing.target.nickname}님에게 동행 후기를 남겼어요.`);
             setWriting(null);
-            setAttempt((value) => value + 1);
+            reload();
           }}
         />
       )}
@@ -214,13 +197,13 @@ function WriteDialog({
   onSubmitted: () => void;
 }) {
   const [rejoin, setRejoin] = useState<'YES' | 'NO' | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<CompanionReviewTag[]>([]);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<{ cause: unknown } | null>(null);
   const [commentError, setCommentError] = useState<string | undefined>();
 
-  function toggleTag(tag: string, checked: boolean) {
+  function toggleTag(tag: CompanionReviewTag, checked: boolean) {
     setTags((previous) => (checked ? [...previous, tag] : previous.filter((item) => item !== tag)));
   }
 

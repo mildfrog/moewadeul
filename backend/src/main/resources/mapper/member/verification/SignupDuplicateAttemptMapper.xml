@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.member.infra.verification.SignupDuplicateAttemptMapper">
+<mapper namespace="com.moewadeul.member.verification.SignupDuplicateAttemptMapper">
 
     <insert id="insert">
         INSERT INTO signup_duplicate_attempt (ip_key, attempted_at)
         VALUES (SHA2(#{requestIp}, 256), #{now})
     </insert>
 
-    <select id="summarizeByIpSince" resultType="com.moewadeul.member.domain.verification.SendWindow">
+    <select id="summarizeByIpSince" resultType="com.moewadeul.member.verification.SendWindow">
         SELECT COUNT(*) AS count,
                MIN(attempted_at) AS oldestSentAt
         FROM signup_duplicate_attempt

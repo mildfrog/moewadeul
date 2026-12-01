@@ -12,9 +12,14 @@ public class MySqlTestContainerConfig {
 
     // 운영 MySQL과 같은 시작 옵션을 준다. binlog가 켜진 MySQL은 SUPER 권한이 없는 계정의 트리거 생성을 거부하는데,
     // 마이그레이션이 지도 묶음 집계용 트리거를 만들기 때문이다.
+    // 컨텍스트마다 컨테이너를 띄우고 마이그레이션을 돌리면 기동이 그만큼 늘어서, 한 JVM(테스트 포크)의 컨텍스트가 컨테이너 하나를 나눠 쓴다.
+    // 컨텍스트는 JVM이 끝날 때만 닫히므로(@DirtiesContext를 쓰지 않는다) 그 전에 컨테이너가 닫히지 않는다.
+    private static final MySQLContainer SHARED =
+            new MySQLContainer("mysql:8.4").withCommand("--log-bin-trust-function-creators=1");
+
     @Bean
     @ServiceConnection
     MySQLContainer mysql() {
-        return new MySQLContainer("mysql:8.4").withCommand("--log-bin-trust-function-creators=1");
+        return SHARED;
     }
 }

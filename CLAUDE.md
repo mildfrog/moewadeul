@@ -4,11 +4,12 @@
 
 ## 모듈 경계
 
-- 최상위 패키지가 모듈이고, 모듈 안은 `api`·`application`·`domain`·`infra`로 나눈다.
-- 다른 모듈은 그 모듈의 `application` 패키지로만 부른다. 허용된 모듈 의존은 `backend/src/test/java/com/moewadeul/common/architecture/ArchitectureRules.java`의 `ALLOWED_DEPENDENCIES` 표가 정한다. 표에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다.
-- `admin`은 `member`에 의존하지 못한다. 회원 쪽 관리자 API는 `member/api` 아래에 둔다.
-- `@Transactional`은 `application`에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
+- 최상위 패키지가 모듈이고, 모듈 안은 기능 패키지(`com.moewadeul.<모듈>.<기능>`) 한 단계로 나눈다. 계층(`api`·`application`·`domain`·`infra`)은 패키지가 아니라 클래스의 역할로 정한다. 컨트롤러와 `*Request`·`*Response`는 api, `@Service`와 `*Service`·`*Command`·`*Result`는 application, `@Entity`와 저장소 포트(`*Repository` 인터페이스)는 domain, `*JpaRepository`·`@Mapper`·`*Row`·외부 클라이언트는 infra이고, 어디에도 맞지 않으면 domain으로 본다. 판정 표는 `ArchitectureRules`에 있다. 역할이 어긋나게 읽히면 표를 넓히지 말고 클래스 이름이나 위치를 고친다.
+- 다른 모듈은 그 모듈이 `@ModuleApi`를 붙인 클래스로만 부른다. 허용된 모듈 의존은 `backend/src/test/java/com/moewadeul/common/architecture/ArchitectureRules.java`의 `ALLOWED_DEPENDENCIES` 표가 정한다. 표에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다.
+- 관리자 API는 그 기능을 가진 모듈 안에 둔다. 관리자 응답에는 회원 이메일과 연락 수단을 넣지 않는다.
+- `@Transactional`은 application 역할 클래스에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
 - `@Scheduled` 작업은 `ScheduledJobRunner`를 거친다. 현재 시각은 주입한 `Clock`으로만 얻는다.
+- 모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰여야 한다. 자기 패키지에서만 쓰면 `public`을 붙이지 않는다(package-private). 스프링이 만드는 빈도 같다. 테스트는 대상과 같은 기능 패키지에 두고, 다른 패키지의 테스트는 그 기능 패키지의 public 테스트 픽스처를 거친다.
 - 이 규칙들은 ArchUnit 테스트(`ArchitectureTest`)가 CI에서 검사한다.
 
 ## 보안
@@ -26,10 +27,11 @@
 ## 테스트와 검증
 
 - `cd backend && ./gradlew test`는 단위 테스트만 돈다(`integration`·`ai-eval` 태그 제외).
-- `./gradlew integrationTest`는 Testcontainers로 MySQL을 띄우는 통합 테스트다. Docker가 필요하다.
+- `./gradlew integrationTest`는 Testcontainers로 MySQL을 띄우는 통합 테스트를 포크 여러 개로 나눠 돈다. 스레드를 여럿 띄우는 통합 테스트는 `@Tag("concurrency")`를 달고(`TestCodeConventionTest`가 검사한다) `./gradlew concurrencyTest`가 한 JVM에서 순서대로 돈다. 둘 다 Docker가 필요하다.
 - `./gradlew check`가 단위·통합·포맷(Spotless)·커버리지를 모두 돈다. PR은 CI의 `check`가 통과해야 머지된다. 포맷이 어긋나면 `./gradlew spotlessApply`.
 - `aiSearchEval`은 실제 OpenAI API를 불러 비용이 드니 돌리지 않는다.
 - 프론트엔드는 `cd frontend && npm ci && npm run build && npm run lint && npm test && npm run format:check`.
+- 동결 규칙(`FreezingArchRule`)의 기록은 `backend/src/test/resources/archunit_store/`에 있고 기본으로 읽기 전용이다(`archunit.properties`). 새 위반은 기록에 들어가지 못해 실패하고, 기록된 위반을 고쳤을 때도 기록이 줄어야 해서 실패한다. 고친 쪽은 `cd backend && ./gradlew test --tests '*ArchitectureTest' -PupdateArchUnitStore`로 기록을 줄여 함께 커밋한다. 새 위반을 이 방법으로 기록에 넣지 않는다.
 - 동시성 문제를 고칠 때는 고치기 전에 실패하는 통합 테스트를 먼저 커밋하고, 고친 뒤 통과하는 순서로 쌓는다.
 - 테스트의 `@DisplayName`에는 기능·정책 ID를 앞에 붙인다(예: `[NFR-07]`).
 - 화면 흐름 검증은 `.claude/skills/verify-moewadeul/`, 부하 측정은 `backend/load-test/README.md`를 따른다.

@@ -9,6 +9,7 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.library.freeze.FreezingArchRule;
 import java.beans.Introspector;
 import java.util.List;
 import java.util.Map;
@@ -37,43 +38,43 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 모듈은 application 패키지로만 접근한다")
-    void otherModulesAreAccessedOnlyThroughApplication() {
+    @DisplayName("[ADR-005] 다른 모듈은 @ModuleApi 를 붙인 클래스로만 접근한다")
+    void otherModulesAreAccessedOnlyThroughModuleApi() {
         ArchitectureRules.crossModuleAccessRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 패키지는 api·application·infra 패키지에 의존하지 않는다")
+    @DisplayName("[ADR-005] domain 역할은 api·application·infra 역할에 의존하지 않는다")
     void domainDoesNotDependOnApiOrInfra() {
         ArchitectureRules.domainIndependenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 패키지는 영속 계층을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] api 역할은 영속 계층을 직접 쓰지 않는다")
     void apiDoesNotUsePersistenceDirectly() {
         ArchitectureRules.apiPersistenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] application 패키지는 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("[ADR-009] application 역할은 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] domain 패키지에는 저장소가 아닌 외부 포트를 두지 않는다")
+    @DisplayName("[ADR-009] domain 역할에는 저장소가 아닌 외부 포트를 두지 않는다")
     void domainHoldsOnlyRepositoryPorts() {
         ArchitectureRules.domainPortRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 패키지는 common.storage·common.mail 을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] api 역할은 common.storage·common.mail 을 직접 쓰지 않는다")
     void apiDoesNotUseExternalAdaptersDirectly() {
         ArchitectureRules.apiExternalAdapterRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] @Transactional 은 application 패키지에만 둔다")
+    @DisplayName("[ADR-005] @Transactional 은 application 역할에만 둔다")
     void transactionalIsOnlyInApplication() {
         ArchitectureRules.transactionalPlacementRule(ROOT_PACKAGE).check(productionClasses);
     }
@@ -82,6 +83,12 @@ class ArchitectureTest {
     @DisplayName("[ADR-005] *Applier 는 package-private 이라 짝 서비스를 거치지 않고 부를 수 없다")
     void appliersArePackagePrivate() {
         ArchitectureRules.applierVisibilityRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
+    void proxiedInterfacesExposeOnlyPublicTypes() {
+        ArchitectureRules.proxiedInterfaceSignatureRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -106,6 +113,34 @@ class ArchitectureTest {
     @DisplayName("[ADR-005] 운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
     void productionCodeDoesNotReadSystemClock() {
         ArchitectureRules.noImplicitSystemClockRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-012] common 에는 새 @Scheduled 나 ScheduledTaskRegistrar 등록을 더하지 않는다(기존 위반은 동결)")
+    void commonHasNoNewSchedulers() {
+        FreezingArchRule.freeze(ArchitectureRules.commonHasNoSchedulerRule(ROOT_PACKAGE))
+                .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] public 최상위 클래스는 자기 패키지 밖에서 쓰인다(기존 위반은 동결)")
+    void publicClassesAreUsedOutsideTheirPackage() {
+        FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE))
+                .check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] outbox 이벤트는 표에 적힌 모듈이 기록하고 적힌 모듈이 처리한다")
+    void outboxEventFlowsMatchTable() {
+        ArchitectureRules.eventFlowRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[NFR-11] 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
+    void adminResponsesHaveNoPersonalContactFields() {
+        ArchitectureRules.adminResponsesHidePersonalContactRule(
+                        ROOT_PACKAGE, ArchitectureRules.ADMIN_RESPONSE_EXEMPTIONS)
+                .check(productionClasses);
     }
 
     @Test

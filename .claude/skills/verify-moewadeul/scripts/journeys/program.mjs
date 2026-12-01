@@ -43,16 +43,16 @@ await runJourney('program-apply', async ({ page: adminPage, proof, proofSql, new
   // 신청 열림 기다리기: 신청 시작 시각이 지나면 상세에 '신청하기'가 나온다.
   await pageA.goto(`/programs/${programId}`);
   const applyButton = pageA.getByRole('region', { name: '신청' }).getByRole('button', { name: '신청하기' });
-  // 신청 전에도 '신청하기'는 보이지만 비활성이고 '신청은 <시각>부터예요'가 붙는다. 보이는지가 아니라 활성인지를 기다린다.
+  // 신청 전에도 '신청하기'는 보이지만 비활성이고 '<시각>부터 신청할 수 있어요.'가 붙는다. 보이는지가 아니라 활성인지를 기다린다.
   // 화면은 신청 시작 시각에 스스로 다시 불러온다(useApplyPhaseRefresh). 새로고침 없이 열리는 것까지 증명한다.
   const region = pageA.getByRole('region', { name: '신청' });
   if (await applyButton.isDisabled()) {
-    await expect(region.getByText(/^신청은 .+부터예요$/)).toBeVisible();
+    await expect(region.getByText(/^.+부터 신청할 수 있어요\.$/)).toBeVisible();
     await proof('before-open', pageA);
   }
   await expect(applyButton).toBeEnabled({ timeout: 150_000 });
-  // '신청 받는 중'은 페이지 위 안내 띠에도 나온다. 행사 본문(article) 안으로 좁힌다.
-  await expect(pageA.getByRole('main').getByRole('article').getByText('신청 받는 중')).toBeVisible();
+  // '모집 중'은 페이지 위 안내 띠에도 나온다. 행사 본문(article) 안으로 좁힌다.
+  await expect(pageA.getByRole('main').getByRole('article').getByText('모집 중', { exact: true })).toBeVisible();
   await proof('open', pageA);
 
   // program-apply

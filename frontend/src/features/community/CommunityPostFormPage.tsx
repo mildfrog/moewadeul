@@ -1,29 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { createPost, getPost, requestImageUpload, updatePost } from '../../api/community';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
 import { createIdempotentRunner } from '../../api/idempotency';
-import { fetchSpotDetail } from '../../api/spots';
+
 import type { CommunityPostDetail, CommunityPostUpdateRequest } from '../../api/types';
 import { Link, navigate, useLocation } from '../../app/router';
 import { Button } from '../../components/Button';
-import { EmptyState } from '../../components/EmptyState';
+
 import { Icon } from '../../components/icons';
 import { ImageUploadField } from '../../components/ImageUploadField';
 import { Notice } from '../../components/Notice';
 import { AsideSection, HubLayout } from '../../components/HubLayout';
-import { Skeleton } from '../../components/Skeleton';
+
 import { TextArea } from '../../components/TextArea';
 import { TextField } from '../../components/TextField';
-import { useDelayedFlag } from '../../components/useDelayedFlag';
+
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { restorableImages, useImageUploads } from '../../components/useImageUploads';
 import type { UploadImageItem } from '../../components/useImageUploads';
 import { useSaveOutlivingScreen } from '../../app/saveNotice/saveNotices';
 import { useDraftCapture, useRestoredDraft } from '../../app/session/formDraft';
 import { useSession } from '../../app/session/session';
-import { useRequireAuth } from '../../app/session/useRequireAuth';
+
+import { useNamedSpot } from '../../components/useNamedSpot';
+import type { LinkedSpot } from '../../components/useNamedSpot';
+import { OwnerEditLoader } from '../../components/OwnerEditLoader';
+import { VerifiedWriterGate } from '../../components/VerifiedWriterGate';
+import { LinkedSpotRow } from '../../components/LinkedSpotRow';
 import { parseSpotId } from './communityLabels';
 import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 
@@ -36,8 +41,6 @@ type FormMode = 'create' | 'edit';
 type CommunityPostFormPageProps = { mode: 'create' } | { mode: 'edit'; postId: number };
 
 export function CommunityPostFormPage(props: CommunityPostFormPageProps) {
-  const session = useRequireAuth();
-  const showSkeleton = useDelayedFlag(session.status === 'loading');
   const editPostId = props.mode === 'edit' ? props.postId : null;
 
   useDocumentTitle(props.mode === 'create' ? '글쓰기 · 뫼와들' : '글 수정 · 뫼와들');
@@ -62,34 +65,12 @@ export function CommunityPostFormPage(props: CommunityPostFormPageProps) {
     </HubLayout>
   );
 
-  if (session.status !== 'authenticated' || !session.me) {
-    return layout(
-      showSkeleton ? (
-        <div className="rounded-sheet bg-fill p-4 sm:p-5">
-          <Skeleton className="h-40 w-full" />
-        </div>
-      ) : null,
-    );
-  }
-  if (session.me.status === 'UNVERIFIED') {
-    return layout(
-      <div className="rounded-sheet bg-fill p-4 sm:p-5">
-        <Notice tone="warning" title="이메일 인증을 마치면 글을 쓸 수 있어요">
-          <div className="flex flex-col gap-3">
-            <p>메일로 받은 인증 코드만 입력하면 돼요.</p>
-            <div>
-              <Link to="/verify-email" className={SECONDARY_LINK_CLASS}>
-                이메일 인증하기
-              </Link>
-            </div>
-          </div>
-        </Notice>
-      </div>,
-    );
-  }
-
-  return layout(
-    editPostId === null ? <CreateForm /> : <EditLoader postId={editPostId} myMemberId={session.me.memberId} />,
+  return (
+    <VerifiedWriterGate layout={layout} unverifiedTitle="이메일 인증을 마치면 글을 쓸 수 있어요">
+      {(myMemberId) =>
+        editPostId === null ? <CreateForm /> : <EditLoader postId={editPostId} myMemberId={myMemberId} />
+      }
+    </VerifiedWriterGate>
   );
 }
 
@@ -126,65 +107,21 @@ function CreateForm() {
   return <PostForm mode="create" initialSpot={spotId === null ? null : { spotId, name: null }} />;
 }
 
-type EditLoadResult = { post: CommunityPostDetail } | { error: unknown };
-
 function EditLoader({ postId, myMemberId }: { postId: number; myMemberId: number }) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<EditLoadResult | null>(null);
-  const showSkeleton = useDelayedFlag(result === null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getPost(postId, controller.signal).then(
-      (post) => {
-        if (!controller.signal.aborted) setResult({ post });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ error });
-      },
-    );
-    return () => controller.abort();
-  }, [postId, attempt]);
-
-  const notMine = result !== null && 'post' in result && result.post.author.memberId !== myMemberId;
-  useEffect(() => {
-    if (notMine) navigate(`/community/${postId}`, { replace: true });
-  }, [notMine, postId]);
-
-  if (result === null || notMine) {
-    return showSkeleton ? (
-      <div className="rounded-sheet bg-fill p-4 sm:p-5">
-        <Skeleton className="h-64 w-full" />
-      </div>
-    ) : null;
-  }
-  if ('error' in result) {
-    if (result.error instanceof ApiError && result.error.code === 'NOT_FOUND') {
-      return <EmptyState framed title="글을 찾을 수 없어요" description="삭제됐거나 볼 수 없는 글이에요." />;
-    }
-    return (
-      <div className="flex flex-col gap-3">
-        <Notice tone="danger" title="글을 불러오지 못했어요">
-          {toUserMessage(result.error)}
-        </Notice>
-        <div>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setResult(null);
-              setAttempt((value) => value + 1);
-            }}
-          >
-            다시 불러오기
-          </Button>
-        </div>
-      </div>
-    );
-  }
-  return <PostForm mode="edit" post={result.post} initialSpot={result.post.spot ?? null} />;
+  return (
+    <OwnerEditLoader
+      resourceKey={['community-post', postId]}
+      load={(signal) => getPost(postId, signal)}
+      authorId={(post) => post.author.memberId}
+      myMemberId={myMemberId}
+      detailPath={`/community/${postId}`}
+      notFound={{ title: '글을 찾을 수 없어요', description: '삭제됐거나 볼 수 없는 글이에요.' }}
+      failedTitle="글을 불러오지 못했어요"
+    >
+      {(post) => <PostForm mode="edit" post={post} initialSpot={post.spot ?? null} />}
+    </OwnerEditLoader>
+  );
 }
-
-type LinkedSpot = { spotId: number; name: string | null };
 
 type FormField = 'title' | 'content' | 'imageIds';
 type FormFieldErrors = Partial<Record<FormField, string>>;
@@ -207,7 +144,8 @@ function PostForm(props: PostFormProps) {
   const draft = useRestoredDraft<PostDraft>(pathname + search, memberId);
   const [title, setTitle] = useState(draft?.title ?? initialPost?.title ?? '');
   const [content, setContent] = useState(draft?.content ?? initialPost?.content ?? '');
-  const [spot, setSpot] = useState<LinkedSpot | null>(draft ? draft.spot : props.initialSpot);
+  const [linkedSpot, setSpot] = useState<LinkedSpot | null>(draft ? draft.spot : props.initialSpot);
+  const spot = useNamedSpot(linkedSpot);
   const uploads = useImageUploads({
     max: MAX_IMAGES,
     initial: initialPost?.images,
@@ -227,24 +165,6 @@ function PostForm(props: PostFormProps) {
     spot,
     images: restorableImages(uploads.images),
   });
-
-  const unnamedSpotId = spot !== null && spot.name === null ? spot.spotId : null;
-  useEffect(() => {
-    if (unnamedSpotId === null) return;
-    const controller = new AbortController();
-    fetchSpotDetail(unnamedSpotId, controller.signal).then(
-      (detail) => {
-        if (controller.signal.aborted) return;
-        setSpot((previous) =>
-          previous !== null && previous.spotId === unnamedSpotId
-            ? { spotId: unnamedSpotId, name: detail.name }
-            : previous,
-        );
-      },
-      () => undefined,
-    );
-    return () => controller.abort();
-  }, [unnamedSpotId]);
 
   const { uploading, failed } = uploads;
 
@@ -397,20 +317,7 @@ function PostForm(props: PostFormProps) {
             지도에서 장소를 열고 &apos;이 장소 글쓰기&apos;를 누르면 장소가 자동으로 연결돼요.
           </p>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex min-h-11 items-center gap-2 text-base text-ink">
-              <Icon name="map" size={18} className="shrink-0 text-ink-muted" />
-              {spotLabel}
-            </span>
-            <Button
-              variant="ghost"
-              aria-label={`${spotLabel} 연결 해제`}
-              disabled={submitting}
-              onClick={() => setSpot(null)}
-            >
-              연결 해제
-            </Button>
-          </div>
+          <LinkedSpotRow label={spotLabel} disabled={submitting} onClear={() => setSpot(null)} />
         )}
       </div>
 

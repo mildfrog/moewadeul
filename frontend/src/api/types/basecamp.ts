@@ -1,180 +1,62 @@
-import type { SelfAgeGroup, SelfGender } from './member';
-import type { SpotType } from './spot';
+import type { paths } from '../generated/schema';
+import type { Merged, Schemas, With } from './helpers';
 
-export type BasecampStatus = 'RECRUITING' | 'CLOSED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELED';
+export type BasecampStatus = Schemas['BasecampOpenResponse']['status'];
 
-export type BasecampRelation = 'NONE' | 'APPLICANT' | 'MEMBER' | 'LEADER';
+export type BasecampRelation = Schemas['BasecampDetailResponse.Member']['myRelation'];
 
-export type JoinUnmetReason =
-  'TRUST_LEVEL' | 'AGE_GROUP' | 'GENDER' | 'DATE_CONFLICT' | 'ALREADY_JOINED' | 'REAPPLY_NOT_ALLOWED';
+export type JoinUnmetReason = NonNullable<Schemas['BasecampSearchItemResponse.Member']['unmetReasons']>[number];
 
-export interface JoinCondition {
-  minTrustLevel: number | null;
-  ageGroupMin: number | null;
-  ageGroupMax: number | null;
-  sameGenderOnly: boolean;
-}
+export type JoinCondition = Schemas['JoinConditionSummary'];
 
-export interface BasecampSpotSummary {
-  spotId: number;
-  name: string;
-  type: SpotType;
-  lat: number;
-  lng: number;
-}
+export type BasecampSpotSummary = Schemas['BasecampSearchItemResponse.SpotResponse'];
 
-export interface BasecampSearchItem {
-  basecampId: number;
-  title: string;
-  spot: BasecampSpotSummary;
-  startDate: string;
-  endDate: string;
-  capacity: number;
-  headcount: number;
-  status: BasecampStatus;
-  joinCondition: JoinCondition;
-  canApply?: boolean;
-  unmetReasons?: JoinUnmetReason[];
-}
+export type BasecampSearchItem = Merged<
+  Schemas['BasecampSearchItemResponse.Member'],
+  Schemas['BasecampSearchItemResponse.Anonymous']
+>;
 
-export interface BasecampSearchQuery {
-  swLat: number;
-  swLng: number;
-  neLat: number;
-  neLng: number;
-  fromDate?: string;
-  toDate?: string;
-  hasVacancy?: boolean;
-  types?: SpotType[];
-  nights?: number[];
-  maxTrustLevel?: number;
-  noAgeLimit?: boolean;
-  noSameGenderOnly?: boolean;
-  page?: number;
-  size?: number;
-}
+export type BasecampSearchQuery = NonNullable<paths['/api/basecamps']['get']['parameters']['query']>;
 
-export interface BasecampDetailSpot {
-  spotId: number;
-  name: string;
-  type: SpotType;
-  lat: number;
-  lng: number;
-}
+export type BasecampDetailSpot = Schemas['BasecampDetailResponse.SpotResponse'];
 
-export interface BasecampLeader {
-  memberId: number;
-  nickname: string;
-  trustLevel?: number;
-}
+export type BasecampLeader = Merged<
+  Schemas['BasecampDetailResponse.LeaderEntry'],
+  Schemas['BasecampDetailResponse.AnonymousLeader']
+>;
 
-export interface BasecampMember {
-  memberId: number;
-  nickname: string;
-  role: 'LEADER' | 'MEMBER';
-  ageGroup?: SelfAgeGroup | null;
-  ageGroupVerified?: boolean;
-  gender?: SelfGender | null;
-  genderVerified?: boolean;
-  trustLevel?: number;
-  completedCompanions?: number;
-}
+export type BasecampMember = Merged<
+  Schemas['BasecampDetailResponse.MemberEntry'],
+  Schemas['BasecampDetailResponse.AnonymousMemberEntry']
+>;
 
-export interface BasecampDetail {
-  basecampId: number;
-  title: string;
-  description: string;
-  spot?: BasecampDetailSpot;
-  startDate: string;
-  endDate: string;
-  capacity: number;
-  headcount: number;
-  status: BasecampStatus;
-  joinCondition: JoinCondition;
-  leader: BasecampLeader;
-  members: BasecampMember[];
-  myRelation: BasecampRelation;
-  contactInfo?: string;
-  safetyNotice: string;
-  canApply?: boolean;
-  unmetReasons?: JoinUnmetReason[];
-}
+export type BasecampDetail = With<
+  Merged<Schemas['BasecampDetailResponse.Member'], Schemas['BasecampDetailResponse.Anonymous']>,
+  { leader: BasecampLeader; members: BasecampMember[]; unmetReasons?: JoinUnmetReason[] }
+>;
 
-export interface BasecampOpenRequest {
-  spotId: number;
-  title: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  capacity: number;
-  joinCondition?: JoinCondition;
-}
+export type BasecampOpenRequest = Schemas['BasecampOpenRequest'];
 
-export interface BasecampOpenResponse {
-  basecampId: number;
-  status: BasecampStatus;
-}
+export type BasecampOpenResponse = Schemas['BasecampOpenResponse'];
 
-export interface BasecampApplyResponse {
-  applicationId: number;
-  status: 'PENDING';
-}
+export type BasecampApplyResponse = Schemas['BasecampApplyResponse'];
 
-export type BasecampApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'EXPIRED';
+export type BasecampApplicationStatus = Schemas['BasecampApplicationResponse']['status'];
 
-export interface BasecampApplicant {
-  memberId: number;
-  nickname: string;
-  ageGroup?: SelfAgeGroup | null;
-  ageGroupVerified?: boolean;
-  gender?: SelfGender | null;
-  genderVerified?: boolean;
-  trustLevel?: number;
-  completedCompanions?: number;
-}
+export type BasecampApplicant = Schemas['BasecampApplicationResponse.ApplicantEntry'];
 
-export interface BasecampApplicationItem {
-  applicationId: number;
-  status: BasecampApplicationStatus;
-  message: string | null;
-  appliedAt: string;
-  applicant: BasecampApplicant;
-}
+export type BasecampApplicationItem = Schemas['BasecampApplicationResponse'];
 
-export interface BasecampApproveResponse {
-  headcount: number;
-  status: BasecampStatus;
-}
+export type BasecampApproveResponse = Schemas['BasecampApproveResponse'];
 
-export interface BasecampRejectResponse {
-  applicationId: number;
-  status: BasecampApplicationStatus;
-}
+export type BasecampRejectResponse = Schemas['BasecampRejectResponse'];
 
-export interface BasecampStatusResponse {
-  basecampId: number;
-  status: BasecampStatus;
-}
+export type BasecampStatusResponse = Schemas['BasecampStatusResponse'];
 
-export type KickReason = 'NO_CONTACT' | 'CONDITION_MISMATCH' | 'INAPPROPRIATE_BEHAVIOR' | 'OTHER';
+export type KickReason = Schemas['BasecampKickRequest']['reason'];
 
-export type MyBasecampRelation = 'LEADER' | 'MEMBER' | 'APPLICANT';
+export type MyBasecampsQuery = NonNullable<paths['/api/me/basecamps']['get']['parameters']['query']>;
 
-export interface MyBasecampsQuery {
-  relation?: MyBasecampRelation;
-  status?: BasecampStatus;
-  page?: number;
-  size?: number;
-}
+export type MyBasecampRelation = NonNullable<MyBasecampsQuery['relation']>;
 
-export interface MyBasecampItem {
-  basecampId: number;
-  title: string;
-  spot: BasecampDetailSpot;
-  startDate: string;
-  endDate: string;
-  capacity: number;
-  headcount: number;
-  status: BasecampStatus;
-  myRelation: MyBasecampRelation;
-}
+export type MyBasecampItem = With<Schemas['MyBasecampResponse'], { myRelation: MyBasecampRelation }>;

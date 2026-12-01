@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
         name = "refresh-enabled",
         havingValue = "true",
         matchIfMissing = true)
-public class PolledMetricsScheduler {
+class PolledMetricsScheduler {
 
     private final List<PolledMetric> metrics;
     private final ScheduledJobRunner jobRunner;

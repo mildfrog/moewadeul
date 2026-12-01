@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 import type { FormEvent, ReactNode } from 'react';
 import {
@@ -29,6 +29,7 @@ import { PageCard, PageLayout } from '../../components/PageLayout';
 import { Skeleton } from '../../components/Skeleton';
 import { TextField } from '../../components/TextField';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { usePagedList } from '../../components/usePagedList';
 import type { PagedList } from '../../components/usePagedList';
@@ -49,10 +50,6 @@ const KICK_OPTIONS: ReadonlyArray<ChoiceOption<KickReason>> = [
   { value: 'OTHER', label: '기타' },
 ];
 
-type DetailResult =
-  | { basecampId: number; attempt: number; detail: BasecampDetail }
-  | { basecampId: number; attempt: number; error: unknown };
-
 type DialogState =
   | { kind: 'confirm' }
   | { kind: 'cancel' }
@@ -62,8 +59,6 @@ type DialogState =
 
 export function BasecampManagePage({ basecampId }: { basecampId: number }) {
   const session = useRequireAuth();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<DetailResult | null>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [kickReason, setKickReason] = useState<KickReason | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -73,23 +68,10 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
   useDocumentTitle('베이스캠프 관리 · 뫼와들');
 
   const authenticated = session.status === 'authenticated';
-
-  useEffect(() => {
-    if (!authenticated) return;
-    const controller = new AbortController();
-    fetchBasecampDetail(basecampId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ basecampId, attempt, detail });
-      },
-      (caught: unknown) => {
-        if (!controller.signal.aborted) setResult({ basecampId, attempt, error: caught });
-      },
-    );
-    return () => controller.abort();
-  }, [authenticated, basecampId, attempt]);
-
-  const current = result && result.basecampId === basecampId ? result : null;
-  const detail = current && 'detail' in current ? current.detail : null;
+  const { state, refresh } = useResource(authenticated ? ['basecamp-manage', basecampId] : null, (signal) =>
+    fetchBasecampDetail(basecampId, signal),
+  );
+  const detail = state.status === 'ready' ? state.data : null;
   const isLeader = detail?.myRelation === 'LEADER';
 
   const applications = usePagedList(
@@ -100,10 +82,10 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
   );
 
   const reload = () => {
-    setAttempt((value) => value + 1);
+    refresh();
     applications.reload();
   };
-  const showSkeleton = useDelayedFlag(session.status === 'loading' || (authenticated && current === null));
+  const showSkeleton = useDelayedFlag(session.status === 'loading' || (authenticated && state.status === 'loading'));
 
   async function run(action: () => Promise<unknown>, successText: string, failTitle: string) {
     setSubmitting(true);
@@ -123,11 +105,11 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
   }
 
   let body: ReactNode;
-  if (!authenticated || current === null) {
+  if (!authenticated || state.status === 'loading') {
     body = showSkeleton ? <Skeleton className="h-40 w-full" /> : null;
-  } else if ('error' in current) {
+  } else if (state.status === 'error') {
     body =
-      current.error instanceof ApiError && current.error.code === 'NOT_FOUND' ? (
+      state.error instanceof ApiError && state.error.code === 'NOT_FOUND' ? (
         <PageCard title="베이스캠프를 찾을 수 없어요">
           <p className="text-base text-ink">삭제됐거나 주소가 잘못됐어요.</p>
           <Link to="/basecamps" className={`${SECONDARY_LINK_CLASS} self-start`}>
@@ -136,7 +118,7 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
         </PageCard>
       ) : (
         <div className="flex flex-col gap-3">
-          <ErrorNotice title="베이스캠프를 불러오지 못했어요" error={current.error} />
+          <ErrorNotice title="베이스캠프를 불러오지 못했어요" error={state.error} />
           <div>
             <Button variant="secondary" onClick={reload}>
               다시 불러오기
@@ -144,7 +126,7 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
           </div>
         </div>
       );
-  } else if (current.detail.myRelation !== 'LEADER') {
+  } else if (state.data.myRelation !== 'LEADER') {
     body = (
       <EmptyState
         framed
@@ -158,7 +140,7 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
       />
     );
   } else {
-    const view = current.detail;
+    const view = state.data;
     const active = view.status !== 'COMPLETED' && view.status !== 'CANCELED';
     body = (
       <>
@@ -305,7 +287,7 @@ export function BasecampManagePage({ basecampId }: { basecampId: number }) {
 
   return (
     <PageLayout title="베이스캠프 관리" breadcrumb={<BackLink to={`/basecamps/${basecampId}`}>베이스캠프</BackLink>}>
-      <div aria-busy={authenticated && current === null} className="flex flex-col gap-4">
+      <div aria-busy={authenticated && state.status === 'loading'} className="flex flex-col gap-4">
         {body}
       </div>
     </PageLayout>

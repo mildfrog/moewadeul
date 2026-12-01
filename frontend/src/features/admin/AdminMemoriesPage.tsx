@@ -6,10 +6,10 @@ import { Button } from '../../components/Button';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { Dialog } from '../../components/Dialog';
 import { EmptyState } from '../../components/EmptyState';
-import { Skeleton } from '../../components/Skeleton';
-import { useDelayedFlag } from '../../components/useDelayedFlag';
+
 import { formatKstDateTime, formatLocalDate } from '../../lib/datetime';
 import { usePagedList } from '../../components/usePagedList';
+import { PagedListView } from '../../components/PagedListView';
 import { REPORT_REASON_OPTIONS } from '../community/communityLabels';
 import { ApproxLocationLabel } from '../memory/ApproxLocationLabel';
 import { nightsLabel } from '../memory/memoryLabels';
@@ -47,13 +47,8 @@ export function AdminMemoriesPage() {
 
 function MemoryReview() {
   const [tab, setTab] = useState<AdminMemoryStatus>('PENDING_REVIEW');
-  const { current, loadingMore, loadMore, retry, reload, refreshLoaded, updateItems } = usePagedList(
-    true,
-    tab,
-    fetchMemories,
-    itemKey,
-  );
-  const showSkeleton = useDelayedFlag(current === null);
+  const list = usePagedList(true, tab, fetchMemories, itemKey);
+  const { reload, refreshLoaded, updateItems } = list;
 
   return (
     <section className="flex flex-col gap-4" aria-label="기록 검토 목록">
@@ -63,51 +58,36 @@ function MemoryReview() {
         value={tab}
         onChange={setTab}
       />
-      {current?.error && (
-        <div role="alert" className="flex flex-col gap-3">
-          <ErrorNotice title="기록을 불러오지 못했어요" error={current.error} traceId={current.traceId ?? undefined} />
-          {current.failedOn === 'first' && (
-            <div>
-              <Button variant="secondary" onClick={retry}>
-                다시 불러오기
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-      {current === null && showSkeleton && <Skeleton className="h-40 w-full" />}
-      {current !== null && current.items.length === 0 && !current.error && (
-        <EmptyState
-          framed
-          title={tab === 'PENDING_REVIEW' ? '검토를 기다리는 기록이 없어요' : '숨긴 기록이 없어요'}
-          description={
-            tab === 'PENDING_REVIEW' ? '신고가 누적된 기록이 표시돼요.' : '검토 후 숨김 처리한 기록이 표시돼요.'
-          }
-        />
-      )}
-      {current !== null && current.items.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {current.items.map((item) => (
-            <MemoryCard
-              key={item.memoryId}
-              item={item}
-              tab={tab}
-              onReload={refreshLoaded}
-              onDone={() => {
-                updateItems((items) => items.filter((candidate) => candidate.memoryId !== item.memoryId));
-                reload();
-              }}
-            />
-          ))}
-        </ul>
-      )}
-      {current?.hasNext && (
-        <div>
-          <Button variant="secondary" loading={loadingMore} onClick={() => void loadMore()}>
-            더 보기
-          </Button>
-        </div>
-      )}
+      <PagedListView
+        list={list}
+        errorTitle="기록을 불러오지 못했어요"
+        empty={
+          <EmptyState
+            framed
+            title={tab === 'PENDING_REVIEW' ? '검토를 기다리는 기록이 없어요' : '숨긴 기록이 없어요'}
+            description={
+              tab === 'PENDING_REVIEW' ? '신고가 누적된 기록이 표시돼요.' : '검토 후 숨김 처리한 기록이 표시돼요.'
+            }
+          />
+        }
+      >
+        {(items) => (
+          <ul className="flex flex-col gap-3">
+            {items.map((item) => (
+              <MemoryCard
+                key={item.memoryId}
+                item={item}
+                tab={tab}
+                onReload={refreshLoaded}
+                onDone={() => {
+                  updateItems((items) => items.filter((candidate) => candidate.memoryId !== item.memoryId));
+                  reload();
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </PagedListView>
     </section>
   );
 }

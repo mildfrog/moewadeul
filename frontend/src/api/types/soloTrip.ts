@@ -1,14 +1,9 @@
+import type { Schemas, With } from './helpers';
 import type { SpotType } from './spot';
 
-export interface SoloTripCreateRequest {
-  spotId: number;
-  startDate: string;
-  endDate: string;
-}
+export type SoloTripCreateRequest = Schemas['SoloTripRegisterRequest'];
 
-export interface SoloTrip {
-  soloTripId: number;
-  spot: { spotId: number; name: string; type: SpotType };
-  startDate: string;
-  endDate: string;
-}
+export type SoloTrip = With<
+  Schemas['SoloTripItemResponse'],
+  { spot: With<Schemas['SoloTripItemResponse.Spot'], { type: SpotType }> }
+>;

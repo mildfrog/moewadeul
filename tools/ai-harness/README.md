@@ -41,11 +41,11 @@ GitHub 이슈 하나를 Claude Code로 구현해 PR까지 올리는 도구다. �
 |---|---|---|
 | `query-plan-test` | 마이그레이션 변경 | `query_plan_check.py`. 마이그레이션이 인덱스를 만들거나 지우는데 `EXPLAIN`을 쓰는 테스트가 함께 바뀌지 않으면 실패. 워크트리 사본이 아니라 하네스 쪽 스크립트를 돈다 |
 | `backend-unit` | `backend/` 변경 | `./gradlew test --rerun spotlessCheck` |
-| `backend-integration` | `backend/src/main/` 변경 | `./gradlew integrationTest --tests 'com.moewadeul.<바뀐 모듈>.*'`. 모듈의 Java 코드와 `mapper/<모듈>/` XML로 모듈을 정한다. `api` 패키지가 바뀌면 `EndpointAuthorizationCoverageIntegrationTest`를 더한다. 마이그레이션·설정·`common`이 하나라도 바뀌면 통합 테스트 전체 |
+| `backend-integration` | `backend/src/main/` 변경 | `./gradlew integrationTest`와 `concurrencyTest`에 각각 `--tests 'com.moewadeul.<바뀐 모듈>.*'`를 준다. 모듈의 Java 코드와 `mapper/<모듈>/` XML로 모듈을 정한다. `api` 패키지가 바뀌면 `EndpointAuthorizationCoverageIntegrationTest`를 더한다. 마이그레이션·설정·`common`이 하나라도 바뀌면 통합 테스트 전체 |
 | `frontend` | `frontend/` 변경 | `npm ci`, `build`, `lint`, `test`, `format:check` |
 | `secret-scan` | 항상 | CI와 같은 digest의 gitleaks, `origin/develop..HEAD` 범위 |
 
-`query-plan-test`는 CLAUDE.md의 "인덱스나 쿼리를 바꾸면 EXPLAIN 테스트를 함께 둔다" 중 인덱스 쪽만 막는다. 매퍼를 바꾼 최근 사람 PR 19개에 매퍼 조건 변경까지 걸어 보니 14개가 걸렸다. 작은 표의 정리 쿼리에도 EXPLAIN 테스트를 쓰게 되어 신호가 흐려지므로 매퍼 쪽은 규칙으로만 둔다. 인덱스 쪽은 마이그레이션을 바꾼 PR 9개 중 3개(#951, #981, #984)가 걸렸고, 세 인덱스 모두 지금도 쓰임을 확인하는 테스트가 없다.
+`query-plan-test`는 CLAUDE.md의 "인덱스나 쿼리를 바꾸면 EXPLAIN 테스트를 함께 둔다" 중 인덱스 쪽만 막는다. 매퍼를 바꾼 최근 사람 PR 19개에 매퍼 조건 변경까지 걸어 보니 14개가 걸렸다. 작은 표의 정리 쿼리에도 EXPLAIN 테스트를 쓰게 되어 신호가 흐려지므로 매퍼 쪽은 규칙으로만 둔다. 인덱스 쪽은 마이그레이션을 바꾼 PR 9개 중 3개(#951, #981, #984)가 걸렸고, 세 인덱스 모두 쓰임을 확인하는 테스트가 없었다. #1098에서 테스트를 붙였고, 그중 메일 발송 대상 쿼리의 실행 계획에서 대기 알림 전부에 락을 거는 결함(#1097)을 찾아 #1099에서 고쳤다.
 
 Gradle 테스트에는 `--rerun`을 붙인다. 구현하던 Claude가 같은 워크트리에서 테스트를 돌렸으면 Gradle이 UP-TO-DATE로 건너뛰는데, 검증받는 쪽이 만든 결과를 게이트가 그대로 믿지 않기 위해서다. #1085에서 단위 테스트 게이트가 0.8초에 통과해 알게 됐다.
 

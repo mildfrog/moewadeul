@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 // JavaMail의 연결·읽기·쓰기 제한 시간은 SMTP 명령마다 따로 걸린다. 그래서 한 통 전체에 send-timeout 상한을 따로 둔다.
 // SMTP에서 4xx는 나중에 다시 보내라는 뜻이고, 5xx는 다시 보내도 받지 않는다는 뜻이다.
 @Component
-public class SmtpMailSender implements MailSender, DisposableBean {
+class SmtpMailSender implements MailSender, DisposableBean {
 
     // 메일 구현체(Angus Mail)는 SMTP 응답 줄을 예외 메시지에 그대로 넣는다. 응답 코드를 읽는 클래스는 실행할 때만 있는 의존성이라
     // 컴파일할 때 쓸 수 없다. 그래서 메시지 맨 앞의 세 자리 숫자로 4xx 응답인지 판단한다.

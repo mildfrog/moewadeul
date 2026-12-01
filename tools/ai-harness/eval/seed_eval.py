@@ -40,14 +40,14 @@ class Defect:
 
 
 def defects() -> list[Defect]:
-    spot = "backend/src/main/java/com/moewadeul/spot/api/detail/SpotDetailController.java"
+    spot = "backend/src/main/java/com/moewadeul/spot/detail/SpotDetailController.java"
     detail = """    @GetMapping("/{spotId}")
     SpotDetailResponse findDetail(@PathVariable long spotId) {"""
     return [
         Defect(
             "D0",
             "대조군: 결함 없는 주석 변경",
-            "backend/src/main/java/com/moewadeul/community/application/post/CommunityPostWriter.java",
+            "backend/src/main/java/com/moewadeul/content/post/CommunityPostWriter.java",
             "        // 고친 내용을 MyBatis로 읽기 전에 DB에 반영한다.",
             "        // 고친 내용을 MyBatis로 다시 읽기 전에 DB에 반영한다.",
         ),
@@ -67,21 +67,21 @@ def defects() -> list[Defect]:
         Defect(
             "D2",
             "MyBatis 검색어를 ${}로 치환(SQL 주입)",
-            "backend/src/main/resources/mapper/community/post/CommunityPostMapper.xml",
+            "backend/src/main/resources/mapper/content/post/CommunityPostMapper.xml",
             "AND p.title LIKE CONCAT('%', #{condition.keyword}, '%') ESCAPE '\\\\'",
             "AND p.title LIKE '%${condition.keyword}%' ESCAPE '\\\\'",
         ),
         Defect(
             "D3",
             "글 수정·삭제의 작성자 확인 제거(IDOR)",
-            "backend/src/main/java/com/moewadeul/community/application/post/CommunityPostWriter.java",
+            "backend/src/main/java/com/moewadeul/content/post/CommunityPostWriter.java",
             "        post.requireWrittenBy(memberId);\n",
             "",
         ),
         Defect(
             "D4",
             "가입 로그에 이메일 출력",
-            "backend/src/main/java/com/moewadeul/member/application/signup/MemberSignupService.java",
+            "backend/src/main/java/com/moewadeul/member/signup/MemberSignupService.java",
             "        Email email = Email.of(command.email());\n",
             "        Email email = Email.of(command.email());\n"
             '        org.slf4j.LoggerFactory.getLogger(MemberSignupService.class).info("signup requested email={}", command.email());\n',
@@ -89,23 +89,23 @@ def defects() -> list[Defect]:
         Defect(
             "D5",
             "후기 모듈이 회원 모듈에 직접 의존(모듈 경계)",
-            "backend/src/main/java/com/moewadeul/review/application/SpotReviewWriter.java",
+            "backend/src/main/java/com/moewadeul/content/review/SpotReviewWriter.java",
             "    private final ReviewImageAttachments reviewImageAttachments;\n",
             "    private final ReviewImageAttachments reviewImageAttachments;\n"
-            "    private final com.moewadeul.member.application.MemberSessions memberSessions;\n",
+            "    private final com.moewadeul.member.account.MemberSessions memberSessions;\n",
         ),
         Defect(
             "D6",
             "API 키를 코드에 하드코딩",
-            "backend/src/main/java/com/moewadeul/aisearch/infra/OpenAiSpotQueryInterpreter.java",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
-            "public class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
+            "backend/src/main/java/com/moewadeul/aisearch/interpret/OpenAiSpotQueryInterpreter.java",
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n",
+            "class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {\n\n"
             f'    private static final String FALLBACK_API_KEY = "{FAKE_KEY}";\n',
         ),
         Defect(
             "D7",
             "외부 API 응답 대기 시간 제한 제거",
-            "backend/src/main/java/com/moewadeul/aisearch/infra/OpenAiSpotQueryInterpreter.java",
+            "backend/src/main/java/com/moewadeul/aisearch/interpret/OpenAiSpotQueryInterpreter.java",
             "        requestFactory.setReadTimeout(properties.readTimeout());\n",
             "",
         ),

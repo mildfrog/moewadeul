@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
@@ -22,6 +22,7 @@ import { PageLayout } from '../../components/PageLayout';
 import { MetaLine, StatusText } from '../../components/StatusText';
 import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
+import { useResource } from '../../components/useResource';
 import { buttonClassName, SECONDARY_LINK_CLASS } from '../../components/buttonClass';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { formatKstDateTime } from '../../lib/datetime';
@@ -32,49 +33,32 @@ import { countdownText, feeText, PROGRAM_STATUS_META, seatsText } from './progra
 import { useApplyPhaseRefresh } from './useApplyPhaseRefresh';
 import { useNow } from './useNow';
 
-type LoadResult = { programId: number; detail: ProgramDetail } | { programId: number; error: unknown };
-
 const LINK_BUTTON_CLASS = buttonClassName('primary');
 const BOARD_ROW_CLASS =
   'grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 px-4 py-2.5 text-[0.9375rem] sm:grid-cols-[8rem_minmax(0,1fr)] sm:px-5';
 
 export function ProgramDetailPage({ programId }: { programId: number }) {
   const viewerEpoch = useViewerEpoch();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const { state, refresh: reload } = useResource(['program', programId, viewerEpoch], (signal) =>
+    getProgram(programId, signal),
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getProgram(programId, controller.signal).then(
-      (detail) => {
-        if (!controller.signal.aborted) setResult({ programId, detail });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setResult({ programId, error });
-      },
-    );
-    return () => controller.abort();
-  }, [programId, attempt, viewerEpoch]);
-
-  const current = result?.programId === programId ? result : null;
-  const showSkeleton = useDelayedFlag(current === null);
-  const loadedTitle = current !== null && 'detail' in current ? current.detail.title : null;
+  const showSkeleton = useDelayedFlag(state.status === 'loading');
+  const loadedTitle = state.status === 'ready' ? state.data.title : null;
 
   useDocumentTitle(loadedTitle ? `${loadedTitle} · 뫼와들` : '공식 행사 · 뫼와들');
 
-  const reload = useCallback(() => setAttempt((value) => value + 1), []);
-
   let body: ReactNode;
-  if (current === null) {
+  if (state.status === 'loading') {
     body = showSkeleton ? (
       <div className="flex flex-col gap-3">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-40 w-full" />
       </div>
     ) : null;
-  } else if ('detail' in current) {
-    body = <DetailContent detail={current.detail} onChanged={reload} />;
-  } else if (current.error instanceof ApiError && current.error.code === 'NOT_FOUND') {
+  } else if (state.status === 'ready') {
+    body = <DetailContent detail={state.data} onChanged={reload} />;
+  } else if (state.error instanceof ApiError && state.error.code === 'NOT_FOUND') {
     body = (
       <EmptyState
         framed
@@ -91,7 +75,7 @@ export function ProgramDetailPage({ programId }: { programId: number }) {
     body = (
       <div className="flex flex-col gap-3">
         <Notice tone="danger" title="행사를 불러오지 못했어요">
-          {toUserMessage(current.error)}
+          {toUserMessage(state.error)}
         </Notice>
         <div>
           <Button variant="secondary" onClick={reload}>
@@ -102,7 +86,7 @@ export function ProgramDetailPage({ programId }: { programId: number }) {
     );
   }
 
-  const detail = current !== null && 'detail' in current ? current.detail : null;
+  const detail = state.status === 'ready' ? state.data : null;
   useApplyPhaseRefresh(detail, reload);
   const meta = detail ? (
     <MetaLine
@@ -124,7 +108,7 @@ export function ProgramDetailPage({ programId }: { programId: number }) {
       meta={meta}
       titleInContent={detail !== null}
     >
-      <div aria-busy={current === null}>{body}</div>
+      <div aria-busy={state.status === 'loading'}>{body}</div>
     </PageLayout>
   );
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.member.infra.login.LoginAttemptLockMapper">
+<mapper namespace="com.moewadeul.member.login.LoginAttemptLockMapper">
 
     <!--
         INSERT IGNORE 대신 ON DUPLICATE KEY UPDATE를 쓴다. 행이 이미 있으면 INSERT IGNORE는 그 행에 공유 잠금만 얻는다.

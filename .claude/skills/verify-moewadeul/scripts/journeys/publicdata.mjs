@@ -64,7 +64,7 @@ await runJourney('publicdata-and-spot', async ({ page, proof, proofSql, newUserP
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 10);
   await expect(facility.getByRole('definition').filter({ hasText: today })).toBeVisible();
   await expect(detail.getByRole('link', { name: '이 장소에서 베이스캠프 열기' })).toHaveAttribute('href', `/basecamps/new?spotId=${spotId}`);
-  await expect(detail.getByRole('link', { name: '이 장소로 글쓰기' })).toHaveAttribute('href', `/community/new?spotId=${spotId}`);
+  await expect(detail.getByRole('link', { name: '이 장소 글쓰기' })).toHaveAttribute('href', `/community/new?spotId=${spotId}`);
   // 날씨는 따로 불러온다. 제목 말고 내용이 생길 때까지 기다린 뒤 결과를 판단한다.
   const weather = detail.getByRole('region', { name: '날씨' });
   await expect.poll(async () => (await weather.innerText()).trim().replace(/^날씨\s*/, ''), { timeout: 20_000 }).not.toBe('');

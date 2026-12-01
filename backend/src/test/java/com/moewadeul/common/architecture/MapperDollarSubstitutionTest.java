@@ -33,7 +33,7 @@ class MapperDollarSubstitutionTest {
 
     // property 없이 실행 시점 값으로 채우는 ${}다. 여기 적힌 조각과 이름만 규칙 2에서 뺀다.
     private static final Map<String, Exemption> EXEMPTIONS = Map.ofEntries(entry(
-            "com.moewadeul.trust.infra.report.AdminMemberReportMapper.typePriority",
+            "com.moewadeul.trust.report.AdminMemberReportMapper.typePriority",
             new Exemption(
                     Set.of("type.name()", "type.priority()"),
                     "foreach가 ReportType@values()의 enum 상수만 돌아 사용자 입력이 들어갈 길이 없다")));

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.member.account.MemberSuspensionMapper">
+
+    <update id="releaseExpired">
+        UPDATE member
+        SET status = CASE WHEN email_verified_at IS NULL THEN 'UNVERIFIED' ELSE 'ACTIVE' END,
+            suspended_until = NULL,
+            updated_at = #{now}
+        WHERE status = 'SUSPENDED'
+          AND suspended_until IS NOT NULL
+          AND suspended_until &lt;= #{now}
+    </update>
+</mapper>

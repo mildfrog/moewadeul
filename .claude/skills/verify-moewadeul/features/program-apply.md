@@ -28,7 +28,7 @@ Preconditions:
 - **한 번에 실행.** `node scripts/journeys/program.mjs`. 관리자 1명과 회원 2명을 만들고, 신청 시작을 1분 뒤로 잡은 행사로 아래 단계를 모두 돈다. 2분쯤 걸린다. 종료 코드 0, 증거 폴더 `artifacts/<RUN_ID>/program-apply/`에 관리자·회원 A·회원 B 화면과 `db-applications` 결과가 생긴다.
 - **등록 양식(관리자).** `page.goto('/admin/programs/new')`. `getByLabel('제목', { exact: true })`, `getByLabel('설명', { exact: true })`, `getByLabel('장소 설명')`, `getByLabel('신청 시작')`, `getByLabel('신청 마감')`, `getByLabel('행사 시작')`, `getByLabel('행사 종료')`(한국 시간 `YYYY-MM-DDTHH:mm`), `getByLabel('정원 (명)')`, `getByLabel('참가비 (원)')`을 채운다.
 - **등록하기.** `getByRole('button', { name: '등록하기' })`. URL이 `/admin/programs`가 되고 status `행사를 등록했어요.`와 `list '행사 목록'`의 `heading '<제목>'`, 상태 `신청 예정`, `남은 자리 1/1`이 보인다.
-- **신청 열림 기다리기.** 신청 시작 전에 회원으로 `/programs/<id>`를 연다. `region '신청'`에 비활성 `button '신청하기'`와 `신청은 <시각>부터예요`가 보인다. 새로고침하지 않고 `expect(button).toBeEnabled({ timeout: 150_000 })`로 기다린다. 시각이 되면 화면이 스스로 다시 불러와 버튼이 켜지고 본문(`article`)이 `신청 받는 중`이 된다.
+- **신청 열림 기다리기.** 신청 시작 전에 회원으로 `/programs/<id>`를 연다. `region '신청'`에 비활성 `button '신청하기'`와 `<시각>부터 신청할 수 있어요.`가 보인다. 새로고침하지 않고 `expect(button).toBeEnabled({ timeout: 150_000 })`로 기다린다. 시각이 되면 화면이 스스로 다시 불러와 버튼이 켜지고 본문(`article`)이 `모집 중`이 된다.
 - **신청.** `getByRole('button', { name: '신청하기' })`. status `신청했어요. 결제 기한 안에 결제해 주세요.`, note `결제를 기다리고 있어요`, `남은 자리 0/1`, `button '결제하기'`와 `button '신청 취소'`.
 - **결제.** `getByRole('button', { name: '결제하기' })`. status `결제를 마쳤어요. 신청이 확정됐어요.`.
 - **내 신청.** `page.goto('/me/program-applications')`. `link '<제목> 확정 <시작 일시>'`.
@@ -39,7 +39,7 @@ Preconditions:
 
 - `getByLabel('설명')`은 `장소 설명`과, `getByLabel('제목')`은 다른 칸과 겹친다. `{ exact: true }`를 붙인다.
 - `신청하기` 버튼은 신청 전에도 보인다(비활성). 보이는지로 열림을 판단하면 틀린다. 활성인지로 판단한다.
-- `신청 받는 중`은 페이지 위 안내 띠에도 나온다. `article` 안으로 좁혀 찾는다.
+- `모집 중`은 페이지 위 안내 띠에도 나온다. `article` 안으로 좁혀 찾는다.
 - 신청 시작을 과거로 넣지 말고 1분 뒤로 넣는다. 등록 화면은 분 단위로 저장하므로 `신청 예정` 상태로 시작한다. 신청 버튼은 그 시각이 지나야 나온다.
 - 정원이 차도 `신청하기` 버튼은 꺼지지 않는다(빈자리가 생길 수 있어서). 버튼이 없어지는 것을 기대하면 틀린다. 눌러서 409로 막히는지를 본다.
 - 결제는 시연용이다. 실제 결제 기관에 연결하지 않는다.

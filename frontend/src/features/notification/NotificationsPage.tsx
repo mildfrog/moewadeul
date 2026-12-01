@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   fetchNotifications,
   fetchNotificationSettings,
@@ -18,6 +18,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { useDelayedFlag } from '../../components/useDelayedFlag';
 import { useDocumentTitle } from '../../components/useDocumentTitle';
 import { usePagedList } from '../../components/usePagedList';
+import { useResource } from '../../components/useResource';
 import { formatRelativeKst } from '../../lib/datetime';
 import { GatedButton } from '../../app/session/GatedButton';
 import { safeInternalPath } from '../../app/session/nextPath';
@@ -181,11 +182,6 @@ function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen: () 
   );
 }
 
-type SettingsState =
-  | { status: 'loading' }
-  | { status: 'error'; cause: unknown }
-  | { status: 'ready'; enabled: Record<NotificationType, boolean> };
-
 function toEnabledMap(items: NotificationSetting[]): Record<NotificationType, boolean> {
   const map = Object.fromEntries(NOTIFICATION_TYPES.map((type) => [type, true])) as Record<NotificationType, boolean>;
   for (const item of items) {
@@ -197,29 +193,15 @@ function toEnabledMap(items: NotificationSetting[]): Record<NotificationType, bo
 type SaveResult = 'saved' | { failed: unknown } | null;
 
 function EmailSettingsCard() {
-  const [state, setState] = useState<SettingsState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, reload, update } = useResource(['notification-settings'], (signal) =>
+    fetchNotificationSettings(signal).then(toEnabledMap),
+  );
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<SaveResult>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchNotificationSettings(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setState({ status: 'ready', enabled: toEnabledMap(items) });
-      },
-      (caught: unknown) => {
-        if (!controller.signal.aborted) setState({ status: 'error', cause: caught });
-      },
-    );
-    return () => controller.abort();
-  }, [attempt]);
-
   function toggle(type: NotificationType, checked: boolean) {
     setResult(null);
-    setState((previous) =>
-      previous.status === 'ready' ? { status: 'ready', enabled: { ...previous.enabled, [type]: checked } } : previous,
-    );
+    update((enabled) => ({ ...enabled, [type]: checked }));
   }
 
   async function save() {
@@ -228,9 +210,9 @@ function EmailSettingsCard() {
     setResult(null);
     try {
       const saved = await updateNotificationSettings(
-        NOTIFICATION_TYPES.map((type) => ({ type, emailEnabled: state.enabled[type] })),
+        NOTIFICATION_TYPES.map((type) => ({ type, emailEnabled: state.data[type] })),
       );
-      setState({ status: 'ready', enabled: toEnabledMap(saved) });
+      update(() => toEnabledMap(saved));
       setResult('saved');
     } catch (caught) {
       setResult({ failed: caught });
@@ -245,9 +227,9 @@ function EmailSettingsCard() {
       {state.status === 'loading' && <Skeleton className="h-40 w-full" />}
       {state.status === 'error' && (
         <div className="flex flex-col gap-2">
-          <ErrorNotice title="이메일 수신 설정을 불러오지 못했어요" error={state.cause} />
+          <ErrorNotice title="이메일 수신 설정을 불러오지 못했어요" error={state.error} />
           <div>
-            <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>
+            <Button variant="secondary" onClick={reload}>
               다시 불러오기
             </Button>
           </div>
@@ -261,7 +243,7 @@ function EmailSettingsCard() {
               <Checkbox
                 key={type}
                 label={NOTIFICATION_LABELS[type]}
-                checked={state.enabled[type]}
+                checked={state.data[type]}
                 disabled={saving}
                 onChange={(event) => toggle(type, event.target.checked)}
                 className="rounded-row"

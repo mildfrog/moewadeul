@@ -1,0 +1,110 @@
+# #1115의 이동. 대상 패키지: spot publicdata weather aisearch
+# 이미 있던 하위 패키지를 기능으로 썼다. spot 루트에 있던 애그리거트 Spot과 여러 기능이 함께 쓰는 값 타입은 spot.place에,
+# 보호구역 경고는 그 판정을 만드는 park에, 운영 상태·설정은 그것을 적재하는 publicspot에 둔다.
+# publicdata 루트의 동기화 작업 틀은 publicdata.job에 둔다. weather와 aisearch는 기능이 하나라 trip.solo처럼 한 패키지다.
+spot.place:
+    Spot SpotRepository SpotJpaRepository SpotStatus SpotType SpotErrorCode GeoPoint WeatherGrid ParkAreaJudgement
+    ActiveSpotChecker SpotSearchBox
+    ActiveSpotCheckerIntegrationTest GeoPointTest SpotTest WeatherGridTest
+    GeoPointPersistenceIntegrationTest SpotPersistenceIntegrationTest SpotSchemaIntegrationTest SpotVersionBumpMapperTest
+spot.bakji:
+    BakjiController BakjiConfirmationResponse BakjiCreateRequest BakjiProblemReportRequest BakjiSubmissionResponse
+    BakjiUpdateRequest DuplicateCandidateResponse InWeatherGrid
+    BakjiCommandService BakjiDuplicateCandidate BakjiEditService BakjiFeedbackService BakjiProblemReportCommand
+    BakjiReportCommand BakjiReportContentCleanupService BakjiSubmission BakjiUpdateCommand
+    BakjiConfirmation BakjiConfirmationId BakjiConfirmationRepository BakjiContent BakjiDetail BakjiDetailRepository
+    BakjiGroundType BakjiReport BakjiReportReason BakjiReportRepository BakjiSignalLevel
+    BakjiConfirmationJpaRepository BakjiDetailJpaRepository BakjiDuplicateCondition BakjiDuplicateMapper
+    BakjiDuplicateRow BakjiReportContentCleanupMapper BakjiReportJpaRepository
+    BakjiApiIntegrationTest BakjiControllerTest BakjiFeedbackApiIntegrationTest
+    BakjiCommandServiceIntegrationTest BakjiEditServiceTest BakjiFeedbackConcurrencyIntegrationTest
+    BakjiUpdateRejudgeConcurrencyIntegrationTest BakjiDetailTest
+spot.detail:
+    SpotDetailController SpotDetailResponse SpotWeatherResponse
+    SpotBakjiDetail SpotDetail SpotDetailQueryService SpotExpectedPeople SpotFacilities SpotJoinCondition
+    SpotPublicDetail SpotRating SpotRecentReview SpotRecruitingBasecamp SpotWeather SpotWeatherIpLimiter
+    SpotWeatherQueryService
+    SpotConfirmedProgramRow SpotConfirmedStayRow SpotDetailMapper SpotDetailRow SpotRatingRow SpotRecentReviewRow
+    SpotRecruitingBasecampRow SpotReviewImageRow SpotWeatherLocationRow
+    SpotDetailControllerTest SpotDetailBasicsIntegrationTest SpotDetailClosureAndSyncIntegrationTest
+    SpotDetailExpectedPeopleIntegrationTest SpotDetailFixture SpotDetailParkWarningIntegrationTest
+    SpotDetailRecruitingBasecampsIntegrationTest SpotWeatherQueryServiceIntegrationTest
+    SpotWeatherTransactionIntegrationTest
+spot.map:
+    SpotMapController SpotAreaRequest SpotAreaResponse SpotClusterResponse SpotMarkerResponse SpotNearbyItemResponse
+    SpotNearbyRequest
+    SpotAreaQuery SpotAreaResult SpotCluster SpotMapQueryService SpotMarker SpotNearbyItem SpotNearbyQuery
+    SpotNearbyQueryService SpotClosure SpotClosedNow
+    SpotAreaCondition SpotAreaMapper SpotClusterGrid SpotClusterRow SpotGridCells SpotMarkerRow SpotNearbyCondition
+    SpotNearbyMapper SpotNearbyRow SpotClosureSql
+    SpotApiIntegrationTest SpotMapControllerTest SpotMapQueryServiceIntegrationTest
+    SpotNearbyQueryServiceIntegrationTest SpotClosureTest SpotClosureSqlParityIntegrationTest
+    SpotClusterCellTriggerIntegrationTest SpotGridCellsTest SpotMarkerCoveringIndexIntegrationTest
+spot.moderation:
+    AdminSpotController AdminSpotSummaryResponse SpotStatusResponse
+    AdminSpotQueryService AdminSpotSummary SpotAuditDetail SpotModerationService
+    AdminSpotMapper AdminSpotRow
+    AdminSpotControllerTest AdminSpotReviewApiIntegrationTest SpotModerationConcurrencyIntegrationTest
+spot.park:
+    ParkWarningResponse ParkWarningTexts SpotParkWarning
+    BakjiRejudgeChunk BakjiRejudgeCounts ParkAreaJudgeService ProtectedAreaCommand ProtectedAreaLoadService
+    ProtectedAreaSource ProtectedAreaType ProtectedAreaUpsertResult
+    BakjiJudgeTarget BakjiPointRow ParkAreaJudgeMapper ProtectedAreaEvidenceRow ProtectedAreaInsertRow
+    ProtectedAreaKeyRow ProtectedAreaMapper ProtectedAreaUpdateRow
+    ParkAreaJudgeServiceIntegrationTest ProtectedAreaNaturalKeyMigrationIntegrationTest
+spot.publicspot:
+    PublicSpotOperatingStatus PublicSpotSetting
+    NormalizedPublicSpot PublicSpotCommand PublicSpotLocation PublicSpotSource PublicSpotSyncService
+    PublicSpotUpsertResult
+    PublicSpotColumns PublicSpotInsertRow PublicSpotLocationRow PublicSpotMapper PublicSpotRow PublicSpotSettingRow
+    PublicSpotUpdateRow
+    NormalizedPublicSpotTest PublicSpotMarkMissingRemovedServiceIntegrationTest
+    PublicSpotMarkRemovedServiceIntegrationTest PublicSpotOperatingStatusUpsertServiceIntegrationTest
+    PublicSpotRestoreServiceIntegrationTest PublicSpotSettingUpsertServiceIntegrationTest PublicSpotSyncFixture
+    PublicSpotUpsertServiceIntegrationTest SpotColumnLengthContractIntegrationTest
+publicdata.job:
+    SyncJobAdminController SyncJobLaunchRequest SyncJobLaunchResponse SyncJobRunResponse
+    SyncJob SyncJobExecutorConfig SyncJobLauncher SyncJobRunQueryService SyncJobRunRecovery SyncJobRunService
+    SyncJobRunStartApplier SyncJobRunView SyncJobStoppedException
+    PublicDataErrorCode ResumePoint SyncJobRun SyncJobRunRepository SyncJobStatus SyncJobType
+    SyncJobRunJpaRepository SyncJobRunMapper SyncJobRunRow
+    SyncJobAdminControllerTest SyncJobLauncherIntegrationTest SyncJobLauncherTest
+    SyncJobRunServiceConcurrencyIntegrationTest SyncJobRunTest SyncJobTypeTest
+publicdata.forest:
+    ForestLoadProperties ForestLoadResult ForestLoadService ForestStandardLoadProperties ForestStandardLoadResult
+    ForestStandardLoadService ForestStandardMatcher
+    ForestFile ForestFileReader ForestRecord ForestStandardFile ForestStandardFileReader ForestStandardRecord
+    ForestLoadServiceIntegrationTest ForestStandardLoadServiceIntegrationTest ForestStandardMatcherTest
+    ForestFileReaderTest ForestStandardFileReaderTest
+publicdata.gocamping:
+    GoCampingItemConverter GoCampingSyncProperties GoCampingSyncResult GoCampingSyncScheduler GoCampingSyncService
+    GoCampingApiException GoCampingClient GoCampingItem GoCampingPage GoCampingProperties
+    GoCampingItemConverterTest GoCampingSyncSchedulerTest GoCampingSyncServiceIntegrationTest GoCampingSyncServiceTest
+    GoCampingClientIntegrationTest
+publicdata.park:
+    ParkBoundaryLoadProperties ParkBoundaryLoadResult ParkBoundaryLoadService ParkBoundarySyncJob
+    ParkBoundaryFile ParkBoundaryFileReader ParkBoundaryRecord ParkBoundaryWkt
+    ParkBoundaryLoadServiceIntegrationTest ParkBoundaryFileReaderTest
+publicdata.rejudge:
+    BakjiRejudgeProperties BakjiRejudgeResult BakjiRejudgeService
+    BakjiRejudgeServiceIntegrationTest
+weather.forecast:
+    KasiSunTimesConverter KmaForecastConverter SunQueryService SunTimes WeatherCacheBusyException WeatherCaches
+    WeatherForecast WeatherQueryService
+    KmaBaseTimes MidTermRegion MidTermRegions
+    KasiApiException KasiClient KasiProperties KasiRiseSetItem KmaApiException KmaClient KmaMidTermItem KmaProperties
+    KmaShortTermItem MidTermRegionTable
+    ExternalWaitThreadBudgetTest KasiSunTimesConverterTest KmaForecastConverterTest SunQueryServiceIntegrationTest
+    SunQueryServiceTest WeatherCacheResetExtension WeatherCachesTest WeatherQueryServiceIntegrationTest
+    WeatherQueryServiceTest WeatherShortTermBurstIntegrationTest WeatherTomcatThreadsIntegrationTest
+    KmaBaseTimesTest MidTermRegionsTest KasiClientIntegrationTest KmaClientIntegrationTest
+aisearch.interpret:
+    AiInterpretController AiInterpretRequest AiInterpretResponse ValidAiQuery
+    AiInterpretService AiSearchBudgetMetrics AiSearchDay AiSearchErrorCode AiSearchProperties
+    AiSearchUsageCleanupScheduler AiSearchUsageCleanupService AiSearchUsageRecorder AiSpotSetting AiSpotType
+    SpotQueryConditions SpotQueryInterpretation SpotQueryInterpretationException SpotQueryInterpreter TokenTotals
+    TokenUsage
+    AiSearchUsageMapper OpenAiPrompt OpenAiProperties OpenAiSpotQueryInterpreter
+    AiInterpretControllerTest AiBudgetBurstIntegrationTest AiInterpretServiceIntegrationTest
+    AiSearchBudgetMetricsIntegrationTest AiSearchPropertiesTest AiSearchUsageCleanupIntegrationTest
+    SpotQueryConditionsTest AiSearchEvalTest OpenAiPropertiesTest OpenAiSpotQueryInterpreterIntegrationTest
