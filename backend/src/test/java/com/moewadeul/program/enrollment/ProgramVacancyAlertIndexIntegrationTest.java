@@ -43,15 +43,10 @@ class ProgramVacancyAlertIndexIntegrationTest {
         // given
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);
         List<Long> members = fixture.saveEmailVerifiedMembers(ALERTS_PER_PROGRAM);
-        long firstMember = members.getFirst();
-        long lastMember = members.getLast();
         long targetProgramId = 0;
         for (int i = 0; i < PROGRAMS; i++) {
             long programId = fixture.saveProgram(1, false);
-            jdbc.update(
-                    "INSERT INTO program_vacancy_alert (program_id, member_id, created_at)"
-                            + " SELECT ?, id, NOW(6) FROM member WHERE id BETWEEN ? AND ? AND email LIKE 'bulk-%'",
-                    programId, firstMember, lastMember);
+            fixture.saveVacancyAlerts(programId, members);
             if (i == PROGRAMS / 2) {
                 targetProgramId = programId;
             }
