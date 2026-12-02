@@ -528,6 +528,38 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(Rule.SHARED_KERNEL_SHARED, "violation.b4.single", "common.profile.Tier");
     }
 
+    @Test
+    @DisplayName("[ADR-005] 허용된 모듈 의존 표 자체에 순환이 없다")
+    void allowedModuleDependenciesHaveNoCycle() {
+        Map<String, Integer> state = new java.util.HashMap<>();
+        for (String module : ArchitectureRules.ALLOWED_DEPENDENCIES.keySet()) {
+            assertThat(findCycle(module, state, new java.util.ArrayDeque<>()))
+                    .as("허용 의존 순환")
+                    .isEmpty();
+        }
+    }
+
+    private static java.util.Optional<String> findCycle(
+            String module, Map<String, Integer> state, java.util.Deque<String> path) {
+        if (state.getOrDefault(module, 0) == 2) {
+            return java.util.Optional.empty();
+        }
+        if (state.getOrDefault(module, 0) == 1) {
+            return java.util.Optional.of(path + " -> " + module);
+        }
+        state.put(module, 1);
+        path.addLast(module);
+        for (String next : ArchitectureRules.ALLOWED_DEPENDENCIES.getOrDefault(module, Set.of())) {
+            var cycle = findCycle(next, state, path);
+            if (cycle.isPresent()) {
+                return cycle;
+            }
+        }
+        path.removeLast();
+        state.put(module, 2);
+        return java.util.Optional.empty();
+    }
+
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {
         assertOnlyRuleFailsAt(failing, FIXTURE_PACKAGE + "." + subRoot, expectedFixtures);
     }

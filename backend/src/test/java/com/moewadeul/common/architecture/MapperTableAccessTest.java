@@ -37,6 +37,7 @@ class MapperTableAccessTest {
             entry("password_reset_token", "member"),
             entry("signup_duplicate_attempt", "member"),
             entry("disposable_email_domain", "member"),
+            entry("admin_disposable_email_domain", "member"),
             entry("companion_review", "trust"),
             entry("companion_review_tag", "trust"),
             entry("identity_ci_lock", "trust"),

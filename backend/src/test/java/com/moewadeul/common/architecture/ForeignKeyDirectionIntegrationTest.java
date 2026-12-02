@@ -19,6 +19,20 @@ class ForeignKeyDirectionIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
+    @DisplayName("[ADR-005] 표 소유 목록은 실제 스키마의 표와 같다")
+    void tableOwnersMatchSchema() {
+        List<String> tables = jdbc.queryForList(
+                "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
+                        + " AND TABLE_TYPE = 'BASE TABLE'",
+                String.class);
+        Set<String> schemaTables = new java.util.TreeSet<>(tables);
+        schemaTables.removeAll(FRAMEWORK_TABLES);
+        schemaTables.remove("flyway_schema_history");
+
+        assertThat(schemaTables).isEqualTo(new java.util.TreeSet<>(MapperTableAccessTest.TABLE_OWNERS.keySet()));
+    }
+
+    @Test
     @DisplayName("[ADR-005] 다른 모듈의 표를 가리키는 외래 키는 코드 의존 방향과 같다")
     void foreignKeysFollowModuleDependencies() {
         List<String> foreignKeys = jdbc.query(
