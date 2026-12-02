@@ -474,6 +474,7 @@ public final class ArchitectureRules {
 
                     @Override
                     public void init(java.util.Collection<JavaClass> allObjectsToTest) {
+                        usersByTopLevel.clear();
                         for (JavaClass type : allObjectsToTest) {
                             String topLevel = type.getName().split("\\$")[0];
                             type.getDirectDependenciesToSelf()
@@ -488,7 +489,7 @@ public final class ArchitectureRules {
 
                     @Override
                     public void check(JavaClass item, ConditionEvents events) {
-                        if (!item.isTopLevelClass()) {
+                        if (!item.isTopLevelClass() || item.getSimpleName().equals(PACKAGE_INFO)) {
                             return;
                         }
                         Set<String> users = usersByTopLevel.getOrDefault(item.getName(), Set.of());

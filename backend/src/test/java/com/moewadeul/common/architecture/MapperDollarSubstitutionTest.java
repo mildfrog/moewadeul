@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -98,16 +97,21 @@ class MapperDollarSubstitutionTest {
     @Test
     @DisplayName("[NFR-07] 예외 표의 조각은 모두 운영 매퍼에 있다(고친 조각이 표에 남지 않는다)")
     void exemptionsPointToExistingFragments() throws Exception {
-        Set<String> fragments = new HashSet<>();
+        Map<String, String> fragments = new HashMap<>();
         for (MapperFile mapper : load(MAIN_MAPPER_ROOT)) {
             for (Element top : childElements(mapper.root())) {
                 if (top.getTagName().equals("sql")) {
-                    fragments.add(mapper.namespace() + "." + top.getAttribute("id"));
+                    fragments.put(mapper.namespace() + "." + top.getAttribute("id"), top.getTextContent());
                 }
             }
         }
 
-        assertThat(fragments).containsAll(EXEMPTIONS.keySet());
+        assertThat(fragments).containsKeys(EXEMPTIONS.keySet().toArray(String[]::new));
+        EXEMPTIONS.forEach((key, exemption) -> exemption
+                .names()
+                .forEach(name -> assertThat(fragments.get(key))
+                        .as(key + " 에 예외로 적은 ${" + name + "}")
+                        .contains("${" + name + "}")));
     }
 
     private static Scan scan(Path root) throws Exception {
