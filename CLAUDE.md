@@ -32,7 +32,7 @@
 - `./gradlew check`가 단위·통합·포맷(Spotless)·커버리지를 모두 돈다. PR은 CI의 `check`가 통과해야 머지된다. 포맷이 어긋나면 `./gradlew spotlessApply`.
 - `aiSearchEval`은 실제 OpenAI API를 불러 비용이 드니 돌리지 않는다.
 - 프론트엔드는 `cd frontend && npm ci && npm run build && npm run lint && npm test && npm run format:check`.
-- ArchUnit 규칙에는 기존 위반을 봐주는 동결 기록이나 예외 표를 두지 않는다. 규칙을 새로 만들면 위반을 먼저 모두 고친다.
+- 구조 규칙(모듈·기능·계층 배치와 의존)에는 기존 위반을 봐주는 동결 기록이나 예외 표를 두지 않는다. 규칙을 새로 만들면 위반을 먼저 모두 고친다. 개인정보 규칙처럼 이름만으로 판정할 수 없는 필드를 받아 주는 예외는 이유와 함께 표에 적고, 쓰이지 않는 항목이 남으면 실패하게 둔다(예: `ADMIN_RESPONSE_EXEMPTIONS`).
 - 동시성 문제를 고칠 때는 고치기 전에 실패하는 통합 테스트를 먼저 커밋하고, 고친 뒤 통과하는 순서로 쌓는다.
 - 테스트의 `@DisplayName`에는 기능·정책 ID를 앞에 붙인다(예: `[NFR-07]`).
 - 화면 흐름 검증은 `.claude/skills/verify-moewadeul/`, 부하 측정은 `backend/load-test/README.md`를 따른다.
