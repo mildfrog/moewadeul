@@ -1,6 +1,5 @@
 package com.moewadeul.content.image.application;
 
-import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.storage.ImageStorage;
@@ -9,6 +8,7 @@ import com.moewadeul.common.transaction.InsideTransaction;
 import com.moewadeul.content.image.domain.AttachableImage;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
 import com.moewadeul.content.image.domain.AttachableImageRepository;
+import com.moewadeul.content.image.domain.ImageErrorCode;
 import com.moewadeul.content.image.domain.ImageKind;
 import com.moewadeul.content.image.domain.ImageMessages;
 import com.moewadeul.content.image.domain.ImageUpload;
@@ -81,8 +81,7 @@ public abstract class ImageUploadService<T extends AttachableImage> {
                 imageMapper.selectUnattachedCreatedAtsAfter(memberId, now.minus(AttachableImage.ATTACHABLE_FOR), limit);
         if (createdAts.size() >= limit) {
             Instant oldestExpiresAt = createdAts.get(0).plus(AttachableImage.ATTACHABLE_FOR);
-            throw new RateLimitedException(
-                    CommonErrorCode.IMAGE_UPLOAD_LIMITED, Duration.between(now, oldestExpiresAt));
+            throw new RateLimitedException(ImageErrorCode.IMAGE_UPLOAD_LIMITED, Duration.between(now, oldestExpiresAt));
         }
     }
 

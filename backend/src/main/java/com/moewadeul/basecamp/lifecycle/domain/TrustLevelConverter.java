@@ -1,10 +1,11 @@
-package com.moewadeul.common.profile;
+package com.moewadeul.basecamp.lifecycle.domain;
 
+import com.moewadeul.common.profile.TrustLevel;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class TrustLevelConverter implements AttributeConverter<TrustLevel, Integer> {
+class TrustLevelConverter implements AttributeConverter<TrustLevel, Integer> {
 
     @Override
     public Integer convertToDatabaseColumn(TrustLevel attribute) {

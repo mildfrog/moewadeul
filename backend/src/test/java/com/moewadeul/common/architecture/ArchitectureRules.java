@@ -54,8 +54,9 @@ public final class ArchitectureRules {
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.ofEntries(
-            Map.entry("aisearch", Set.of("metrics")),
+            Map.entry("aisearch", Set.of("metrics", "member")),
             Map.entry("basecamp", Set.of("spot", "idempotency", "outbox", "member")),
+            Map.entry("idempotency", Set.of("member")),
             Map.entry("content", Set.of("spot", "idempotency", "moderation", "outbox", "admin", "member")),
             Map.entry("member", Set.of("outbox", "admin")),
             Map.entry("moderation", Set.of("admin")),
@@ -459,6 +460,45 @@ public final class ArchitectureRules {
                     }
                 })
                 .as("common 의 공유 커널에는 값과 계약만 있고 스프링 빈이 없다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule sharedKernelIsSharedRule(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return commonClasses(rootPackage)
+                .and(DescribedPredicate.describe(
+                        "are in the shared kernel",
+                        javaClass -> COMMON_SHARED_KERNEL_PACKAGES.contains(commonSubPackage(rootPackage, javaClass))))
+                .should(new ArchCondition<>("be used by two or more modules") {
+                    private final Map<String, Set<String>> usersByTopLevel = new java.util.HashMap<>();
+
+                    @Override
+                    public void init(java.util.Collection<JavaClass> allObjectsToTest) {
+                        for (JavaClass type : allObjectsToTest) {
+                            String topLevel = type.getName().split("\\$")[0];
+                            type.getDirectDependenciesToSelf()
+                                    .forEach(dependency -> scope.locate(dependency.getOriginClass())
+                                            .map(Location::module)
+                                            .filter(module -> !COMMON.equals(module))
+                                            .ifPresent(module -> usersByTopLevel
+                                                    .computeIfAbsent(topLevel, key -> new java.util.TreeSet<>())
+                                                    .add(module)));
+                        }
+                    }
+
+                    @Override
+                    public void check(JavaClass item, ConditionEvents events) {
+                        if (!item.isTopLevelClass()) {
+                            return;
+                        }
+                        Set<String> users = usersByTopLevel.getOrDefault(item.getName(), Set.of());
+                        if (users.size() < 2) {
+                            events.add(SimpleConditionEvent.violated(
+                                    item, item.getName() + " 는 공유 커널에 있지만 쓰는 모듈이 " + users + " 뿐이다. 그 모듈로 옮긴다"));
+                        }
+                    }
+                })
+                .as("common 의 공유 커널 클래스는 둘 이상의 모듈이 쓴다")
                 .allowEmptyShould(true);
     }
 

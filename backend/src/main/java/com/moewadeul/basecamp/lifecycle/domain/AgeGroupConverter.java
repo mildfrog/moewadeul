@@ -1,10 +1,11 @@
-package com.moewadeul.common.profile;
+package com.moewadeul.basecamp.lifecycle.domain;
 
+import com.moewadeul.common.profile.AgeGroup;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class AgeGroupConverter implements AttributeConverter<AgeGroup, Integer> {
+class AgeGroupConverter implements AttributeConverter<AgeGroup, Integer> {
 
     @Override
     public Integer convertToDatabaseColumn(AgeGroup attribute) {

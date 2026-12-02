@@ -141,6 +141,12 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] common 의 공유 커널 클래스는 둘 이상의 모듈이 쓴다")
+    void sharedKernelIsShared() {
+        ArchitectureRules.sharedKernelIsSharedRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
     @DisplayName("[ADR-005] common 의 공유 커널에는 스프링 빈이 없다")
     void sharedKernelHoldsOnlyValues() {
         ArchitectureRules.sharedKernelHoldsOnlyValuesRule(ROOT_PACKAGE).check(productionClasses);

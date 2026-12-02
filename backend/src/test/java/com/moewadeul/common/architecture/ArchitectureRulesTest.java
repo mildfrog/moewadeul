@@ -46,6 +46,7 @@ class ArchitectureRulesTest {
         COMMON_CLASSIFIED(ArchitectureRules::commonPackageClassificationRule),
         COMMON_NO_TABLES(ArchitectureRules::commonOwnsNoTablesRule),
         SHARED_KERNEL_VALUES(ArchitectureRules::sharedKernelHoldsOnlyValuesRule),
+        SHARED_KERNEL_SHARED(ArchitectureRules::sharedKernelIsSharedRule),
         PROXIED_INTERFACE_SIGNATURE(ArchitectureRules::proxiedInterfaceSignatureRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
@@ -499,6 +500,32 @@ class ArchitectureRulesTest {
     private static void eventFlowCheck(String subRoot) {
         EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
                 .check(fixtureClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 기술 패키지 표와 공유 커널 표 어디에도 없는 common 하위 패키지는 위반이다")
+    void commonPackageClassificationRuleRejectsUnlistedPackages() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.COMMON_CLASSIFIED, "violation.b1.unclassified", "common.helpers.Helper");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 에 엔티티가 있으면 위반이다")
+    void commonOwnsNoTablesRuleRejectsEntities() {
+        assertOnlyRuleFailsInLayeredLayout(Rule.COMMON_NO_TABLES, "violation.b2.table", "common.storage.StoredFile");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 공유 커널에 스프링 빈이 있으면 위반이다")
+    void sharedKernelRuleRejectsBeans() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.SHARED_KERNEL_VALUES, "violation.b3.kernelbean", "common.event.EventRelay");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 한 모듈만 쓰는 공유 커널 클래스는 위반이다")
+    void sharedKernelSharedRuleRejectsSingleUser() {
+        assertOnlyRuleFailsInLayeredLayout(Rule.SHARED_KERNEL_SHARED, "violation.b4.single", "common.profile.Tier");
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {

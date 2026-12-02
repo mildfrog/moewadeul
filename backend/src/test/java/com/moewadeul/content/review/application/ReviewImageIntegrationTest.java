@@ -3,7 +3,6 @@ package com.moewadeul.content.review.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.image.ImageView;
@@ -13,6 +12,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestImageStorage;
 import com.moewadeul.content.image.application.ImageUploadCommand;
 import com.moewadeul.content.image.domain.AttachableImage;
+import com.moewadeul.content.image.domain.ImageErrorCode;
 import com.moewadeul.content.image.domain.ImageUpload;
 import com.moewadeul.content.review.domain.ReviewImage;
 import com.moewadeul.spot.place.domain.GeoPoint;
@@ -188,7 +188,7 @@ class ReviewImageIntegrationTest {
 
         // then
         assertThatThrownBy(overLimit).isInstanceOfSatisfying(RateLimitedException.class, e -> {
-            assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_UPLOAD_LIMITED);
+            assertThat(e.getErrorCode()).isEqualTo(ImageErrorCode.IMAGE_UPLOAD_LIMITED);
             assertThat(e.retryAfter()).isEqualTo(Duration.ofHours(22));
         });
         assertThat(imageRowCount()).isEqualTo(ReviewImage.KIND.maxUnattachedPerMember());

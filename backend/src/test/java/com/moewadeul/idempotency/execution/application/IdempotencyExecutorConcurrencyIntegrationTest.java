@@ -3,9 +3,9 @@ package com.moewadeul.idempotency.execution.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -69,7 +69,8 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
                 .allSatisfy(failure -> assertThat(failure)
                         .isInstanceOfSatisfying(
                                 BusinessException.class,
-                                e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS)));
+                                e -> assertThat(e.getErrorCode())
+                                        .isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS)));
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM idempotency_record", Integer.class))
                 .isEqualTo(1);
         assertThat(jdbc.queryForObject(

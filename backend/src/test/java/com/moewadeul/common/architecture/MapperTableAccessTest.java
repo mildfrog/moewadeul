@@ -27,7 +27,7 @@ class MapperTableAccessTest {
 
     private static final Path MAIN_MAPPER_ROOT = Path.of("src/main/resources/mapper");
 
-    private static final Map<String, String> TABLE_OWNERS = Map.ofEntries(
+    static final Map<String, String> TABLE_OWNERS = Map.ofEntries(
             entry("member", "member"),
             entry("email_verification", "member"),
             entry("email_verification_ip_lock", "member"),

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,21 @@ class MapperDollarSubstitutionTest {
     void commentIsIgnoredButAttributeIsChecked() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("comment-and-attribute")).violations())
                 .containsExactly("probe/ProbeMapper.xml#dynamicInclude: <sql> 밖에서 ${scope}를 쓴다");
+    }
+
+    @Test
+    @DisplayName("[NFR-07] 예외 표의 조각은 모두 운영 매퍼에 있다(고친 조각이 표에 남지 않는다)")
+    void exemptionsPointToExistingFragments() throws Exception {
+        Set<String> fragments = new HashSet<>();
+        for (MapperFile mapper : load(MAIN_MAPPER_ROOT)) {
+            for (Element top : childElements(mapper.root())) {
+                if (top.getTagName().equals("sql")) {
+                    fragments.add(mapper.namespace() + "." + top.getAttribute("id"));
+                }
+            }
+        }
+
+        assertThat(fragments).containsAll(EXEMPTIONS.keySet());
     }
 
     private static Scan scan(Path root) throws Exception {
