@@ -32,14 +32,11 @@ class WithdrawalApplier {
             boolean retainsCi = sanctionRepository.existsCiRetentionSanction(memberId);
             identity.withdraw(IdentityVerification.ciRetainedUntil(now, retainsCi), now);
         });
-        recordCleanup(TrustEvents.WITHDRAWAL_BASECAMP_CLEANUP, memberId);
-        recordCleanup(TrustEvents.WITHDRAWAL_PROGRAM_CLEANUP, memberId);
-        recordCleanup(TrustEvents.WITHDRAWAL_MEMORY_CLEANUP, memberId);
-        return true;
-    }
-
-    private void recordCleanup(String eventType, long memberId) {
         outboxEventRecorder.record(
-                eventType, TrustEvents.MEMBER_AGGREGATE_TYPE, memberId, new TrustEvents.WithdrawalPayload(memberId));
+                TrustEvents.MEMBER_WITHDRAWN,
+                TrustEvents.MEMBER_AGGREGATE_TYPE,
+                memberId,
+                new TrustEvents.WithdrawalPayload(memberId));
+        return true;
     }
 }

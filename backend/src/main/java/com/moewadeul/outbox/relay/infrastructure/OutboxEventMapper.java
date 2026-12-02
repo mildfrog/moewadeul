@@ -1,20 +1,16 @@
 package com.moewadeul.outbox.relay.infrastructure;
 
 import com.moewadeul.common.retry.RetryPolicy;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface OutboxEventMapper {
 
-    List<Long> selectClaimableIds(
-            @Param("now") Instant now,
-            @Param("limit") int limit,
-            @Param("mailLane") boolean mailLane,
-            @Param("mailEventTypes") Set<String> mailEventTypes);
+    List<Long> selectClaimableIds(@Param("now") Instant now, @Param("limit") int limit, @Param("lane") OutboxLane lane);
 
     int lease(@Param("ids") List<Long> ids, @Param("lockedUntil") Instant lockedUntil, @Param("now") Instant now);
 
@@ -35,5 +31,5 @@ public interface OutboxEventMapper {
             @Param("retry") RetryPolicy retry,
             @Param("now") Instant now);
 
-    List<OutboxBacklogRow> selectBacklog(@Param("mailEventTypes") Set<String> mailEventTypes);
+    List<OutboxBacklogRow> selectBacklog();
 }

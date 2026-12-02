@@ -233,15 +233,14 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 정지를 확정하면 베이스캠프 정리, 프로그램 정리, 제재 확정 이벤트를 이 순서로 남기고 끝나는 시각을 싣는다")
-    void confirmingSuspensionRaisesCleanupThenConfirmed() {
+    @DisplayName("[SN-10] 정지를 확정하면 정지 확정, 제재 확정 이벤트를 이 순서로 남기고 끝나는 시각을 싣는다. 누가 정리할지는 고르지 않는다")
+    void confirmingSuspensionRaisesSuspensionThenConfirmed() {
         Sanction sanction = Sanction.confirm(11L, 5L, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
         ReflectionTestUtils.setField(sanction, "id", 77L);
 
         assertThat(sanction.pullEvents())
                 .containsExactly(
-                        memberEvent(TrustEvents.SANCTION_BASECAMP_CLEANUP, new TrustEvents.SanctionPayload(11L, 77L)),
-                        memberEvent(TrustEvents.SANCTION_PROGRAM_CLEANUP, new TrustEvents.SanctionPayload(11L, 77L)),
+                        memberEvent(TrustEvents.SUSPENSION_CONFIRMED, new TrustEvents.SanctionPayload(11L, 77L)),
                         memberEvent(
                                 TrustEvents.SANCTION_CONFIRMED,
                                 new TrustEvents.SanctionConfirmedPayload(

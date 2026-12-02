@@ -1,15 +1,20 @@
 package com.moewadeul.outbox.relay.application;
 
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
+import static com.moewadeul.outbox.relay.application.OutboxFixture.subscriptionsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
+import com.moewadeul.notification.event.application.OtherModuleOutboxEventHandler;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxSubscriptions;
 import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxEventRepository;
 import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.event.domain.OutboxMessage;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
@@ -23,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 @Tag("concurrency")
 @IntegrationTest
@@ -31,6 +37,7 @@ class OutboxLaneIntegrationTest {
     private static final String AGGREGATE_TYPE = "TEST_AGGREGATE";
     private static final String MAIL_EVENT_TYPE = "TEST_MAIL_EVENT";
     private static final String DEFAULT_EVENT_TYPE = "TEST_DEFAULT_EVENT";
+    private static final String SHARED_EVENT_TYPE = "TEST_SHARED_EVENT";
     private static final String UNKNOWN_EVENT_TYPE = "UNKNOWN_EVENT";
     private static final long TIMEOUT_SECONDS = 30;
 
@@ -38,7 +45,13 @@ class OutboxLaneIntegrationTest {
     private OutboxEventStore store;
 
     @Autowired
-    private OutboxEventRecorder recorder;
+    private OutboxEventRepository repository;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @Autowired
+    private OutboxEventRowFixture outboxFixture;
 
     @Autowired
     private MutableClock clock;
@@ -56,9 +69,10 @@ class OutboxLaneIntegrationTest {
     @DisplayName("[NFR-04] 메일 줄 처리기가 멈춰 있어도 기본 줄 이벤트는 바로 발행된다")
     void blockedMailLaneDoesNotStopDefaultLane() throws Exception {
         // given
-        long mailEventId = record(MAIL_EVENT_TYPE);
-        long defaultEventId = record(DEFAULT_EVENT_TYPE);
-        OutboxPublisher publisher = publisher(blockingMailHandler(), defaultHandler());
+        OutboxSubscriptions subscriptions = subscriptionsOf(blockingMailHandler(), defaultHandler());
+        long mailEventId = record(subscriptions, MAIL_EVENT_TYPE);
+        long defaultEventId = record(subscriptions, DEFAULT_EVENT_TYPE);
+        OutboxPublisher publisher = publisher(subscriptions);
         ExecutorService executor = Executors.newSingleThreadExecutor();
 
         try {
@@ -87,10 +101,11 @@ class OutboxLaneIntegrationTest {
     @DisplayName("[NFR-04] 각 줄은 자기 줄 이벤트만 집는다")
     void eachLaneClaimsOnlyItsOwnEvents() {
         // given
-        long mailEventId = record(MAIL_EVENT_TYPE);
-        long defaultEventId = record(DEFAULT_EVENT_TYPE);
+        OutboxSubscriptions subscriptions = subscriptionsOf(blockingMailHandler(), defaultHandler());
+        long mailEventId = record(subscriptions, MAIL_EVENT_TYPE);
+        long defaultEventId = record(subscriptions, DEFAULT_EVENT_TYPE);
         releaseMailHandler.countDown();
-        OutboxPublisher publisher = publisher(blockingMailHandler(), defaultHandler());
+        OutboxPublisher publisher = publisher(subscriptions);
 
         // when
         int mailProcessed = publisher.publishPending(OutboxLane.MAIL);
@@ -110,11 +125,11 @@ class OutboxLaneIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 처리기가 없는 이벤트 종류는 기본 줄이 집어 처리기 없음 오류로 기록하고 메일 줄은 건드리지 않는다")
+    @DisplayName("[NFR-04] 처리기가 없는 기본 줄 행은 기본 줄이 집어 처리기 없음 오류로 기록하고 메일 줄은 건드리지 않는다")
     void eventWithoutHandlerStaysInDefaultLane() {
         // given
-        long eventId = record(UNKNOWN_EVENT_TYPE);
-        OutboxPublisher publisher = publisher(blockingMailHandler(), defaultHandler());
+        long eventId = outboxFixture.insert(anOutboxEvent().eventType(UNKNOWN_EVENT_TYPE));
+        OutboxPublisher publisher = publisher(subscriptionsOf(blockingMailHandler(), defaultHandler()));
 
         // when
         int mailProcessed = publisher.publishPending(OutboxLane.MAIL);
@@ -129,28 +144,45 @@ class OutboxLaneIntegrationTest {
         // then
         assertThat(defaultProcessed).isEqualTo(1);
         assertThat(attemptCount(eventId)).isEqualTo(1);
-        assertThat(lastError(eventId)).isEqualTo("no handler for " + UNKNOWN_EVENT_TYPE);
+        assertThat(lastError(eventId)).isEqualTo("no handler for " + UNKNOWN_EVENT_TYPE + "/outbox");
     }
 
     @Test
-    @DisplayName("[NFR-04] 메일 처리기가 하나도 없으면 메일 줄은 아무것도 집지 않고 기본 줄이 모든 이벤트를 집는다")
-    void withoutMailHandlersDefaultLaneClaimsEverything() {
+    @DisplayName("[NFR-04] 한 사건을 메일 처리기와 기본 처리기가 함께 구독하면 메일 구독 행은 메일 줄이, 기본 구독 행은 기본 줄이 집는다")
+    void sharedEventIsSplitIntoLanesBySubscriber() {
         // given
-        long eventId = record(DEFAULT_EVENT_TYPE);
-        OutboxPublisher publisher = publisher(defaultHandler());
+        OtherModuleOutboxEventHandler mailSubscriber =
+                new OtherModuleOutboxEventHandler(SHARED_EVENT_TYPE, OutboxLane.MAIL);
+        OutboxSubscriptions subscriptions = subscriptionsOf(mailSubscriber, sharedDefaultHandler());
+        transactionTemplate.executeWithoutResult(
+                status -> recorder(subscriptions).record(SHARED_EVENT_TYPE, AGGREGATE_TYPE, 1L, Map.of("sequence", 1)));
+        long mailRowId = rowOf(OtherModuleOutboxEventHandler.SUBSCRIBER);
+        long defaultRowId = rowOf("outbox");
+        OutboxPublisher publisher = publisher(subscriptions);
 
         // when
         int mailProcessed = publisher.publishPending(OutboxLane.MAIL);
+
+        // then
+        assertThat(mailProcessed).isEqualTo(1);
+        assertThat(mailSubscriber.calledEventIds()).containsExactly(mailRowId);
+        assertThat(status(mailRowId)).isEqualTo("PUBLISHED");
+        assertThat(status(defaultRowId)).isEqualTo("PENDING");
+
+        // when
         int defaultProcessed = publisher.publishPending(OutboxLane.DEFAULT);
 
         // then
-        assertThat(mailProcessed).isZero();
         assertThat(defaultProcessed).isEqualTo(1);
-        assertThat(status(eventId)).isEqualTo("PUBLISHED");
+        assertThat(status(defaultRowId)).isEqualTo("PUBLISHED");
     }
 
-    private OutboxPublisher publisher(OutboxEventHandler... handlers) {
-        return new OutboxPublisher(store, clock, List.of(handlers), new ShutdownSignal());
+    private OutboxPublisher publisher(OutboxSubscriptions subscriptions) {
+        return new OutboxPublisher(store, clock, subscriptions, new ShutdownSignal());
+    }
+
+    private OutboxEventRecorder recorder(OutboxSubscriptions subscriptions) {
+        return new OutboxEventRecorder(repository, subscriptions, jsonMapper, clock);
     }
 
     private OutboxEventHandler blockingMailHandler() {
@@ -189,9 +221,29 @@ class OutboxLaneIntegrationTest {
         };
     }
 
-    private long record(String eventType) {
+    private static OutboxEventHandler sharedDefaultHandler() {
+        return new OutboxEventHandler() {
+            @Override
+            public Set<String> eventTypes() {
+                return Set.of(SHARED_EVENT_TYPE);
+            }
+
+            @Override
+            public void handle(OutboxMessage message) {}
+        };
+    }
+
+    private long rowOf(String subscriber) {
+        return jdbcTemplate.queryForObject(
+                "SELECT id FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                Long.class,
+                SHARED_EVENT_TYPE,
+                subscriber);
+    }
+
+    private long record(OutboxSubscriptions subscriptions, String eventType) {
         transactionTemplate.executeWithoutResult(
-                status -> recorder.record(eventType, AGGREGATE_TYPE, 1L, Map.of("sequence", 1)));
+                status -> recorder(subscriptions).record(eventType, AGGREGATE_TYPE, 1L, Map.of("sequence", 1)));
         return jdbcTemplate.queryForObject(
                 "SELECT MAX(id) FROM outbox_event WHERE event_type = ?", Long.class, eventType);
     }

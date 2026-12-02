@@ -2,6 +2,7 @@ package com.moewadeul.common.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
+import com.moewadeul.common.module.ModuleNames;
 import com.moewadeul.outbox.event.domain.OutboxEventHandler;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -78,6 +79,9 @@ final class EventFlowRules {
                 String previous = producerByEvent.put(event, producer);
                 if (previous != null) {
                     report(events, "이벤트 " + event + " 이(가) 표에서 생산 모듈 " + previous + " 와 " + producer + " 에 함께 적혀 있다");
+                }
+                if (handlers.isEmpty()) {
+                    report(events, "이벤트 " + event + " 을(를) 구독하는 모듈이 표에 없다. 구독이 없는 이벤트를 기록하면 기록 트랜잭션이 되돌아간다");
                 }
                 expectedHandlers.computeIfAbsent(event, key -> new TreeSet<>()).addAll(handlers);
             }));
@@ -182,10 +186,7 @@ final class EventFlowRules {
         }
 
         private String moduleOf(JavaClass javaClass) {
-            return javaClass
-                    .getPackageName()
-                    .substring(rootPackage.length() + 1)
-                    .split("\\.")[0];
+            return ModuleNames.of(rootPackage, javaClass.getPackageName());
         }
 
         private static void report(ConditionEvents events, String message) {

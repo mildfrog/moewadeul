@@ -1,13 +1,19 @@
 package com.moewadeul.outbox.relay.application;
 
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
+import static com.moewadeul.outbox.relay.application.OutboxFixture.subscriptionsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
+import com.moewadeul.notification.event.application.OtherModuleOutboxEventHandler;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxSubscriptions;
 import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxEventRepository;
 import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
@@ -32,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 @Tag("concurrency")
 @IntegrationTest
@@ -39,6 +46,7 @@ class OutboxReliabilityIntegrationTest {
 
     private static final String AGGREGATE_TYPE = "TEST_AGGREGATE";
     private static final String UNKNOWN_EVENT_TYPE = "UNKNOWN_EVENT";
+    private static final String SHARED_EVENT_TYPE = "TEST_SHARED_EVENT";
     private static final int CONCURRENT_EVENT_COUNT = 20;
     private static final int CONCURRENT_PUBLISHER_COUNT = 2;
     private static final long THREAD_TIMEOUT_SECONDS = 30;
@@ -60,6 +68,15 @@ class OutboxReliabilityIntegrationTest {
 
     @Autowired
     private RecordingOutboxEventHandler handler;
+
+    @Autowired
+    private OutboxEventRepository repository;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @Autowired
+    private OutboxEventRowFixture outboxFixture;
 
     @Autowired
     private MutableClock clock;
@@ -235,10 +252,10 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 이벤트 종류에 맞는 처리기가 없으면 시도 횟수를 올리고 오류를 기록한다")
+    @DisplayName("[NFR-04] 행의 이벤트 종류와 구독 모듈에 맞는 처리기가 없으면 시도 횟수를 올리고 오류를 기록한다")
     void missingHandlerIsRecordedAsFailedAttempt() {
         // given
-        long eventId = recordEvents(1, UNKNOWN_EVENT_TYPE).get(0);
+        long eventId = outboxFixture.insert(anOutboxEvent().eventType(UNKNOWN_EVENT_TYPE));
 
         // when
         int processed = publisher.publishPending(OutboxLane.DEFAULT);
@@ -248,8 +265,58 @@ class OutboxReliabilityIntegrationTest {
         Map<String, Object> event = findEvent(eventId);
         assertThat(event.get("status")).isEqualTo("PENDING");
         assertThat(event.get("attempt_count")).isEqualTo(1);
-        assertThat(event.get("last_error")).isEqualTo("no handler for " + UNKNOWN_EVENT_TYPE);
+        assertThat(event.get("last_error")).isEqualTo("no handler for " + UNKNOWN_EVENT_TYPE + "/outbox");
         assertThat(handler.callCount()).isZero();
+    }
+
+    @Test
+    @DisplayName("[NFR-04] 사건을 구독한 처리기마다 행이 따로라서, 한 처리기만 실패하면 그 행만 재시도되고 성공한 처리기는 다시 불리지 않는다")
+    void eachSubscriberRetriesIndependently() {
+        // given
+        OtherModuleOutboxEventHandler otherModule =
+                new OtherModuleOutboxEventHandler(SHARED_EVENT_TYPE, OutboxLane.DEFAULT);
+        List<Long> outboxCalls = new ArrayList<>();
+        OutboxEventHandler outboxModule = new OutboxEventHandler() {
+            @Override
+            public Set<String> eventTypes() {
+                return Set.of(SHARED_EVENT_TYPE);
+            }
+
+            @Override
+            public void handle(OutboxMessage message) {
+                outboxCalls.add(message.eventId());
+            }
+        };
+        OutboxSubscriptions subscriptions = subscriptionsOf(otherModule, outboxModule);
+        transactionTemplate.executeWithoutResult(
+                status -> new OutboxEventRecorder(repository, subscriptions, jsonMapper, clock)
+                        .record(SHARED_EVENT_TYPE, AGGREGATE_TYPE, 1L, Map.of("sequence", 1)));
+        long otherRow = rowOf(OtherModuleOutboxEventHandler.SUBSCRIBER);
+        long outboxRow = rowOf("outbox");
+        otherModule.failNextCalls(1);
+        OutboxPublisher sharedPublisher = new OutboxPublisher(store, clock, subscriptions, new ShutdownSignal());
+
+        // when
+        int firstRun = sharedPublisher.publishPending(OutboxLane.DEFAULT);
+
+        // then
+        assertThat(firstRun).isEqualTo(2);
+        assertThat(findEvent(outboxRow).get("status")).isEqualTo("PUBLISHED");
+        Map<String, Object> failed = findEvent(otherRow);
+        assertThat(failed.get("status")).isEqualTo("PENDING");
+        assertThat(failed.get("attempt_count")).isEqualTo(1);
+        assertThat(failed.get("last_error"))
+                .isEqualTo("IllegalStateException: " + OtherModuleOutboxEventHandler.FAILURE_MESSAGE);
+
+        // when
+        clock.advance(properties.retryDelay());
+        int retryRun = sharedPublisher.publishPending(OutboxLane.DEFAULT);
+
+        // then
+        assertThat(retryRun).isEqualTo(1);
+        assertThat(findEvent(otherRow).get("status")).isEqualTo("PUBLISHED");
+        assertThat(otherModule.calledEventIds()).containsExactly(otherRow, otherRow);
+        assertThat(outboxCalls).containsExactly(outboxRow);
     }
 
     @RepeatedTest(5)
@@ -293,7 +360,7 @@ class OutboxReliabilityIntegrationTest {
     void leasedEventIsClaimedAgainOnlyAfterLeaseExpires() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
-        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of()).messages())
+        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT).deliveries())
                 .hasSize(1);
 
         // when
@@ -324,8 +391,8 @@ class OutboxReliabilityIntegrationTest {
         publisher.publishPending(OutboxLane.DEFAULT);
         long leasedByDeadRun =
                 recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).getLast();
-        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of()).messages())
-                .extracting(OutboxMessage::eventId)
+        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT).deliveries())
+                .extracting(delivery -> delivery.message().eventId())
                 .containsExactly(leasedByDeadRun);
 
         // when
@@ -356,7 +423,8 @@ class OutboxReliabilityIntegrationTest {
                 signal.request();
             }
         };
-        OutboxPublisher stoppingPublisher = new OutboxPublisher(store, clock, List.of(shutdownStartingHandler), signal);
+        OutboxPublisher stoppingPublisher =
+                new OutboxPublisher(store, clock, subscriptionsOf(shutdownStartingHandler), signal);
 
         // when
         int processed = stoppingPublisher.publishPending(OutboxLane.DEFAULT);
@@ -383,7 +451,7 @@ class OutboxReliabilityIntegrationTest {
         List<Long> eventIds = recordEvents(2, RecordingOutboxEventHandler.EVENT_TYPE);
         ShutdownSignal signal = new ShutdownSignal();
         signal.request();
-        OutboxPublisher stoppedPublisher = new OutboxPublisher(store, clock, List.of(handler), signal);
+        OutboxPublisher stoppedPublisher = new OutboxPublisher(store, clock, subscriptionsOf(handler), signal);
 
         // when
         int processed = stoppedPublisher.publishPending(OutboxLane.DEFAULT);
@@ -400,9 +468,9 @@ class OutboxReliabilityIntegrationTest {
     void releaseLeaseKeepsEventsThatAnotherPublisherClaimedAgain() {
         // given
         List<Long> eventIds = recordEvents(2, RecordingOutboxEventHandler.EVENT_TYPE);
-        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT);
         clock.advance(properties.lease().plusSeconds(1));
-        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT);
 
         // when
         int releasedByFirst = store.releaseLease(first.leaseUntil(), eventIds);
@@ -410,7 +478,7 @@ class OutboxReliabilityIntegrationTest {
         // then
         assertThat(releasedByFirst).isZero();
         assertThat(lockedUntil(eventIds.get(0))).isEqualTo(second.leaseUntil());
-        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of()).messages())
+        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT).deliveries())
                 .isEmpty();
 
         // when
@@ -418,7 +486,7 @@ class OutboxReliabilityIntegrationTest {
 
         // then
         assertThat(releasedBySecond).isEqualTo(2);
-        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of()).messages())
+        assertThat(store.claim(clock.instant(), OutboxLane.DEFAULT).deliveries())
                 .hasSize(2);
     }
 
@@ -427,9 +495,9 @@ class OutboxReliabilityIntegrationTest {
     void staleLeaseHolderCannotMarkPublished() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
-        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT);
         clock.advance(properties.lease().plusSeconds(1));
-        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT);
 
         // when
         int updated = eventMapper.markPublished(eventId, first.leaseUntil(), clock.instant());
@@ -448,9 +516,9 @@ class OutboxReliabilityIntegrationTest {
     void staleLeaseHolderCannotMarkFailedAttempt() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
-        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim first = store.claim(clock.instant(), OutboxLane.DEFAULT);
         clock.advance(properties.lease().plusSeconds(1));
-        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT, Set.of());
+        OutboxEventStore.Claim second = store.claim(clock.instant(), OutboxLane.DEFAULT);
 
         // when
         int updated = eventMapper.markFailedAttempt(
@@ -472,6 +540,14 @@ class OutboxReliabilityIntegrationTest {
             }
         });
         return jdbcTemplate.queryForList("SELECT id FROM outbox_event ORDER BY id", Long.class);
+    }
+
+    private long rowOf(String subscriber) {
+        return jdbcTemplate.queryForObject(
+                "SELECT id FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                Long.class,
+                SHARED_EVENT_TYPE,
+                subscriber);
     }
 
     private Map<String, Object> findEvent(long eventId) {

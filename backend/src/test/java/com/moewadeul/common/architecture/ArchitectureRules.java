@@ -72,8 +72,9 @@ public final class ArchitectureRules {
             Map.entry("trust", Set.of("member", "moderation", "outbox", "admin", "basecamp")));
 
     /**
-     * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
-     * 05 4절 그림의 점선 의존이 이 표다. 표에 줄을 더하는 것은 모듈 사이에 새 의존이 생긴다는 뜻이다.
+     * 생산 모듈 → 이벤트 이름 → 구독 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
+     * 생산 모듈은 이벤트 이름만 기록하고 구독 모듈을 모른다. 구독 모듈은 common.event의 계약만 안다.
+     * 그래서 이 표의 줄은 생산 모듈에서 구독 모듈로 가는 의존이 아니다. 줄을 더하는 것은 그 모듈이 사건을 구독한다는 뜻이다.
      */
     static final Map<String, Map<String, Set<String>>> ALLOWED_EVENT_FLOWS = Map.of(
             "basecamp",
@@ -96,11 +97,8 @@ public final class ArchitectureRules {
                     Map.of(
                             "MEMBER_REPORT_RESOLVED", Set.of("notification"),
                             "SANCTION_CONFIRMED", Set.of("notification"),
-                            "SANCTION_BASECAMP_CLEANUP", Set.of("basecamp"),
-                            "SANCTION_PROGRAM_CLEANUP", Set.of("program"),
-                            "WITHDRAWAL_BASECAMP_CLEANUP", Set.of("basecamp"),
-                            "WITHDRAWAL_PROGRAM_CLEANUP", Set.of("program"),
-                            "WITHDRAWAL_MEMORY_CLEANUP", Set.of("content")),
+                            "SUSPENSION_CONFIRMED", Set.of("basecamp", "program"),
+                            "MEMBER_WITHDRAWN", Set.of("basecamp", "program", "content")),
             "member",
                     Map.of(
                             "MEMBER_SESSION_CLEANUP", Set.of("member"),

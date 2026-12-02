@@ -3,7 +3,6 @@ package com.moewadeul.outbox.relay.application;
 import com.moewadeul.metrics.polling.domain.BacklogSnapshot;
 import com.moewadeul.metrics.polling.domain.PolledMetric;
 import com.moewadeul.metrics.polling.domain.PolledSnapshot;
-import com.moewadeul.outbox.event.domain.OutboxEventHandler;
 import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.infrastructure.OutboxBacklogRow;
 import com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper;
@@ -13,10 +12,8 @@ import io.micrometer.core.instrument.binder.MeterBinder;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import org.springframework.stereotype.Component;
 
@@ -29,13 +26,11 @@ class OutboxMetrics implements MeterBinder, PolledMetric {
 
     private final OutboxEventMapper mapper;
     private final Clock clock;
-    private final Set<String> mailEventTypes;
     private final PolledSnapshot<Map<OutboxLane, BacklogSnapshot>> backlog;
 
-    public OutboxMetrics(OutboxEventMapper mapper, Clock clock, List<OutboxEventHandler> handlers) {
+    public OutboxMetrics(OutboxEventMapper mapper, Clock clock) {
         this.mapper = mapper;
         this.clock = clock;
-        this.mailEventTypes = OutboxLane.mailEventTypes(handlers);
         this.backlog = new PolledSnapshot<>(this::readBacklog, clock);
     }
 
@@ -79,7 +74,7 @@ class OutboxMetrics implements MeterBinder, PolledMetric {
     private Map<OutboxLane, BacklogSnapshot> readBacklog() {
         Instant now = clock.instant();
         Map<OutboxLane, BacklogSnapshot> byLane = new EnumMap<>(OutboxLane.class);
-        for (OutboxBacklogRow row : mapper.selectBacklog(mailEventTypes)) {
+        for (OutboxBacklogRow row : mapper.selectBacklog()) {
             byLane.put(
                     row.lane(),
                     BacklogSnapshot.at(now, row.pendingCount(), row.failedCount(), row.oldestPendingCreatedAt()));

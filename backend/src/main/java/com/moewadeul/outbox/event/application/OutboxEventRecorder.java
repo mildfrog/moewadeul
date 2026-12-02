@@ -21,6 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class OutboxEventRecorder {
 
     private final OutboxEventRepository outboxEventRepository;
+    private final OutboxSubscriptions subscriptions;
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
@@ -33,8 +34,18 @@ public class OutboxEventRecorder {
         InsideTransaction.require("outbox 이벤트는 원래 작업과 같은 트랜잭션에서 기록해야 한다.");
         Instant now = Instant.now(clock);
         Instant lockedUntil = delay.isZero() ? null : now.plus(delay);
-        outboxEventRepository.save(
-                OutboxEvent.pendingUntil(eventType, aggregateType, aggregateId, toJson(payload), now, lockedUntil));
+        String payloadJson = toJson(payload);
+        for (OutboxSubscriptions.Subscription subscription : subscriptions.of(eventType)) {
+            outboxEventRepository.save(OutboxEvent.pendingUntil(
+                    eventType,
+                    subscription.subscriber(),
+                    subscription.lane(),
+                    aggregateType,
+                    aggregateId,
+                    payloadJson,
+                    now,
+                    lockedUntil));
+        }
     }
 
     public void recordAll(List<OutboxEventDraft> events) {
