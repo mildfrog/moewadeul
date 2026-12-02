@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-class ProgramQueryController {
+class ProgramCatalogController {
 
     private final ProgramQueryService programQueryService;
 

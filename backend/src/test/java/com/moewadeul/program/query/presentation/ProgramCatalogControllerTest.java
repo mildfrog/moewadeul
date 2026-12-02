@@ -41,13 +41,13 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-@WebMvcTest(ProgramQueryController.class)
+@WebMvcTest(ProgramCatalogController.class)
 @Import({
     GlobalExceptionHandler.class,
     TraceIdFilter.class,
     SecurityConfig.class,
 })
-class ProgramQueryControllerTest {
+class ProgramCatalogControllerTest {
 
     private static final Instant AT = Instant.parse("2026-11-01T01:00:00Z");
 
