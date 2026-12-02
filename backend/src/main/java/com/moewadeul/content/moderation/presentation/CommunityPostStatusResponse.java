@@ -1,7 +1,7 @@
 package com.moewadeul.content.moderation.presentation;
 
-import com.moewadeul.common.moderation.ModerationResult;
 import com.moewadeul.content.post.domain.CommunityPostStatus;
+import com.moewadeul.moderation.review.application.ModerationResult;
 
 record CommunityPostStatusResponse(long postId, CommunityPostStatus status) {
 

@@ -1,8 +1,8 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.event.TrustEvents;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxMessage;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.program.enrollment.domain.ProgramCancelReason;
 import java.util.Set;
 import org.springframework.stereotype.Component;

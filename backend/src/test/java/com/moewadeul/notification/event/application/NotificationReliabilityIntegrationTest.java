@@ -3,13 +3,13 @@ package com.moewadeul.notification.event.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.moewadeul.common.outbox.OutboxEventRecorder;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.notification.event.domain.NotificationDraft;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import java.util.ArrayList;
 import java.util.List;

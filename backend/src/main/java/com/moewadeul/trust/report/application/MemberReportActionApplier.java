@@ -1,11 +1,11 @@
 package com.moewadeul.trust.report.application;
 
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditRecorder;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.application.AdminAuditRecorder;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.trust.companion.domain.CompanionReview;
 import com.moewadeul.trust.companion.domain.CompanionReviewRepository;
 import com.moewadeul.trust.report.domain.MemberReport;

@@ -1,8 +1,8 @@
 package com.moewadeul.content.moderation.presentation;
 
-import com.moewadeul.common.moderation.AdminModerationReports;
 import com.moewadeul.content.moderation.application.AdminCommunityPostSummary;
 import com.moewadeul.content.post.domain.CommunityPostStatus;
+import com.moewadeul.moderation.review.domain.AdminModerationReports;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

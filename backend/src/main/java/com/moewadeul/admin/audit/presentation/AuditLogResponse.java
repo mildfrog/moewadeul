@@ -1,8 +1,8 @@
 package com.moewadeul.admin.audit.presentation;
 
 import com.moewadeul.admin.audit.application.AuditLogView;
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;

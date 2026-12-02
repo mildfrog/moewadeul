@@ -1,18 +1,18 @@
 package com.moewadeul.content.moderation.application;
 
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.AdminModeration;
-import com.moewadeul.common.moderation.Moderatable;
-import com.moewadeul.common.moderation.ModerationResult;
-import com.moewadeul.common.moderation.ModerationTarget;
 import com.moewadeul.content.comment.domain.CommunityComment;
 import com.moewadeul.content.comment.domain.CommunityCommentRepository;
 import com.moewadeul.content.post.domain.CommunityPost;
 import com.moewadeul.content.post.domain.CommunityPostRepository;
 import com.moewadeul.content.report.domain.CommunityReportRepository;
 import com.moewadeul.content.report.domain.CommunityReportTargetType;
+import com.moewadeul.moderation.review.application.AdminModeration;
+import com.moewadeul.moderation.review.application.ModerationResult;
+import com.moewadeul.moderation.review.domain.Moderatable;
+import com.moewadeul.moderation.review.domain.ModerationTarget;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.function.LongFunction;

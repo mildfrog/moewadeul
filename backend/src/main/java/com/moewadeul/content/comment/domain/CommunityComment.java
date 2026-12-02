@@ -2,9 +2,9 @@ package com.moewadeul.content.comment.domain;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
-import com.moewadeul.common.moderation.Moderatable;
-import com.moewadeul.common.moderation.ModerationTransition;
 import com.moewadeul.content.post.domain.CommunityErrorCode;
+import com.moewadeul.moderation.review.domain.Moderatable;
+import com.moewadeul.moderation.review.domain.ModerationTransition;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

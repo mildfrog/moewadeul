@@ -48,21 +48,23 @@ public final class ArchitectureRules {
             "aisearch",
             "admin",
             "idempotency",
-            "reportretention",
+            "moderation",
             "metrics",
             COMMON);
 
-    static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.of(
-            "content", Set.of("spot", "idempotency", "reportretention"),
-            "basecamp", Set.of("trust", "spot", "idempotency"),
-            "program", Set.of("trust", "spot", "idempotency"),
-            "trip", Set.of("spot", "idempotency"),
-            "spot", Set.of("weather", "reportretention"),
-            "publicdata", Set.of("spot"),
-            "trust", Set.of("member", "reportretention"),
-            "outbox", Set.of("metrics"),
-            "aisearch", Set.of("metrics"),
-            "notification", Set.of("metrics"));
+    static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.ofEntries(
+            Map.entry("aisearch", Set.of("metrics")),
+            Map.entry("basecamp", Set.of("trust", "spot", "idempotency", "outbox")),
+            Map.entry("content", Set.of("spot", "idempotency", "moderation", "outbox", "admin")),
+            Map.entry("member", Set.of("outbox", "admin")),
+            Map.entry("moderation", Set.of("admin")),
+            Map.entry("notification", Set.of("metrics", "outbox")),
+            Map.entry("outbox", Set.of("metrics")),
+            Map.entry("program", Set.of("trust", "spot", "idempotency", "outbox", "admin")),
+            Map.entry("publicdata", Set.of("spot", "admin")),
+            Map.entry("spot", Set.of("weather", "moderation", "admin")),
+            Map.entry("trip", Set.of("spot", "idempotency")),
+            Map.entry("trust", Set.of("member", "moderation", "outbox", "admin")));
 
     /**
      * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
@@ -160,6 +162,7 @@ public final class ArchitectureRules {
     private static final String OUTSIDE_TRANSACTION_GUARD = "require";
 
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
+    private static final String ENTITY = "jakarta.persistence.Entity";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
     private static final String DOMAIN_PORT_SUFFIX = "Repository";
@@ -379,6 +382,98 @@ public final class ArchitectureRules {
                 .should(notRegisterSchedules())
                 .as("자기 스케줄러가 있는 기능은 common 이 아니라 최상위 모듈로 만든다")
                 .allowEmptyShould(true);
+    }
+
+    /** common 의 하위 패키지는 기술 부품이거나, 여러 모듈이 함께 쓰는 값만 담은 공유 커널이다. 새 패키지는 둘 중 어디인지 정해 표에 올린다. */
+    static final Set<String> COMMON_TECHNICAL_PACKAGES = Set.of(
+            "batch",
+            "error",
+            "external",
+            "logging",
+            "mail",
+            "module",
+            "openapi",
+            "paging",
+            "patch",
+            "ratelimit",
+            "retry",
+            "scheduling",
+            "security",
+            "storage",
+            "time",
+            "trace",
+            "transaction",
+            "web");
+
+    static final Set<String> COMMON_SHARED_KERNEL_PACKAGES = Set.of("event", "image", "profile", "schedule");
+
+    public static ArchRule commonPackageClassificationRule(String rootPackage) {
+        return commonClasses(rootPackage)
+                .should(new ArchCondition<>("be in a classified common package") {
+                    @Override
+                    public void check(JavaClass item, ConditionEvents events) {
+                        String subPackage = commonSubPackage(rootPackage, item);
+                        if (!COMMON_TECHNICAL_PACKAGES.contains(subPackage)
+                                && !COMMON_SHARED_KERNEL_PACKAGES.contains(subPackage)) {
+                            events.add(SimpleConditionEvent.violated(
+                                    item, item.getName() + " 의 common." + subPackage + " 는 기술 패키지 표에도 공유 커널 표에도 없다"));
+                        }
+                    }
+                })
+                .as("common 의 하위 패키지는 기술 패키지 표나 공유 커널 표에 올라 있다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule commonOwnsNoTablesRule(String rootPackage) {
+        return commonClasses(rootPackage)
+                .should(new ArchCondition<>("not own a table") {
+                    @Override
+                    public void check(JavaClass item, ConditionEvents events) {
+                        if (hasAnyAnnotation(item, List.of(ENTITY, MYBATIS_MAPPER))
+                                || item.isAssignableTo(SPRING_DATA_REPOSITORY)) {
+                            events.add(SimpleConditionEvent.violated(
+                                    item, item.getName() + " 는 common 에서 표를 다룬다. 표를 가진 기능은 모듈로 만든다"));
+                        }
+                    }
+                })
+                .as("common 은 DB 표를 갖지 않는다(엔티티·JPA 저장소·MyBatis 매퍼가 없다)")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule sharedKernelHoldsOnlyValuesRule(String rootPackage) {
+        return commonClasses(rootPackage)
+                .and(DescribedPredicate.describe(
+                        "are in the shared kernel",
+                        javaClass -> COMMON_SHARED_KERNEL_PACKAGES.contains(commonSubPackage(rootPackage, javaClass))))
+                .should(new ArchCondition<>("not be a Spring bean") {
+                    @Override
+                    public void check(JavaClass item, ConditionEvents events) {
+                        if (hasAnyAnnotation(item, List.of(COMPONENT))) {
+                            events.add(SimpleConditionEvent.violated(
+                                    item, item.getName() + " 는 공유 커널에 있는 스프링 빈이다. 동작을 가진 기능은 모듈로 만든다"));
+                        }
+                    }
+                })
+                .as("common 의 공유 커널에는 값과 계약만 있고 스프링 빈이 없다")
+                .allowEmptyShould(true);
+    }
+
+    private static GivenClassesConjunction commonClasses(String rootPackage) {
+        Scope scope = new Scope(rootPackage);
+        return scope.moduleClasses()
+                .and(DescribedPredicate.describe(
+                        "are in common",
+                        javaClass -> scope.locate(javaClass)
+                                .filter(l -> COMMON.equals(l.module()))
+                                .isPresent()));
+    }
+
+    private static String commonSubPackage(String rootPackage, JavaClass type) {
+        String prefix = rootPackage + "." + COMMON + ".";
+        String rest =
+                type.getPackageName().startsWith(prefix) ? type.getPackageName().substring(prefix.length()) : "";
+        int dot = rest.indexOf('.');
+        return dot < 0 ? rest : rest.substring(0, dot);
     }
 
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {

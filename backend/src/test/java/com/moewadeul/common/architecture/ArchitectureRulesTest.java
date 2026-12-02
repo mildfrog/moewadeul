@@ -43,6 +43,9 @@ class ArchitectureRulesTest {
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
         NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
         COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
+        COMMON_CLASSIFIED(ArchitectureRules::commonPackageClassificationRule),
+        COMMON_NO_TABLES(ArchitectureRules::commonOwnsNoTablesRule),
+        SHARED_KERNEL_VALUES(ArchitectureRules::sharedKernelHoldsOnlyValuesRule),
         PROXIED_INTERFACE_SIGNATURE(ArchitectureRules::proxiedInterfaceSignatureRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
@@ -155,7 +158,7 @@ class ArchitectureRulesTest {
                 "spot.place.application.SpotRow",
                 "spot.place.domain.detail.SpotDetail");
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
-                .hasMessageNotContaining("common.support")
+                .hasMessageNotContaining("common.web")
                 .hasMessageNotContaining("SpotService");
     }
 
@@ -195,7 +198,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.common",
-                "common.support.Util",
+                "common.web.Util",
                 "member.account.application.MemberService");
     }
 
@@ -241,9 +244,9 @@ class ArchitectureRulesTest {
                 Rule.DOMAIN_INDEPENDENCE,
                 "violation.r3.common",
                 "spot.place.domain.Spot.<init>",
-                "common.media.MediaUploadService");
+                "common.storage.MediaUploadService");
         assertThatThrownBy(() -> Rule.DOMAIN_INDEPENDENCE.checkAt(root))
-                .hasMessageNotContaining(root + ".common.media.Media.<init>");
+                .hasMessageNotContaining(root + ".common.storage.Media.<init>");
     }
 
     @Test
@@ -267,7 +270,7 @@ class ArchitectureRulesTest {
                 Rule.API_PERSISTENCE,
                 "violation.r4.common",
                 "spot.place.presentation.SpotController",
-                "common.media.MediaRow",
+                "common.batch.MediaRow",
                 "spot.place.presentation.SpotPhotoController",
                 "spot.place.infrastructure.SpotPhotoStore");
     }
@@ -285,7 +288,7 @@ class ArchitectureRulesTest {
                 "spot.place.presentation.SpotController.show",
                 "spot.place.domain.SpotTransaction",
                 "spot.place.domain.SpotEditor",
-                "common.media.MediaUploadService.upload");
+                "common.storage.MediaUploadService.upload");
     }
 
     @Test
@@ -378,8 +381,8 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.COMMON_NO_SCHEDULER,
                 "violation.r14.common",
-                "common.job.NightlyScheduler.run",
-                "common.image.ImageScheduler");
+                "common.scheduling.NightlyScheduler.run",
+                "common.storage.ImageScheduler");
         assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r14.common"))
                 .hasMessageNotContaining("SpotCleanupScheduler");
     }

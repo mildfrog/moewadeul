@@ -4,11 +4,11 @@ import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.basecamp.lifecycle.application.BasecampApiFixture;
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.verification.application.EmailVerificationFixture;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.util.List;

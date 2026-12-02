@@ -1,6 +1,6 @@
 package com.moewadeul.content.memory.application;
 
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.content.memory.domain.ApproximateLocation;
 import com.moewadeul.content.memory.domain.MemoryStatus;
 import com.moewadeul.content.memory.domain.MemoryVisibility;

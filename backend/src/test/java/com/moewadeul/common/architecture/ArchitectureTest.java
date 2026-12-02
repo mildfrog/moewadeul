@@ -129,6 +129,24 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] common 의 하위 패키지는 기술 패키지 표나 공유 커널 표에 올라 있다")
+    void commonPackagesAreClassified() {
+        ArchitectureRules.commonPackageClassificationRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 은 DB 표를 갖지 않는다")
+    void commonOwnsNoTables() {
+        ArchitectureRules.commonOwnsNoTablesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 의 공유 커널에는 스프링 빈이 없다")
+    void sharedKernelHoldsOnlyValues() {
+        ArchitectureRules.sharedKernelHoldsOnlyValuesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
     @DisplayName("[ADR-012] common 에는 @Scheduled 나 ScheduledTaskRegistrar 등록이 없다")
     void commonHasNoSchedulers() {
         ArchitectureRules.commonHasNoSchedulerRule(ROOT_PACKAGE).check(productionClasses);

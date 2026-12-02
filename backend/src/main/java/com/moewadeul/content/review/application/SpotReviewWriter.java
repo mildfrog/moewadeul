@@ -3,7 +3,7 @@ package com.moewadeul.content.review.application;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.content.review.domain.ReviewErrorCode;
 import com.moewadeul.content.review.domain.SpotReview;
 import com.moewadeul.content.review.domain.SpotReviewRepository;

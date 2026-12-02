@@ -13,12 +13,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.GlobalExceptionHandler;
-import com.moewadeul.common.moderation.ModerationResult;
-import com.moewadeul.common.moderation.RecentReport;
 import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
+import com.moewadeul.moderation.review.application.ModerationResult;
+import com.moewadeul.moderation.review.domain.RecentReport;
 import com.moewadeul.spot.moderation.application.AdminSpotQueryService;
 import com.moewadeul.spot.moderation.application.AdminSpotSummary;
 import com.moewadeul.spot.moderation.application.SpotModerationService;

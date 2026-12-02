@@ -7,7 +7,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -15,6 +14,7 @@ import com.moewadeul.member.account.application.MemberSessionCleanup;
 import com.moewadeul.member.account.application.MemberSessions;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.verification.application.SessionCleanupSpies;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;

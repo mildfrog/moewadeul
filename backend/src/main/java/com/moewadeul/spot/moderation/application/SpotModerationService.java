@@ -1,11 +1,11 @@
 package com.moewadeul.spot.moderation.application;
 
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.AdminModeration;
-import com.moewadeul.common.moderation.ModerationResult;
-import com.moewadeul.common.moderation.ModerationTarget;
+import com.moewadeul.moderation.review.application.AdminModeration;
+import com.moewadeul.moderation.review.application.ModerationResult;
+import com.moewadeul.moderation.review.domain.ModerationTarget;
 import com.moewadeul.spot.bakji.domain.BakjiReportRepository;
 import com.moewadeul.spot.moderation.domain.SpotAuditDetail;
 import com.moewadeul.spot.place.domain.Spot;

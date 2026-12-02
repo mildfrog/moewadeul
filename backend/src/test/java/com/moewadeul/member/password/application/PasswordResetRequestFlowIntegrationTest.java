@@ -6,8 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.mail.MailMessage;
 import com.moewadeul.common.mail.TestMailSender;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -17,6 +15,8 @@ import com.moewadeul.member.account.domain.MemberErrorCode;
 import com.moewadeul.member.password.domain.PasswordResetPolicy;
 import com.moewadeul.member.password.domain.PasswordResetRequestPolicy;
 import com.moewadeul.member.password.domain.ResetToken;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import java.time.Instant;
 import java.time.LocalDateTime;

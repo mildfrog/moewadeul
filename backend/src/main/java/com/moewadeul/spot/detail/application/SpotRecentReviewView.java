@@ -1,6 +1,6 @@
 package com.moewadeul.spot.detail.application;
 
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

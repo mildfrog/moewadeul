@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.BasecampEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;

@@ -25,8 +25,6 @@ import org.w3c.dom.NodeList;
 
 class MapperTableAccessTest {
 
-    private static final String COMMON = "common";
-
     private static final Path MAIN_MAPPER_ROOT = Path.of("src/main/resources/mapper");
 
     private static final Map<String, String> TABLE_OWNERS = Map.ofEntries(
@@ -78,12 +76,13 @@ class MapperTableAccessTest {
             entry("sync_job_run", "publicdata"),
             entry("ai_search_usage", "aisearch"),
             entry("idempotency_record", "idempotency"),
-            entry("outbox_event", COMMON),
-            entry("admin_audit_log", COMMON));
+            entry("outbox_event", "outbox"),
+            entry("admin_audit_log", "admin"));
 
     private static final Map<String, Set<String>> CROSS_MODULE_READS = Map.ofEntries(
             entry("basecamp", Set.of("member", "spot")),
             entry("content", Set.of("member", "spot")),
+            entry("member", Set.of("outbox_event")),
             entry("notification", Set.of("member")),
             entry("program", Set.of("member")),
             entry(
@@ -230,7 +229,7 @@ class MapperTableAccessTest {
             String owner = TABLE_OWNERS.get(table);
             if (owner == null) {
                 violations.add(where + ": 알 수 없는 테이블 -> " + table);
-            } else if (!owner.equals(module) && !owner.equals(COMMON)) {
+            } else if (!owner.equals(module)) {
                 violations.add(where + ": " + module + " -> " + table + " (쓰기는 소유 모듈만 가능, 소유: " + owner + ")");
             }
         }
@@ -238,7 +237,7 @@ class MapperTableAccessTest {
             String owner = TABLE_OWNERS.get(table);
             if (owner == null) {
                 violations.add(where + ": 알 수 없는 테이블 -> " + table);
-            } else if (!owner.equals(module) && !owner.equals(COMMON)) {
+            } else if (!owner.equals(module)) {
                 if (CROSS_MODULE_READS.getOrDefault(module, Set.of()).contains(table)) {
                     crossReads.computeIfAbsent(module, key -> new HashSet<>()).add(table);
                 } else {

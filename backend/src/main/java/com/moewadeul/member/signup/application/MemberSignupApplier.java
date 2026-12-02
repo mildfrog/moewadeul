@@ -2,7 +2,6 @@ package com.moewadeul.member.signup.application;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.RateLimitedException;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.member.account.application.MemberMetrics;
 import com.moewadeul.member.account.domain.Email;
 import com.moewadeul.member.account.domain.Member;
@@ -16,6 +15,7 @@ import com.moewadeul.member.verification.application.EmailSendIpLimiter;
 import com.moewadeul.member.verification.domain.EmailVerificationEvents;
 import com.moewadeul.member.verification.domain.EmailVerificationPolicy;
 import com.moewadeul.member.verification.domain.SendWindow;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

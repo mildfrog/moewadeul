@@ -1,8 +1,8 @@
 package com.moewadeul.content.moderation.presentation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.moewadeul.common.moderation.AdminModerationReports;
 import com.moewadeul.content.moderation.application.AdminMemorySummary;
+import com.moewadeul.moderation.review.domain.AdminModerationReports;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

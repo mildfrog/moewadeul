@@ -1,6 +1,6 @@
 package com.moewadeul.spot.moderation.application;
 
-import com.moewadeul.common.moderation.ModerationResult;
+import com.moewadeul.moderation.review.application.ModerationResult;
 
 public class SpotModerationFixture {
 

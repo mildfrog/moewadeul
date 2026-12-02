@@ -1,6 +1,6 @@
 package com.moewadeul.content.report.application;
 
-import com.moewadeul.common.moderation.ContentReportReason;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
 
 public class ContentReportFixture {
 

@@ -1,7 +1,7 @@
 package com.moewadeul.spot.detail.application;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.spot.detail.domain.SpotBakjiDetail;

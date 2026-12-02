@@ -5,8 +5,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.moewadeul.common.mail.MailSender;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.web.WebProperties;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.time.Instant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

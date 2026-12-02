@@ -1,8 +1,8 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.event.ProgramEvents;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.transaction.ReadCommittedTransaction;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;

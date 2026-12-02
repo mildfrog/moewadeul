@@ -1,17 +1,17 @@
 package com.moewadeul.content.moderation.application;
 
-import com.moewadeul.common.image.application.ImageView;
-import com.moewadeul.common.moderation.ContentReportReason;
-import com.moewadeul.common.moderation.ModerationStatus;
-import com.moewadeul.common.moderation.RecentReport;
-import com.moewadeul.common.moderation.RecentReportRow;
-import com.moewadeul.common.moderation.ReportReasonCount;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.content.memory.application.MemoryImageReader;
 import com.moewadeul.content.memory.domain.ApproximateLocation;
 import com.moewadeul.content.memory.domain.MemoryStatus;
 import com.moewadeul.content.moderation.infrastructure.AdminMemoryMapper;
 import com.moewadeul.content.moderation.infrastructure.AdminMemoryRow;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
+import com.moewadeul.moderation.review.domain.ModerationStatus;
+import com.moewadeul.moderation.review.domain.RecentReport;
+import com.moewadeul.moderation.review.domain.ReportReasonCount;
+import com.moewadeul.moderation.review.infrastructure.RecentReportRow;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

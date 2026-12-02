@@ -7,11 +7,11 @@ import static com.moewadeul.trust.report.domain.AdminReportApiFixture.body;
 import static com.moewadeul.trust.report.domain.AdminReportApiFixture.json;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
 import com.moewadeul.trust.companion.application.ReceivedReviewFixture;

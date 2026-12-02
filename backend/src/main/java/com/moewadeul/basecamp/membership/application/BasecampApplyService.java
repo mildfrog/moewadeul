@@ -8,7 +8,7 @@ import com.moewadeul.basecamp.query.domain.JoinEligibilityPolicy;
 import com.moewadeul.basecamp.query.domain.JoinEligibilityPolicy.Applicant;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.spot.place.application.ActiveSpotChecker;
 import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.time.Clock;

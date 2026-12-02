@@ -1,6 +1,6 @@
 package com.moewadeul.content.post.application;
 
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.content.post.infrastructure.CommunityPostRow;
 import java.time.Instant;
 import java.util.List;

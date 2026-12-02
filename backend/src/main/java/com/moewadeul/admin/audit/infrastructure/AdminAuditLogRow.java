@@ -1,7 +1,7 @@
 package com.moewadeul.admin.audit.infrastructure;
 
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import java.time.Instant;
 
 public record AdminAuditLogRow(

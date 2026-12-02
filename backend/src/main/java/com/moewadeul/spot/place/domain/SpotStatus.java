@@ -1,6 +1,6 @@
 package com.moewadeul.spot.place.domain;
 
-import com.moewadeul.common.moderation.ModerationStatus;
+import com.moewadeul.moderation.review.domain.ModerationStatus;
 
 public enum SpotStatus implements ModerationStatus {
     ACTIVE,

@@ -1,6 +1,6 @@
 package com.moewadeul.admin.audit.infrastructure;
 
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import java.time.Instant;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;

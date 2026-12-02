@@ -1,12 +1,12 @@
 package com.moewadeul.content.report.application;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.ReportIntake;
 import com.moewadeul.content.memory.domain.Memory;
 import com.moewadeul.content.memory.domain.MemoryErrorCode;
 import com.moewadeul.content.memory.domain.MemoryRepository;
 import com.moewadeul.content.report.domain.MemoryReport;
 import com.moewadeul.content.report.domain.MemoryReportRepository;
+import com.moewadeul.moderation.review.domain.ReportIntake;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

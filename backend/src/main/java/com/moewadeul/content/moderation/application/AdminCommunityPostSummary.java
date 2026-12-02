@@ -1,9 +1,9 @@
 package com.moewadeul.content.moderation.application;
 
-import com.moewadeul.common.image.application.ImageView;
-import com.moewadeul.common.moderation.RecentReport;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.content.moderation.domain.AdminCommunityAuthor;
 import com.moewadeul.content.post.domain.CommunityPostStatus;
+import com.moewadeul.moderation.review.domain.RecentReport;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package com.moewadeul.spot.moderation.application;
 
-import com.moewadeul.common.moderation.RecentReport;
+import com.moewadeul.moderation.review.domain.RecentReport;
 import com.moewadeul.spot.place.domain.SpotStatus;
 import java.time.Instant;
 import java.util.List;

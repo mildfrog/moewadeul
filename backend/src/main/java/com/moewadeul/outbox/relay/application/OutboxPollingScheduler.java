@@ -1,8 +1,8 @@
 package com.moewadeul.outbox.relay.application;
 
 import com.moewadeul.common.mail.MailProperties;
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

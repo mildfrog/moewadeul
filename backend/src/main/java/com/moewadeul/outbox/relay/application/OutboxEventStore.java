@@ -1,7 +1,7 @@
 package com.moewadeul.outbox.relay.application;
 
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
 import com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper;
 import com.moewadeul.outbox.relay.infrastructure.OutboxMessageRow;

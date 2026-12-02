@@ -2,9 +2,9 @@ package com.moewadeul.basecamp.lifecycle.domain;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.BasecampEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
 import com.moewadeul.common.schedule.CampingSchedule;
 import com.moewadeul.common.time.KoreaTime;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
