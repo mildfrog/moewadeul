@@ -1,17 +1,18 @@
 package com.moewadeul.trust.profile.application;
 
+import com.moewadeul.basecamp.lifecycle.domain.MemberProfileLookup;
 import com.moewadeul.common.module.ModuleApi;
+import com.moewadeul.common.profile.MemberTrustProfile;
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.member.profile.application.MemberProfileService;
 import com.moewadeul.member.profile.domain.MemberProfile;
-import com.moewadeul.trust.profile.domain.MemberTrustProfile;
-import com.moewadeul.trust.profile.domain.TrustDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 @ModuleApi
-public class MemberProfileQueryService {
+public class MemberProfileQueryService implements MemberProfileLookup {
 
     private final MemberProfileService memberProfileService;
     private final TrustSummaryService trustSummaryService;
@@ -20,6 +21,7 @@ public class MemberProfileQueryService {
         return merge(memberProfileService.find(memberId));
     }
 
+    @Override
     public MemberTrustProfile findIncludingWithdrawn(long memberId) {
         return merge(memberProfileService.findIncludingWithdrawn(memberId));
     }

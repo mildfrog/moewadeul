@@ -3,13 +3,13 @@ package com.moewadeul.outbox.relay.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.scheduling.ShutdownSignal;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
 import com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper;
 import java.sql.Timestamp;

@@ -1,10 +1,8 @@
 package com.moewadeul.basecamp.lifecycle.domain;
 
 import com.moewadeul.common.profile.AgeGroup;
-import com.moewadeul.common.profile.AgeGroupConverter;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
-import com.moewadeul.common.profile.TrustLevelConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Embeddable;

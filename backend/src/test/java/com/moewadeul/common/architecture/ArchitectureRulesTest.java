@@ -43,6 +43,10 @@ class ArchitectureRulesTest {
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
         NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
         COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
+        COMMON_CLASSIFIED(ArchitectureRules::commonPackageClassificationRule),
+        COMMON_NO_TABLES(ArchitectureRules::commonOwnsNoTablesRule),
+        SHARED_KERNEL_VALUES(ArchitectureRules::sharedKernelHoldsOnlyValuesRule),
+        SHARED_KERNEL_SHARED(ArchitectureRules::sharedKernelIsSharedRule),
         PROXIED_INTERFACE_SIGNATURE(ArchitectureRules::proxiedInterfaceSignatureRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
@@ -155,7 +159,7 @@ class ArchitectureRulesTest {
                 "spot.place.application.SpotRow",
                 "spot.place.domain.detail.SpotDetail");
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
-                .hasMessageNotContaining("common.support")
+                .hasMessageNotContaining("common.web")
                 .hasMessageNotContaining("SpotService");
     }
 
@@ -185,7 +189,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.direction",
-                "spot.place.application.SpotService",
+                "weather.place.application.SpotService",
                 "member.account.domain.MemberLookup");
     }
 
@@ -195,7 +199,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.common",
-                "common.support.Util",
+                "common.web.Util",
                 "member.account.application.MemberService");
     }
 
@@ -241,9 +245,9 @@ class ArchitectureRulesTest {
                 Rule.DOMAIN_INDEPENDENCE,
                 "violation.r3.common",
                 "spot.place.domain.Spot.<init>",
-                "common.media.MediaUploadService");
+                "common.storage.MediaUploadService");
         assertThatThrownBy(() -> Rule.DOMAIN_INDEPENDENCE.checkAt(root))
-                .hasMessageNotContaining(root + ".common.media.Media.<init>");
+                .hasMessageNotContaining(root + ".common.storage.Media.<init>");
     }
 
     @Test
@@ -267,7 +271,7 @@ class ArchitectureRulesTest {
                 Rule.API_PERSISTENCE,
                 "violation.r4.common",
                 "spot.place.presentation.SpotController",
-                "common.media.MediaRow",
+                "common.batch.MediaRow",
                 "spot.place.presentation.SpotPhotoController",
                 "spot.place.infrastructure.SpotPhotoStore");
     }
@@ -285,7 +289,7 @@ class ArchitectureRulesTest {
                 "spot.place.presentation.SpotController.show",
                 "spot.place.domain.SpotTransaction",
                 "spot.place.domain.SpotEditor",
-                "common.media.MediaUploadService.upload");
+                "common.storage.MediaUploadService.upload");
     }
 
     @Test
@@ -378,8 +382,8 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.COMMON_NO_SCHEDULER,
                 "violation.r14.common",
-                "common.job.NightlyScheduler.run",
-                "common.image.ImageScheduler");
+                "common.scheduling.NightlyScheduler.run",
+                "common.storage.ImageScheduler");
         assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r14.common"))
                 .hasMessageNotContaining("SpotCleanupScheduler");
     }
@@ -496,6 +500,64 @@ class ArchitectureRulesTest {
     private static void eventFlowCheck(String subRoot) {
         EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
                 .check(fixtureClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 기술 패키지 표와 공유 커널 표 어디에도 없는 common 하위 패키지는 위반이다")
+    void commonPackageClassificationRuleRejectsUnlistedPackages() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.COMMON_CLASSIFIED, "violation.b1.unclassified", "common.helpers.Helper");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 에 엔티티가 있으면 위반이다")
+    void commonOwnsNoTablesRuleRejectsEntities() {
+        assertOnlyRuleFailsInLayeredLayout(Rule.COMMON_NO_TABLES, "violation.b2.table", "common.storage.StoredFile");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 공유 커널에 스프링 빈이 있으면 위반이다")
+    void sharedKernelRuleRejectsBeans() {
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.SHARED_KERNEL_VALUES, "violation.b3.kernelbean", "common.event.EventRelay");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 한 모듈만 쓰는 공유 커널 클래스는 위반이다")
+    void sharedKernelSharedRuleRejectsSingleUser() {
+        assertOnlyRuleFailsInLayeredLayout(Rule.SHARED_KERNEL_SHARED, "violation.b4.single", "common.profile.Tier");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 허용된 모듈 의존 표 자체에 순환이 없다")
+    void allowedModuleDependenciesHaveNoCycle() {
+        Map<String, Integer> state = new java.util.HashMap<>();
+        for (String module : ArchitectureRules.ALLOWED_DEPENDENCIES.keySet()) {
+            assertThat(findCycle(module, state, new java.util.ArrayDeque<>()))
+                    .as("허용 의존 순환")
+                    .isEmpty();
+        }
+    }
+
+    private static java.util.Optional<String> findCycle(
+            String module, Map<String, Integer> state, java.util.Deque<String> path) {
+        if (state.getOrDefault(module, 0) == 2) {
+            return java.util.Optional.empty();
+        }
+        if (state.getOrDefault(module, 0) == 1) {
+            return java.util.Optional.of(path + " -> " + module);
+        }
+        state.put(module, 1);
+        path.addLast(module);
+        for (String next : ArchitectureRules.ALLOWED_DEPENDENCIES.getOrDefault(module, Set.of())) {
+            var cycle = findCycle(next, state, path);
+            if (cycle.isPresent()) {
+                return cycle;
+            }
+        }
+        path.removeLast();
+        state.put(module, 2);
+        return java.util.Optional.empty();
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {

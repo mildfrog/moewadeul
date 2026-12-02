@@ -39,6 +39,7 @@ public class WeatherQueryService {
     private final WeatherCaches caches;
     private final MidTermRegions midTermRegions;
     private final ExternalApiMetrics metrics;
+    private final WeatherCacheMetrics cacheMetrics;
     private final Clock clock;
 
     public Optional<WeatherForecast> forecast(int nx, int ny, double lat, double lng) {
@@ -51,7 +52,7 @@ public class WeatherQueryService {
             return Optional.empty();
         } catch (WeatherCacheBusyException e) {
             log.warn("기상청 응답을 기다리는 자리가 없어 날씨 없이 응답한다. reason={}", e.getMessage());
-            metrics.recordCacheBusy(API);
+            cacheMetrics.recordCacheBusy(API);
             return Optional.empty();
         }
     }

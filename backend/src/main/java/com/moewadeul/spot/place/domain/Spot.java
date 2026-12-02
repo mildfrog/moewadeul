@@ -1,8 +1,8 @@
 package com.moewadeul.spot.place.domain;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.Moderatable;
-import com.moewadeul.common.moderation.ModerationTransition;
+import com.moewadeul.moderation.review.domain.Moderatable;
+import com.moewadeul.moderation.review.domain.ModerationTransition;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

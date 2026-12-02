@@ -1,6 +1,6 @@
 package com.moewadeul.program.enrollment.application;
 
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.enrollment.application.ProgramApplicationLocker.LockedApplication;
 import com.moewadeul.program.enrollment.domain.ProgramApplication;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;

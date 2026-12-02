@@ -1,6 +1,6 @@
 package com.moewadeul.content.comment.domain;
 
-import com.moewadeul.common.moderation.ModerationStatus;
+import com.moewadeul.moderation.review.domain.ModerationStatus;
 
 public enum CommunityCommentStatus implements ModerationStatus {
     ACTIVE,

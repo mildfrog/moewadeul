@@ -1,13 +1,13 @@
 package com.moewadeul.member.verification.application;
 
 import com.moewadeul.common.mail.MailSender;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.verification.domain.EmailVerificationEvents;
 import com.moewadeul.member.verification.domain.EmailVerificationMailFactory;
 import com.moewadeul.member.verification.domain.IssuedVerification;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;

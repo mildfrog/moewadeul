@@ -2,7 +2,7 @@ package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.UniqueViolations;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import com.moewadeul.program.enrollment.application.ProgramApplicationLocker.LockedApplication;

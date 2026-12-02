@@ -3,11 +3,11 @@ package com.moewadeul.content.memory.domain;
 import static com.moewadeul.member.account.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.content.image.application.ImageUploadCommand;
+import com.moewadeul.content.image.domain.ImageErrorCode;
 import com.moewadeul.content.memory.application.MemoryImageUploadService;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +63,7 @@ class MemoryImageUploadConcurrencyIntegrationTest {
                 .allSatisfy(failure -> assertThat(failure)
                         .isInstanceOfSatisfying(
                                 RateLimitedException.class,
-                                e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_UPLOAD_LIMITED)));
+                                e -> assertThat(e.getErrorCode()).isEqualTo(ImageErrorCode.IMAGE_UPLOAD_LIMITED)));
         assertThat(jdbc.queryForObject(
                         "SELECT COUNT(*) FROM memory_image WHERE member_id = ?", Integer.class, memberId))
                 .isEqualTo(MemoryImage.KIND.maxUnattachedPerMember());

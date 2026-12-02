@@ -1,9 +1,11 @@
 package com.moewadeul.trust.profile.application;
 
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.trust.companion.domain.CompanionReviewPolicy;
@@ -13,7 +15,6 @@ import com.moewadeul.trust.identity.domain.IdentityVerification;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
 import com.moewadeul.trust.identity.domain.TrustLevelJudge;
 import com.moewadeul.trust.profile.domain.CompanionRecord;
-import com.moewadeul.trust.profile.domain.TrustDetail;
 import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.profile.domain.TrustLevelPolicy;
 import com.moewadeul.trust.profile.infrastructure.TagCountRow;
@@ -33,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @ModuleApi
-public class TrustSummaryService implements TrustLevelGate, TrustLevelJudge {
+public class TrustSummaryService implements TrustLookup, TrustLevelGate, TrustLevelJudge {
 
     private static final TrustSummary NOT_VERIFIED_LEVEL_ZERO = new TrustSummary(false, TrustLevel.EMAIL_VERIFIED);
 
@@ -59,6 +60,7 @@ public class TrustSummaryService implements TrustLevelGate, TrustLevelJudge {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public TrustDetail detail(long memberId) {
         Instant now = clock.instant();
         Year currentYear = currentYear(now);

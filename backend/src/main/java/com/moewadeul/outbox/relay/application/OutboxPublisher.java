@@ -2,10 +2,10 @@ package com.moewadeul.outbox.relay.application;
 
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.mail.MailDeliveryException;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.scheduling.ShutdownSignal;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;

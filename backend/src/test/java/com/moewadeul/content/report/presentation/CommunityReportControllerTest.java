@@ -12,7 +12,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.GlobalExceptionHandler;
-import com.moewadeul.common.moderation.ContentReportReason;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
@@ -21,6 +20,7 @@ import com.moewadeul.common.transaction.RowLockWritesProperties;
 import com.moewadeul.content.post.domain.CommunityErrorCode;
 import com.moewadeul.content.report.application.CommunityReportService;
 import com.moewadeul.content.report.application.ContentReportCommand;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

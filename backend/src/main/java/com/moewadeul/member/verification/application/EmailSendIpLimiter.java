@@ -2,7 +2,6 @@ package com.moewadeul.member.verification.application;
 
 import static com.moewadeul.member.account.domain.MemberGuards.requireRequestIp;
 
-import com.moewadeul.common.outbox.OutboxEventStatus;
 import com.moewadeul.member.verification.domain.EmailVerificationEvents;
 import com.moewadeul.member.verification.domain.EmailVerificationPolicy;
 import com.moewadeul.member.verification.domain.EmailVerificationRepository;
@@ -10,6 +9,7 @@ import com.moewadeul.member.verification.domain.SendWindow;
 import com.moewadeul.member.verification.infrastructure.EmailVerificationIpLockMapper;
 import com.moewadeul.member.verification.infrastructure.EmailVerificationMapper;
 import com.moewadeul.member.verification.infrastructure.SignupDuplicateAttemptMapper;
+import com.moewadeul.outbox.event.domain.OutboxEventStatus;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

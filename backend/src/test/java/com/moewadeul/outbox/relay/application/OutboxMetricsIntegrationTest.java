@@ -2,9 +2,9 @@ package com.moewadeul.outbox.relay.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.Map;

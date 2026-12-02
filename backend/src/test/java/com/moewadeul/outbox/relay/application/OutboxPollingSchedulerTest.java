@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.moewadeul.common.mail.MailProperties;
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.scheduling.ScheduledJobMetrics;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;

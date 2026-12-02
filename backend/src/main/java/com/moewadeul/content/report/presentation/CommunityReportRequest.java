@@ -1,8 +1,8 @@
 package com.moewadeul.content.report.presentation;
 
-import com.moewadeul.common.moderation.ContentReportReason;
 import com.moewadeul.content.report.application.ContentReportCommand;
 import com.moewadeul.content.report.domain.CommunityReport;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

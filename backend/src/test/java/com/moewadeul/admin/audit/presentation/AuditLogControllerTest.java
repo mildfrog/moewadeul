@@ -11,8 +11,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.moewadeul.admin.audit.application.AuditLogQueryService;
 import com.moewadeul.admin.audit.application.AuditLogView;
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.security.LoginMember;

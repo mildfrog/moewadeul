@@ -2,8 +2,8 @@ package com.moewadeul.basecamp.lifecycle.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.RemovalCause;
 import com.moewadeul.common.event.TrustEvents;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxMessage;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 

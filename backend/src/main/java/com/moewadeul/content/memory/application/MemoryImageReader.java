@@ -1,6 +1,6 @@
 package com.moewadeul.content.memory.application;
 
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.content.memory.infrastructure.MemoryImageMapper;
 import com.moewadeul.content.memory.infrastructure.MemoryImageRow;

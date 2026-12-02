@@ -2,7 +2,7 @@ package com.moewadeul.trust.sanction.domain;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.TrustEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

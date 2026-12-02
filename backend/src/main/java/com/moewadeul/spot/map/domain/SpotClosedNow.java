@@ -1,9 +1,11 @@
 package com.moewadeul.spot.map.domain;
 
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.place.domain.SpotType;
 import com.moewadeul.spot.publicspot.domain.PublicSpotOperatingStatus;
 import java.time.LocalDate;
 
+@ModuleApi
 public final class SpotClosedNow {
 
     private SpotClosedNow() {}

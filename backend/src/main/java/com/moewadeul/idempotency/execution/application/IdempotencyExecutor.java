@@ -5,6 +5,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
+import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
 import java.nio.charset.StandardCharsets;
@@ -109,12 +110,12 @@ public class IdempotencyExecutor {
             if (existing.isEmpty()) {
                 record = IdempotencyRecord.claim(request.memberId(), key, requestHash, Instant.now(clock));
                 if (!tryClaim(record)) {
-                    throw new BusinessException(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+                    throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS);
                 }
             } else {
                 IdempotencyRecord found = existing.get();
                 if (!found.matches(requestHash)) {
-                    throw new BusinessException(CommonErrorCode.IDEMPOTENCY_KEY_REUSED);
+                    throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_KEY_REUSED);
                 }
                 if (found.isCompleted()) {
                     return replay(found, responseType);
@@ -128,14 +129,14 @@ public class IdempotencyExecutor {
     private IdempotencyRecord takeOver(IdempotencyRecord found) {
         Instant now = Instant.now(clock);
         if (!found.isAbandonedAt(now)) {
-            throw new BusinessException(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+            throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS);
         }
         Instant abandonedClaim = found.getCreatedAt();
         IdempotencyRecord takenOver = found.takenOverAt(now);
         Integer updated = transactionTemplate.execute(status -> recordRepository.takeOverClaim(
                 takenOver.getMemberId(), takenOver.getIdempotencyKey(), abandonedClaim, takenOver.getCreatedAt()));
         if (updated == null || updated == 0) {
-            throw new BusinessException(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+            throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS);
         }
         log.warn("idempotency claim taken over memberId={} abandonedClaim={}", takenOver.getMemberId(), abandonedClaim);
         return takenOver;
@@ -143,7 +144,7 @@ public class IdempotencyExecutor {
 
     private String validateKey(String key) {
         if (key == null || key.isBlank()) {
-            throw new BusinessException(CommonErrorCode.IDEMPOTENCY_KEY_REQUIRED);
+            throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED);
         }
         if (!KEY_PATTERN.matcher(key).matches()) {
             throw new BusinessException(CommonErrorCode.INVALID_INPUT, "멱등성 키는 영문, 숫자, '-', '_'로 이루어진 1~64자여야 해요.");
@@ -227,7 +228,7 @@ public class IdempotencyExecutor {
         try {
             recordRepository.findByIdForUpdate(record.getId()).ifPresent(current -> {
                 if (!current.isSameClaim(record)) {
-                    throw new BusinessException(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+                    throw new BusinessException(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS);
                 }
             });
             String body = jsonMapper.writeValueAsString(result);

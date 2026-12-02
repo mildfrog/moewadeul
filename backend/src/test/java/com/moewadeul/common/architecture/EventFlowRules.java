@@ -2,7 +2,7 @@ package com.moewadeul.common.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
-import com.moewadeul.common.outbox.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaField;

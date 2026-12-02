@@ -1,7 +1,7 @@
 package com.moewadeul.spot.moderation.infrastructure;
 
-import com.moewadeul.common.moderation.RecentReportRow;
-import com.moewadeul.common.moderation.ReportReasonCount;
+import com.moewadeul.moderation.review.domain.ReportReasonCount;
+import com.moewadeul.moderation.review.infrastructure.RecentReportRow;
 import com.moewadeul.spot.place.domain.SpotStatus;
 import java.util.Collection;
 import java.util.List;

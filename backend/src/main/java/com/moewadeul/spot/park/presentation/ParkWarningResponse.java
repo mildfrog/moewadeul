@@ -1,10 +1,12 @@
 package com.moewadeul.spot.park.presentation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.park.domain.ProtectedAreaSource;
 import com.moewadeul.spot.park.domain.SpotParkWarning;
 import java.time.LocalDate;
 
+@ModuleApi
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ParkWarningResponse(
         boolean warned,

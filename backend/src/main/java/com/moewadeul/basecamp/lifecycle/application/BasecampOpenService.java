@@ -7,15 +7,15 @@ import com.moewadeul.basecamp.lifecycle.domain.BasecampOpenPolicy;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
 import com.moewadeul.basecamp.lifecycle.domain.Capacity;
 import com.moewadeul.basecamp.lifecycle.domain.JoinCondition;
+import com.moewadeul.basecamp.lifecycle.domain.SuspensionLookup;
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.basecamp.lifecycle.infrastructure.BasecampLockMapper;
 import com.moewadeul.basecamp.lifecycle.infrastructure.BasecampScheduleMapper;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.common.schedule.CampingSchedule;
 import com.moewadeul.spot.place.application.ActiveSpotChecker;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
-import com.moewadeul.trust.profile.domain.TrustDetail;
-import com.moewadeul.trust.sanction.application.SanctionQueryService;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -26,8 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class BasecampOpenService {
 
-    private final TrustSummaryService trustSummaryService;
-    private final SanctionQueryService sanctionQueryService;
+    private final TrustLookup trustLookup;
+    private final SuspensionLookup suspensionLookup;
     private final ActiveSpotChecker activeSpotChecker;
     private final BasecampRepository basecampRepository;
     private final BasecampLockMapper basecampLockMapper;
@@ -40,8 +40,8 @@ public class BasecampOpenService {
         basecampLockMapper.lockMember(leaderId);
         Instant now = clock.instant();
         Capacity capacity = Capacity.of(command.capacity());
-        trustSummaryService.requireLevel(leaderId, BasecampOpenPolicy.MIN_TRUST_LEVEL);
-        TrustDetail trust = trustSummaryService.detail(leaderId);
+        trustLookup.requireLevel(leaderId, BasecampOpenPolicy.MIN_TRUST_LEVEL);
+        TrustDetail trust = trustLookup.detail(leaderId);
         requireNotSuspended(leaderId);
         JoinCondition joinCondition = command.joinCondition() == null
                 ? JoinCondition.none()
@@ -66,7 +66,7 @@ public class BasecampOpenService {
     }
 
     private void requireNotSuspended(long leaderId) {
-        if (sanctionQueryService.hasActiveSuspension(leaderId)) {
+        if (suspensionLookup.hasActiveSuspension(leaderId)) {
             throw new BusinessException(CommonErrorCode.ACCESS_DENIED);
         }
     }

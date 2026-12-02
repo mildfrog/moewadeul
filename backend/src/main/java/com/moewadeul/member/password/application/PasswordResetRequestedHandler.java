@@ -1,14 +1,14 @@
 package com.moewadeul.member.password.application;
 
 import com.moewadeul.common.mail.MailSender;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxLane;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.common.web.WebProperties;
 import com.moewadeul.member.password.domain.IssuedPasswordReset;
 import com.moewadeul.member.password.domain.PasswordResetEvents;
 import com.moewadeul.member.password.domain.PasswordResetMailFactory;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Component;

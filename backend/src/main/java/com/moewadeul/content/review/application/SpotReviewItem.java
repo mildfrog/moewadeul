@@ -1,6 +1,6 @@
 package com.moewadeul.content.review.application;
 
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.content.review.infrastructure.SpotReviewRow;
 import java.time.Instant;
 import java.time.LocalDate;

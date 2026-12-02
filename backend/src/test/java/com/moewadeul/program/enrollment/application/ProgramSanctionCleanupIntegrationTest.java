@@ -3,10 +3,10 @@ package com.moewadeul.program.enrollment.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import com.moewadeul.program.enrollment.domain.ProgramCancelReason;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;

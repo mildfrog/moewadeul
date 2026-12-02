@@ -1,8 +1,8 @@
 package com.moewadeul.admin.audit.application;
 
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.admin.audit.infrastructure.AdminAuditLogMapper;
 import com.moewadeul.admin.audit.infrastructure.AdminAuditLogRow;
-import com.moewadeul.common.audit.AdminAuditTargetType;
 import com.moewadeul.common.error.EnumParser;
 import com.moewadeul.common.paging.PageSlice;
 import java.time.Instant;

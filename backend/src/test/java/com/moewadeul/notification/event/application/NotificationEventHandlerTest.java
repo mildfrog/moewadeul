@@ -3,9 +3,9 @@ package com.moewadeul.notification.event.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.notification.event.domain.NotificationDraft;
 import com.moewadeul.notification.event.domain.NotificationEventTypes;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

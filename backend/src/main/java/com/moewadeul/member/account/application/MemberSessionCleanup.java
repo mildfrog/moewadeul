@@ -1,7 +1,7 @@
 package com.moewadeul.member.account.application;
 
 import com.moewadeul.common.module.ModuleApi;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

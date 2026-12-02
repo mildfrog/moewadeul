@@ -16,7 +16,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.error.InvalidFieldException;
-import com.moewadeul.common.image.application.ImageView;
+import com.moewadeul.common.image.ImageView;
 import com.moewadeul.common.paging.CursorSlice;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.security.LoginMember;

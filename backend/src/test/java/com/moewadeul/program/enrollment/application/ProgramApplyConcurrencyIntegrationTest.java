@@ -3,12 +3,12 @@ package com.moewadeul.program.enrollment.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
 import com.moewadeul.idempotency.execution.application.IdempotentCommand;
+import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -93,7 +93,7 @@ class ProgramApplyConcurrencyIntegrationTest {
         assertThat(outcomes.successes()).isNotEmpty();
         assertThat(outcomes.successes().stream().distinct()).hasSize(1);
         assertThat(outcomes.failures())
-                .allSatisfy(failure -> assertErrorCode(failure, CommonErrorCode.IDEMPOTENCY_IN_PROGRESS));
+                .allSatisfy(failure -> assertErrorCode(failure, IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS));
         assertThat(fixture.applicationCount(programId, memberId)).isEqualTo(1);
         assertThat(fixture.activeCount(programId)).isEqualTo(1);
     }

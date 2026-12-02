@@ -25,11 +25,9 @@ import org.w3c.dom.NodeList;
 
 class MapperTableAccessTest {
 
-    private static final String COMMON = "common";
-
     private static final Path MAIN_MAPPER_ROOT = Path.of("src/main/resources/mapper");
 
-    private static final Map<String, String> TABLE_OWNERS = Map.ofEntries(
+    static final Map<String, String> TABLE_OWNERS = Map.ofEntries(
             entry("member", "member"),
             entry("email_verification", "member"),
             entry("email_verification_ip_lock", "member"),
@@ -39,6 +37,7 @@ class MapperTableAccessTest {
             entry("password_reset_token", "member"),
             entry("signup_duplicate_attempt", "member"),
             entry("disposable_email_domain", "member"),
+            entry("admin_disposable_email_domain", "member"),
             entry("companion_review", "trust"),
             entry("companion_review_tag", "trust"),
             entry("identity_ci_lock", "trust"),
@@ -78,24 +77,31 @@ class MapperTableAccessTest {
             entry("sync_job_run", "publicdata"),
             entry("ai_search_usage", "aisearch"),
             entry("idempotency_record", "idempotency"),
-            entry("outbox_event", COMMON),
-            entry("admin_audit_log", COMMON));
+            entry("outbox_event", "outbox"),
+            entry("admin_audit_log", "admin"));
 
     private static final Map<String, Set<String>> CROSS_MODULE_READS = Map.ofEntries(
             entry("basecamp", Set.of("member", "spot")),
             entry("content", Set.of("member", "spot")),
+            entry("member", Set.of("outbox_event")),
             entry("notification", Set.of("member")),
             entry("program", Set.of("member")),
+            entry("spot", Set.of("member")),
             entry(
-                    "spot",
+                    "spotdetail",
                     Set.of(
+                            "spot",
+                            "public_spot_detail",
+                            "bakji_detail",
+                            "bakji_confirmation",
+                            "protected_area",
                             "basecamp",
                             "basecamp_member",
                             "program",
                             "program_application",
                             "review_image",
-                            "solo_trip",
                             "spot_review",
+                            "solo_trip",
                             "sync_job_run",
                             "member")),
             entry("trip", Set.of("member", "spot")),
@@ -129,6 +135,21 @@ class MapperTableAccessTest {
         assertThat(scan.statementCount()).as("검사한 매퍼 문장").isPositive();
         assertThat(scan.violations()).as("매퍼 테이블 접근 위반").isEmpty();
         assertThat(scan.crossReads()).as("교차 읽기 허용 표와 실제 교차 읽기").isEqualTo(CROSS_MODULE_READS);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 다른 모듈의 표를 읽는 방향은 코드 의존 방향과 같다(읽는 모듈이 소유 모듈에 의존할 수 있다)")
+    void crossModuleReadsFollowModuleDependencies() {
+        List<String> reversed = new ArrayList<>();
+        CROSS_MODULE_READS.forEach((module, tables) -> tables.forEach(table -> {
+            String owner = TABLE_OWNERS.get(table);
+            if (!ArchitectureRules.ALLOWED_DEPENDENCIES
+                    .getOrDefault(module, Set.of())
+                    .contains(owner)) {
+                reversed.add(module + " -> " + table + " (소유: " + owner + ")");
+            }
+        }));
+        assertThat(reversed).as("코드 의존이 허용되지 않은 모듈의 표를 읽는다").isEmpty();
     }
 
     @Test
@@ -230,7 +251,7 @@ class MapperTableAccessTest {
             String owner = TABLE_OWNERS.get(table);
             if (owner == null) {
                 violations.add(where + ": 알 수 없는 테이블 -> " + table);
-            } else if (!owner.equals(module) && !owner.equals(COMMON)) {
+            } else if (!owner.equals(module)) {
                 violations.add(where + ": " + module + " -> " + table + " (쓰기는 소유 모듈만 가능, 소유: " + owner + ")");
             }
         }
@@ -238,7 +259,7 @@ class MapperTableAccessTest {
             String owner = TABLE_OWNERS.get(table);
             if (owner == null) {
                 violations.add(where + ": 알 수 없는 테이블 -> " + table);
-            } else if (!owner.equals(module) && !owner.equals(COMMON)) {
+            } else if (!owner.equals(module)) {
                 if (CROSS_MODULE_READS.getOrDefault(module, Set.of()).contains(table)) {
                     crossReads.computeIfAbsent(module, key -> new HashSet<>()).add(table);
                 } else {

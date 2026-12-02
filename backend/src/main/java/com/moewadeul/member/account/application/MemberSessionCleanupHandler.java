@@ -1,10 +1,10 @@
 package com.moewadeul.member.account.application;
 
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.account.domain.MemberRepository;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

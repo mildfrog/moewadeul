@@ -1,10 +1,10 @@
 package com.moewadeul.spot.moderation.application;
 
-import com.moewadeul.common.moderation.ModerationStatus;
-import com.moewadeul.common.moderation.RecentReport;
-import com.moewadeul.common.moderation.RecentReportRow;
-import com.moewadeul.common.moderation.ReportReasonCount;
 import com.moewadeul.common.paging.PageSlice;
+import com.moewadeul.moderation.review.domain.ModerationStatus;
+import com.moewadeul.moderation.review.domain.RecentReport;
+import com.moewadeul.moderation.review.domain.ReportReasonCount;
+import com.moewadeul.moderation.review.infrastructure.RecentReportRow;
 import com.moewadeul.spot.bakji.domain.BakjiReportReason;
 import com.moewadeul.spot.moderation.infrastructure.AdminSpotMapper;
 import com.moewadeul.spot.moderation.infrastructure.AdminSpotRow;

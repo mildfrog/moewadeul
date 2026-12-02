@@ -2,7 +2,7 @@ package com.moewadeul.basecamp.lifecycle.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.function.Predicate;

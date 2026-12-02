@@ -1,7 +1,6 @@
 package com.moewadeul.content.report.application;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.ReportIntake;
 import com.moewadeul.content.comment.domain.CommunityComment;
 import com.moewadeul.content.comment.domain.CommunityCommentRepository;
 import com.moewadeul.content.post.domain.CommunityErrorCode;
@@ -10,6 +9,7 @@ import com.moewadeul.content.post.domain.CommunityPostRepository;
 import com.moewadeul.content.report.domain.CommunityReport;
 import com.moewadeul.content.report.domain.CommunityReportRepository;
 import com.moewadeul.content.report.domain.CommunityReportTargetType;
+import com.moewadeul.moderation.review.domain.ReportIntake;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

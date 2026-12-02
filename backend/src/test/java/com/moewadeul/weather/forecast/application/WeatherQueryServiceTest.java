@@ -34,7 +34,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class WeatherQueryServiceTest {
 
     private final KmaClient kmaClient = mock(KmaClient.class);
-    private final WeatherQueryService service = new WeatherQueryService(kmaClient, null, null, null, Clock.systemUTC());
+    private final WeatherQueryService service =
+            new WeatherQueryService(kmaClient, null, null, null, null, Clock.systemUTC());
 
     @AfterEach
     void clearTransaction() {
@@ -51,6 +52,7 @@ class WeatherQueryServiceTest {
                 new WeatherCaches(meterRegistry),
                 null,
                 new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry),
                 Clock.systemUTC());
         CountDownLatch loading = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);

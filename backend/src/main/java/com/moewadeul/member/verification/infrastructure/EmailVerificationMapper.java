@@ -1,7 +1,7 @@
 package com.moewadeul.member.verification.infrastructure;
 
-import com.moewadeul.common.outbox.OutboxEventStatus;
 import com.moewadeul.member.verification.domain.SendWindow;
+import com.moewadeul.outbox.event.domain.OutboxEventStatus;
 import java.time.Instant;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

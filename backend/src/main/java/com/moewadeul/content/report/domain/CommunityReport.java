@@ -1,6 +1,6 @@
 package com.moewadeul.content.report.domain;
 
-import com.moewadeul.common.moderation.ContentReportReason;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

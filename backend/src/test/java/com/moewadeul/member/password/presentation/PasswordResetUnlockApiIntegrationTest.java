@@ -4,7 +4,6 @@ import static com.moewadeul.common.testsupport.TestCsrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.mail.TestMailSender;
-import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
@@ -16,6 +15,7 @@ import com.moewadeul.member.password.domain.PasswordResetPolicy;
 import com.moewadeul.member.password.domain.PasswordResetToken;
 import com.moewadeul.member.password.domain.PasswordResetTokenRepository;
 import com.moewadeul.member.password.domain.ResetToken;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.application.OutboxFixture;
 import java.security.SecureRandom;
 import java.time.Duration;
