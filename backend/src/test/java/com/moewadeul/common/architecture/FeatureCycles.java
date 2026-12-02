@@ -7,6 +7,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,7 +20,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 
-/** 클래스 하나씩 보는 ArchCondition 으로는 순환을 볼 수 없어서, 의존을 모두 모은 뒤 finish 에서 기능 그래프의 강연결 요소를 찾는다. */
+/** 클래스 하나씩 보는 ArchCondition 으로는 순환을 볼 수 없어서, init 에서 비우고 check 에서 의존을 모은 뒤 finish 에서 기능 그래프의 강연결 요소를 찾는다. */
 final class FeatureCycles {
 
     private FeatureCycles() {}
@@ -28,6 +29,11 @@ final class FeatureCycles {
             Function<JavaClass, Optional<String>> featureOf, Map<Set<String>, String> knownCycles) {
         return new ArchCondition<>("not depend on features of the same module in a cycle") {
             private final Map<String, Map<String, Dependency>> edges = new TreeMap<>();
+
+            @Override
+            public void init(Collection<JavaClass> allObjectsToTest) {
+                edges.clear();
+            }
 
             @Override
             public void check(JavaClass item, ConditionEvents events) {
@@ -60,7 +66,6 @@ final class FeatureCycles {
                             "KNOWN_FEATURE_CYCLES 의 순환 " + new TreeSet<>(stale)
                                     + " 이(가) 지금 순환과 맞지 않는다. 순환이 줄었으면 표를 고친다"));
                 }
-                edges.clear();
             }
 
             private String describe(Set<String> cycle) {
