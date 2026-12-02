@@ -50,21 +50,25 @@ public final class ArchitectureRules {
             "idempotency",
             "moderation",
             "metrics",
+            "spotdetail",
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.ofEntries(
             Map.entry("aisearch", Set.of("metrics")),
-            Map.entry("basecamp", Set.of("trust", "spot", "idempotency", "outbox")),
-            Map.entry("content", Set.of("spot", "idempotency", "moderation", "outbox", "admin")),
+            Map.entry("basecamp", Set.of("spot", "idempotency", "outbox", "member")),
+            Map.entry("content", Set.of("spot", "idempotency", "moderation", "outbox", "admin", "member")),
             Map.entry("member", Set.of("outbox", "admin")),
             Map.entry("moderation", Set.of("admin")),
-            Map.entry("notification", Set.of("metrics", "outbox")),
+            Map.entry("notification", Set.of("metrics", "outbox", "member")),
             Map.entry("outbox", Set.of("metrics")),
-            Map.entry("program", Set.of("trust", "spot", "idempotency", "outbox", "admin")),
+            Map.entry("program", Set.of("trust", "spot", "idempotency", "outbox", "admin", "member")),
             Map.entry("publicdata", Set.of("spot", "admin")),
-            Map.entry("spot", Set.of("weather", "moderation", "admin")),
-            Map.entry("trip", Set.of("spot", "idempotency")),
-            Map.entry("trust", Set.of("member", "moderation", "outbox", "admin")));
+            Map.entry("spot", Set.of("moderation", "admin", "member")),
+            Map.entry(
+                    "spotdetail",
+                    Set.of("spot", "weather", "basecamp", "program", "content", "trip", "publicdata", "member")),
+            Map.entry("trip", Set.of("spot", "idempotency", "member")),
+            Map.entry("trust", Set.of("member", "moderation", "outbox", "admin", "basecamp")));
 
     /**
      * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.

@@ -3,6 +3,7 @@ package com.moewadeul.basecamp.membership.application;
 import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampApplication;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.basecamp.query.application.JoinEligibilityChecker;
 import com.moewadeul.basecamp.query.domain.JoinEligibilityPolicy;
 import com.moewadeul.basecamp.query.domain.JoinEligibilityPolicy.Applicant;
@@ -10,7 +11,6 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.spot.place.application.ActiveSpotChecker;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ public class BasecampApplyService {
 
     private final BasecampRepository basecampRepository;
     private final JoinEligibilityChecker joinEligibilityChecker;
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLookup trustLookup;
     private final ActiveSpotChecker activeSpotChecker;
     private final OutboxEventRecorder outboxEventRecorder;
     private final Clock clock;
@@ -34,7 +34,7 @@ public class BasecampApplyService {
         Basecamp basecamp =
                 basecampRepository.findByIdForUpdate(command.basecampId()).orElseThrow(BusinessException::notFound);
         activeSpotChecker.requireActive(basecamp.getSpotId());
-        trustSummaryService.requireLevel(command.memberId(), JoinEligibilityPolicy.BASE_TRUST_LEVEL);
+        trustLookup.requireLevel(command.memberId(), JoinEligibilityPolicy.BASE_TRUST_LEVEL);
         Applicant applicant = joinEligibilityChecker.applicantOf(command.memberId());
         basecamp.checkApplicable(command.memberId());
         joinEligibilityChecker.requireEligible(basecamp, applicant, command.memberId());

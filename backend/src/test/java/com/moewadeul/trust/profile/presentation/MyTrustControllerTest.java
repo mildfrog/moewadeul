@@ -8,12 +8,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.trust.profile.application.TrustSummaryService;
-import com.moewadeul.trust.profile.domain.TrustDetail;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

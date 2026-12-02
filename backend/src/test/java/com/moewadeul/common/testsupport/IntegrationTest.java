@@ -21,9 +21,9 @@ import com.moewadeul.program.enrollment.application.SoldOutProgramsResetExtensio
 import com.moewadeul.program.management.application.ProgramCatalogFixture;
 import com.moewadeul.publicdata.park.application.ParkBoundaryFixture;
 import com.moewadeul.spot.bakji.application.BakjiFeedbackFixture;
-import com.moewadeul.spot.detail.application.SpotDetailQueryFixture;
 import com.moewadeul.spot.moderation.application.SpotModerationFixture;
 import com.moewadeul.spot.park.application.ParkAreaJudgeFixture;
+import com.moewadeul.spotdetail.page.application.SpotDetailQueryFixture;
 import com.moewadeul.trust.companion.application.ReceivedReviewFixture;
 import com.moewadeul.trust.identity.application.CiRetentionFixture;
 import com.moewadeul.trust.identity.application.IdentityVerifyFixture;

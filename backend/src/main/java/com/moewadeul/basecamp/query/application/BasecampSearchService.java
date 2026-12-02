@@ -2,6 +2,7 @@ package com.moewadeul.basecamp.query.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.BasecampSchedule;
 import com.moewadeul.basecamp.lifecycle.domain.JoinCondition;
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.basecamp.lifecycle.infrastructure.BasecampScheduleMapper;
 import com.moewadeul.basecamp.query.domain.BasecampSearchCondition;
 import com.moewadeul.basecamp.query.domain.JoinApplicants;
@@ -16,7 +17,6 @@ import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.spot.place.domain.SpotSearchBox;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +32,7 @@ public class BasecampSearchService {
 
     private final BasecampSearchMapper basecampSearchMapper;
     private final BasecampScheduleMapper basecampScheduleMapper;
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLookup trustLookup;
 
     @Transactional(readOnly = true)
     public PageSlice<BasecampSearchItem> search(Long viewerId, BasecampSearchQuery query) {
@@ -81,7 +81,7 @@ public class BasecampSearchService {
         if (pageRows.isEmpty()) {
             return null;
         }
-        Applicant applicant = JoinApplicants.from(trustSummaryService.detail(viewerId));
+        Applicant applicant = JoinApplicants.from(trustLookup.detail(viewerId));
         List<Long> basecampIds =
                 pageRows.stream().map(BasecampSearchRow::basecampId).toList();
         Map<Long, PriorRelation> priorRelations = new HashMap<>();

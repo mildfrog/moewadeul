@@ -2,7 +2,7 @@ package com.moewadeul.trust.profile.presentation;
 
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
-import com.moewadeul.trust.profile.domain.MemberTrustProfile;
+import com.moewadeul.common.profile.MemberTrustProfile;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 

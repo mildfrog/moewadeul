@@ -188,7 +188,7 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.MODULE_DEPENDENCY,
                 "violation.r1.direction",
-                "spot.place.application.SpotService",
+                "weather.place.application.SpotService",
                 "member.account.domain.MemberLookup");
     }
 

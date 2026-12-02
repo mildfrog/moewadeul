@@ -85,16 +85,22 @@ class MapperTableAccessTest {
             entry("member", Set.of("outbox_event")),
             entry("notification", Set.of("member")),
             entry("program", Set.of("member")),
+            entry("spot", Set.of("member")),
             entry(
-                    "spot",
+                    "spotdetail",
                     Set.of(
+                            "spot",
+                            "public_spot_detail",
+                            "bakji_detail",
+                            "bakji_confirmation",
+                            "protected_area",
                             "basecamp",
                             "basecamp_member",
                             "program",
                             "program_application",
                             "review_image",
-                            "solo_trip",
                             "spot_review",
+                            "solo_trip",
                             "sync_job_run",
                             "member")),
             entry("trip", Set.of("member", "spot")),
@@ -128,6 +134,21 @@ class MapperTableAccessTest {
         assertThat(scan.statementCount()).as("검사한 매퍼 문장").isPositive();
         assertThat(scan.violations()).as("매퍼 테이블 접근 위반").isEmpty();
         assertThat(scan.crossReads()).as("교차 읽기 허용 표와 실제 교차 읽기").isEqualTo(CROSS_MODULE_READS);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 다른 모듈의 표를 읽는 방향은 코드 의존 방향과 같다(읽는 모듈이 소유 모듈에 의존할 수 있다)")
+    void crossModuleReadsFollowModuleDependencies() {
+        List<String> reversed = new ArrayList<>();
+        CROSS_MODULE_READS.forEach((module, tables) -> tables.forEach(table -> {
+            String owner = TABLE_OWNERS.get(table);
+            if (!ArchitectureRules.ALLOWED_DEPENDENCIES
+                    .getOrDefault(module, Set.of())
+                    .contains(owner)) {
+                reversed.add(module + " -> " + table + " (소유: " + owner + ")");
+            }
+        }));
+        assertThat(reversed).as("코드 의존이 허용되지 않은 모듈의 표를 읽는다").isEmpty();
     }
 
     @Test
