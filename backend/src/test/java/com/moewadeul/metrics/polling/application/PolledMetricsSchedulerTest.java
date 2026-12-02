@@ -1,9 +1,10 @@
-package com.moewadeul.common.metrics;
+package com.moewadeul.metrics.polling.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.scheduling.ScheduledJobMetrics;
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
+import com.moewadeul.metrics.polling.domain.PolledMetric;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

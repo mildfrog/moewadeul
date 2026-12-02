@@ -5,11 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.moewadeul.common.metrics.PolledSnapshot;
 import com.moewadeul.common.outbox.OutboxEventHandler;
 import com.moewadeul.common.outbox.OutboxLane;
 import com.moewadeul.common.outbox.OutboxMessage;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.metrics.polling.domain.PolledSnapshot;
 import com.moewadeul.outbox.relay.infrastructure.OutboxBacklogRow;
 import com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

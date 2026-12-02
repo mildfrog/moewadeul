@@ -1,8 +1,10 @@
-package com.moewadeul.common.metrics;
+package com.moewadeul.metrics.polling.domain;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Duration;
 import java.time.Instant;
 
+@ModuleApi
 public record BacklogSnapshot(long pending, long failed, double oldestPendingAgeSeconds) {
 
     public static BacklogSnapshot at(Instant now, long pending, long failed, Instant oldestPendingCreatedAt) {

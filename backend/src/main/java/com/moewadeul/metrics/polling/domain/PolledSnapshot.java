@@ -1,5 +1,6 @@
-package com.moewadeul.common.metrics;
+package com.moewadeul.metrics.polling.domain;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -7,6 +8,7 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
 // 수집 스레드가 DB를 읽으면 커넥션 풀이 찼을 때 수집도 풀을 기다린다. 스케줄러가 읽어 둔 값을 게이지가 돌려주게 한다.
+@ModuleApi
 public final class PolledSnapshot<T> {
 
     public static final long REFRESH_DELAY_MILLIS = 30_000;

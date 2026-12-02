@@ -1,10 +1,10 @@
 package com.moewadeul.outbox.relay.application;
 
-import com.moewadeul.common.metrics.BacklogSnapshot;
-import com.moewadeul.common.metrics.PolledMetric;
-import com.moewadeul.common.metrics.PolledSnapshot;
 import com.moewadeul.common.outbox.OutboxEventHandler;
 import com.moewadeul.common.outbox.OutboxLane;
+import com.moewadeul.metrics.polling.domain.BacklogSnapshot;
+import com.moewadeul.metrics.polling.domain.PolledMetric;
+import com.moewadeul.metrics.polling.domain.PolledSnapshot;
 import com.moewadeul.outbox.relay.infrastructure.OutboxBacklogRow;
 import com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper;
 import io.micrometer.core.instrument.Gauge;

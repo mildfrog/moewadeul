@@ -1,4 +1,4 @@
-package com.moewadeul.common.metrics;
+package com.moewadeul.metrics.polling.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

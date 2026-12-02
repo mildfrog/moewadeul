@@ -1,8 +1,8 @@
 package com.moewadeul.notification.event.application;
 
-import com.moewadeul.common.metrics.BacklogSnapshot;
-import com.moewadeul.common.metrics.PolledMetric;
-import com.moewadeul.common.metrics.PolledSnapshot;
+import com.moewadeul.metrics.polling.domain.BacklogSnapshot;
+import com.moewadeul.metrics.polling.domain.PolledMetric;
+import com.moewadeul.metrics.polling.domain.PolledSnapshot;
 import com.moewadeul.notification.event.infrastructure.NotificationMailBacklogRow;
 import com.moewadeul.notification.event.infrastructure.NotificationMailMapper;
 import io.micrometer.core.instrument.Gauge;

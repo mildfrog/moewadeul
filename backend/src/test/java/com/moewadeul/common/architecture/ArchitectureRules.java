@@ -49,6 +49,7 @@ public final class ArchitectureRules {
             "admin",
             "idempotency",
             "reportretention",
+            "metrics",
             COMMON);
 
     static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.of(
@@ -58,7 +59,10 @@ public final class ArchitectureRules {
             "trip", Set.of("spot", "idempotency"),
             "spot", Set.of("weather", "reportretention"),
             "publicdata", Set.of("spot"),
-            "trust", Set.of("member", "reportretention"));
+            "trust", Set.of("member", "reportretention"),
+            "outbox", Set.of("metrics"),
+            "aisearch", Set.of("metrics"),
+            "notification", Set.of("metrics"));
 
     /**
      * 생산 모듈 → 이벤트 이름 → 처리 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
@@ -179,7 +183,7 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. 그래서 이 규칙은 동결하지 않는다. */
+    /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. */
     public static ArchRule layerPlacementRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()

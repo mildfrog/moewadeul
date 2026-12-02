@@ -1,6 +1,8 @@
-package com.moewadeul.common.metrics;
+package com.moewadeul.metrics.polling.application;
 
 import com.moewadeul.common.scheduling.ScheduledJobRunner;
+import com.moewadeul.metrics.polling.domain.PolledMetric;
+import com.moewadeul.metrics.polling.domain.PolledSnapshot;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
