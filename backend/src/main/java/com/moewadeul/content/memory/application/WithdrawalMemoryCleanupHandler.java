@@ -17,7 +17,7 @@ class WithdrawalMemoryCleanupHandler implements OutboxEventHandler {
 
     @Override
     public Set<String> eventTypes() {
-        return Set.of(TrustEvents.WITHDRAWAL_MEMORY_CLEANUP);
+        return Set.of(TrustEvents.MEMBER_WITHDRAWN);
     }
 
     @Override

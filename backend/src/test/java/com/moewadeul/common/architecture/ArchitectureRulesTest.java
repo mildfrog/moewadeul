@@ -497,6 +497,17 @@ class ArchitectureRulesTest {
                 .hasMessageContaining("PingHandler 의 eventTypes() 를 생성자 없이 읽지 못한다");
     }
 
+    @Test
+    @DisplayName("[ADR-005] 표에서 구독 모듈이 비어 있는 이벤트는 기록하면 트랜잭션이 되돌아가므로 이벤트 흐름 규칙 위반이다")
+    void eventFlowRuleRejectsEventWithoutSubscriber() {
+        assertThatThrownBy(() -> EventFlowRules.eventFlowRule(
+                                FIXTURE_PACKAGE + ".violation.e4.nosubscriber",
+                                Map.of("trust", Map.of("DEMO_PING", Set.of())))
+                        .check(fixtureClasses))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("이벤트 DEMO_PING 을(를) 구독하는 모듈이 표에 없다");
+    }
+
     private static void eventFlowCheck(String subRoot) {
         EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
                 .check(fixtureClasses);

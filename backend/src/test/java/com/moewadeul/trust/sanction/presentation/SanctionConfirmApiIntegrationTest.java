@@ -117,8 +117,8 @@ class SanctionConfirmApiIntegrationTest {
                 .isEqualTo("CANCELED");
         assertThat(basecampStatus(appliedBasecamp)).isEqualTo("RECRUITING");
         assertThat(basecampStatus(unrelatedBasecamp)).isEqualTo("RECRUITING");
-        assertThat(eventStatus("SANCTION_BASECAMP_CLEANUP")).isEqualTo("PUBLISHED");
-        assertThat(eventStatus("SANCTION_PROGRAM_CLEANUP")).isEqualTo("PUBLISHED");
+        assertThat(eventStatus("SUSPENSION_CONFIRMED", "basecamp")).isEqualTo("PUBLISHED");
+        assertThat(eventStatus("SUSPENSION_CONFIRMED", "program")).isEqualTo("PUBLISHED");
         assertThat(memberIdsOf("BASECAMP_CANCELED", ledBasecamp)).containsExactly(ledMember);
         assertThat(memberIdsOf("BASECAMP_MEMBER_CHANGED", joinedBasecamp))
                 .containsExactly(fixture.leaderIdOf(joinedBasecamp), otherMember);
@@ -136,14 +136,9 @@ class SanctionConfirmApiIntegrationTest {
         assertThat(mvc.get().uri("/api/me").cookie(session).exchange()).hasStatus(HttpStatus.OK);
         assertThat(basecampStatus(ledBasecamp)).isEqualTo("RECRUITING");
         assertThat(jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM outbox_event WHERE event_type = 'SANCTION_BASECAMP_CLEANUP'",
-                        Integer.class))
+                        "SELECT COUNT(*) FROM outbox_event WHERE event_type = 'SUSPENSION_CONFIRMED'", Integer.class))
                 .isZero();
-        assertThat(jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM outbox_event WHERE event_type = 'SANCTION_PROGRAM_CLEANUP'",
-                        Integer.class))
-                .isZero();
-        assertThat(eventStatus("SANCTION_CONFIRMED")).isEqualTo("PUBLISHED");
+        assertThat(eventStatus("SANCTION_CONFIRMED", "notification")).isEqualTo("PUBLISHED");
     }
 
     private long ledBasecamp(long leaderId) {
@@ -166,8 +161,12 @@ class SanctionConfirmApiIntegrationTest {
         return jdbc.queryForObject("SELECT status FROM basecamp WHERE id = ?", String.class, basecampId);
     }
 
-    private String eventStatus(String eventType) {
-        return jdbc.queryForObject("SELECT status FROM outbox_event WHERE event_type = ?", String.class, eventType);
+    private String eventStatus(String eventType, String subscriber) {
+        return jdbc.queryForObject(
+                "SELECT status FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                String.class,
+                eventType,
+                subscriber);
     }
 
     // MySQL의 JSON 열은 공백을 정리해 돌려주므로 문자열이 아니라 JSON으로 읽는다.

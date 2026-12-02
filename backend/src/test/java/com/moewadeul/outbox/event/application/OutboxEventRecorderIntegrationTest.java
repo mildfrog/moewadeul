@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.outbox.event.domain.OutboxEvent;
 import com.moewadeul.outbox.event.domain.OutboxEventStatus;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.event.infrastructure.OutboxEventJpaRepository;
 import java.time.Clock;
 import java.util.List;
@@ -54,6 +55,8 @@ class OutboxEventRecorderIntegrationTest {
         assertThat(events).hasSize(1);
         OutboxEvent event = events.get(0);
         assertThat(event.getEventType()).isEqualTo(EVENT_TYPE);
+        assertThat(event.getSubscriber()).isEqualTo("outbox");
+        assertThat(event.getLane()).isEqualTo(OutboxLane.DEFAULT);
         assertThat(event.getAggregateType()).isEqualTo(AGGREGATE_TYPE);
         assertThat(event.getAggregateId()).isEqualTo(AGGREGATE_ID);
         assertThat(event.getStatus()).isEqualTo(OutboxEventStatus.PENDING);
@@ -106,6 +109,22 @@ class OutboxEventRecorderIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         // then
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("[NFR-04] 구독하는 처리기가 없는 이벤트를 기록하면 IllegalStateException이 나고 원래 작업의 트랜잭션이 되돌아간다")
+    void eventWithoutSubscription_rollsBackSurroundingTransaction() {
+        // given
+        Runnable originalWork = () -> {
+            recorder.record(EVENT_TYPE, AGGREGATE_TYPE, 1L, PAYLOAD);
+            recorder.record("NOBODY_LISTENS", AGGREGATE_TYPE, 2L, PAYLOAD);
+        };
+
+        // when & then
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> originalWork.run()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("NOBODY_LISTENS");
         assertThat(repository.count()).isZero();
     }
 

@@ -10,9 +10,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class OutboxEventRowFixture {
 
     private static final String INSERT =
-            "INSERT INTO outbox_event (event_type, aggregate_type, aggregate_id, payload, status, attempt_count,"
-                    + " published_at, locked_until, created_at, updated_at)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, NOW(6)), COALESCE(?, NOW(6)))";
+            "INSERT INTO outbox_event (event_type, subscriber, lane, aggregate_type, aggregate_id, payload, status,"
+                    + " attempt_count, published_at, locked_until, created_at, updated_at)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, NOW(6)), COALESCE(?, NOW(6)))";
 
     private final JdbcTemplate jdbc;
 
@@ -35,6 +35,8 @@ public class OutboxEventRowFixture {
     public static final class NewOutboxEvent {
 
         private String eventType = "TEST_EVENT";
+        private String subscriber = "outbox";
+        private String lane = "DEFAULT";
         private String aggregateType = "TEST";
         private long aggregateId = 1;
         private String payload = "{}";
@@ -48,6 +50,16 @@ public class OutboxEventRowFixture {
 
         public NewOutboxEvent eventType(String eventType) {
             this.eventType = eventType;
+            return this;
+        }
+
+        public NewOutboxEvent subscriber(String subscriber) {
+            this.subscriber = subscriber;
+            return this;
+        }
+
+        public NewOutboxEvent lane(String lane) {
+            this.lane = lane;
             return this;
         }
 
@@ -94,6 +106,8 @@ public class OutboxEventRowFixture {
         private Object[] args() {
             return new Object[] {
                 eventType,
+                subscriber,
+                lane,
                 aggregateType,
                 aggregateId,
                 payload,

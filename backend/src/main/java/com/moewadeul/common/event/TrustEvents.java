@@ -9,11 +9,8 @@ public final class TrustEvents {
 
     public static final String REPORT_RESOLVED = "MEMBER_REPORT_RESOLVED";
     public static final String SANCTION_CONFIRMED = "SANCTION_CONFIRMED";
-    public static final String SANCTION_BASECAMP_CLEANUP = "SANCTION_BASECAMP_CLEANUP";
-    public static final String SANCTION_PROGRAM_CLEANUP = "SANCTION_PROGRAM_CLEANUP";
-    public static final String WITHDRAWAL_BASECAMP_CLEANUP = "WITHDRAWAL_BASECAMP_CLEANUP";
-    public static final String WITHDRAWAL_PROGRAM_CLEANUP = "WITHDRAWAL_PROGRAM_CLEANUP";
-    public static final String WITHDRAWAL_MEMORY_CLEANUP = "WITHDRAWAL_MEMORY_CLEANUP";
+    public static final String SUSPENSION_CONFIRMED = "SUSPENSION_CONFIRMED";
+    public static final String MEMBER_WITHDRAWN = "MEMBER_WITHDRAWN";
 
     private TrustEvents() {}
 

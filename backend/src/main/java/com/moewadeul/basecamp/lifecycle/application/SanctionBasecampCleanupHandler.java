@@ -18,7 +18,7 @@ class SanctionBasecampCleanupHandler implements OutboxEventHandler {
 
     @Override
     public Set<String> eventTypes() {
-        return Set.of(TrustEvents.SANCTION_BASECAMP_CLEANUP);
+        return Set.of(TrustEvents.SUSPENSION_CONFIRMED);
     }
 
     @Override

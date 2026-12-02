@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * outbox_event 행에는 이벤트 이름과 JSON payload가 그대로 남는다. 배포 전에 기록된 PENDING 행을 배포 뒤의 처리기가 읽어야 하므로 이름, 집합 종류,
- * JSON 필드 이름은 바꿀 수 없다. stored는 MySQL JSON 열이 정규화해 돌려주는 모양(키 길이순, ": "와 ", " 구분자)이다.
+ * JSON 필드 이름은 남은 행을 옮기는 마이그레이션(V78처럼) 없이 바꿀 수 없다. stored는 MySQL JSON 열이 정규화해 돌려주는 모양(키 길이순, ": "와 ", " 구분자)이다.
  */
 @JsonTest
 class OutboxEventWireFormatTest {
@@ -181,16 +181,8 @@ class OutboxEventWireFormatTest {
                         "{\"reportId\":7,\"reporterId\":8,\"result\":\"ACTIONED\"}",
                         "{\"result\": \"ACTIONED\", \"reportId\": 7, \"reporterId\": 8}"),
                 new Wire(
-                        "SANCTION_BASECAMP_CLEANUP",
-                        TrustEvents.SANCTION_BASECAMP_CLEANUP,
-                        "MEMBER",
-                        TrustEvents.MEMBER_AGGREGATE_TYPE,
-                        new TrustEvents.SanctionPayload(4L, 9L),
-                        "{\"memberId\":4,\"sanctionId\":9}",
-                        "{\"memberId\": 4, \"sanctionId\": 9}"),
-                new Wire(
-                        "SANCTION_PROGRAM_CLEANUP",
-                        TrustEvents.SANCTION_PROGRAM_CLEANUP,
+                        "SUSPENSION_CONFIRMED",
+                        TrustEvents.SUSPENSION_CONFIRMED,
                         "MEMBER",
                         TrustEvents.MEMBER_AGGREGATE_TYPE,
                         new TrustEvents.SanctionPayload(4L, 9L),
@@ -216,24 +208,8 @@ class OutboxEventWireFormatTest {
                         "{\"memberId\":4,\"sanctionId\":9,\"sanctionType\":\"WARNING\",\"endsAt\":null}",
                         "{\"endsAt\": null, \"memberId\": 4, \"sanctionId\": 9, \"sanctionType\": \"WARNING\"}"),
                 new Wire(
-                        "WITHDRAWAL_BASECAMP_CLEANUP",
-                        TrustEvents.WITHDRAWAL_BASECAMP_CLEANUP,
-                        "MEMBER",
-                        TrustEvents.MEMBER_AGGREGATE_TYPE,
-                        new TrustEvents.WithdrawalPayload(4L),
-                        "{\"memberId\":4}",
-                        "{\"memberId\": 4}"),
-                new Wire(
-                        "WITHDRAWAL_PROGRAM_CLEANUP",
-                        TrustEvents.WITHDRAWAL_PROGRAM_CLEANUP,
-                        "MEMBER",
-                        TrustEvents.MEMBER_AGGREGATE_TYPE,
-                        new TrustEvents.WithdrawalPayload(4L),
-                        "{\"memberId\":4}",
-                        "{\"memberId\": 4}"),
-                new Wire(
-                        "WITHDRAWAL_MEMORY_CLEANUP",
-                        TrustEvents.WITHDRAWAL_MEMORY_CLEANUP,
+                        "MEMBER_WITHDRAWN",
+                        TrustEvents.MEMBER_WITHDRAWN,
                         "MEMBER",
                         TrustEvents.MEMBER_AGGREGATE_TYPE,
                         new TrustEvents.WithdrawalPayload(4L),

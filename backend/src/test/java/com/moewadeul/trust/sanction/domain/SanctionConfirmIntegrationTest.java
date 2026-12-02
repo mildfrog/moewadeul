@@ -77,19 +77,20 @@ class SanctionConfirmIntegrationTest {
         assertThat(member.get("status")).isEqualTo("SUSPENDED");
         assertThat(member.get("suspended_until")).isEqualTo(sanction.get("ends_at"));
         Map<String, Object> event = jdbc.queryForMap(
-                "SELECT status, aggregate_type, aggregate_id FROM outbox_event WHERE event_type = ?",
-                TrustEvents.SANCTION_BASECAMP_CLEANUP);
+                "SELECT status, aggregate_type, aggregate_id FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                TrustEvents.SUSPENSION_CONFIRMED,
+                "basecamp");
         assertThat(event.get("status")).isEqualTo("PENDING");
         assertThat(event.get("aggregate_type")).isEqualTo("MEMBER");
         assertThat(event.get("aggregate_id")).isEqualTo(targetId);
         assertThat(count("outbox_event")).isEqualTo(7);
         assertThat(countEvents(MemberSessionCleanup.EVENT_TYPE)).isEqualTo(1);
         assertThat(countEvents(TrustEvents.REPORT_RESOLVED)).isEqualTo(2);
-        assertThat(countEvents(TrustEvents.SANCTION_BASECAMP_CLEANUP)).isEqualTo(1);
-        assertThat(countEvents(TrustEvents.SANCTION_PROGRAM_CLEANUP)).isEqualTo(1);
+        assertThat(countEvents(TrustEvents.SUSPENSION_CONFIRMED)).isEqualTo(2);
         Map<String, Object> programEvent = jdbc.queryForMap(
-                "SELECT status, aggregate_type, aggregate_id FROM outbox_event WHERE event_type = ?",
-                TrustEvents.SANCTION_PROGRAM_CLEANUP);
+                "SELECT status, aggregate_type, aggregate_id FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                TrustEvents.SUSPENSION_CONFIRMED,
+                "program");
         assertThat(programEvent.get("status")).isEqualTo("PENDING");
         assertThat(programEvent.get("aggregate_type")).isEqualTo("MEMBER");
         assertThat(programEvent.get("aggregate_id")).isEqualTo(targetId);
@@ -108,8 +109,7 @@ class SanctionConfirmIntegrationTest {
                 .isEqualTo("UNVERIFIED");
         assertThat(count("outbox_event")).isEqualTo(2);
         assertThat(countEvents(TrustEvents.REPORT_RESOLVED)).isEqualTo(1);
-        assertThat(countEvents(TrustEvents.SANCTION_BASECAMP_CLEANUP)).isZero();
-        assertThat(countEvents(TrustEvents.SANCTION_PROGRAM_CLEANUP)).isZero();
+        assertThat(countEvents(TrustEvents.SUSPENSION_CONFIRMED)).isZero();
         assertThat(countEvents(TrustEvents.SANCTION_CONFIRMED)).isEqualTo(1);
     }
 
