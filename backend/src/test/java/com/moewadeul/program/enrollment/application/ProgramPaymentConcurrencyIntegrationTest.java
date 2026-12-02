@@ -8,9 +8,9 @@ import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
-import com.moewadeul.program.catalog.application.ProgramCatalogFixture;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
+import com.moewadeul.program.management.application.ProgramCatalogFixture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -146,7 +146,7 @@ class ProgramPaymentConcurrencyIntegrationTest {
 
     private Object payWithKey(long memberId, long applicationId, String key) {
         ProgramPayResult result = idempotencyExecutor.executeReadCommitted(
-                new IdempotentRequest(memberId, key, "POST /api/program-applications/" + applicationId + "/pay", null),
+                new IdempotentCommand(memberId, key, "POST /api/program-applications/" + applicationId + "/pay", null),
                 HttpStatus.OK,
                 ProgramPayResult.class,
                 () -> programPaymentService.pay(memberId, applicationId));

@@ -2,7 +2,7 @@ package com.moewadeul.trust.withdrawal.application;
 
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.outbox.OutboxEventRecorder;
-import com.moewadeul.member.account.application.MemberWithdrawalService;
+import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.IdentityVerification;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
 import com.moewadeul.trust.sanction.domain.SanctionRepository;

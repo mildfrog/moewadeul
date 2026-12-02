@@ -8,7 +8,7 @@ import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -122,7 +122,7 @@ class ProgramApplyConcurrencyIntegrationTest {
 
     private Long applyWithKey(long memberId, long programId, String key) {
         ProgramApplyResult result = idempotencyExecutor.execute(
-                new IdempotentRequest(memberId, key, "POST /api/programs/" + programId + "/applications", null),
+                new IdempotentCommand(memberId, key, "POST /api/programs/" + programId + "/applications", null),
                 HttpStatus.CREATED,
                 ProgramApplyResult.class,
                 () -> programApplyService.apply(memberId, programId));

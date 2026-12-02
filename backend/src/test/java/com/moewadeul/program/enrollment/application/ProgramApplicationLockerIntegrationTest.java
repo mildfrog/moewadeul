@@ -11,8 +11,8 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.idempotency.execution.domain.IdempotencyFixture;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -93,8 +93,8 @@ class ProgramApplicationLockerIntegrationTest {
             try (Statement s = holder.createStatement()) {
                 s.execute("SELECT id FROM program WHERE id = " + programId + " FOR UPDATE");
             }
-            IdempotentRequest request =
-                    new IdempotentRequest(memberId, TestSequence.unique("locker"), "locker-test", null);
+            IdempotentCommand request =
+                    new IdempotentCommand(memberId, TestSequence.unique("locker"), "locker-test", null);
             Future<Integer> count = executor.submit(() ->
                     idempotencyExecutor.executeReadCommitted(request, HttpStatus.OK, Integer.class, () -> {
                         locker.lock(applicationId).orElseThrow();
@@ -120,7 +120,7 @@ class ProgramApplicationLockerIntegrationTest {
         long programId = fixture.saveProgram(5, false);
         long memberId = fixture.saveMember();
         long applicationId = fixture.saveApplication(programId, memberId, "PENDING_PAYMENT", DUE);
-        IdempotentRequest request = new IdempotentRequest(memberId, TestSequence.unique("pay"), "pay-test", null);
+        IdempotentCommand request = new IdempotentCommand(memberId, TestSequence.unique("pay"), "pay-test", null);
         idempotencyExecutor.executeReadCommitted(request, HttpStatus.OK, ProgramPayResult.class, () -> null);
         jdbc.update(
                 "UPDATE idempotency_record SET response_status = NULL, response_body = NULL"

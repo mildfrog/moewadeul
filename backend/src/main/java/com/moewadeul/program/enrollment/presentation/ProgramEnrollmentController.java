@@ -2,7 +2,7 @@ package com.moewadeul.program.enrollment.presentation;
 
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.program.enrollment.application.ProgramApplyService;
 import com.moewadeul.program.enrollment.application.ProgramVacancyAlertService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,7 +49,7 @@ class ProgramEnrollmentController {
             @AuthenticationPrincipal LoginMember loginMember) {
         long memberId = loginMember.memberId();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(
+                new IdempotentCommand(
                         memberId, idempotencyKey, "POST /api/programs/" + programId + "/applications", null),
                 HttpStatus.CREATED,
                 ProgramApplyResponse.class,

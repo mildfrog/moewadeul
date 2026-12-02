@@ -13,7 +13,6 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordId;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -357,7 +356,7 @@ class IdempotencyExecutorIntegrationTest {
 
     private Result run(long memberId, String key, String operation, Object payload, Supplier<Result> action) {
         return executor.execute(
-                new IdempotentRequest(memberId, key, operation, payload), HttpStatus.CREATED, Result.class, action);
+                new IdempotentCommand(memberId, key, operation, payload), HttpStatus.CREATED, Result.class, action);
     }
 
     private Result run(
@@ -368,7 +367,7 @@ class IdempotencyExecutorIntegrationTest {
             Runnable precheckOutsideTransaction,
             Supplier<Result> action) {
         return executor.execute(
-                new IdempotentRequest(memberId, key, operation, payload),
+                new IdempotentCommand(memberId, key, operation, payload),
                 HttpStatus.CREATED,
                 Result.class,
                 precheckOutsideTransaction,

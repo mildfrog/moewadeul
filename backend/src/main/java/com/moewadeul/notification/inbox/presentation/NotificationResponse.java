@@ -1,7 +1,7 @@
 package com.moewadeul.notification.inbox.presentation;
 
-import com.moewadeul.notification.event.domain.NotificationType;
 import com.moewadeul.notification.inbox.application.NotificationItem;
+import com.moewadeul.notification.inbox.domain.NotificationType;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 

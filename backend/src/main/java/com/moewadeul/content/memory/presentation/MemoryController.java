@@ -6,7 +6,7 @@ import com.moewadeul.content.memory.application.MemoryCommandService;
 import com.moewadeul.content.memory.application.MemoryQueryService;
 import com.moewadeul.content.memory.application.MemoryWriteCommand;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -57,7 +57,7 @@ class MemoryController {
         long memberId = loginMember.memberId();
         MemoryWriteCommand command = request.toCommand();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(memberId, idempotencyKey, "POST /api/memories", request),
+                new IdempotentCommand(memberId, idempotencyKey, "POST /api/memories", request),
                 HttpStatus.CREATED,
                 MemoryCreatedResponse.class,
                 () -> memoryCommandService.precheckWrite(memberId, command),

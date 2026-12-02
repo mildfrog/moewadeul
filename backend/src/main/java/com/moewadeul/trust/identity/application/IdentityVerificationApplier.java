@@ -2,7 +2,7 @@ package com.moewadeul.trust.identity.application;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.time.KoreaTime;
-import com.moewadeul.member.account.application.MemberWithdrawalService;
+import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.CiHash;
 import com.moewadeul.trust.identity.domain.CiHasher;
 import com.moewadeul.trust.identity.domain.IdentityProviderType;

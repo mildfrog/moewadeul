@@ -5,7 +5,7 @@ import com.moewadeul.basecamp.lifecycle.application.BasecampOpenService;
 import com.moewadeul.basecamp.lifecycle.application.BasecampTransitionService;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +52,7 @@ class BasecampLifecycleController {
             @Valid @RequestBody BasecampOpenRequest request) {
         long memberId = loginMember.memberId();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(memberId, idempotencyKey, "POST /api/basecamps", request),
+                new IdempotentCommand(memberId, idempotencyKey, "POST /api/basecamps", request),
                 HttpStatus.CREATED,
                 BasecampOpenResponse.class,
                 () -> BasecampOpenResponse.from(basecampOpenService.open(memberId, request.toCommand())));

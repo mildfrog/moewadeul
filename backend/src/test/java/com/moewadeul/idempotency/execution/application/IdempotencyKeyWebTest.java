@@ -8,7 +8,6 @@ import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
 import java.time.Clock;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -117,7 +116,7 @@ class IdempotencyKeyWebTest {
         @ResponseStatus(HttpStatus.CREATED)
         String idempotent(@RequestHeader(value = "Idempotency-Key", required = false) String key) {
             return executor.execute(
-                    new IdempotentRequest(1L, key, "POST /test/idempotent", null),
+                    new IdempotentCommand(1L, key, "POST /test/idempotent", null),
                     HttpStatus.CREATED,
                     String.class,
                     () -> "done");

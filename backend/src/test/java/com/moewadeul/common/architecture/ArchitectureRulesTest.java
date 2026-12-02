@@ -29,6 +29,7 @@ class ArchitectureRulesTest {
     private enum Rule {
         LAYER_PLACEMENT(ArchitectureRules::layerPlacementRule),
         MODULE_DEPENDENCY(ArchitectureRules::moduleDependencyRule),
+        FEATURE_CYCLE(ArchitectureRules::featureCycleRule),
         CROSS_MODULE_ACCESS(ArchitectureRules::crossModuleAccessRule),
         DOMAIN_INDEPENDENCE(ArchitectureRules::domainIndependenceRule),
         API_PERSISTENCE(ArchitectureRules::apiPersistenceRule),
@@ -134,7 +135,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 @ModuleApi 로 다른 모듈에 여는 구조는 모든 규칙을 통과한다")
+    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 @ModuleApi 로 다른 모듈에 열고, 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
     void compliantStructurePassesAllRules() {
         for (Rule rule : Rule.values()) {
             assertThatCode(() -> rule.checkAt(LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT))
@@ -156,6 +157,41 @@ class ArchitectureRulesTest {
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
                 .hasMessageNotContaining("common.support")
                 .hasMessageNotContaining("SpotService");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 같은 모듈의 두 기능 패키지가 서로를 쓰면 순환 규칙 위반이고")
+    void featureCycleRuleRejectsCyclesBetweenFeatures() {
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.cycle";
+        assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
+        assertThatThrownBy(() -> Rule.FEATURE_CYCLE.checkAt(root))
+                .hasMessageContaining("[spot.map, spot.place]")
+                .hasMessageContaining("spot.map -> spot.place")
+                .hasMessageContaining("spot.place -> spot.map");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 세 기능이 한 바퀴로 이어진 간접 순환도 순환 규칙 위반이다")
+    void featureCycleRuleRejectsIndirectCycles() {
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.indirect";
+        assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
+        assertThatThrownBy(() -> Rule.FEATURE_CYCLE.checkAt(root))
+                .hasMessageContaining("[spot.detail, spot.map, spot.place]");
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 표에 남긴 순환은 통과하고, 표의 순환이 지금 순환과 다르면 오래된 줄이라 실패한다")
+    void featureCycleRuleAcceptsOnlyExactKnownCycles() {
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.cycle";
+        assertThatCode(() -> ArchitectureRules.featureCycleRule(root, Map.of(Set.of("spot.map", "spot.place"), "후속 이슈"))
+                        .check(fixtureClasses))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> ArchitectureRules.featureCycleRule(
+                                LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT,
+                                Map.of(Set.of("spot.map", "spot.place"), "끊은 순환"))
+                        .check(fixtureClasses))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("KNOWN_FEATURE_CYCLES");
     }
 
     @Test

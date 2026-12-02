@@ -2,7 +2,7 @@ package com.moewadeul.trip.solo.presentation;
 
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.idempotency.execution.application.IdempotencyExecutor;
-import com.moewadeul.idempotency.execution.presentation.IdempotentRequest;
+import com.moewadeul.idempotency.execution.application.IdempotentCommand;
 import com.moewadeul.trip.solo.application.SoloTripCommandService;
 import com.moewadeul.trip.solo.application.SoloTripQueryService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,7 +53,7 @@ class SoloTripController {
             @Valid @RequestBody SoloTripRegisterRequest request) {
         long memberId = loginMember.memberId();
         return idempotencyExecutor.execute(
-                new IdempotentRequest(memberId, idempotencyKey, "POST /api/solo-trips", request),
+                new IdempotentCommand(memberId, idempotencyKey, "POST /api/solo-trips", request),
                 HttpStatus.CREATED,
                 SoloTripRegisteredResponse.class,
                 () -> new SoloTripRegisteredResponse(soloTripCommandService.register(memberId, request.toCommand())));

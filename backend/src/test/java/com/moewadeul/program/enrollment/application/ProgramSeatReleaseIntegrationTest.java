@@ -6,7 +6,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.program.catalog.application.ProgramCatalogFixture;
+import com.moewadeul.program.management.application.ProgramCatalogFixture;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
