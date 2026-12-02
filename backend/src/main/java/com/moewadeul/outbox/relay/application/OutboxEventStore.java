@@ -8,7 +8,6 @@ import com.moewadeul.outbox.relay.infrastructure.OutboxMessageRow;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,9 +23,8 @@ class OutboxEventStore {
     private final Clock clock;
 
     @Transactional
-    public Claim claim(Instant now, OutboxLane lane, Set<String> mailEventTypes) {
-        List<Long> ids =
-                mapper.selectClaimableIds(now, properties.batchSize(), lane == OutboxLane.MAIL, mailEventTypes);
+    public Claim claim(Instant now, OutboxLane lane) {
+        List<Long> ids = mapper.selectClaimableIds(now, properties.batchSize(), lane);
         Instant leaseUntil = properties.retryPolicy().leaseUntil(now);
         if (ids.isEmpty()) {
             return new Claim(leaseUntil, List.of());
@@ -35,7 +33,7 @@ class OutboxEventStore {
         return new Claim(
                 leaseUntil,
                 mapper.selectByIds(ids).stream()
-                        .map(OutboxEventStore::toMessage)
+                        .map(OutboxEventStore::toDelivery)
                         .toList());
     }
 
@@ -66,10 +64,20 @@ class OutboxEventStore {
         }
     }
 
-    private static OutboxMessage toMessage(OutboxMessageRow row) {
-        return new OutboxMessage(
-                row.id(), row.eventType(), row.aggregateType(), row.aggregateId(), row.payload(), row.createdAt());
+    private static Delivery toDelivery(OutboxMessageRow row) {
+        return new Delivery(
+                row.subscriber(),
+                new OutboxMessage(
+                        row.id(),
+                        row.eventType(),
+                        row.aggregateType(),
+                        row.aggregateId(),
+                        row.payload(),
+                        row.createdAt()));
     }
 
-    public record Claim(Instant leaseUntil, List<OutboxMessage> messages) {}
+    public record Claim(Instant leaseUntil, List<Delivery> deliveries) {}
+
+    /** 행 하나는 사건 하나를 구독 모듈 하나에 전달하는 일이다. */
+    public record Delivery(String subscriber, OutboxMessage message) {}
 }

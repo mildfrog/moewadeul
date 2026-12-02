@@ -3,16 +3,15 @@ package com.moewadeul.outbox.relay.application;
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.mail.MailDeliveryException;
 import com.moewadeul.common.scheduling.ShutdownSignal;
+import com.moewadeul.outbox.event.application.OutboxSubscriptions;
 import com.moewadeul.outbox.event.domain.OutboxEventHandler;
 import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.event.domain.OutboxMessage;
+import com.moewadeul.outbox.relay.application.OutboxEventStore.Delivery;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -24,16 +23,14 @@ class OutboxPublisher {
 
     private final OutboxEventStore store;
     private final Clock clock;
-    private final Map<String, OutboxEventHandler> handlersByEventType;
-    private final Set<String> mailEventTypes;
+    private final OutboxSubscriptions subscriptions;
     private final ShutdownSignal shutdownSignal;
 
     public OutboxPublisher(
-            OutboxEventStore store, Clock clock, List<OutboxEventHandler> handlers, ShutdownSignal shutdownSignal) {
+            OutboxEventStore store, Clock clock, OutboxSubscriptions subscriptions, ShutdownSignal shutdownSignal) {
         this.store = store;
         this.clock = clock;
-        this.handlersByEventType = indexByEventType(handlers);
-        this.mailEventTypes = OutboxLane.mailEventTypes(handlers);
+        this.subscriptions = subscriptions;
         this.shutdownSignal = shutdownSignal;
     }
 
@@ -41,14 +38,14 @@ class OutboxPublisher {
         if (shutdownSignal.isRequested()) {
             return 0;
         }
-        OutboxEventStore.Claim claim = store.claim(clock.instant(), lane, mailEventTypes);
-        List<OutboxMessage> messages = claim.messages();
+        OutboxEventStore.Claim claim = store.claim(clock.instant(), lane);
+        List<Delivery> deliveries = claim.deliveries();
         int processed = 0;
-        while (processed < messages.size() && !shutdownSignal.isRequested()) {
-            publish(claim.leaseUntil(), messages.get(processed));
+        while (processed < deliveries.size() && !shutdownSignal.isRequested()) {
+            publish(claim.leaseUntil(), deliveries.get(processed));
             processed++;
         }
-        if (processed < messages.size()) {
+        if (processed < deliveries.size()) {
             releaseUnprocessed(claim, processed);
         }
         return processed;
@@ -63,10 +60,10 @@ class OutboxPublisher {
 
     private void releaseUnprocessed(OutboxEventStore.Claim claim, int processed) {
         List<Long> unprocessedIds = claim
-                .messages()
-                .subList(processed, claim.messages().size())
+                .deliveries()
+                .subList(processed, claim.deliveries().size())
                 .stream()
-                .map(OutboxMessage::eventId)
+                .map(delivery -> delivery.message().eventId())
                 .toList();
         int released = store.releaseLease(claim.leaseUntil(), unprocessedIds);
         log.info(
@@ -76,16 +73,18 @@ class OutboxPublisher {
                 released);
     }
 
-    private void publish(Instant leaseUntil, OutboxMessage message) {
-        Optional<Failure> failure = handle(message);
+    private void publish(Instant leaseUntil, Delivery delivery) {
+        OutboxMessage message = delivery.message();
+        Optional<Failure> failure = handle(delivery);
         if (failure.isEmpty()) {
             store.markPublished(message.eventId(), leaseUntil);
             return;
         }
         log.warn(
-                "outbox event failed eventId={} eventType={} transient={}",
+                "outbox event failed eventId={} eventType={} subscriber={} transient={}",
                 message.eventId(),
                 message.eventType(),
+                delivery.subscriber(),
                 failure.get().transientFailure());
         store.markFailedAttempt(
                 message.eventId(),
@@ -94,13 +93,15 @@ class OutboxPublisher {
                 failure.get().transientFailure());
     }
 
-    private Optional<Failure> handle(OutboxMessage message) {
-        OutboxEventHandler handler = handlersByEventType.get(message.eventType());
-        if (handler == null) {
-            return Optional.of(new Failure(truncate("no handler for " + message.eventType()), false));
+    private Optional<Failure> handle(Delivery delivery) {
+        OutboxMessage message = delivery.message();
+        Optional<OutboxEventHandler> handler = subscriptions.handlerOf(message.eventType(), delivery.subscriber());
+        if (handler.isEmpty()) {
+            return Optional.of(new Failure(
+                    truncate("no handler for " + message.eventType() + "/" + delivery.subscriber()), false));
         }
         try {
-            handler.handle(message);
+            handler.get().handle(message);
             return Optional.empty();
         } catch (Exception e) {
             return Optional.of(new Failure(describe(e), MailDeliveryException.isTransient(e)));
@@ -115,21 +116,6 @@ class OutboxPublisher {
 
     private static String truncate(String text) {
         return text.length() <= MAX_ERROR_LENGTH ? text : text.substring(0, MAX_ERROR_LENGTH);
-    }
-
-    private static Map<String, OutboxEventHandler> indexByEventType(List<OutboxEventHandler> handlers) {
-        Map<String, OutboxEventHandler> index = new HashMap<>();
-        for (OutboxEventHandler handler : handlers) {
-            for (String eventType : handler.eventTypes()) {
-                OutboxEventHandler previous = index.put(eventType, handler);
-                if (previous != null) {
-                    throw new IllegalStateException("duplicate outbox event handler for eventType=" + eventType + ": "
-                            + previous.getClass().getName() + ", "
-                            + handler.getClass().getName());
-                }
-            }
-        }
-        return Map.copyOf(index);
     }
 
     private record Failure(String error, boolean transientFailure) {}
