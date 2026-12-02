@@ -1,8 +1,8 @@
 package com.moewadeul.outbox.relay.application;
 
 import com.moewadeul.common.mail.MailDeliveryException;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxMessage;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;

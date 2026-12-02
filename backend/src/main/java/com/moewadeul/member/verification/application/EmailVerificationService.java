@@ -5,7 +5,6 @@ import static com.moewadeul.member.account.domain.MemberGuards.requireRequestIp;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.RateLimitedException;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.account.application.MemberMetrics;
 import com.moewadeul.member.account.domain.Member;
@@ -19,6 +18,7 @@ import com.moewadeul.member.verification.domain.EmailVerificationPolicy.ResendHi
 import com.moewadeul.member.verification.domain.EmailVerificationRepository;
 import com.moewadeul.member.verification.domain.SendWindow;
 import com.moewadeul.member.verification.domain.VerificationCode;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

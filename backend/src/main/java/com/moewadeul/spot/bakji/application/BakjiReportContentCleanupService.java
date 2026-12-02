@@ -1,6 +1,6 @@
 package com.moewadeul.spot.bakji.application;
 
-import com.moewadeul.reportretention.cleanup.domain.ReportContentCleanup;
+import com.moewadeul.moderation.retention.domain.ReportContentCleanup;
 import com.moewadeul.spot.bakji.infrastructure.BakjiReportContentCleanupMapper;
 import java.time.Clock;
 import java.time.Instant;

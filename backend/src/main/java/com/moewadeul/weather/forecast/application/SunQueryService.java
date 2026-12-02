@@ -29,6 +29,7 @@ public class SunQueryService {
     private final KasiClient kasiClient;
     private final WeatherCaches caches;
     private final ExternalApiMetrics metrics;
+    private final WeatherCacheMetrics cacheMetrics;
 
     public Optional<SunTimes> sunTimes(double lat, double lng, LocalDate date) {
         OutsideTransaction.require("천문연 응답을 기다리는 동안 DB 커넥션을 쥐면 안 된다.");
@@ -38,7 +39,7 @@ public class SunQueryService {
             return caches.sunTimes(cellLat, cellLng, date, () -> fetch(cellLat, cellLng, date));
         } catch (WeatherCacheBusyException e) {
             log.warn("천문연 응답을 기다리는 자리가 없어 출몰시각 없이 응답한다. reason={}", e.getMessage());
-            metrics.recordCacheBusy(API);
+            cacheMetrics.recordCacheBusy(API);
             return Optional.empty();
         }
     }

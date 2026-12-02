@@ -5,9 +5,9 @@ import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRevision;
 import com.moewadeul.basecamp.lifecycle.domain.Capacity;
 import com.moewadeul.basecamp.lifecycle.domain.JoinCondition;
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class BasecampEditService {
 
     private final BasecampRepository basecampRepository;
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLookup trustLookup;
     private final Clock clock;
 
     @Transactional
@@ -48,7 +48,7 @@ public class BasecampEditService {
         Capacity capacity = command.capacity() == null ? basecamp.getCapacity() : Capacity.of(command.capacity());
         JoinCondition joinCondition = command.joinCondition() == null
                 ? basecamp.getJoinCondition()
-                : command.joinCondition().toJoinCondition(trustSummaryService.detail(leaderId));
+                : command.joinCondition().toJoinCondition(trustLookup.detail(leaderId));
         return new BasecampRevision(
                 command.title() == null ? basecamp.getTitle() : command.title(),
                 command.description() == null ? basecamp.getDescription() : command.description(),

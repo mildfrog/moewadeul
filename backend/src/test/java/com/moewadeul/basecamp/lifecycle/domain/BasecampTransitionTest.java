@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.BasecampEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
 import com.moewadeul.common.time.KoreaTime;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

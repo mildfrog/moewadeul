@@ -10,6 +10,7 @@ import com.moewadeul.common.testsupport.IdempotencyRecordRowFixture;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordId;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
@@ -94,7 +95,7 @@ class IdempotencyExecutorIntegrationTest {
         assertThatThrownBy(() -> run(memberId, "key-1", OPERATION, Map.of("a", 2), () -> new Result(2, "y")))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_KEY_REUSED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_KEY_REUSED));
     }
 
     @Test
@@ -106,7 +107,7 @@ class IdempotencyExecutorIntegrationTest {
         assertThatThrownBy(() -> run(memberId, "key-1", "POST /api/payments/1", null, () -> new Result(2, "y")))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_KEY_REUSED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_KEY_REUSED));
     }
 
     @Test
@@ -137,7 +138,7 @@ class IdempotencyExecutorIntegrationTest {
                 }))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS));
         assertThat(calls.get()).isZero();
     }
 
@@ -180,7 +181,7 @@ class IdempotencyExecutorIntegrationTest {
                             .hasCauseInstanceOf(BusinessException.class)
                             .cause()
                             .satisfies(e -> assertThat(((BusinessException) e).getErrorCode())
-                                    .isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS));
+                                    .isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS));
                 },
                 () -> new Result(calls.incrementAndGet(), "원래 요청"));
 
@@ -199,7 +200,7 @@ class IdempotencyExecutorIntegrationTest {
         assertThatThrownBy(() -> run(memberId, "key-1", OPERATION, Map.of("a", 2), () -> new Result(1, "x")))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_KEY_REUSED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_KEY_REUSED));
     }
 
     @Test
@@ -218,7 +219,7 @@ class IdempotencyExecutorIntegrationTest {
                 }))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_IN_PROGRESS));
 
         assertThat(jdbc.queryForObject(
                         "SELECT COUNT(*) FROM idempotency_record WHERE idempotency_key = 'slow-request-effect'",
@@ -307,7 +308,7 @@ class IdempotencyExecutorIntegrationTest {
         assertThatThrownBy(() -> run(memberId, null, OPERATION, null, () -> new Result(1, "x")))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_KEY_REQUIRED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED));
         assertThatThrownBy(() -> run(memberId, "bad key", OPERATION, null, () -> new Result(1, "x")))
                 .isInstanceOfSatisfying(
                         BusinessException.class,

@@ -2,13 +2,13 @@ package com.moewadeul.basecamp.membership.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
+import com.moewadeul.basecamp.lifecycle.domain.MemberProfileLookup;
 import com.moewadeul.basecamp.membership.infrastructure.BasecampApplicationMapper;
 import com.moewadeul.basecamp.membership.infrastructure.BasecampApplicationRow;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.paging.PageSlice;
-import com.moewadeul.trust.profile.application.MemberProfileQueryService;
-import com.moewadeul.trust.profile.domain.MemberTrustProfile;
+import com.moewadeul.common.profile.MemberTrustProfile;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ public class BasecampApplicationListService {
 
     private final BasecampRepository basecampRepository;
     private final BasecampApplicationMapper basecampApplicationMapper;
-    private final MemberProfileQueryService memberProfileQueryService;
+    private final MemberProfileLookup memberProfileLookup;
 
     @Transactional(readOnly = true)
     public PageSlice<BasecampApplicationItem> list(long basecampId, long leaderId, BasecampApplicationListQuery query) {
@@ -37,7 +37,7 @@ public class BasecampApplicationListService {
     }
 
     private BasecampApplicationItem toItem(BasecampApplicationRow row) {
-        MemberTrustProfile profile = memberProfileQueryService.findIncludingWithdrawn(row.applicantId());
+        MemberTrustProfile profile = memberProfileLookup.findIncludingWithdrawn(row.applicantId());
         return new BasecampApplicationItem(
                 row.applicationId(),
                 row.status(),

@@ -3,7 +3,7 @@ package com.moewadeul.program.enrollment.domain;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.ProgramEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

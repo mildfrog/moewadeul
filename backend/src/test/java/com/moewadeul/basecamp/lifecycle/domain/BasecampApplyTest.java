@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.moewadeul.common.event.BasecampEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

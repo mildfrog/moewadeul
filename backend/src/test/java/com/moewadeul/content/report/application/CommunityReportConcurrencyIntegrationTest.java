@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.ContentReportReason;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.content.comment.application.CommunityCommentFixture;
 import com.moewadeul.content.moderation.application.ContentModerationFixture;
 import com.moewadeul.content.post.application.CommunityPostFixture;
 import com.moewadeul.content.post.domain.CommunityErrorCode;
+import com.moewadeul.moderation.review.domain.ContentReportReason;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

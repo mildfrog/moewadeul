@@ -7,12 +7,12 @@ import com.moewadeul.basecamp.lifecycle.domain.BasecampRelation;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampStatus;
 import com.moewadeul.basecamp.lifecycle.domain.JoinCondition;
+import com.moewadeul.basecamp.lifecycle.domain.MemberProfileLookup;
 import com.moewadeul.basecamp.query.domain.JoinEligibility;
 import com.moewadeul.basecamp.query.infrastructure.BasecampSearchMapper;
 import com.moewadeul.basecamp.query.infrastructure.SpotSummaryRow;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.trust.profile.application.MemberProfileQueryService;
-import com.moewadeul.trust.profile.domain.MemberTrustProfile;
+import com.moewadeul.common.profile.MemberTrustProfile;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
@@ -26,7 +26,7 @@ public class BasecampDetailQueryService {
 
     private final BasecampRepository basecampRepository;
     private final BasecampSearchMapper basecampSearchMapper;
-    private final MemberProfileQueryService memberProfileQueryService;
+    private final MemberProfileLookup memberProfileLookup;
     private final JoinEligibilityChecker joinEligibilityChecker;
     private final Clock clock;
 
@@ -64,8 +64,7 @@ public class BasecampDetailQueryService {
                 .filter(member -> member.memberId() == basecamp.getLeaderId())
                 .findFirst()
                 .orElseGet(() -> toDetailMember(
-                        memberProfileQueryService.findIncludingWithdrawn(basecamp.getLeaderId()),
-                        BasecampMemberRole.LEADER));
+                        memberProfileLookup.findIncludingWithdrawn(basecamp.getLeaderId()), BasecampMemberRole.LEADER));
     }
 
     private List<BasecampDetailView.DetailMember> readMembers(Basecamp basecamp) {
@@ -79,7 +78,7 @@ public class BasecampDetailQueryService {
     }
 
     private BasecampDetailView.DetailMember toDetailMember(BasecampMember member) {
-        return toDetailMember(memberProfileQueryService.findIncludingWithdrawn(member.getMemberId()), member.getRole());
+        return toDetailMember(memberProfileLookup.findIncludingWithdrawn(member.getMemberId()), member.getRole());
     }
 
     private static BasecampDetailView.DetailMember toDetailMember(MemberTrustProfile profile, BasecampMemberRole role) {

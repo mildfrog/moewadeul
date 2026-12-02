@@ -1,6 +1,6 @@
 package com.moewadeul.outbox.relay.application;
 
-import com.moewadeul.common.outbox.OutboxLane;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import com.moewadeul.outbox.relay.domain.OutboxProperties;
 import java.time.Duration;
 

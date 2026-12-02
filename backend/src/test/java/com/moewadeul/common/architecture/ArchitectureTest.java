@@ -11,7 +11,6 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
-import com.tngtech.archunit.library.freeze.FreezingArchRule;
 import java.beans.Introspector;
 import java.util.List;
 import java.util.Map;
@@ -130,14 +129,37 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-012] common 에는 새 @Scheduled 나 ScheduledTaskRegistrar 등록을 더하지 않는다(기존 위반은 동결)")
-    void commonHasNoNewSchedulers() {
-        FreezingArchRule.freeze(ArchitectureRules.commonHasNoSchedulerRule(ROOT_PACKAGE))
-                .check(productionClasses);
+    @DisplayName("[ADR-005] common 의 하위 패키지는 기술 패키지 표나 공유 커널 표에 올라 있다")
+    void commonPackagesAreClassified() {
+        ArchitectureRules.commonPackageClassificationRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] 운영 코드의 public 최상위 클래스는 자기 패키지 밖의 운영·테스트 코드에서 쓰인다(기존 위반은 동결)")
+    @DisplayName("[ADR-005] common 은 DB 표를 갖지 않는다")
+    void commonOwnsNoTables() {
+        ArchitectureRules.commonOwnsNoTablesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 의 공유 커널 클래스는 둘 이상의 모듈이 쓴다")
+    void sharedKernelIsShared() {
+        ArchitectureRules.sharedKernelIsSharedRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] common 의 공유 커널에는 스프링 빈이 없다")
+    void sharedKernelHoldsOnlyValues() {
+        ArchitectureRules.sharedKernelHoldsOnlyValuesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-012] common 에는 @Scheduled 나 ScheduledTaskRegistrar 등록이 없다")
+    void commonHasNoSchedulers() {
+        ArchitectureRules.commonHasNoSchedulerRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 운영 코드의 public 최상위 클래스는 자기 패키지 밖의 운영·테스트 코드에서 쓰인다")
     void publicClassesAreUsedOutsideTheirPackage() {
         DescribedPredicate<JavaClass> production = DescribedPredicate.describe(
                 "are production classes",
@@ -145,7 +167,7 @@ class ArchitectureTest {
                         .getSource()
                         .map(source -> PRODUCTION.includes(Location.of(source.getUri())))
                         .orElse(true));
-        FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE, production))
+        ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE, production)
                 .check(new ClassFileImporter().importPackages(ROOT_PACKAGE));
     }
 

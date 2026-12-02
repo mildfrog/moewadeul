@@ -10,8 +10,8 @@ import static com.moewadeul.basecamp.lifecycle.domain.BasecampBuilder.aBasecamp;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.event.BasecampEvents;
-import com.moewadeul.common.outbox.OutboxEventDraft;
 import com.moewadeul.common.time.KoreaTime;
+import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;

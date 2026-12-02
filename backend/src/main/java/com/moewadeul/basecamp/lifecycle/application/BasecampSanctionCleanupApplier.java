@@ -4,7 +4,7 @@ import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampRepository;
 import com.moewadeul.basecamp.lifecycle.domain.MemberRemoval;
 import com.moewadeul.basecamp.lifecycle.domain.RemovalCause;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

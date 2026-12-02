@@ -79,15 +79,6 @@ tasks.test {
     }
 }
 
-// 동결 규칙의 기록(src/test/resources/archunit_store)은 기본으로 읽기 전용이다(archunit.properties). CI는 이 옵션을 주지 않는다.
-// 새 동결 규칙을 만들거나 고친 위반을 기록에서 지울 때만 로컬에서 -PupdateArchUnitStore 로 돌린다.
-if (providers.gradleProperty("updateArchUnitStore").isPresent) {
-    tasks.withType<Test>().configureEach {
-        systemProperty("archunit.freeze.store.default.allowStoreCreation", "true")
-        systemProperty("archunit.freeze.store.default.allowStoreUpdate", "true")
-    }
-}
-
 // OpenApiSpecSnapshotIntegrationTest가 frontend/openapi.json을 새로 쓰게 한다. 백엔드 API를 일부러 바꿨을 때만 로컬에서 준다.
 if (providers.gradleProperty("updateOpenApi").isPresent) {
     tasks.withType<Test>().configureEach { systemProperty("updateOpenApi", "true") }

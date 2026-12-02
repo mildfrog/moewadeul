@@ -1,14 +1,14 @@
 package com.moewadeul.content.moderation.application;
 
-import com.moewadeul.common.audit.AdminAuditAction;
-import com.moewadeul.common.audit.AdminAuditTargetType;
+import com.moewadeul.admin.audit.domain.AdminAuditAction;
+import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.moderation.AdminModeration;
-import com.moewadeul.common.moderation.ModerationResult;
-import com.moewadeul.common.moderation.ModerationTarget;
 import com.moewadeul.content.memory.domain.Memory;
 import com.moewadeul.content.memory.domain.MemoryRepository;
 import com.moewadeul.content.report.domain.MemoryReportRepository;
+import com.moewadeul.moderation.review.application.AdminModeration;
+import com.moewadeul.moderation.review.application.ModerationResult;
+import com.moewadeul.moderation.review.domain.ModerationTarget;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

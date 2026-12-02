@@ -1,8 +1,8 @@
 package com.moewadeul.common.architecture.fixture.violation.e3.unreadable.member.application;
 
 import com.moewadeul.common.architecture.fixture.violation.e3.unreadable.common.event.DemoEvents;
-import com.moewadeul.common.outbox.OutboxEventHandler;
-import com.moewadeul.common.outbox.OutboxMessage;
+import com.moewadeul.outbox.event.domain.OutboxEventHandler;
+import com.moewadeul.outbox.event.domain.OutboxMessage;
 import java.util.Set;
 
 public class PingHandler implements OutboxEventHandler {

@@ -23,19 +23,19 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectReasonCounts" resultType="com.moewadeul.common.moderation.ReportReasonCount">
-        <include refid="com.moewadeul.common.moderation.ModerationReportSql.reasonCounts">
+    <select id="selectReasonCounts" resultType="com.moewadeul.moderation.review.domain.ReportReasonCount">
+        <include refid="com.moewadeul.moderation.review.infrastructure.ModerationReportSql.reasonCounts">
             <property name="reportTable" value="bakji_report"/>
             <property name="targetColumn" value="spot_id"/>
-            <property name="targetScope" value="com.moewadeul.common.moderation.ModerationReportSql.anyTarget"/>
+            <property name="targetScope" value="com.moewadeul.moderation.review.infrastructure.ModerationReportSql.anyTarget"/>
         </include>
     </select>
 
-    <select id="selectRecentReports" resultType="com.moewadeul.common.moderation.RecentReportRow">
-        <include refid="com.moewadeul.common.moderation.ModerationReportSql.recentReports">
+    <select id="selectRecentReports" resultType="com.moewadeul.moderation.review.infrastructure.RecentReportRow">
+        <include refid="com.moewadeul.moderation.review.infrastructure.ModerationReportSql.recentReports">
             <property name="reportTable" value="bakji_report"/>
             <property name="targetColumn" value="spot_id"/>
-            <property name="targetScope" value="com.moewadeul.common.moderation.ModerationReportSql.anyTarget"/>
+            <property name="targetScope" value="com.moewadeul.moderation.review.infrastructure.ModerationReportSql.anyTarget"/>
         </include>
     </select>
 

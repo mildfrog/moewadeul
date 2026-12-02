@@ -3,7 +3,6 @@ package com.moewadeul.member.password.application;
 import static com.moewadeul.member.account.domain.MemberGuards.requireRequestIp;
 
 import com.moewadeul.common.error.RateLimitedException;
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.member.account.application.MailSecretDeriver;
 import com.moewadeul.member.account.domain.Email;
 import com.moewadeul.member.account.domain.Member;
@@ -19,6 +18,7 @@ import com.moewadeul.member.password.domain.PasswordResetTokenRepository;
 import com.moewadeul.member.password.domain.ResetToken;
 import com.moewadeul.member.password.infrastructure.PasswordResetThrottleMapper;
 import com.moewadeul.member.password.infrastructure.PasswordResetTokenMapper;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

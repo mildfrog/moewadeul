@@ -3,6 +3,7 @@ package com.moewadeul.trust.profile.application;
 import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
@@ -10,7 +11,6 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
-import com.moewadeul.trust.profile.domain.TrustDetail;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;

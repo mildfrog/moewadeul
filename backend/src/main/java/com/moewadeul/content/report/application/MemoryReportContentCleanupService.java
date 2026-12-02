@@ -1,7 +1,7 @@
 package com.moewadeul.content.report.application;
 
 import com.moewadeul.content.report.infrastructure.MemoryReportContentCleanupMapper;
-import com.moewadeul.reportretention.cleanup.domain.ReportContentCleanup;
+import com.moewadeul.moderation.retention.domain.ReportContentCleanup;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;

@@ -1,9 +1,9 @@
 package com.moewadeul.aisearch.interpret.application;
 
 import com.moewadeul.aisearch.interpret.domain.AiSearchProperties;
-import com.moewadeul.common.metrics.PolledMetric;
-import com.moewadeul.common.metrics.PolledSnapshot;
 import com.moewadeul.common.time.KoreaTime;
+import com.moewadeul.metrics.polling.domain.PolledMetric;
+import com.moewadeul.metrics.polling.domain.PolledSnapshot;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;

@@ -37,7 +37,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class SunQueryServiceTest {
 
     private final KasiClient kasiClient = mock(KasiClient.class);
-    private final SunQueryService service = new SunQueryService(kasiClient, null, null);
+    private final SunQueryService service = new SunQueryService(kasiClient, null, null, null);
 
     @AfterEach
     void clearTransaction() {
@@ -51,7 +51,10 @@ class SunQueryServiceTest {
         LocalDate date = LocalDate.of(2026, 10, 5);
         MeterRegistry meterRegistry = new SimpleMeterRegistry();
         SunQueryService busy = new SunQueryService(
-                kasiClient, new WeatherCaches(meterRegistry), new ExternalApiMetrics(meterRegistry));
+                kasiClient,
+                new WeatherCaches(meterRegistry),
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry));
         CountDownLatch loading = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         when(kasiClient.getRiseSet(any(), anyDouble(), anyDouble())).thenAnswer(invocation -> {
@@ -104,7 +107,10 @@ class SunQueryServiceTest {
         LocalDate date = LocalDate.of(2026, 10, 5);
         MeterRegistry meterRegistry = new SimpleMeterRegistry();
         SunQueryService cached = new SunQueryService(
-                kasiClient, new WeatherCaches(meterRegistry), new ExternalApiMetrics(meterRegistry));
+                kasiClient,
+                new WeatherCaches(meterRegistry),
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry));
         when(kasiClient.getRiseSet(any(), anyDouble(), anyDouble()))
                 .thenReturn(Optional.of(new KasiRiseSetRecord("20261005", "0631", "1809", "1836")));
 

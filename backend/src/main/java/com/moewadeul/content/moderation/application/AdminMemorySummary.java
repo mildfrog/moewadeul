@@ -1,7 +1,7 @@
 package com.moewadeul.content.moderation.application;
 
-import com.moewadeul.common.image.application.ImageView;
-import com.moewadeul.common.moderation.RecentReport;
+import com.moewadeul.common.image.ImageView;
+import com.moewadeul.moderation.review.domain.RecentReport;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

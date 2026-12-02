@@ -1,7 +1,9 @@
 package com.moewadeul.spot.park.domain;
 
+import com.moewadeul.common.module.ModuleApi;
 import java.time.LocalDate;
 
+@ModuleApi
 public record SpotParkWarning(
         boolean warned,
         String areaName,

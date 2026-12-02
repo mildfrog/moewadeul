@@ -10,7 +10,9 @@ import static org.mockito.Mockito.when;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecordRepository;
 import java.util.List;
@@ -37,13 +39,13 @@ class IdempotencyExecutorTest {
     @ValueSource(strings = {"", " ", "   "})
     @DisplayName("[NFR-03] 키가 비어 있으면 IDEMPOTENCY_KEY_REQUIRED")
     void blankKeyIsRequired(String key) {
-        assertKeyRejected(key, CommonErrorCode.IDEMPOTENCY_KEY_REQUIRED);
+        assertKeyRejected(key, IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED);
     }
 
     @Test
     @DisplayName("[NFR-03] 키가 null이면 IDEMPOTENCY_KEY_REQUIRED")
     void nullKeyIsRequired() {
-        assertKeyRejected(null, CommonErrorCode.IDEMPOTENCY_KEY_REQUIRED);
+        assertKeyRejected(null, IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED);
     }
 
     @ParameterizedTest
@@ -124,10 +126,10 @@ class IdempotencyExecutorTest {
                         () -> "ok"))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IDEMPOTENCY_KEY_REQUIRED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED));
     }
 
-    private void assertKeyRejected(String key, CommonErrorCode expected) {
+    private void assertKeyRejected(String key, ErrorCode expected) {
         assertThatThrownBy(() -> execute(key, "POST /a", null))
                 .isInstanceOfSatisfying(
                         BusinessException.class,

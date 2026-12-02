@@ -1,9 +1,9 @@
 package com.moewadeul.trust.sanction.application;
 
-import com.moewadeul.common.outbox.OutboxEventRecorder;
 import com.moewadeul.member.account.application.MemberSuspensionService;
 import com.moewadeul.member.account.domain.LockedMember;
 import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
+import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
 import com.moewadeul.trust.sanction.domain.Sanction;
 import com.moewadeul.trust.sanction.domain.SanctionPolicy;

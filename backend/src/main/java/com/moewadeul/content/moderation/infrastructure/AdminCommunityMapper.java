@@ -1,10 +1,10 @@
 package com.moewadeul.content.moderation.infrastructure;
 
-import com.moewadeul.common.moderation.RecentReportRow;
-import com.moewadeul.common.moderation.ReportReasonCount;
 import com.moewadeul.content.comment.domain.CommunityCommentStatus;
 import com.moewadeul.content.post.domain.CommunityPostStatus;
 import com.moewadeul.content.report.domain.CommunityReportTargetType;
+import com.moewadeul.moderation.review.domain.ReportReasonCount;
+import com.moewadeul.moderation.review.infrastructure.RecentReportRow;
 import java.util.Collection;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;

@@ -1,6 +1,6 @@
 package com.moewadeul.spot.moderation.presentation;
 
-import com.moewadeul.common.moderation.ModerationResult;
+import com.moewadeul.moderation.review.application.ModerationResult;
 
 record SpotStatusResponse(long spotId, String status) {
 

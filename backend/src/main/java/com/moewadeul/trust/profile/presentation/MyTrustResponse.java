@@ -1,9 +1,9 @@
 package com.moewadeul.trust.profile.presentation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.trust.profile.domain.CompanionRecord;
-import com.moewadeul.trust.profile.domain.TrustDetail;
 import org.jspecify.annotations.Nullable;
 
 record MyTrustResponse(

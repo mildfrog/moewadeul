@@ -3,6 +3,7 @@ package com.moewadeul.basecamp.query.application;
 import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampErrorCode;
 import com.moewadeul.basecamp.lifecycle.domain.BasecampSchedule;
+import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.basecamp.lifecycle.infrastructure.BasecampScheduleMapper;
 import com.moewadeul.basecamp.query.domain.JoinApplicants;
 import com.moewadeul.basecamp.query.domain.JoinEligibility;
@@ -12,7 +13,6 @@ import com.moewadeul.basecamp.query.domain.JoinUnmetReason;
 import com.moewadeul.basecamp.query.domain.PriorRelation;
 import com.moewadeul.basecamp.query.infrastructure.BasecampSearchMapper;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,12 +21,12 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class JoinEligibilityChecker {
 
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLookup trustLookup;
     private final BasecampSearchMapper basecampSearchMapper;
     private final BasecampScheduleMapper basecampScheduleMapper;
 
     public Applicant applicantOf(long memberId) {
-        return JoinApplicants.from(trustSummaryService.detail(memberId));
+        return JoinApplicants.from(trustLookup.detail(memberId));
     }
 
     public void requireEligible(Basecamp basecamp, Applicant applicant, long memberId) {
