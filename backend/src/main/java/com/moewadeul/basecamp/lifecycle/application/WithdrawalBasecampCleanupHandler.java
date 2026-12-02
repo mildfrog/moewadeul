@@ -18,7 +18,7 @@ class WithdrawalBasecampCleanupHandler implements OutboxEventHandler {
 
     @Override
     public Set<String> eventTypes() {
-        return Set.of(TrustEvents.WITHDRAWAL_BASECAMP_CLEANUP);
+        return Set.of(TrustEvents.MEMBER_WITHDRAWN);
     }
 
     @Override

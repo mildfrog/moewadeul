@@ -18,7 +18,7 @@ class SanctionProgramCleanupHandler implements OutboxEventHandler {
 
     @Override
     public Set<String> eventTypes() {
-        return Set.of(TrustEvents.SANCTION_PROGRAM_CLEANUP);
+        return Set.of(TrustEvents.SUSPENSION_CONFIRMED);
     }
 
     @Override

@@ -598,18 +598,15 @@ class WithdrawalApiIntegrationTest {
 
         withdraw(login(member), PASSWORD);
 
-        assertThat(eventPayloads("WITHDRAWAL_BASECAMP_CLEANUP", member.getId())).hasSize(1);
-        assertThat(eventPayloads("WITHDRAWAL_PROGRAM_CLEANUP", member.getId())).hasSize(1);
-        assertThat(eventPayloads("WITHDRAWAL_MEMORY_CLEANUP", member.getId())).hasSize(1);
+        assertThat(withdrawnSubscribers(member.getId())).containsExactlyInAnyOrder("basecamp", "program", "content");
         assertThat(count("outbox_event WHERE payload LIKE ?", "%" + member.getEmail() + "%"))
                 .isZero();
     }
 
-    private List<String> eventPayloads(String eventType, long memberId) {
+    private List<String> withdrawnSubscribers(long memberId) {
         return jdbc.queryForList(
-                "SELECT payload FROM outbox_event WHERE event_type = ? AND aggregate_id = ?",
+                "SELECT subscriber FROM outbox_event WHERE event_type = 'MEMBER_WITHDRAWN' AND aggregate_id = ?",
                 String.class,
-                eventType,
                 memberId);
     }
 

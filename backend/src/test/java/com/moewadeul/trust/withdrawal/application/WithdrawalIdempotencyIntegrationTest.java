@@ -114,8 +114,9 @@ class WithdrawalIdempotencyIntegrationTest {
 
     private int cleanupEventCount(Member member) {
         return jdbc.queryForObject(
-                "SELECT COUNT(*) FROM outbox_event WHERE event_type LIKE 'WITHDRAWAL_%' AND aggregate_id = ?",
-                Integer.class, member.getId());
+                "SELECT COUNT(*) FROM outbox_event WHERE event_type = 'MEMBER_WITHDRAWN' AND aggregate_id = ?",
+                Integer.class,
+                member.getId());
     }
 
     private LocalDateTime withdrawnAt(Member member) {

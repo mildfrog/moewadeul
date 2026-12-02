@@ -152,8 +152,7 @@ public class Sanction {
 
     private void raiseConfirmed() {
         if (type.isSuspension()) {
-            raise(TrustEvents.SANCTION_BASECAMP_CLEANUP, () -> new TrustEvents.SanctionPayload(memberId, id));
-            raise(TrustEvents.SANCTION_PROGRAM_CLEANUP, () -> new TrustEvents.SanctionPayload(memberId, id));
+            raise(TrustEvents.SUSPENSION_CONFIRMED, () -> new TrustEvents.SanctionPayload(memberId, id));
         }
         String typeName = type.name();
         Instant endsAt = this.endsAt;

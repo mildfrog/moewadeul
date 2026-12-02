@@ -101,7 +101,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
         assertThat(count("memory WHERE id = ?", othersMemory)).isEqualTo(1);
         assertThat(storage.hasObject(keyOf(othersImage))).isTrue();
         assertThat(jdbc.queryForObject(
-                        "SELECT status FROM outbox_event WHERE event_type = 'WITHDRAWAL_MEMORY_CLEANUP' AND aggregate_id = ?",
+                        "SELECT status FROM outbox_event WHERE event_type = 'MEMBER_WITHDRAWN' AND subscriber = 'content' AND aggregate_id = ?",
                         String.class,
                         member))
                 .isEqualTo("PUBLISHED");
@@ -226,7 +226,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     private Map<String, Object> cleanupEvent(long memberId) {
         return jdbc.queryForMap(
                 "SELECT status, attempt_count FROM outbox_event"
-                        + " WHERE event_type = 'WITHDRAWAL_MEMORY_CLEANUP' AND aggregate_id = ?",
+                        + " WHERE event_type = 'MEMBER_WITHDRAWN' AND subscriber = 'content' AND aggregate_id = ?",
                 memberId);
     }
 

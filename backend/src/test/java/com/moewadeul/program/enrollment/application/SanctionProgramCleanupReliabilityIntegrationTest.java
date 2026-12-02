@@ -52,7 +52,7 @@ class SanctionProgramCleanupReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-14][NFR-04] 행사 신청 정리가 실패해도 제재와 회원 정지는 유지되고, 아웃박스 행은 PENDING으로 남아 재시도 뒤 처리된다")
+    @DisplayName("[SN-14][NFR-04] 행사 신청 정리가 실패해도 제재와 회원 정지는 유지되고, 같은 정지 확정의 베이스캠프 정리와 알림 행은 각자 끝나며 행사 행만 재시도된다")
     void programCleanupFailureKeepsSanctionAndRetriesEvent() {
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());
@@ -71,20 +71,29 @@ class SanctionProgramCleanupReliabilityIntegrationTest {
                 .isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT status FROM member WHERE id = ?", String.class, targetId))
                 .isEqualTo("SUSPENDED");
-        Map<String, Object> event = jdbc.queryForMap(
-                "SELECT status, attempt_count FROM outbox_event WHERE event_type = ?",
-                TrustEvents.SANCTION_PROGRAM_CLEANUP);
-        assertThat(event.get("status")).isEqualTo("PENDING");
-        assertThat(event.get("attempt_count")).isEqualTo(1);
+        assertThat(row(TrustEvents.SUSPENSION_CONFIRMED, "program"))
+                .containsEntry("status", "PENDING")
+                .containsEntry("attempt_count", 1);
+        assertThat(row(TrustEvents.SUSPENSION_CONFIRMED, "basecamp"))
+                .containsEntry("status", "PUBLISHED")
+                .containsEntry("attempt_count", 0);
+        assertThat(row(TrustEvents.SANCTION_CONFIRMED, "notification"))
+                .containsEntry("status", "PUBLISHED")
+                .containsEntry("attempt_count", 0);
 
         reset(programCleanupService);
         clock.advance(outbox.retryDelay());
         outbox.publishPending(OutboxLane.DEFAULT);
 
-        assertThat(jdbc.queryForObject(
-                        "SELECT status FROM outbox_event WHERE event_type = ?",
-                        String.class,
-                        TrustEvents.SANCTION_PROGRAM_CLEANUP))
-                .isEqualTo("PUBLISHED");
+        assertThat(row(TrustEvents.SUSPENSION_CONFIRMED, "program")).containsEntry("status", "PUBLISHED");
+        assertThat(row(TrustEvents.SUSPENSION_CONFIRMED, "basecamp")).containsEntry("attempt_count", 0);
+        assertThat(row(TrustEvents.SANCTION_CONFIRMED, "notification")).containsEntry("attempt_count", 0);
+    }
+
+    private Map<String, Object> row(String eventType, String subscriber) {
+        return jdbc.queryForMap(
+                "SELECT status, attempt_count FROM outbox_event WHERE event_type = ? AND subscriber = ?",
+                eventType,
+                subscriber);
     }
 }

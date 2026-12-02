@@ -167,9 +167,9 @@ class AdminReportActionApiIntegrationTest {
                         String.class,
                         sanctionId))
                 .isEqualTo("PERMANENT:4:" + reportId + ":" + api.adminId + ":ACTIVE");
-        assertThat(api.count("outbox_event WHERE event_type = 'SANCTION_BASECAMP_CLEANUP'"))
+        assertThat(api.count("outbox_event WHERE event_type = 'SUSPENSION_CONFIRMED' AND subscriber = 'basecamp'"))
                 .isEqualTo(1);
-        assertThat(api.count("outbox_event WHERE event_type = 'SANCTION_PROGRAM_CLEANUP'"))
+        assertThat(api.count("outbox_event WHERE event_type = 'SUSPENSION_CONFIRMED' AND subscriber = 'program'"))
                 .isEqualTo(1);
         Map<String, Object> payload = api.resolvedPayload();
         assertThat(payload).containsOnlyKeys("reportId", "reporterId", "result");
@@ -202,7 +202,7 @@ class AdminReportActionApiIntegrationTest {
         assertThat(api.sanctionStatuses(api.targetId)).containsExactly("ACTIVE");
         assertThat(jdbc.queryForObject("SELECT level FROM sanction WHERE member_id = ?", Integer.class, api.targetId))
                 .isEqualTo(1);
-        assertThat(api.count("outbox_event WHERE event_type = 'SANCTION_BASECAMP_CLEANUP'"))
+        assertThat(api.count("outbox_event WHERE event_type = 'SUSPENSION_CONFIRMED'"))
                 .isZero();
         assertThat(api.count("outbox_event WHERE event_type = 'MEMBER_REPORT_RESOLVED'"))
                 .isEqualTo(1);

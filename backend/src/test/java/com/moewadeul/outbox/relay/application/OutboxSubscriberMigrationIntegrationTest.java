@@ -1,9 +1,12 @@
 package com.moewadeul.outbox.relay.application;
 
+import static com.moewadeul.common.testsupport.OutboxEventRowFixture.anOutboxEvent;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.OutboxEventRowFixture;
+import com.moewadeul.outbox.event.domain.OutboxLane;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +14,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
@@ -33,6 +37,15 @@ class OutboxSubscriberMigrationIntegrationTest {
 
     @Autowired
     MySQLContainer mysql;
+
+    @Autowired
+    JdbcTemplate sharedJdbc;
+
+    @Autowired
+    OutboxEventRowFixture sharedOutbox;
+
+    @Autowired
+    OutboxFixture outbox;
 
     JdbcTemplate root;
     DriverManagerDataSource dataSource;
@@ -97,6 +110,33 @@ class OutboxSubscriberMigrationIntegrationTest {
         // then
         assertRow(migrated, "SUSPENSION_CONFIRMED", "basecamp", "DEFAULT", 3, RETRY_AT);
         assertRow(writtenAfterRollback, "MEMBER_WITHDRAWN", "program", "DEFAULT", 0, null);
+    }
+
+    @Test
+    @DisplayName("[NFR-04] 옮긴 옛 탈퇴 정리 행은 구독 모듈의 새 처리기가 처리한다")
+    void movedRowsAreHandledBySubscriberHandlers() throws IOException {
+        // given
+        List.of("WITHDRAWAL_BASECAMP_CLEANUP", "WITHDRAWAL_PROGRAM_CLEANUP", "WITHDRAWAL_MEMORY_CLEANUP")
+                .forEach(eventType -> sharedOutbox.insert(anOutboxEvent()
+                        .eventType(eventType)
+                        .subscriber("")
+                        .aggregateType("MEMBER")
+                        .aggregateId(7)
+                        .payload("{\"memberId\":7}")));
+        sharedJdbc.update(updateStatementOfMigration());
+
+        // when
+        int processed = outbox.publishPending(OutboxLane.DEFAULT);
+
+        // then
+        assertThat(processed).isEqualTo(3);
+        assertThat(sharedJdbc.queryForList(
+                        "SELECT CONCAT(event_type, ':', subscriber, ':', status) FROM outbox_event ORDER BY id",
+                        String.class))
+                .containsExactly(
+                        "MEMBER_WITHDRAWN:basecamp:PUBLISHED",
+                        "MEMBER_WITHDRAWN:program:PUBLISHED",
+                        "MEMBER_WITHDRAWN:content:PUBLISHED");
     }
 
     private long insertOld(String eventType, String status, int attemptCount, Instant lockedUntil) {

@@ -67,8 +67,8 @@ class WithdrawalBasecampCleanupIntegrationTest {
                         "SELECT CONCAT(status, ':', cancel_reason) FROM basecamp WHERE id = ?", String.class, basecamp))
                 .isEqualTo("CANCELED:LEADER_WITHDRAWN");
         assertThat(memberIdsOf("BASECAMP_CANCELED", basecamp)).containsExactly(other);
-        assertThat(eventStatus("WITHDRAWAL_BASECAMP_CLEANUP", leader)).isEqualTo("PUBLISHED");
-        assertThat(eventStatus("WITHDRAWAL_PROGRAM_CLEANUP", leader)).isEqualTo("PUBLISHED");
+        assertThat(withdrawalStatus("basecamp", leader)).isEqualTo("PUBLISHED");
+        assertThat(withdrawalStatus("program", leader)).isEqualTo("PUBLISHED");
     }
 
     @Test
@@ -174,11 +174,11 @@ class WithdrawalBasecampCleanupIntegrationTest {
                 memberId);
     }
 
-    private String eventStatus(String eventType, long memberId) {
+    private String withdrawalStatus(String subscriber, long memberId) {
         return jdbc.queryForObject(
-                "SELECT status FROM outbox_event WHERE event_type = ? AND aggregate_id = ?",
+                "SELECT status FROM outbox_event WHERE event_type = 'MEMBER_WITHDRAWN' AND subscriber = ? AND aggregate_id = ?",
                 String.class,
-                eventType,
+                subscriber,
                 memberId);
     }
 
