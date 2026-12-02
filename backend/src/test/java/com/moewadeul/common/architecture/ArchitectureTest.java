@@ -46,10 +46,9 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 같은 모듈 안의 기능 패키지는 표에 남긴 순환 말고는 서로 순환해서 의존하지 않는다")
+    @DisplayName("[ADR-005] 같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
     void featuresDoNotDependOnEachOtherInCycles() {
-        ArchitectureRules.featureCycleRule(ROOT_PACKAGE, ArchitectureRules.KNOWN_FEATURE_CYCLES)
-                .check(productionClasses);
+        ArchitectureRules.featureCycleRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
