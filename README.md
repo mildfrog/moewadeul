@@ -42,7 +42,7 @@
 **Backend**
 
 ![Java](https://img.shields.io/badge/Java_25-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
 ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat-square&logo=spring&logoColor=white)
 ![MyBatis](https://img.shields.io/badge/MyBatis-B52E31?style=flat-square)
@@ -84,6 +84,18 @@ moewadeul
 ├── frontend   # React 웹 앱
 ├── deploy     # 운영 서버 compose, 배포 스크립트, Caddy, 백업, Alloy·Grafana 설정
 └── .github    # CI·배포 워크플로, 이슈·PR 템플릿
+```
+
+백엔드 패키지는 모듈 > 기능 > 계층 순서로 나눕니다. 다른 모듈은 `@ModuleApi`를 붙인 클래스로만 부를 수 있고, ArchUnit 테스트가 CI에서 이 규칙을 검사합니다.
+
+```
+backend/src/main/java/com/moewadeul
+├── common                  # 여러 모듈이 함께 쓰는 보안·오류 응답·로그·메일·파일 저장소
+└── <모듈>/<기능>            # 예: program/enrollment, spot/place
+    ├── presentation        # 컨트롤러, *Request·*Response
+    ├── application         # @Service, *Command·*Result, 트랜잭션 경계
+    ├── domain              # @Entity, 저장소 포트(*Repository)
+    └── infrastructure      # *JpaRepository, MyBatis @Mapper·*Row, 외부 API 클라이언트
 ```
 
 ## 🚀 로컬 실행

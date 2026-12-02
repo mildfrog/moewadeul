@@ -3,11 +3,11 @@ package com.moewadeul.common.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
-import com.moewadeul.member.account.MemberStatus;
-import com.moewadeul.program.enrollment.ProgramApplicationStatus;
-import com.moewadeul.publicdata.job.SyncJobStatusFixture;
-import com.moewadeul.spot.place.SpotStatus;
-import com.moewadeul.spot.publicspot.PublicSpotOperatingStatus;
+import com.moewadeul.member.account.domain.MemberStatus;
+import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
+import com.moewadeul.publicdata.job.domain.SyncJobStatusFixture;
+import com.moewadeul.spot.place.domain.SpotStatus;
+import com.moewadeul.spot.publicspot.domain.PublicSpotOperatingStatus;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;

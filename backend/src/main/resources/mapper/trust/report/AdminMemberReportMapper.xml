@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.trust.report.AdminMemberReportMapper">
+<mapper namespace="com.moewadeul.trust.report.infrastructure.AdminMemberReportMapper">
 
     <sql id="typePriority">
         CASE r.type
-        <foreach collection="@com.moewadeul.trust.report.ReportType@values()" item="type">
+        <foreach collection="@com.moewadeul.trust.report.domain.ReportType@values()" item="type">
             WHEN '${type.name()}' THEN ${type.priority()}
         </foreach>
         END
     </sql>
 
-    <select id="selectList" resultType="com.moewadeul.trust.report.AdminMemberReportRow">
+    <select id="selectList" resultType="com.moewadeul.trust.report.infrastructure.AdminMemberReportRow">
         SELECT r.id AS report_id,
                r.kind AS kind,
                r.type AS type,
@@ -37,7 +37,7 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="selectDetail" resultType="com.moewadeul.trust.report.AdminMemberReportDetailRow">
+    <select id="selectDetail" resultType="com.moewadeul.trust.report.infrastructure.AdminMemberReportDetailRow">
         SELECT r.id AS report_id,
                r.kind AS kind,
                r.type AS type,
@@ -75,7 +75,7 @@
         ORDER BY t.tag ASC
     </select>
 
-    <select id="selectSanctionHistory" resultType="com.moewadeul.trust.report.AdminSanctionHistoryRow">
+    <select id="selectSanctionHistory" resultType="com.moewadeul.trust.report.infrastructure.AdminSanctionHistoryRow">
         SELECT s.id AS sanction_id,
                s.type AS type,
                s.level AS level,

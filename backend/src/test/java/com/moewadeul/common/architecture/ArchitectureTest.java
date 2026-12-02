@@ -4,11 +4,13 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.transaction.RowLockWritePermits;
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.core.importer.Location;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
 import java.beans.Introspector;
 import java.util.List;
@@ -22,13 +24,19 @@ class ArchitectureTest {
 
     private static final String ROOT_PACKAGE = "com.moewadeul";
 
+    private static final ImportOption PRODUCTION = new ImportOption.DoNotIncludeTests();
+
     private static JavaClasses productionClasses;
 
     @BeforeAll
     static void importProductionClasses() {
-        productionClasses = new ClassFileImporter()
-                .withImportOption(new ImportOption.DoNotIncludeTests())
-                .importPackages(ROOT_PACKAGE);
+        productionClasses = new ClassFileImporter().withImportOption(PRODUCTION).importPackages(ROOT_PACKAGE);
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
+    void classesSitInLayerPackagesMatchingTheirRole() {
+        ArchitectureRules.layerPlacementRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -38,43 +46,49 @@ class ArchitectureTest {
     }
 
     @Test
+    @DisplayName("[ADR-005] 같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
+    void featuresDoNotDependOnEachOtherInCycles() {
+        ArchitectureRules.featureCycleRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
     @DisplayName("[ADR-005] 다른 모듈은 @ModuleApi 를 붙인 클래스로만 접근한다")
     void otherModulesAreAccessedOnlyThroughModuleApi() {
         ArchitectureRules.crossModuleAccessRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 역할은 api·application·infra 역할에 의존하지 않는다")
+    @DisplayName("[ADR-005] domain 계층은 presentation·application·infrastructure 계층에 의존하지 않는다")
     void domainDoesNotDependOnApiOrInfra() {
         ArchitectureRules.domainIndependenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 역할은 영속 계층을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] presentation 계층은 영속 계층을 직접 쓰지 않는다")
     void apiDoesNotUsePersistenceDirectly() {
         ArchitectureRules.apiPersistenceRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] application 역할은 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("[ADR-009] application 계층은 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] domain 역할에는 저장소가 아닌 외부 포트를 두지 않는다")
+    @DisplayName("[ADR-009] domain 계층에는 저장소가 아닌 외부 포트를 두지 않는다")
     void domainHoldsOnlyRepositoryPorts() {
         ArchitectureRules.domainPortRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] api 역할은 common.storage·common.mail 을 직접 쓰지 않는다")
+    @DisplayName("[ADR-005] presentation 계층은 common.storage·common.mail 을 직접 쓰지 않는다")
     void apiDoesNotUseExternalAdaptersDirectly() {
         ArchitectureRules.apiExternalAdapterRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] @Transactional 은 application 역할에만 둔다")
+    @DisplayName("[ADR-005] @Transactional 은 application 계층에만 둔다")
     void transactionalIsOnlyInApplication() {
         ArchitectureRules.transactionalPlacementRule(ROOT_PACKAGE).check(productionClasses);
     }
@@ -123,10 +137,16 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] public 최상위 클래스는 자기 패키지 밖에서 쓰인다(기존 위반은 동결)")
+    @DisplayName("[ADR-005] 운영 코드의 public 최상위 클래스는 자기 패키지 밖의 운영·테스트 코드에서 쓰인다(기존 위반은 동결)")
     void publicClassesAreUsedOutsideTheirPackage() {
-        FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE))
-                .check(productionClasses);
+        DescribedPredicate<JavaClass> production = DescribedPredicate.describe(
+                "are production classes",
+                javaClass -> javaClass
+                        .getSource()
+                        .map(source -> PRODUCTION.includes(Location.of(source.getUri())))
+                        .orElse(true));
+        FreezingArchRule.freeze(ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE, production))
+                .check(new ClassFileImporter().importPackages(ROOT_PACKAGE));
     }
 
     @Test

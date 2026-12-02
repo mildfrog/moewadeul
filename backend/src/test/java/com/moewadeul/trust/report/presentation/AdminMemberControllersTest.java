@@ -1,0 +1,363 @@
+package com.moewadeul.trust.report.presentation;
+
+import static com.moewadeul.common.testsupport.PageEnvelope.assertEnvelope;
+import static com.moewadeul.common.testsupport.TestCsrf.csrf;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.GlobalExceptionHandler;
+import com.moewadeul.common.paging.PageSlice;
+import com.moewadeul.common.security.LoginMember;
+import com.moewadeul.common.security.SecurityConfig;
+import com.moewadeul.common.trace.TraceIdFilter;
+import com.moewadeul.trust.report.application.AdminMemberReportDetailView;
+import com.moewadeul.trust.report.application.AdminMemberReportQueryService;
+import com.moewadeul.trust.report.application.AdminMemberReportSummary;
+import com.moewadeul.trust.report.application.MemberReportActionCommand;
+import com.moewadeul.trust.report.application.MemberReportActionResult;
+import com.moewadeul.trust.report.application.MemberReportActionService;
+import com.moewadeul.trust.report.application.MemberReportDismissService;
+import com.moewadeul.trust.report.application.MemberReportReviewService;
+import com.moewadeul.trust.report.application.MemberReportStatusResult;
+import com.moewadeul.trust.report.domain.MemberReportErrorCode;
+import com.moewadeul.trust.sanction.domain.SanctionStatus;
+import com.moewadeul.trust.sanction.domain.SanctionType;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+@WebMvcTest(AdminMemberReportController.class)
+@Import({GlobalExceptionHandler.class, TraceIdFilter.class, SecurityConfig.class})
+class AdminMemberControllersTest {
+
+    private static final String REPORTS = "/api/admin/member-reports";
+    private static final String AUDIT_LOGS = "/api/admin/audit-logs";
+    private static final Instant AT = Instant.parse("2026-10-05T03:00:00Z");
+    private static final long ADMIN_ID = 1L;
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private AdminMemberReportQueryService queryService;
+
+    @MockitoBean
+    private MemberReportReviewService reviewService;
+
+    @MockitoBean
+    private MemberReportActionService actionService;
+
+    @MockitoBean
+    private MemberReportDismissService dismissService;
+
+    @Test
+    @DisplayName("[F-21] 로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
+    void anonymousIsUnauthorized() {
+        MvcTestResult list = mvc.get().uri(REPORTS).exchange();
+        MvcTestResult audit = mvc.get().uri(AUDIT_LOGS).exchange();
+
+        for (MvcTestResult result : List.of(list, audit)) {
+            assertThat(result).hasStatus(HttpStatus.UNAUTHORIZED);
+            assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("AUTHENTICATION_REQUIRED");
+        }
+        verifyNoInteractions(queryService);
+    }
+
+    @Test
+    @DisplayName("[F-21] 관리자가 아닌 회원이 관리자 API를 부르면 403 ACCESS_DENIED이다")
+    void userIsForbidden() {
+        MvcTestResult list = mvc.get().uri(REPORTS).with(member("USER")).exchange();
+        MvcTestResult detail =
+                mvc.get().uri(REPORTS + "/5").with(member("USER")).exchange();
+        MvcTestResult start = post(member("USER"), REPORTS + "/5/start-review", null);
+        MvcTestResult action = post(member("USER"), REPORTS + "/5/action", "{\"hideReview\":true}");
+        MvcTestResult dismiss = post(member("USER"), REPORTS + "/5/dismiss", null);
+        MvcTestResult audit = mvc.get().uri(AUDIT_LOGS).with(member("USER")).exchange();
+
+        for (MvcTestResult result : List.of(list, detail, start, action, dismiss, audit)) {
+            assertThat(result).hasStatus(HttpStatus.FORBIDDEN);
+            assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("ACCESS_DENIED");
+        }
+        verifyNoInteractions(queryService, reviewService, actionService, dismissService);
+    }
+
+    @Test
+    @DisplayName("[F-21] 관리자라도 변경 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED이다")
+    void adminWithoutCsrfIsForbidden() {
+        MvcTestResult result =
+                mvc.post().uri(REPORTS + "/5/start-review").with(admin()).exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FORBIDDEN);
+        verifyNoInteractions(reviewService);
+    }
+
+    @Test
+    @DisplayName("[F-21] 신고 목록은 신고자와 대상을 묶어 응답하고 신고 내용은 담지 않는다")
+    void listReturnsSummaries() {
+        when(queryService.list(eq("IN_REVIEW"), eq(true), anyInt(), anyInt()))
+                .thenReturn(new PageSlice<>(List.of(summary()), 0, 20, false));
+
+        MvcTestResult result = mvc.get()
+                .uri(REPORTS)
+                .param("status", "IN_REVIEW")
+                .param("urgent", "true")
+                .with(admin())
+                .exchange();
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.content[0].reportId").isEqualTo(5);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.content[0].reporter.memberId")
+                .isEqualTo(10);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.content[0].target.nickname")
+                .isEqualTo("대상");
+        assertThat(result).bodyJson().doesNotHavePath("$.content[0].content");
+        assertEnvelope(result, 0, 20, false);
+        verify(queryService).list("IN_REVIEW", true, 0, 20);
+    }
+
+    @Test
+    @DisplayName("[F-21] 신고 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이다")
+    void listRejectsInvalidPaging() {
+        for (String[] param : new String[][] {{"size", "0"}, {"size", "51"}, {"page", "-1"}}) {
+            MvcTestResult result = mvc.get()
+                    .uri(REPORTS)
+                    .param(param[0], param[1])
+                    .with(admin())
+                    .exchange();
+
+            assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+            assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
+        }
+        verifyNoInteractions(queryService);
+    }
+
+    @Test
+    @DisplayName("[F-21] 신고 상세는 회원 신고이면 companionReview가 null이고 제재 이력을 담는다")
+    void detailReturnsHistory() {
+        AdminMemberReportDetailView detail = new AdminMemberReportDetailView(
+                summary(),
+                "신고 내용",
+                null,
+                null,
+                null,
+                new AdminMemberReportDetailView.Basecamp(3L, "굴업도 1박", "COMPLETED", LocalDate.parse("2026-09-20")),
+                null,
+                List.of(new AdminMemberReportDetailView.SanctionHistory(
+                        8L, SanctionType.WARNING, 1, SanctionStatus.ACTIVE, "욕설", AT, null, null)));
+        when(queryService.detail(5L)).thenReturn(detail);
+
+        MvcTestResult result = mvc.get().uri(REPORTS + "/5").with(admin()).exchange();
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.content").isEqualTo("신고 내용");
+        assertThat(result).bodyJson().extractingPath("$.basecamp.title").isEqualTo("굴업도 1박");
+        assertThat(result).bodyJson().extractingPath("$.companionReview").isNull();
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.sanctionHistory[0].type")
+                .isEqualTo("WARNING");
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.sanctionHistory[0].level")
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("[F-21] 없는 신고의 상세는 404 NOT_FOUND이다")
+    void detailOfMissingReportIsNotFound() {
+        when(queryService.detail(99L))
+                .thenThrow(new BusinessException(com.moewadeul.common.error.CommonErrorCode.NOT_FOUND));
+
+        MvcTestResult result = mvc.get().uri(REPORTS + "/99").with(admin()).exchange();
+
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("[SN-04] 검토 시작은 로그인한 관리자 ID로 서비스를 부르고 신고 ID와 상태를 응답한다")
+    void startReviewPassesAdminId() {
+        when(reviewService.startReview(5L, ADMIN_ID)).thenReturn(new MemberReportStatusResult(5L, "IN_REVIEW"));
+
+        MvcTestResult result = post(admin(), REPORTS + "/5/start-review", null);
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.reportId").isEqualTo(5);
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo("IN_REVIEW");
+    }
+
+    @Test
+    @DisplayName("[SN-04] 검토를 시작할 수 없는 상태이면 409 REPORT_INVALID_STATE로 응답한다")
+    void startReviewInvalidState() {
+        when(reviewService.startReview(5L, ADMIN_ID))
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
+
+        MvcTestResult result = post(admin(), REPORTS + "/5/start-review", null);
+
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("REPORT_INVALID_STATE");
+    }
+
+    @Test
+    @DisplayName("[SN-04] 조치 요청은 제재와 후기 숨김, 메모를 서비스에 넘기고 신고 ID, 상태, 제재 ID를 응답한다")
+    void actionPassesCommand() {
+        when(actionService.act(any(MemberReportActionCommand.class)))
+                .thenReturn(new MemberReportActionResult(5L, "ACTIONED", 8L, 11L, true));
+
+        MvcTestResult result = post(
+                admin(),
+                REPORTS + "/5/action",
+                "{\"sanction\":{\"type\":\"SUSPEND_7D\",\"reason\":\"반복 위반\"},\"hideReview\":false,\"note\":\"메모\"}");
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.sanctionId").isEqualTo(8);
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo("ACTIONED");
+        assertThat(result).bodyJson().doesNotHavePath("$.targetMemberId");
+        verify(actionService)
+                .act(new MemberReportActionCommand(5L, ADMIN_ID, SanctionType.SUSPEND_7D, "반복 위반", false, "메모"));
+    }
+
+    @Test
+    @DisplayName("[SN-07] 제재 없이 후기만 숨기는 조치 요청도 받고 sanctionId는 null이다")
+    void actionWithoutSanction() {
+        when(actionService.act(any(MemberReportActionCommand.class)))
+                .thenReturn(new MemberReportActionResult(5L, "ACTIONED", null, 11L, false));
+
+        MvcTestResult result = post(admin(), REPORTS + "/5/action", "{\"sanction\":null,\"hideReview\":true}");
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.sanctionId").isNull();
+        verify(actionService).act(new MemberReportActionCommand(5L, ADMIN_ID, null, null, true, null));
+    }
+
+    @Test
+    @DisplayName("[SN-04] 조치 요청에서 hideReview를 생략하면 false로 서비스에 넘긴다")
+    void actionDefaultsHideReviewToFalse() {
+        when(actionService.act(any(MemberReportActionCommand.class)))
+                .thenReturn(new MemberReportActionResult(5L, "ACTIONED", 8L, 11L, false));
+
+        MvcTestResult result =
+                post(admin(), REPORTS + "/5/action", "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"욕설\"}}");
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        verify(actionService).act(new MemberReportActionCommand(5L, ADMIN_ID, SanctionType.WARNING, "욕설", false, null));
+    }
+
+    @Test
+    @DisplayName("[SN-04] 조치 요청의 사유가 비었거나 500자를 넘고 제재 종류가 없거나 모르는 값이고 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
+    void actionRejectsInvalidBody() {
+        String blankReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\" \"},\"hideReview\":false}";
+        String longReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"" + "가".repeat(501) + "\"}}";
+        String missingType = "{\"sanction\":{\"reason\":\"사유\"}}";
+        String unknownType = "{\"sanction\":{\"type\":\"BANISH\",\"reason\":\"사유\"}}";
+        String longNote = "{\"hideReview\":true,\"note\":\"" + "가".repeat(1001) + "\"}";
+
+        for (String body : List.of(blankReason, longReason, missingType, unknownType, longNote)) {
+            MvcTestResult result = post(admin(), REPORTS + "/5/action", body);
+
+            assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+            assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
+        }
+        verifyNoInteractions(actionService);
+    }
+
+    @Test
+    @DisplayName("[SN-04] 조치 요청 본문이 없으면 400 INVALID_INPUT이다")
+    void actionRequiresBody() {
+        MvcTestResult result = post(admin(), REPORTS + "/5/action", null);
+
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
+        verifyNoInteractions(actionService);
+    }
+
+    @Test
+    @DisplayName("[SN-04] 서비스가 던진 REPORT_INVALID_STATE는 409로 응답한다")
+    void actionInvalidStateIsConflict() {
+        when(actionService.act(any(MemberReportActionCommand.class)))
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
+
+        MvcTestResult result = post(admin(), REPORTS + "/5/action", "{\"hideReview\":true}");
+
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("REPORT_INVALID_STATE");
+    }
+
+    @Test
+    @DisplayName("[SN-05] 기각은 본문을 생략해도 되고, 메모가 있으면 서비스에 넘긴다")
+    void dismissAcceptsOptionalBody() {
+        when(dismissService.dismiss(anyLong(), anyLong(), any()))
+                .thenReturn(new MemberReportStatusResult(5L, "DISMISSED"));
+
+        MvcTestResult withoutBody = post(admin(), REPORTS + "/5/dismiss", null);
+        MvcTestResult withNote = post(admin(), REPORTS + "/5/dismiss", "{\"note\":\"근거 없음\"}");
+
+        assertThat(withoutBody).hasStatus(HttpStatus.OK);
+        assertThat(withNote).hasStatus(HttpStatus.OK);
+        assertThat(withNote).bodyJson().extractingPath("$.status").isEqualTo("DISMISSED");
+        verify(dismissService).dismiss(5L, ADMIN_ID, null);
+        verify(dismissService).dismiss(5L, ADMIN_ID, "근거 없음");
+    }
+
+    @Test
+    @DisplayName("[SN-05] 기각 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
+    void dismissRejectsLongNote() {
+        MvcTestResult result = post(admin(), REPORTS + "/5/dismiss", "{\"note\":\"" + "가".repeat(1001) + "\"}");
+
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
+        verifyNoInteractions(dismissService);
+    }
+
+    private static AdminMemberReportSummary summary() {
+        return new AdminMemberReportSummary(
+                5L, "MEMBER", "HARASSMENT_OR_THREAT", true, "IN_REVIEW", 10L, "신고자", 11L, "대상", 3L, AT);
+    }
+
+    private MvcTestResult post(RequestPostProcessor login, String path, String body) {
+        var request = mvc.post().uri(path).with(login).with(csrf());
+        if (body == null) {
+            return request.exchange();
+        }
+        return request.contentType(MediaType.APPLICATION_JSON).content(body).exchange();
+    }
+
+    private static RequestPostProcessor admin() {
+        return member("ADMIN");
+    }
+
+    private static RequestPostProcessor member(String role) {
+        LoginMember loginMember = new LoginMember(ADMIN_ID, role, true);
+        return authentication(UsernamePasswordAuthenticationToken.authenticated(
+                loginMember,
+                null,
+                List.of(
+                        new SimpleGrantedAuthority("ROLE_" + role),
+                        new SimpleGrantedAuthority(LoginMember.AUTHORITY_EMAIL_VERIFIED))));
+    }
+}

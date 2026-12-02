@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.outbox.relay.OutboxEventMapper">
+<mapper namespace="com.moewadeul.outbox.relay.infrastructure.OutboxEventMapper">
 
     <select id="selectClaimableIds" resultType="long">
         SELECT id
@@ -61,7 +61,7 @@
           AND locked_until &gt; #{now}
     </update>
 
-    <select id="selectByIds" resultType="com.moewadeul.outbox.relay.OutboxMessageRow">
+    <select id="selectByIds" resultType="com.moewadeul.outbox.relay.infrastructure.OutboxMessageRow">
         SELECT id, event_type, aggregate_type, aggregate_id, payload, created_at
         FROM outbox_event
         WHERE id IN
@@ -111,7 +111,7 @@
           AND locked_until = #{leaseUntil}
     </update>
 
-    <select id="selectBacklog" resultType="com.moewadeul.outbox.relay.OutboxBacklogRow">
+    <select id="selectBacklog" resultType="com.moewadeul.outbox.relay.infrastructure.OutboxBacklogRow">
         SELECT
         <choose>
             <when test="mailEventTypes.isEmpty()">

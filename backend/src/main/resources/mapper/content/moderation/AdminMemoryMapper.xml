@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.moewadeul.content.moderation.AdminMemoryMapper">
+<mapper namespace="com.moewadeul.content.moderation.infrastructure.AdminMemoryMapper">
 
-    <select id="selectMemories" resultType="com.moewadeul.content.moderation.AdminMemoryRow">
+    <select id="selectMemories" resultType="com.moewadeul.content.moderation.infrastructure.AdminMemoryRow">
         SELECT r.id AS memory_id,
                r.member_id AS author_id,
                m.nickname AS author_nickname,
