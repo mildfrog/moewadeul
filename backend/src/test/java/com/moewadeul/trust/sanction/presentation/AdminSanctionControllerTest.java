@@ -11,9 +11,9 @@ import com.moewadeul.common.error.GlobalExceptionHandler;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.sanction.application.SanctionLiftResult;
 import com.moewadeul.trust.sanction.application.SanctionLiftService;
+import com.moewadeul.trust.sanction.domain.SanctionErrorCode;
 import com.moewadeul.trust.sanction.domain.SanctionLiftReason;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -71,7 +71,7 @@ class AdminSanctionControllerTest {
         when(sanctionLiftService.lift(5L, SanctionLiftReason.REVOKE, ADMIN_ID))
                 .thenReturn(new SanctionLiftResult(5L, "REVOKED"));
         when(sanctionLiftService.lift(4L, SanctionLiftReason.END_EARLY, ADMIN_ID))
-                .thenThrow(new BusinessException(TrustErrorCode.SANCTION_INVALID_STATE));
+                .thenThrow(new BusinessException(SanctionErrorCode.SANCTION_INVALID_STATE));
 
         MvcTestResult endedEarly = post(admin(), SANCTIONS + "/3/lift", "{\"reason\":\"END_EARLY\"}");
         MvcTestResult revoked = post(admin(), SANCTIONS + "/5/lift", "{\"reason\":\"REVOKE\"}");

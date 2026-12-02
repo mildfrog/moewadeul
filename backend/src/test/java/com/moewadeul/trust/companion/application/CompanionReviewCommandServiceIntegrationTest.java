@@ -9,6 +9,7 @@ import com.moewadeul.common.error.ErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.trust.companion.domain.CompanionReviewErrorCode;
 import com.moewadeul.trust.companion.domain.CompanionReviewTag;
 import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Duration;
@@ -146,7 +147,7 @@ class CompanionReviewCommandServiceIntegrationTest {
             assertCode(
                     () -> commandService.write(
                             memberId, basecampId, new CompanionReviewWriteCommand(leaderId, true, List.of(), null)),
-                    TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                    CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
         }
         assertThat(fixture.reviewCount()).isZero();
     }
@@ -169,11 +170,11 @@ class CompanionReviewCommandServiceIntegrationTest {
             assertCode(
                     () -> commandService.write(
                             outsider, basecampId, new CompanionReviewWriteCommand(leaderId, true, List.of(), null)),
-                    TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                    CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
             assertCode(
                     () -> commandService.write(
                             activeId, basecampId, new CompanionReviewWriteCommand(outsider, true, List.of(), null)),
-                    TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                    CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
         }
         assertThat(fixture.reviewCount()).isZero();
     }
@@ -191,19 +192,19 @@ class CompanionReviewCommandServiceIntegrationTest {
                         stranger,
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(pair.revieweeId(), true, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
         assertCode(
                 () -> commandService.write(
                         pair.reviewerId(),
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(stranger, true, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
         assertCode(
                 () -> commandService.write(
                         pair.reviewerId(),
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(pair.reviewerId(), true, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
+                CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE);
     }
 
     @Test
@@ -229,7 +230,7 @@ class CompanionReviewCommandServiceIntegrationTest {
                         pair.reviewerId(),
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(other, true, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_DEADLINE_PASSED);
+                CompanionReviewErrorCode.COMPANION_REVIEW_DEADLINE_PASSED);
         assertThat(fixture.reviewCount()).isEqualTo(1);
     }
 
@@ -251,7 +252,7 @@ class CompanionReviewCommandServiceIntegrationTest {
                         pair.reviewerId(),
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(pair.revieweeId(), false, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_DUPLICATED);
+                CompanionReviewErrorCode.COMPANION_REVIEW_DUPLICATED);
         commandService.write(
                 pair.revieweeId(),
                 pair.basecampId(),
@@ -275,7 +276,7 @@ class CompanionReviewCommandServiceIntegrationTest {
                         pair.reviewerId(),
                         pair.basecampId(),
                         new CompanionReviewWriteCommand(pair.revieweeId(), true, List.of(), null)),
-                TrustErrorCode.COMPANION_REVIEW_DEADLINE_PASSED);
+                CompanionReviewErrorCode.COMPANION_REVIEW_DEADLINE_PASSED);
     }
 
     private Pair completedPair() {

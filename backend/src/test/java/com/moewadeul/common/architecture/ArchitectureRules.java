@@ -104,20 +104,6 @@ public final class ArchitectureRules {
             "com.moewadeul.admin.audit.presentation.AuditLogResponse.detail",
             "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
 
-    /**
-     * 지금 남아 있는 기능 사이 순환이다. 키는 순환에 든 기능(<모듈>.<기능>) 전체이고 값은 남겨 둔 이유다.
-     * 순환이 줄거나 사라지면 키가 맞지 않아 규칙이 실패하므로, 표는 줄기만 한다.
-     */
-    static final Map<Set<String>, String> KNOWN_FEATURE_CYCLES = Map.of(
-            Set.of(
-                    "trust.companion",
-                    "trust.identity",
-                    "trust.profile",
-                    "trust.report",
-                    "trust.sanction",
-                    "trust.withdrawal"),
-            "신뢰 요약과 오류 코드가 profile에 있어 하위 기능이 profile을 부른다(#1164)");
-
     private static final String APPLIER_SUFFIX = "Applier";
     private static final String PACKAGE_INFO = "package-info";
 
@@ -203,13 +189,9 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule featureCycleRule(String rootPackage) {
-        return featureCycleRule(rootPackage, Map.of());
-    }
-
-    public static ArchRule featureCycleRule(String rootPackage, Map<Set<String>, String> knownCycles) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(FeatureCycles.notFormCycles(scope::featureOf, knownCycles))
+                .should(FeatureCycles.notFormCycles(scope::featureOf))
                 .as("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
                 .allowEmptyShould(true);
     }

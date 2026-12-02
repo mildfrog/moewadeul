@@ -21,6 +21,7 @@ import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.trust.companion.application.CompanionReviewCommandService;
 import com.moewadeul.trust.companion.application.CompanionReviewQueryService;
 import com.moewadeul.trust.companion.application.CompanionReviewWriteCommand;
+import com.moewadeul.trust.companion.domain.CompanionReviewErrorCode;
 import com.moewadeul.trust.companion.domain.CompanionReviewTag;
 import com.moewadeul.trust.companion.domain.PendingCompanionReview;
 import com.moewadeul.trust.companion.domain.PublicCompanionReview;
@@ -176,11 +177,11 @@ class CompanionReviewControllerTest {
     void writePropagatesServiceErrors() {
         // given
         when(commandService.write(anyLong(), eq(1L), any()))
-                .thenThrow(new BusinessException(TrustErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE));
+                .thenThrow(new BusinessException(CompanionReviewErrorCode.COMPANION_REVIEW_NOT_ELIGIBLE));
         when(commandService.write(anyLong(), eq(2L), any()))
-                .thenThrow(new BusinessException(TrustErrorCode.COMPANION_REVIEW_DEADLINE_PASSED));
+                .thenThrow(new BusinessException(CompanionReviewErrorCode.COMPANION_REVIEW_DEADLINE_PASSED));
         when(commandService.write(anyLong(), eq(3L), any()))
-                .thenThrow(new BusinessException(TrustErrorCode.COMPANION_REVIEW_DUPLICATED));
+                .thenThrow(new BusinessException(CompanionReviewErrorCode.COMPANION_REVIEW_DUPLICATED));
         when(commandService.write(anyLong(), eq(4L), any()))
                 .thenThrow(new BusinessException(TrustErrorCode.TRUST_LEVEL_INSUFFICIENT));
 

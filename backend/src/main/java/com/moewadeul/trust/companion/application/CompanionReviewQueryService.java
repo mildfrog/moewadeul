@@ -7,11 +7,11 @@ import com.moewadeul.trust.companion.domain.CompanionReviewTags;
 import com.moewadeul.trust.companion.domain.PendingCompanionReview;
 import com.moewadeul.trust.companion.domain.PublicCompanionReview;
 import com.moewadeul.trust.companion.domain.ReceivedCompanionReview;
+import com.moewadeul.trust.companion.domain.TrustLevelGate;
 import com.moewadeul.trust.companion.infrastructure.CompanionReviewMapper;
 import com.moewadeul.trust.companion.infrastructure.CompanionReviewPendingRow;
 import com.moewadeul.trust.companion.infrastructure.CompanionReviewPublicRow;
 import com.moewadeul.trust.companion.infrastructure.CompanionReviewReceivedRow;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -26,14 +26,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CompanionReviewQueryService {
 
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLevelGate trustLevelGate;
     private final MemberProfileService memberProfileService;
     private final CompanionReviewMapper companionReviewMapper;
     private final Clock clock;
 
     @Transactional(readOnly = true)
     public List<PendingCompanionReview> pending(long memberId) {
-        trustSummaryService.requireLevel(memberId, CompanionReviewPolicy.MIN_TRUST_LEVEL);
+        trustLevelGate.requireLevel(memberId, CompanionReviewPolicy.MIN_TRUST_LEVEL);
         Instant writableSince = CompanionReviewPolicy.revealCutoff(clock.instant());
         Map<Long, List<CompanionReviewPendingRow>> byBasecamp =
                 companionReviewMapper.selectPending(memberId, writableSince).stream()

@@ -16,9 +16,9 @@ import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.common.transaction.RowLockWritePermits;
 import com.moewadeul.common.transaction.RowLockWritesProperties;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.report.application.MemberReportCommand;
 import com.moewadeul.trust.report.application.MemberReportService;
+import com.moewadeul.trust.report.domain.MemberReportErrorCode;
 import com.moewadeul.trust.report.domain.ReportKind;
 import com.moewadeul.trust.report.domain.ReportType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -136,8 +136,8 @@ class MemberReportControllerTest {
     @DisplayName("[F-16] 서비스가 던진 REPORT_NOT_ELIGIBLE은 403, REPORT_DUPLICATED는 409로 응답한다")
     void mapsDomainErrors() {
         when(reportService.report(eq(MEMBER_ID), any()))
-                .thenThrow(new BusinessException(TrustErrorCode.REPORT_NOT_ELIGIBLE))
-                .thenThrow(new BusinessException(TrustErrorCode.REPORT_DUPLICATED));
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE))
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_DUPLICATED));
 
         MvcTestResult notEligible = post(verified(), VALID_BODY);
         MvcTestResult duplicated = post(verified(), VALID_BODY);

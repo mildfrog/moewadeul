@@ -6,7 +6,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
+import com.moewadeul.trust.companion.domain.CompanionReviewErrorCode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -55,7 +55,8 @@ class CompanionReviewConcurrencyIntegrationTest {
         assertThat(failures.get(0))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.COMPANION_REVIEW_DUPLICATED));
+                        e -> assertThat(e.getErrorCode())
+                                .isEqualTo(CompanionReviewErrorCode.COMPANION_REVIEW_DUPLICATED));
         assertThat(fixture.reviewCount()).isEqualTo(1);
     }
 

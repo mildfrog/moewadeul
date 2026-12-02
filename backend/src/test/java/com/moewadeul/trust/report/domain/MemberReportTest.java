@@ -8,7 +8,6 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.outbox.OutboxEventDraft;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -73,7 +72,7 @@ class MemberReportTest {
         assertThatThrownBy(() -> MemberReport.receive(10L, 10L, 3L, null, ReportType.NO_SHOW, "내용", NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.REPORT_NOT_ELIGIBLE));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(MemberReportErrorCode.REPORT_NOT_ELIGIBLE));
         assertThatThrownBy(() -> MemberReport.receive(10L, 10L, 3L, 77L, ReportType.NO_SHOW, "내용", NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
@@ -142,11 +141,11 @@ class MemberReportTest {
         assertThatThrownBy(() -> report.action(99L, null, NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.REPORT_INVALID_STATE));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(MemberReportErrorCode.REPORT_INVALID_STATE));
         assertThatThrownBy(() -> report.dismiss(99L, null, NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.REPORT_INVALID_STATE));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(MemberReportErrorCode.REPORT_INVALID_STATE));
         assertThat(report.getStatus()).isEqualTo(ReportStatus.RECEIVED);
     }
 

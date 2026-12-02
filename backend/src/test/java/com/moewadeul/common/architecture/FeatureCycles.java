@@ -25,8 +25,7 @@ final class FeatureCycles {
 
     private FeatureCycles() {}
 
-    static ArchCondition<JavaClass> notFormCycles(
-            Function<JavaClass, Optional<String>> featureOf, Map<Set<String>, String> knownCycles) {
+    static ArchCondition<JavaClass> notFormCycles(Function<JavaClass, Optional<String>> featureOf) {
         return new ArchCondition<>("not depend on features of the same module in a cycle") {
             private final Map<String, Map<String, Dependency>> edges = new TreeMap<>();
 
@@ -53,18 +52,8 @@ final class FeatureCycles {
 
             @Override
             public void finish(ConditionEvents events) {
-                Set<Set<String>> unmatched = new HashSet<>(knownCycles.keySet());
                 for (Set<String> cycle : stronglyConnected(edges)) {
-                    if (unmatched.remove(cycle)) {
-                        continue;
-                    }
                     events.add(SimpleConditionEvent.violated(cycle, describe(cycle)));
-                }
-                for (Set<String> stale : unmatched) {
-                    events.add(SimpleConditionEvent.violated(
-                            stale,
-                            "KNOWN_FEATURE_CYCLES 의 순환 " + new TreeSet<>(stale)
-                                    + " 이(가) 지금 순환과 맞지 않는다. 순환이 줄었으면 표를 고친다"));
                 }
             }
 

@@ -18,7 +18,6 @@ import com.moewadeul.common.paging.PageSlice;
 import com.moewadeul.common.security.LoginMember;
 import com.moewadeul.common.security.SecurityConfig;
 import com.moewadeul.common.trace.TraceIdFilter;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.report.application.AdminMemberReportDetailView;
 import com.moewadeul.trust.report.application.AdminMemberReportQueryService;
 import com.moewadeul.trust.report.application.AdminMemberReportSummary;
@@ -28,6 +27,7 @@ import com.moewadeul.trust.report.application.MemberReportActionService;
 import com.moewadeul.trust.report.application.MemberReportDismissService;
 import com.moewadeul.trust.report.application.MemberReportReviewService;
 import com.moewadeul.trust.report.application.MemberReportStatusResult;
+import com.moewadeul.trust.report.domain.MemberReportErrorCode;
 import com.moewadeul.trust.sanction.domain.SanctionStatus;
 import com.moewadeul.trust.sanction.domain.SanctionType;
 import java.time.Instant;
@@ -215,7 +215,7 @@ class AdminMemberControllersTest {
     @DisplayName("[SN-04] 검토를 시작할 수 없는 상태이면 409 REPORT_INVALID_STATE로 응답한다")
     void startReviewInvalidState() {
         when(reviewService.startReview(5L, ADMIN_ID))
-                .thenThrow(new BusinessException(TrustErrorCode.REPORT_INVALID_STATE));
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
 
         MvcTestResult result = post(admin(), REPORTS + "/5/start-review", null);
 
@@ -300,7 +300,7 @@ class AdminMemberControllersTest {
     @DisplayName("[SN-04] 서비스가 던진 REPORT_INVALID_STATE는 409로 응답한다")
     void actionInvalidStateIsConflict() {
         when(actionService.act(any(MemberReportActionCommand.class)))
-                .thenThrow(new BusinessException(TrustErrorCode.REPORT_INVALID_STATE));
+                .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
 
         MvcTestResult result = post(admin(), REPORTS + "/5/action", "{\"hideReview\":true}");
 

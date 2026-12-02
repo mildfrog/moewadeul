@@ -19,13 +19,13 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.CiHash;
 import com.moewadeul.trust.identity.domain.CiHasher;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import com.moewadeul.trust.identity.domain.IdentityProvider;
 import com.moewadeul.trust.identity.domain.IdentityProviderType;
 import com.moewadeul.trust.identity.domain.IdentityVerification;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
 import com.moewadeul.trust.identity.domain.VerifiedIdentity;
 import com.moewadeul.trust.identity.infrastructure.IdentityVerificationInsertMapper;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.profile.infrastructure.TrustRecordFixture;
 import java.time.Instant;
 import java.util.Map;
@@ -89,7 +89,7 @@ class IdentityVerificationServiceTest {
         assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.IDENTITY_ALREADY_VERIFIED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED));
         verify(provider, never()).verify(any());
     }
 
@@ -102,7 +102,7 @@ class IdentityVerificationServiceTest {
         assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.IDENTITY_CI_DUPLICATED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
         verify(insertMapper, never()).insert(any());
     }
 
@@ -115,13 +115,13 @@ class IdentityVerificationServiceTest {
         when(applier.apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE))
                 .thenThrow(new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null))
                 .thenThrow(new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null))
-                .thenThrow(new BusinessException(TrustErrorCode.IDENTITY_CI_DUPLICATED));
+                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
 
         // when, then
         assertThatThrownBy(() -> serviceWith(applier).verify(MEMBER_ID, command(1995)))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.IDENTITY_CI_DUPLICATED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
         verify(applier, times(3)).apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE);
         verify(provider, times(1)).verify(any());
     }
@@ -147,7 +147,7 @@ class IdentityVerificationServiceTest {
         // given
         IdentityVerificationApplier applier = mock(IdentityVerificationApplier.class);
         when(applier.apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE))
-                .thenThrow(new BusinessException(TrustErrorCode.IDENTITY_ALREADY_VERIFIED));
+                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED));
 
         // when, then
         assertThatThrownBy(() -> serviceWith(applier).verify(MEMBER_ID, command(1995)))

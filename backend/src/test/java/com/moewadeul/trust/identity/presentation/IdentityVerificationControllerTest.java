@@ -19,7 +19,7 @@ import com.moewadeul.common.trace.TraceIdFilter;
 import com.moewadeul.trust.identity.application.IdentityVerificationResult;
 import com.moewadeul.trust.identity.application.IdentityVerificationService;
 import com.moewadeul.trust.identity.application.IdentityVerifyCommand;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -133,8 +133,8 @@ class IdentityVerificationControllerTest {
     @DisplayName("[ID-04] 서비스가 던진 IDENTITY_ALREADY_VERIFIED와 IDENTITY_CI_DUPLICATED를 409로 응답한다")
     void conflictsAreMappedTo409() {
         when(identityVerificationService.verify(eq(MEMBER_ID), any()))
-                .thenThrow(new BusinessException(TrustErrorCode.IDENTITY_ALREADY_VERIFIED))
-                .thenThrow(new BusinessException(TrustErrorCode.IDENTITY_CI_DUPLICATED));
+                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED))
+                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
 
         MvcTestResult already = post(verified(), VALID_BODY);
         MvcTestResult duplicated = post(verified(), VALID_BODY);

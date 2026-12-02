@@ -8,7 +8,7 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -63,7 +63,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
                 index -> service.verify(memberId, new IdentityVerifyCommand(1995, Gender.FEMALE, "demo-" + index)));
 
         // then
-        assertFailuresAre(failures, THREADS - 1, TrustErrorCode.IDENTITY_ALREADY_VERIFIED);
+        assertFailuresAre(failures, THREADS - 1, IdentityErrorCode.IDENTITY_ALREADY_VERIFIED);
         assertThat(rowCount()).isEqualTo(1);
     }
 
@@ -83,7 +83,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
                         memberIds.get(index), new IdentityVerifyCommand(1995, Gender.MALE, "same-person")));
 
         // then
-        assertFailuresAre(failures, THREADS - 1, TrustErrorCode.IDENTITY_CI_DUPLICATED);
+        assertFailuresAre(failures, THREADS - 1, IdentityErrorCode.IDENTITY_CI_DUPLICATED);
         assertThat(rowCount()).isEqualTo(1);
     }
 
@@ -107,7 +107,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
                         memberIds.get(index), new IdentityVerifyCommand(1995, Gender.MALE, "reused-person")));
 
         // then
-        assertFailuresAre(failures, THREADS - 1, TrustErrorCode.IDENTITY_CI_DUPLICATED);
+        assertFailuresAre(failures, THREADS - 1, IdentityErrorCode.IDENTITY_CI_DUPLICATED);
         assertThat(rowCount()).isEqualTo(1);
     }
 
@@ -141,7 +141,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
 
                 // then
                 assertFailuresAre(
-                        verifying.get(60, TimeUnit.SECONDS), THREADS - 1, TrustErrorCode.IDENTITY_CI_DUPLICATED);
+                        verifying.get(60, TimeUnit.SECONDS), THREADS - 1, IdentityErrorCode.IDENTITY_CI_DUPLICATED);
             } finally {
                 releaser.shutdown();
             }
@@ -218,13 +218,13 @@ class IdentityVerificationConcurrencyIntegrationTest {
                         .as("한 회원이 이기면 다른 회원의 세 요청이 모두 CI 중복이고, 다른 회원이 이기면 그 회원의 나머지 두 요청은 이미 인증, 한 회원은 CI 중복이다")
                         .isIn(
                                 List.of(
-                                        TrustErrorCode.IDENTITY_CI_DUPLICATED,
-                                        TrustErrorCode.IDENTITY_CI_DUPLICATED,
-                                        TrustErrorCode.IDENTITY_CI_DUPLICATED),
+                                        IdentityErrorCode.IDENTITY_CI_DUPLICATED,
+                                        IdentityErrorCode.IDENTITY_CI_DUPLICATED,
+                                        IdentityErrorCode.IDENTITY_CI_DUPLICATED),
                                 List.of(
-                                        TrustErrorCode.IDENTITY_ALREADY_VERIFIED,
-                                        TrustErrorCode.IDENTITY_ALREADY_VERIFIED,
-                                        TrustErrorCode.IDENTITY_CI_DUPLICATED));
+                                        IdentityErrorCode.IDENTITY_ALREADY_VERIFIED,
+                                        IdentityErrorCode.IDENTITY_ALREADY_VERIFIED,
+                                        IdentityErrorCode.IDENTITY_CI_DUPLICATED));
                 assertThat(rowCount()).isEqualTo(round + 1);
             }
             assertThat(deadlockCount(statement)).isEqualTo(deadlocksBefore);
@@ -281,7 +281,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
         }
     }
 
-    private static void assertFailuresAre(List<Throwable> failures, int expectedCount, TrustErrorCode expectedCode) {
+    private static void assertFailuresAre(List<Throwable> failures, int expectedCount, IdentityErrorCode expectedCode) {
         assertThat(failures)
                 .hasSize(expectedCount)
                 .allSatisfy(failure -> assertThat(failure)

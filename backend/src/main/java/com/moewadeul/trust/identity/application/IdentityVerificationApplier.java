@@ -1,18 +1,18 @@
 package com.moewadeul.trust.identity.application;
 
 import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.CiHash;
 import com.moewadeul.trust.identity.domain.CiHasher;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import com.moewadeul.trust.identity.domain.IdentityProviderType;
 import com.moewadeul.trust.identity.domain.IdentityVerification;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
+import com.moewadeul.trust.identity.domain.TrustLevelJudge;
 import com.moewadeul.trust.identity.domain.VerifiedIdentity;
 import com.moewadeul.trust.identity.infrastructure.IdentityVerificationInsertMapper;
-import com.moewadeul.trust.profile.application.TrustSummary;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.Year;
@@ -30,7 +30,7 @@ class IdentityVerificationApplier {
     private final IdentityVerificationRepository identityVerificationRepository;
     private final IdentityVerificationInsertMapper identityVerificationInsertMapper;
     private final CiHasher ciHasher;
-    private final TrustSummaryService trustSummaryService;
+    private final TrustLevelJudge trustLevelJudge;
     private final Clock clock;
 
     // 회원 행과 CI 칸 행을 이 순서로 배타 잠금해서 같은 회원, 같은 CI의 요청을 INSERT 전에 한 줄로 세운다.
@@ -41,19 +41,18 @@ class IdentityVerificationApplier {
         CiHash ciHash = ciHasher.hash(identity.ci());
         lockCiBucket(ciHash);
         if (identityVerificationRepository.existsByMemberId(memberId)) {
-            throw new BusinessException(TrustErrorCode.IDENTITY_ALREADY_VERIFIED);
+            throw new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED);
         }
         if (identityVerificationRepository.existsByCiHash(ciHash)) {
-            throw new BusinessException(TrustErrorCode.IDENTITY_CI_DUPLICATED);
+            throw new BusinessException(IdentityErrorCode.IDENTITY_CI_DUPLICATED);
         }
         Instant now = clock.instant();
         identityVerificationInsertMapper.insert(
                 IdentityVerification.verify(memberId, identity, ciHash, providerType, now));
         IdentityVerification saved =
                 identityVerificationRepository.findByMemberId(memberId).orElseThrow();
-        TrustSummary summary = trustSummaryService.summarizeOf(saved, memberId, now);
-        return new IdentityVerificationResult(
-                summary.identityVerified(), saved.isAdult(Year.from(now.atZone(KoreaTime.ZONE))), summary.trustLevel());
+        TrustLevel trustLevel = trustLevelJudge.judgeAfterVerification(saved, memberId, now);
+        return new IdentityVerificationResult(true, saved.isAdult(Year.from(now.atZone(KoreaTime.ZONE))), trustLevel);
     }
 
     private void lockCiBucket(CiHash ciHash) {

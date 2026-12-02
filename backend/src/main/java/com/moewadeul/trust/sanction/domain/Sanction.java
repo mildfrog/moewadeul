@@ -3,7 +3,6 @@ package com.moewadeul.trust.sanction.domain;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.outbox.OutboxEventDraft;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -174,7 +173,7 @@ public class Sanction {
             throw new IllegalArgumentException("제재를 해제하는 사유가 null입니다.");
         }
         if (status != SanctionStatus.ACTIVE) {
-            throw new BusinessException(TrustErrorCode.SANCTION_INVALID_STATE);
+            throw new BusinessException(SanctionErrorCode.SANCTION_INVALID_STATE);
         }
         markLifted(adminId, reason.resultingStatus(), now);
     }
@@ -182,7 +181,7 @@ public class Sanction {
     public void liftForDismissedReport(long adminId, Instant now) {
         requireNow(now);
         if (type != SanctionType.TEMPORARY_72H || status == SanctionStatus.REVOKED) {
-            throw new BusinessException(TrustErrorCode.SANCTION_INVALID_STATE);
+            throw new BusinessException(SanctionErrorCode.SANCTION_INVALID_STATE);
         }
         markLifted(adminId, SanctionStatus.REVOKED, now);
     }

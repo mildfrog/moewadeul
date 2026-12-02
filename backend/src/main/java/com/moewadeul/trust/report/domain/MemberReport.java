@@ -4,7 +4,6 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.outbox.OutboxEventDraft;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -120,7 +119,7 @@ public class MemberReport {
             throw new BusinessException(CommonErrorCode.INVALID_INPUT, "회원 신고에는 동행 후기 ID를 넣을 수 없어요.");
         }
         if (reporterId == targetMemberId) {
-            throw new BusinessException(TrustErrorCode.REPORT_NOT_ELIGIBLE);
+            throw new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE);
         }
         if (content == null || content.isBlank() || content.length() > CONTENT_MAX_LENGTH) {
             throw new IllegalArgumentException("신고 내용은 1~" + CONTENT_MAX_LENGTH + "자여야 합니다.");
@@ -177,7 +176,7 @@ public class MemberReport {
 
     private void requireStatus(ReportStatus expected) {
         if (status != expected) {
-            throw new BusinessException(TrustErrorCode.REPORT_INVALID_STATE);
+            throw new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE);
         }
     }
 

@@ -180,21 +180,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 표에 남긴 순환은 통과하고, 표의 순환이 지금 순환과 다르면 오래된 줄이라 실패한다")
-    void featureCycleRuleAcceptsOnlyExactKnownCycles() {
-        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.cycle";
-        assertThatCode(() -> ArchitectureRules.featureCycleRule(root, Map.of(Set.of("spot.map", "spot.place"), "후속 이슈"))
-                        .check(fixtureClasses))
-                .doesNotThrowAnyException();
-        assertThatThrownBy(() -> ArchitectureRules.featureCycleRule(
-                                LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT,
-                                Map.of(Set.of("spot.map", "spot.place"), "끊은 순환"))
-                        .check(fixtureClasses))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("KNOWN_FEATURE_CYCLES");
-    }
-
-    @Test
     @DisplayName("[ADR-005] 모듈이 허용 목록에 없는 방향으로 의존하면 R1 위반이다")
     void moduleDependencyRuleRejectsForbiddenDirection() {
         assertOnlyRuleFailsInLayeredLayout(
