@@ -7,7 +7,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
+import com.moewadeul.trust.report.domain.MemberReportErrorCode;
 import com.moewadeul.trust.report.domain.ReportKind;
 import com.moewadeul.trust.report.domain.ReportType;
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ class MemberReportConcurrencyIntegrationTest {
         assertThat(failures.get(0))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.REPORT_DUPLICATED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(MemberReportErrorCode.REPORT_DUPLICATED));
         assertThat(count("member_report")).isEqualTo(1);
     }
 

@@ -5,10 +5,10 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.trust.identity.domain.IdentityClaim;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import com.moewadeul.trust.identity.domain.IdentityProvider;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
 import com.moewadeul.trust.identity.domain.VerifiedIdentity;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Clock;
 import java.time.Year;
 import lombok.RequiredArgsConstructor;
@@ -39,11 +39,11 @@ public class IdentityVerificationService {
         OutsideTransaction.require("본인확인 업체 응답을 기다리는 동안 DB 커넥션을 쥐면 안 된다.");
         IdentityProvider identityProvider = identityProviders.getIfAvailable();
         if (identityProvider == null) {
-            throw new BusinessException(TrustErrorCode.IDENTITY_UNAVAILABLE);
+            throw new BusinessException(IdentityErrorCode.IDENTITY_UNAVAILABLE);
         }
         requireBirthYearInRange(command.birthYear(), Year.from(clock.instant().atZone(KoreaTime.ZONE)));
         if (identityVerificationRepository.existsByMemberId(memberId)) {
-            throw new BusinessException(TrustErrorCode.IDENTITY_ALREADY_VERIFIED);
+            throw new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED);
         }
         VerifiedIdentity identity = identityProvider.verify(
                 new IdentityClaim(command.birthYear(), command.gender(), command.demoIdentityKey()));

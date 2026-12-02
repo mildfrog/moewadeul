@@ -1,4 +1,4 @@
-package com.moewadeul.trust.report.domain;
+package com.moewadeul.trust.sanction.domain;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

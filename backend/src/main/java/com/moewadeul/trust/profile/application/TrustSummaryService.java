@@ -8,8 +8,10 @@ import com.moewadeul.common.profile.TrustLevel;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.trust.companion.domain.CompanionReviewPolicy;
 import com.moewadeul.trust.companion.domain.CompanionReviewTag;
+import com.moewadeul.trust.companion.domain.TrustLevelGate;
 import com.moewadeul.trust.identity.domain.IdentityVerification;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
+import com.moewadeul.trust.identity.domain.TrustLevelJudge;
 import com.moewadeul.trust.profile.domain.CompanionRecord;
 import com.moewadeul.trust.profile.domain.TrustDetail;
 import com.moewadeul.trust.profile.domain.TrustErrorCode;
@@ -31,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @ModuleApi
-public class TrustSummaryService {
+public class TrustSummaryService implements TrustLevelGate, TrustLevelJudge {
 
     private static final TrustSummary NOT_VERIFIED_LEVEL_ZERO = new TrustSummary(false, TrustLevel.EMAIL_VERIFIED);
 
@@ -48,6 +50,7 @@ public class TrustSummaryService {
                 .orElse(NOT_VERIFIED_LEVEL_ZERO);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public void requireLevel(long memberId, TrustLevel minLevel) {
         if (!summarize(memberId).trustLevel().atLeast(minLevel)) {
@@ -81,7 +84,12 @@ public class TrustSummaryService {
                 verifiedGender);
     }
 
-    public TrustSummary summarizeOf(IdentityVerification verification, long memberId, Instant now) {
+    @Override
+    public TrustLevel judgeAfterVerification(IdentityVerification verification, long memberId, Instant now) {
+        return summarizeOf(verification, memberId, now).trustLevel();
+    }
+
+    private TrustSummary summarizeOf(IdentityVerification verification, long memberId, Instant now) {
         if (!verification.isAdult(currentYear(now))) {
             return new TrustSummary(true, TrustLevelPolicy.judge(true, false, CompanionRecord.NONE));
         }

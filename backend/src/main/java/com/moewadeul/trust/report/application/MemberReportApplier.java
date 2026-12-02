@@ -6,8 +6,8 @@ import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.member.account.application.MemberSuspensionService;
 import com.moewadeul.member.account.domain.LockedMember;
 import com.moewadeul.trust.companion.domain.CompanionReviewPolicy;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import com.moewadeul.trust.report.domain.MemberReport;
+import com.moewadeul.trust.report.domain.MemberReportErrorCode;
 import com.moewadeul.trust.report.domain.MemberReportRepository;
 import com.moewadeul.trust.report.domain.ReportKind;
 import com.moewadeul.trust.report.infrastructure.MemberReportContextRow;
@@ -52,10 +52,10 @@ class MemberReportApplier {
                         command.targetMemberId(),
                         command.kind(),
                         command.companionReviewId())
-                .orElseThrow(() -> new BusinessException(TrustErrorCode.REPORT_NOT_ELIGIBLE));
+                .orElseThrow(() -> new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE));
         requireEligible(context, command, now);
         if (context.alreadyReported()) {
-            throw new BusinessException(TrustErrorCode.REPORT_DUPLICATED);
+            throw new BusinessException(MemberReportErrorCode.REPORT_DUPLICATED);
         }
         LockedMember target = command.type().isUrgent() && context.bothMembers()
                 ? memberSuspensionService.lockForSanctionAlongWith(command.targetMemberId(), reporterId)
@@ -79,10 +79,10 @@ class MemberReportApplier {
 
     private static void requireEligible(MemberReportContextRow context, MemberReportCommand command, Instant now) {
         if (!context.reporterInvolved() || !context.targetInvolved()) {
-            throw new BusinessException(TrustErrorCode.REPORT_NOT_ELIGIBLE);
+            throw new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE);
         }
         if (command.kind() == ReportKind.REVIEW && !isReportableReview(context, now)) {
-            throw new BusinessException(TrustErrorCode.REPORT_NOT_ELIGIBLE);
+            throw new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE);
         }
     }
 
@@ -96,7 +96,7 @@ class MemberReportApplier {
         try {
             return memberReportRepository.saveAndFlush(report);
         } catch (DataIntegrityViolationException e) {
-            throw UniqueViolations.translate(e, UNIQUE_CONSTRAINT, TrustErrorCode.REPORT_DUPLICATED);
+            throw UniqueViolations.translate(e, UNIQUE_CONSTRAINT, MemberReportErrorCode.REPORT_DUPLICATED);
         }
     }
 }

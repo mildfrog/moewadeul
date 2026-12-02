@@ -13,12 +13,12 @@ import com.moewadeul.common.profile.Gender;
 import com.moewadeul.member.withdrawal.application.MemberWithdrawalService;
 import com.moewadeul.trust.identity.domain.CiHash;
 import com.moewadeul.trust.identity.domain.CiHasher;
+import com.moewadeul.trust.identity.domain.IdentityErrorCode;
 import com.moewadeul.trust.identity.domain.IdentityProviderType;
 import com.moewadeul.trust.identity.domain.IdentityVerificationRepository;
+import com.moewadeul.trust.identity.domain.TrustLevelJudge;
 import com.moewadeul.trust.identity.domain.VerifiedIdentity;
 import com.moewadeul.trust.identity.infrastructure.IdentityVerificationInsertMapper;
-import com.moewadeul.trust.profile.application.TrustSummaryService;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Clock;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class IdentityVerificationApplierTest {
             repository,
             insertMapper,
             hasher,
-            mock(TrustSummaryService.class),
+            mock(TrustLevelJudge.class),
             Clock.systemUTC());
 
     @Test
@@ -50,7 +50,7 @@ class IdentityVerificationApplierTest {
         assertThatThrownBy(() -> applier.apply(MEMBER_ID, identity, IdentityProviderType.FAKE))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.IDENTITY_ALREADY_VERIFIED));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED));
         verify(insertMapper, never()).insert(any());
     }
 }

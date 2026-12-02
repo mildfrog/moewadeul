@@ -7,7 +7,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.trust.report.domain.MemberReport;
 import com.moewadeul.trust.report.domain.MemberReportRepository;
 import com.moewadeul.trust.report.domain.ReportStatus;
-import com.moewadeul.trust.report.domain.TrustAuditDetails;
+import com.moewadeul.trust.sanction.domain.TrustAuditDetails;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

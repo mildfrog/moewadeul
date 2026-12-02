@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.event.TrustEvents;
 import com.moewadeul.common.outbox.OutboxEventDraft;
-import com.moewadeul.trust.profile.domain.TrustErrorCode;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -132,7 +131,7 @@ class SanctionTest {
             assertThatThrownBy(() -> inactive.lift(97L, SanctionLiftReason.REVOKE, NOW))
                     .isInstanceOfSatisfying(
                             BusinessException.class,
-                            e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.SANCTION_INVALID_STATE));
+                            e -> assertThat(e.getErrorCode()).isEqualTo(SanctionErrorCode.SANCTION_INVALID_STATE));
         }
         assertThat(expired.getLiftedBy()).isNull();
         assertThat(endedEarly.getStatus()).isEqualTo(SanctionStatus.ENDED_EARLY);
@@ -170,11 +169,11 @@ class SanctionTest {
         assertThatThrownBy(() -> lifted.liftForDismissedReport(98L, NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.SANCTION_INVALID_STATE));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(SanctionErrorCode.SANCTION_INVALID_STATE));
         assertThatThrownBy(() -> warning.liftForDismissedReport(98L, NOW))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
-                        e -> assertThat(e.getErrorCode()).isEqualTo(TrustErrorCode.SANCTION_INVALID_STATE));
+                        e -> assertThat(e.getErrorCode()).isEqualTo(SanctionErrorCode.SANCTION_INVALID_STATE));
         assertThat(warning.getStatus()).isEqualTo(SanctionStatus.ACTIVE);
     }
 
