@@ -3,8 +3,9 @@ package com.moewadeul.publicdata.job.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.repository.Repository;
 
-public interface SyncJobRunRepository {
+public interface SyncJobRunRepository extends Repository<SyncJobRun, Long> {
 
     SyncJobRun save(SyncJobRun run);
 
