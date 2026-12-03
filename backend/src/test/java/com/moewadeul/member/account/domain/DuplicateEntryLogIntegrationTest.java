@@ -1,12 +1,12 @@
-package com.moewadeul.member.account.infrastructure;
+package com.moewadeul.member.account.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.domain.MemberBuilder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,7 +20,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 class DuplicateEntryLogIntegrationTest {
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Test
     @DisplayName("[NFR-07] 같은 이메일로 두 번 저장해 유니크 제약을 어겨도 로그에 이메일 원값이 남지 않는다")

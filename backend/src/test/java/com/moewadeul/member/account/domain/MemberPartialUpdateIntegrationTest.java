@@ -1,11 +1,10 @@
-package com.moewadeul.member.account.infrastructure;
+package com.moewadeul.member.account.domain;
 
 import static com.moewadeul.member.account.domain.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.domain.Member;
 import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class MemberPartialUpdateIntegrationTest {
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepository memberRepository;
 
     @Autowired
     private PlatformTransactionManager transactionManager;

@@ -10,8 +10,8 @@ import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.account.domain.MemberStatus;
 import com.moewadeul.member.signup.domain.DisposableEmailDomain;
+import com.moewadeul.member.signup.domain.DisposableEmailDomainRepository;
 import com.moewadeul.member.signup.domain.DisposableEmailDomainSource;
-import com.moewadeul.member.signup.infrastructure.DisposableEmailDomainJpaRepository;
 import java.time.Duration;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
@@ -37,7 +37,7 @@ class MemberSignupApiIntegrationTest {
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
-    private DisposableEmailDomainJpaRepository disposableRepository;
+    private DisposableEmailDomainRepository disposableRepository;
 
     @Test
     @DisplayName("[F-01] 가입하면 201을 응답하고 UNVERIFIED 회원이 소문자 이메일과 BCrypt 해시로 저장된다")

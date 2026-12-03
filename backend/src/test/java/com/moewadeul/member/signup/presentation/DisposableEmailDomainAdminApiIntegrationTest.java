@@ -9,8 +9,8 @@ import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.signup.domain.DisposableEmailDomain;
+import com.moewadeul.member.signup.domain.DisposableEmailDomainRepository;
 import com.moewadeul.member.signup.domain.DisposableEmailDomainSource;
-import com.moewadeul.member.signup.infrastructure.DisposableEmailDomainJpaRepository;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +43,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
-    private DisposableEmailDomainJpaRepository publicDomainRepository;
+    private DisposableEmailDomainRepository publicDomainRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

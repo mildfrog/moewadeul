@@ -1,13 +1,11 @@
-package com.moewadeul.member.account.infrastructure;
+package com.moewadeul.member.account.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
+import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.TestSequence;
-import com.moewadeul.member.account.domain.Member;
-import com.moewadeul.member.account.domain.MemberBuilder;
-import com.moewadeul.member.account.domain.Nickname;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 class MemberPersistenceIntegrationTest {
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepositoryFixture memberRepository;
 
     @Test
     @DisplayName("[F-01] 저장한 회원의 이메일과 닉네임이 존재하는 것으로 조회된다")
