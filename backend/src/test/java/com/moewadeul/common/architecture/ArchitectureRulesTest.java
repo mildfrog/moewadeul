@@ -148,7 +148,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-005] 계층 패키지 밖에 있거나 역할과 다른 계층 패키지에 있는 모듈 클래스는 배치 규칙 위반이고, common 은 보지 않는다. domain 저장소가 JpaRepository를 상속하거나 선택 노출 저장소가 infrastructure 에 있어도 위반이다")
+            "[ADR-005] 계층 패키지 밖에 있거나 역할과 다른 계층 패키지에 있는 모듈 클래스는 배치 규칙 위반이고, common 은 보지 않는다. domain 저장소가 JpaRepository·PagingAndSortingRepository를 상속하거나 선택 노출 저장소가 infrastructure 에 있어도 위반이다")
     void layerPlacementRuleRejectsMisplacedClasses() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_PLACEMENT,
@@ -158,6 +158,7 @@ class ArchitectureRulesTest {
                 "spot.place.application.SpotRow",
                 "spot.place.domain.detail.SpotDetail",
                 "spot.place.domain.SpotRepository",
+                "spot.place.domain.SpotPageRepository",
                 "spot.place.infrastructure.SpotStore");
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
                 .hasMessageNotContaining("common.web")

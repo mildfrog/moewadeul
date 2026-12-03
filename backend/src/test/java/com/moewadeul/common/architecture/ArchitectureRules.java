@@ -123,7 +123,9 @@ public final class ArchitectureRules {
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String ENTITY = "jakarta.persistence.Entity";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
-    private static final String SPRING_DATA_CRUD_REPOSITORY = "org.springframework.data.repository.CrudRepository";
+    private static final List<String> SPRING_DATA_OPEN_REPOSITORIES = List.of(
+            "org.springframework.data.repository.CrudRepository",
+            "org.springframework.data.repository.PagingAndSortingRepository");
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
     private static final String DOMAIN_PORT_SUFFIX = "Repository";
     private static final List<String> EXTERNAL_ADAPTER_PACKAGES = List.of("storage", "mail");
@@ -192,8 +194,7 @@ public final class ArchitectureRules {
                         return Optional.empty();
                     }
                     JavaClass target = dep.getTargetClass();
-                    if (target.getSimpleName().endsWith(JPA_REPOSITORY_SUFFIX)
-                            || target.isAssignableTo(SPRING_DATA_CRUD_REPOSITORY)) {
+                    if (target.getSimpleName().endsWith(JPA_REPOSITORY_SUFFIX) || opensAllMethods(target)) {
                         return Optional.of("application 은(는) CRUD 전체를 여는 *JpaRepository 를 쓸 수 없다(domain 저장소를 쓴다)");
                     }
                     return Optional.empty();
@@ -642,7 +643,8 @@ public final class ArchitectureRules {
                 boolean inProxiedSignature = item.getPackage().getClasses().stream()
                         .filter(ArchitectureRules::isPublicProxiedInterface)
                         .flatMap(proxied -> proxiedMethods(proxied, rootPackage).stream())
-                        .anyMatch(method -> signatureTypes(method).contains(item));
+                        .flatMap(method -> signatureTypes(method).stream())
+                        .anyMatch(type -> topLevelOf(type).equals(item));
                 if (!usedOutside && !inProxiedSignature) {
                     events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
                 }
@@ -736,6 +738,10 @@ public final class ArchitectureRules {
         }
     }
 
+    private static boolean opensAllMethods(JavaClass type) {
+        return SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
+    }
+
     private static JavaClass topLevelOf(JavaClass javaClass) {
         JavaClass top = javaClass;
         while (top.getEnclosingClass().isPresent()) {
@@ -791,13 +797,13 @@ public final class ArchitectureRules {
     /**
      * 클래스가 어느 계층 패키지에 있어야 하는지 정하는 표다. 계층 패키지가 없는 common 은 이 표로 계층을 읽는다. 애너테이션을 이름보다 먼저 보고,
      * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다. Spring Data 저장소는 쓰는 메서드만 고른 Repository 상속이면 애그리거트 저장소라 domain 이고,
-     * CrudRepository·JpaRepository 처럼 메서드를 모두 여는 상속이면 infrastructure 다.
+     * CrudRepository·PagingAndSortingRepository·JpaRepository 처럼 메서드를 통째로 여는 상속이면 infrastructure 다.
      */
     private static String roleLayer(JavaClass type) {
         if (hasAnyAnnotation(type, API_ANNOTATIONS)) {
             return API;
         }
-        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || type.isAssignableTo(SPRING_DATA_CRUD_REPOSITORY)) {
+        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || opensAllMethods(type)) {
             return INFRA;
         }
         if (type.isAssignableTo(SPRING_DATA_REPOSITORY)) {

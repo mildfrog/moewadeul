@@ -8,4 +8,6 @@ import org.springframework.data.repository.Repository;
 public interface LoginHistoryRepository extends Repository<Object, Long> {
 
     List<LoginFailure> findFailures(String email);
+
+    List<LoginWindow.Entry> findWindows(String email);
 }
