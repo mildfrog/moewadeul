@@ -10,13 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface MemberReportJpaRepository extends JpaRepository<MemberReport, Long>, MemberReportRepository {
-
-    @Override
-    MemberReport saveAndFlush(MemberReport report);
-
-    @Override
-    Optional<MemberReport> findById(Long id);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM MemberReport r WHERE r.id = :id")

@@ -10,13 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface ProgramJpaRepository extends JpaRepository<Program, Long>, ProgramRepository {
-
-    @Override
-    Program saveAndFlush(Program program);
-
-    @Override
-    Optional<Program> findById(Long id);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Program p where p.id = :id")

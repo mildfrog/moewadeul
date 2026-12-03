@@ -11,13 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface MemoryImageJpaRepository extends JpaRepository<MemoryImage, Long>, MemoryImageRepository {
-
-    @Override
-    MemoryImage saveAndFlush(MemoryImage image);
-
-    @Override
-    List<MemoryImage> findAllById(Iterable<Long> ids);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM MemoryImage i WHERE i.id IN :ids ORDER BY i.id")

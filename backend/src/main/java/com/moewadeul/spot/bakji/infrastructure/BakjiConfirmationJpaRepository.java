@@ -6,8 +6,4 @@ import com.moewadeul.spot.bakji.domain.BakjiConfirmationRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 interface BakjiConfirmationJpaRepository
-        extends JpaRepository<BakjiConfirmation, BakjiConfirmationId>, BakjiConfirmationRepository {
-
-    @Override
-    BakjiConfirmation saveAndFlush(BakjiConfirmation confirmation);
-}
+        extends JpaRepository<BakjiConfirmation, BakjiConfirmationId>, BakjiConfirmationRepository {}
