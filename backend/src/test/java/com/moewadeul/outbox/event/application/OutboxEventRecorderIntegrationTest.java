@@ -7,7 +7,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.outbox.event.domain.OutboxEvent;
 import com.moewadeul.outbox.event.domain.OutboxEventStatus;
 import com.moewadeul.outbox.event.domain.OutboxLane;
-import com.moewadeul.outbox.event.infrastructure.OutboxEventJpaRepository;
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -32,7 +31,7 @@ class OutboxEventRecorderIntegrationTest {
     private OutboxEventRecorder recorder;
 
     @Autowired
-    private OutboxEventJpaRepository repository;
+    private EntityManager entityManager;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -51,7 +50,7 @@ class OutboxEventRecorderIntegrationTest {
                 status -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD));
 
         // then
-        List<OutboxEvent> events = repository.findAll();
+        List<OutboxEvent> events = events();
         assertThat(events).hasSize(1);
         OutboxEvent event = events.get(0);
         assertThat(event.getEventType()).isEqualTo(EVENT_TYPE);
@@ -80,7 +79,7 @@ class OutboxEventRecorderIntegrationTest {
         });
 
         // then
-        List<OutboxEvent> events = repository.findAll(Sort.by("id"));
+        List<OutboxEvent> events = events();
         assertThat(events).hasSize(2);
         assertThat(events.get(0).getId()).isLessThan(events.get(1).getId());
         assertThat(events).extracting(OutboxEvent::getAggregateId).containsExactly(1L, 2L);
@@ -92,7 +91,7 @@ class OutboxEventRecorderIntegrationTest {
         // given & when & then
         assertThatThrownBy(() -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD))
                 .isInstanceOf(IllegalStateException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
@@ -109,7 +108,7 @@ class OutboxEventRecorderIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         // then
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
@@ -125,7 +124,7 @@ class OutboxEventRecorderIntegrationTest {
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> originalWork.run()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("NOBODY_LISTENS");
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @ParameterizedTest
@@ -136,7 +135,7 @@ class OutboxEventRecorderIntegrationTest {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(eventType, AGGREGATE_TYPE, PAYLOAD))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @ParameterizedTest
@@ -147,7 +146,7 @@ class OutboxEventRecorderIntegrationTest {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, aggregateType, PAYLOAD))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
@@ -156,7 +155,7 @@ class OutboxEventRecorderIntegrationTest {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, AGGREGATE_TYPE, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
@@ -169,12 +168,24 @@ class OutboxEventRecorderIntegrationTest {
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, AGGREGATE_TYPE, payload))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageNotContaining(UnserializablePayload.SENSITIVE_TEXT);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     private void recordInTransaction(String eventType, String aggregateType, Object payload) {
         transactionTemplate.executeWithoutResult(
                 status -> recorder.record(eventType, aggregateType, AGGREGATE_ID, payload));
+    }
+
+    private List<OutboxEvent> events() {
+        return entityManager
+                .createQuery("SELECT e FROM OutboxEvent e ORDER BY e.id", OutboxEvent.class)
+                .getResultList();
+    }
+
+    private long count() {
+        return entityManager
+                .createQuery("SELECT COUNT(e) FROM OutboxEvent e", Long.class)
+                .getSingleResult();
     }
 
     public record SamplePayload(long memberId, String note) {}
