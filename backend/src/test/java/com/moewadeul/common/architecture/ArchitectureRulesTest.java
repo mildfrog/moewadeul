@@ -372,20 +372,21 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스와 package-private 클래스는 공개 범위 규칙을 통과한다")
+    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스, package-private 클래스, public 저장소 시그니처에 든 타입은 공개 범위 규칙을 통과한다")
     void visibilityRuleAcceptsClassesUsedOutsideTheirPackage() {
         assertThatCode(() -> publicClassesRule("compliant").check(fixtureClasses))
                 .doesNotThrowAnyException();
     }
 
     @Test
-    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이다")
+    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이고, 프록시가 아닌 인터페이스 시그니처에 들어도 마찬가지다")
     void visibilityRuleRejectsPublicClassesUsedOnlyInsideTheirPackage() {
         String root = FIXTURE_PACKAGE + ".visibility.violation.member.api.";
         assertThatThrownBy(() -> publicClassesRule("violation").check(fixtureClasses))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining(root + "LoginResponse")
                 .hasMessageContaining(root + "UnusedConfig")
+                .hasMessageContaining(root + "FailedLogin")
                 .hasMessageNotContaining("LoginController")
                 .hasMessageNotContaining("Packaged");
     }

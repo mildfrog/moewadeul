@@ -251,7 +251,7 @@ public final class ArchitectureRules {
                         javaClass -> javaClass.isTopLevelClass()
                                 && javaClass.getModifiers().contains(JavaModifier.PUBLIC)
                                 && !javaClass.getSimpleName().equals(PACKAGE_INFO)))
-                .should(beUsedOutsideOwnPackage())
+                .should(beUsedOutsideOwnPackage(rootPackage))
                 .as("모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰인다")
                 .allowEmptyShould(true);
     }
@@ -261,10 +261,7 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .and(DescribedPredicate.describe(
                         "are public interfaces that MyBatis or Spring Data implements with a JDK proxy",
-                        javaClass -> javaClass.isInterface()
-                                && isAccessibleEverywhere(javaClass)
-                                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
-                                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY))))
+                        ArchitectureRules::isPublicProxiedInterface))
                 .should(exposeOnlyPublicTypes(rootPackage))
                 .as("JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
                 .allowEmptyShould(true);
@@ -631,7 +628,8 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage() {
+    /** public 프록시 인터페이스의 시그니처에 든 타입은 제네릭 인자로만 쓰여 의존이 잡히지 않아도 프록시 규칙 때문에 public 이어야 한다. */
+    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage(String rootPackage) {
         return new ArchCondition<>("be used from another package") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
@@ -641,7 +639,11 @@ public final class ArchitectureRules {
                         .flatMap(member -> member.getDirectDependenciesToSelf().stream())
                         .anyMatch(dependency ->
                                 !dependency.getOriginClass().getPackageName().equals(ownPackage));
-                if (!usedOutside) {
+                boolean inProxiedSignature = item.getPackage().getClasses().stream()
+                        .filter(ArchitectureRules::isPublicProxiedInterface)
+                        .flatMap(proxied -> proxiedMethods(proxied, rootPackage).stream())
+                        .anyMatch(method -> signatureTypes(method).contains(item));
+                if (!usedOutside && !inProxiedSignature) {
                     events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
                 }
             }
@@ -656,52 +658,67 @@ public final class ArchitectureRules {
         return new ArchCondition<>("declare only public types in method signatures") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
-                Set<JavaMethod> methods = new LinkedHashSet<>(item.getMethods());
-                item.getAllRawInterfaces().stream()
-                        .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
-                        .forEach(type -> methods.addAll(type.getMethods()));
-                for (JavaMethod method : methods) {
-                    if (method.getModifiers().contains(JavaModifier.STATIC)
-                            || method.getModifiers().contains(JavaModifier.PRIVATE)) {
-                        continue;
-                    }
-                    List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
-                    signature.add(method.getReturnType());
-                    signature.addAll(method.getThrowsClause().getTypes());
-                    Set<JavaClass> hidden = new LinkedHashSet<>();
-                    Set<JavaType> visited = new HashSet<>();
-                    signature.forEach(type -> collectHiddenTypes(type, hidden, visited));
-                    hidden.forEach(type -> events.add(SimpleConditionEvent.violated(
-                            item,
-                            "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
-                                    + " 이(가) public 이 아닌 타입을 쓴다: " + type.getName())));
+                for (JavaMethod method : proxiedMethods(item, rootPackage)) {
+                    signatureTypes(method).stream()
+                            .filter(type -> !isAccessibleEverywhere(type))
+                            .forEach(type -> events.add(SimpleConditionEvent.violated(
+                                    item,
+                                    "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
+                                            + " 이(가) public 이 아닌 타입을 쓴다: " + type.getName())));
                 }
             }
         };
     }
 
-    private static void collectHiddenTypes(JavaType type, Set<JavaClass> hidden, Set<JavaType> visited) {
+    private static boolean isPublicProxiedInterface(JavaClass javaClass) {
+        return javaClass.isInterface()
+                && isAccessibleEverywhere(javaClass)
+                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
+                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY));
+    }
+
+    private static Set<JavaMethod> proxiedMethods(JavaClass proxied, String rootPackage) {
+        Set<JavaMethod> methods = new LinkedHashSet<>(proxied.getMethods());
+        proxied.getAllRawInterfaces().stream()
+                .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
+                .forEach(type -> methods.addAll(type.getMethods()));
+        methods.removeIf(method -> method.getModifiers().contains(JavaModifier.STATIC)
+                || method.getModifiers().contains(JavaModifier.PRIVATE));
+        return methods;
+    }
+
+    private static Set<JavaClass> signatureTypes(JavaMethod method) {
+        List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
+        signature.add(method.getReturnType());
+        signature.addAll(method.getThrowsClause().getTypes());
+        Set<JavaClass> types = new LinkedHashSet<>();
+        Set<JavaType> visited = new HashSet<>();
+        signature.forEach(type -> collectSignatureTypes(type, types, visited));
+        return types;
+    }
+
+    private static void collectSignatureTypes(JavaType type, Set<JavaClass> types, Set<JavaType> visited) {
         if (!visited.add(type)) {
             return;
         }
         switch (type) {
             case JavaParameterizedType parameterized -> {
-                collectHiddenTypes(parameterized.toErasure(), hidden, visited);
+                collectSignatureTypes(parameterized.toErasure(), types, visited);
                 parameterized
                         .getActualTypeArguments()
-                        .forEach(argument -> collectHiddenTypes(argument, hidden, visited));
+                        .forEach(argument -> collectSignatureTypes(argument, types, visited));
             }
             case JavaWildcardType wildcard -> {
-                wildcard.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
-                wildcard.getLowerBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
+                wildcard.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
+                wildcard.getLowerBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
             }
             case JavaTypeVariable<?> variable ->
-                variable.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
-            case JavaGenericArrayType array -> collectHiddenTypes(array.getComponentType(), hidden, visited);
+                variable.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
+            case JavaGenericArrayType array -> collectSignatureTypes(array.getComponentType(), types, visited);
             case JavaClass javaClass -> {
                 JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
-                if (!base.isPrimitive() && !isAccessibleEverywhere(base)) {
-                    hidden.add(base);
+                if (!base.isPrimitive()) {
+                    types.add(base);
                 }
             }
             default -> {}
