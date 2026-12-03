@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -34,7 +35,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.dao.DeadlockLoserDataAccessException;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class IdentityVerificationServiceTest {
 
@@ -46,6 +49,7 @@ class IdentityVerificationServiceTest {
     private final IdentityVerificationInsertMapper insertMapper = mock(IdentityVerificationInsertMapper.class);
     private final IdentityProvider provider = mock(IdentityProvider.class);
     private final CiHasher hasher = mock(CiHasher.class);
+    private final MemberWithdrawalService memberWithdrawalService = mock(MemberWithdrawalService.class);
 
     @Test
     @DisplayName("[ID-03] 한국 시각 2025-12-31 23:59:59에는 2007년생이 미성년이고, 2026-01-01 0시에는 성인이다")
@@ -111,18 +115,16 @@ class IdentityVerificationServiceTest {
             "[ID-04] 저장하다 DB 교착 상태로 두 번 연달아 롤백돼도 본인확인 업체는 한 번만 부르고, 세 번째 실행의 사전 조회가 찾은 중복을 IDENTITY_CI_DUPLICATED로 거부한다")
     void retriesAfterRepeatedDeadlockAndRejectsDuplicate() {
         // given
-        IdentityVerificationApplier applier = mock(IdentityVerificationApplier.class);
-        when(applier.apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE))
-                .thenThrow(new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null))
-                .thenThrow(new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null))
-                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
+        stubProvider();
+        stubLockFailures(2);
+        when(repository.existsByCiHash(CI_HASH)).thenReturn(true);
 
         // when, then
-        assertThatThrownBy(() -> serviceWith(applier).verify(MEMBER_ID, command(1995)))
+        assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_CI_DUPLICATED));
-        verify(applier, times(3)).apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE);
+        verify(memberWithdrawalService, times(3)).lockUnlessWithdrawn(MEMBER_ID);
         verify(provider, times(1)).verify(any());
     }
 
@@ -130,14 +132,13 @@ class IdentityVerificationServiceTest {
     @DisplayName("[ID-04] 세 번 모두 잠금을 얻지 못하면 더 시도하지 않고 그 예외를 던진다")
     void givesUpAfterThirdLockFailure() {
         // given
-        IdentityVerificationApplier applier = mock(IdentityVerificationApplier.class);
-        when(applier.apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE))
-                .thenThrow(new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null));
+        stubProvider();
+        stubLockFailures(3);
 
         // when, then
-        assertThatThrownBy(() -> serviceWith(applier).verify(MEMBER_ID, command(1995)))
+        assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
                 .isInstanceOf(DeadlockLoserDataAccessException.class);
-        verify(applier, times(3)).apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE);
+        verify(memberWithdrawalService, times(3)).lockUnlessWithdrawn(MEMBER_ID);
         verify(provider, times(1)).verify(any());
     }
 
@@ -145,14 +146,29 @@ class IdentityVerificationServiceTest {
     @DisplayName("[ID-04] 교착 상태가 아닌 오류는 다시 실행하지 않는다")
     void doesNotRetryOtherFailures() {
         // given
-        IdentityVerificationApplier applier = mock(IdentityVerificationApplier.class);
-        when(applier.apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE))
-                .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED));
+        stubProvider();
+        doThrow(new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED))
+                .when(memberWithdrawalService)
+                .lockUnlessWithdrawn(MEMBER_ID);
 
         // when, then
-        assertThatThrownBy(() -> serviceWith(applier).verify(MEMBER_ID, command(1995)))
+        assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
                 .isInstanceOf(BusinessException.class);
-        verify(applier, times(1)).apply(MEMBER_ID, IDENTITY, IdentityProviderType.FAKE);
+        verify(memberWithdrawalService, times(1)).lockUnlessWithdrawn(MEMBER_ID);
+    }
+
+    @Test
+    @DisplayName("이미 본인확인한 회원이 같은 CI로 다시 요청하면 IDENTITY_ALREADY_VERIFIED이고 저장하지 않는다")
+    void alreadyVerifiedMemberWithDuplicatedCi() {
+        stubProvider();
+        when(repository.existsByMemberId(MEMBER_ID)).thenReturn(false, true);
+        when(repository.existsByCiHash(any())).thenReturn(true);
+
+        assertThatThrownBy(() -> serviceAt("2026-10-05T03:00:00Z").verify(MEMBER_ID, command(1995)))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED));
+        verify(insertMapper, never()).insert(any());
     }
 
     @Test
@@ -183,29 +199,32 @@ class IdentityVerificationServiceTest {
 
     private IdentityVerificationService serviceAt(String instant) {
         MutableClock clock = MutableClock.at(Instant.parse(instant));
-        return service(
-                new IdentityVerificationApplier(
-                        mock(MemberWithdrawalService.class),
-                        repository,
-                        insertMapper,
-                        hasher,
-                        TrustRecordFixture.summaryWithoutCompanionRecord(repository, clock),
-                        clock),
-                clock);
-    }
-
-    private IdentityVerificationService serviceWith(IdentityVerificationApplier applier) {
-        when(provider.verify(any())).thenReturn(IDENTITY);
-        when(provider.type()).thenReturn(IdentityProviderType.FAKE);
-        return service(applier, MutableClock.at(Instant.parse("2026-10-05T03:00:00Z")));
-    }
-
-    private IdentityVerificationService service(IdentityVerificationApplier applier, MutableClock clock) {
         return new IdentityVerificationService(
-                applier,
+                memberWithdrawalService,
+                insertMapper,
+                hasher,
+                TrustRecordFixture.summaryWithoutCompanionRecord(repository, clock),
+                new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 repository,
                 new StaticListableBeanFactory(Map.of("provider", provider)).getBeanProvider(IdentityProvider.class),
                 clock);
+    }
+
+    private void stubProvider() {
+        when(provider.verify(any())).thenReturn(IDENTITY);
+        when(provider.type()).thenReturn(IdentityProviderType.FAKE);
+        when(hasher.hash("ci-raw")).thenReturn(CI_HASH);
+        when(insertMapper.lockCiBucket(anyInt())).thenAnswer(call -> call.getArgument(0));
+    }
+
+    private void stubLockFailures(int count) {
+        DeadlockLoserDataAccessException deadlock =
+                new DeadlockLoserDataAccessException("Deadlock found when trying to get lock", null);
+        var stubber = doThrow(deadlock);
+        for (int i = 1; i < count; i++) {
+            stubber = stubber.doThrow(deadlock);
+        }
+        stubber.doNothing().when(memberWithdrawalService).lockUnlessWithdrawn(MEMBER_ID);
     }
 
     private static IdentityVerifyCommand command(int birthYear) {
