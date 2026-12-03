@@ -37,7 +37,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     private static final LocalDate AFTER_END = BasecampAutoTransitionFixture.END_DATE.plusDays(1);
 
     @Autowired
-    private BasecampAutoTransitionApplier applier;
+    private BasecampAutoTransitionService autoTransitionService;
 
     @Autowired
     private BasecampTransitionService transitionService;
@@ -70,7 +70,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
 
         List<Throwable> failures = runConcurrently(List.of(
                 () -> transitionService.confirm(basecampId, leaderId),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(fixture.statusOf(basecampId)).isEqualTo("CONFIRMED");
         assertThat(fixture.eventCount(BasecampEvents.CONFIRMED, basecampId)).isEqualTo(1);
@@ -87,8 +88,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
         AtomicInteger processed = new AtomicInteger();
 
         List<Throwable> failures = runConcurrently(List.of(
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), processed),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), processed)));
+                () -> countIfTrue(autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), processed),
+                () -> countIfTrue(autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), processed)));
 
         assertThat(failures).isEmpty();
         assertThat(processed.get()).isEqualTo(1);
@@ -103,8 +104,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
         AtomicInteger processed = new AtomicInteger();
 
         List<Throwable> failures = runConcurrently(List.of(
-                () -> countIfTrue(applier.complete(basecampId, AFTER_END, AUTO_NOW), processed),
-                () -> countIfTrue(applier.complete(basecampId, AFTER_END, AUTO_NOW), processed)));
+                () -> countIfTrue(autoTransitionService.complete(basecampId, AFTER_END, AUTO_NOW), processed),
+                () -> countIfTrue(autoTransitionService.complete(basecampId, AFTER_END, AUTO_NOW), processed)));
 
         assertThat(failures).isEmpty();
         assertThat(processed.get()).isEqualTo(1);
@@ -121,7 +122,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
 
         List<Throwable> failures = runConcurrently(List.of(
                 () -> transitionService.cancel(basecampId, leaderId),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(failures).isEmpty();
         assertThat(jdbc.queryForMap("SELECT status, cancel_reason FROM basecamp WHERE id = ?", basecampId))
@@ -145,7 +147,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
                     membership.leave(basecampId, memberId);
                     return null;
                 },
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(failures).isEmpty();
         assertThat(autoProcessed.get()).isEqualTo(1);

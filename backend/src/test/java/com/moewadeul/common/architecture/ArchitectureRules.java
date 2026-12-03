@@ -4,7 +4,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
-import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -113,7 +112,6 @@ public final class ArchitectureRules {
             "com.moewadeul.admin.audit.presentation.AuditLogResponse.detail",
             "감사 기록 상세는 관리자 행위의 대상 정보를 담는 자유 형식 JSON이라 필드 이름으로 볼 수 없다");
 
-    private static final String APPLIER_SUFFIX = "Applier";
     private static final String PACKAGE_INFO = "package-info";
 
     private static final String APPLICATION = "application";
@@ -136,7 +134,7 @@ public final class ArchitectureRules {
     private static final List<String> INFRA_SUFFIXES = List.of("JpaRepository", "Row", "Client", "Adapter", "Mapper");
     private static final List<String> API_SUFFIXES = List.of("Request", "Response");
     private static final List<String> APPLICATION_SUFFIXES =
-            List.of("Service", "Applier", "Command", "Result", "Scheduler", "Item", "Summary", "View", "Query");
+            List.of("Service", "Command", "Result", "Scheduler", "Item", "Summary", "View", "Query");
     private static final String COMPONENT = "org.springframework.stereotype.Component";
 
     private static final String SCHEDULED = "org.springframework.scheduling.annotation.Scheduled";
@@ -161,8 +159,6 @@ public final class ArchitectureRules {
     private static final String CLOCK_CONFIG = "common.time.ClockConfig";
 
     private static final String SERVICE_SUFFIX = "Service";
-    private static final String OUTSIDE_TRANSACTION = "com.moewadeul.common.transaction.OutsideTransaction";
-    private static final String OUTSIDE_TRANSACTION_GUARD = "require";
 
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String ENTITY = "jakarta.persistence.Entity";
@@ -308,14 +304,6 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    public static ArchRule applierVisibilityRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(applierNotPublic())
-                .as("*Applier 는 package-private 이다")
-                .allowEmptyShould(true);
-    }
-
     public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(String rootPackage) {
         return publicClassesAreUsedOutsideTheirPackageRule(rootPackage, DescribedPredicate.alwaysTrue());
     }
@@ -347,14 +335,6 @@ public final class ArchitectureRules {
                                         || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY))))
                 .should(exposeOnlyPublicTypes(rootPackage))
                 .as("JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule applierCallerRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(appliersCalledOnlyFromGuardedServices())
-                .as("*Applier 는 OutsideTransaction 가드를 둔 같은 패키지의 *Service 만 부른다")
                 .allowEmptyShould(true);
     }
 
@@ -739,19 +719,6 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> applierNotPublic() {
-        return new ArchCondition<>("not be public when named *Applier") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                boolean applier = item.getSimpleName().endsWith(APPLIER_SUFFIX);
-                if (applier && item.getModifiers().contains(JavaModifier.PUBLIC)) {
-                    events.add(SimpleConditionEvent.violated(
-                            item, "public Applier 는 서비스의 트랜잭션 밖 가드를 우회하게 한다: " + item.getName()));
-                }
-            }
-        };
-    }
-
     private static ArchCondition<JavaClass> beUsedOutsideOwnPackage() {
         return new ArchCondition<>("be used from another package") {
             @Override
@@ -846,37 +813,6 @@ public final class ArchitectureRules {
             top = top.getEnclosingClass().get();
         }
         return top;
-    }
-
-    private static ArchCondition<JavaClass> appliersCalledOnlyFromGuardedServices() {
-        return new ArchCondition<>("be called only from a guarded *Service when named *Applier") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                if (!item.getSimpleName().endsWith(APPLIER_SUFFIX)) {
-                    return;
-                }
-                for (JavaAccess<?> access : item.getAccessesToSelf()) {
-                    JavaClass owner = access.getOriginOwner();
-                    if (owner.equals(item) || isGuardedPairService(item, owner)) {
-                        continue;
-                    }
-                    events.add(SimpleConditionEvent.violated(
-                            access, "*Applier 는 트랜잭션 밖을 확인하는 같은 패키지의 *Service 에서만 부른다: " + access.getDescription()));
-                }
-            }
-        };
-    }
-
-    private static boolean isGuardedPairService(JavaClass applier, JavaClass owner) {
-        return owner.getPackageName().equals(applier.getPackageName())
-                && owner.getSimpleName().endsWith(SERVICE_SUFFIX)
-                && callsOutsideTransactionGuard(owner);
-    }
-
-    private static boolean callsOutsideTransactionGuard(JavaClass owner) {
-        return owner.getMethodCallsFromSelf().stream()
-                .anyMatch(call -> call.getTargetOwner().getName().equals(OUTSIDE_TRANSACTION)
-                        && call.getName().equals(OUTSIDE_TRANSACTION_GUARD));
     }
 
     private static ArchCondition<JavaClass> transactionalOnlyInApplication(Scope scope) {

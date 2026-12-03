@@ -22,7 +22,7 @@ class NotificationEventHandlerTest {
     private final List<NotificationDraft> written = new ArrayList<>();
     private final List<Long> writtenEventIds = new ArrayList<>();
     private final NotificationEventHandler handler =
-            new NotificationEventHandler(JsonMapper.builder().build(), new NotificationWriter(null, null, null) {
+            new NotificationEventHandler(JsonMapper.builder().build(), new NotificationService(null, null, null) {
                 @Override
                 int write(long eventId, List<NotificationDraft> drafts) {
                     writtenEventIds.add(eventId);

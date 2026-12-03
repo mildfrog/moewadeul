@@ -34,8 +34,6 @@ class ArchitectureRulesTest {
         DOMAIN_INDEPENDENCE(ArchitectureRules::domainIndependenceRule),
         API_PERSISTENCE(ArchitectureRules::apiPersistenceRule),
         TRANSACTIONAL_PLACEMENT(ArchitectureRules::transactionalPlacementRule),
-        APPLIER_VISIBILITY(ArchitectureRules::applierVisibilityRule),
-        APPLIER_CALLER(ArchitectureRules::applierCallerRule),
         SCHEDULED_JOB_RUNNER(ArchitectureRules::scheduledJobsRunThroughRunnerRule),
         APPLICATION_JPA_REPOSITORY(ArchitectureRules::applicationJpaRepositoryRule),
         DOMAIN_PORT(ArchitectureRules::domainPortRule),
@@ -293,13 +291,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] public *Applier 는 R6 위반이다")
-    void applierVisibilityRuleRejectsPublicApplier() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.APPLIER_VISIBILITY, "violation.r6.exposed", "spot.place.application.SpotApplier");
-    }
-
-    @Test
     @DisplayName("[ADR-012] @Scheduled·@Schedules 메서드가 run·runCountingFailures 를 부르지 않으면 R7 위반이다")
     void scheduledJobRuleRejectsSchedulerBypassingRunner() {
         assertOnlyRuleFailsInLayeredLayout(
@@ -308,16 +299,6 @@ class ArchitectureRulesTest {
                 "spot.place.application.SpotCleanupScheduler.cleanUp",
                 "spot.place.application.SpotRegisterOnlyScheduler.cleanUp",
                 "spot.place.application.SpotMultiScheduleScheduler.cleanUp");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] *Service 가 아니거나 가드가 없는 *Service 가 *Applier 를 부르면 R8 위반이다")
-    void applierCallerRuleRejectsUnguardedCallers() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.APPLIER_CALLER,
-                "violation.r8.caller",
-                "spot.place.application.SpotCleanupScheduler",
-                "spot.place.application.SpotService");
     }
 
     @Test

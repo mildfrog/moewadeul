@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-class NotificationWriter {
+class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final NotificationMailMapper mailMapper;

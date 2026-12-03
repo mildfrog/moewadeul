@@ -18,6 +18,8 @@ import com.moewadeul.member.verification.domain.EmailVerificationPolicy.ResendHi
 import com.moewadeul.member.verification.domain.EmailVerificationRepository;
 import com.moewadeul.member.verification.domain.SendWindow;
 import com.moewadeul.member.verification.domain.VerificationCode;
+import com.moewadeul.member.verification.infrastructure.EmailVerificationMapper;
+import com.moewadeul.member.verification.infrastructure.MemberActivationMapper;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Clock;
 import java.time.Duration;
@@ -27,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
@@ -36,7 +39,9 @@ public class EmailVerificationService {
     private final MemberRepository memberRepository;
     private final EmailVerificationRepository emailVerificationRepository;
     private final EmailSendIpLimiter emailSendIpLimiter;
-    private final EmailVerificationApplier emailVerificationApplier;
+    private final EmailVerificationMapper emailVerificationMapper;
+    private final MemberActivationMapper memberActivationMapper;
+    private final TransactionTemplate transaction;
     private final OutboxEventRecorder outboxEventRecorder;
     private final MemberMetrics memberMetrics;
     private final Clock clock;
@@ -72,10 +77,21 @@ public class EmailVerificationService {
         if (!verification.matches(code)) {
             rejectWrongCode(verification, now);
         }
-        emailVerificationApplier.activate(verification.getId(), memberId, now);
+        activate(verification.getId(), memberId, now);
         log.info("email verified memberId={}", memberId);
         memberMetrics.recordEmailVerified();
         return new VerificationResult(MemberStatus.ACTIVE);
+    }
+
+    void activate(long verificationId, long memberId, Instant now) {
+        transaction.executeWithoutResult(status -> {
+            if (emailVerificationMapper.markVerified(verificationId, EmailVerificationPolicy.MAX_ATTEMPTS, now) == 0) {
+                throw new BusinessException(MemberErrorCode.EMAIL_ALREADY_VERIFIED);
+            }
+            if (memberActivationMapper.activate(memberId, now) == 0) {
+                throw new BusinessException(MemberErrorCode.EMAIL_ALREADY_VERIFIED);
+            }
+        });
     }
 
     private EmailVerification findLatest(long memberId, String code) {
@@ -101,7 +117,8 @@ public class EmailVerificationService {
     }
 
     private void rejectWrongCode(EmailVerification verification, Instant now) {
-        if (!emailVerificationApplier.countWrongAttempt(verification.getId(), now)) {
+        if (emailVerificationMapper.incrementAttempt(verification.getId(), EmailVerificationPolicy.MAX_ATTEMPTS, now)
+                == 0) {
             throw new BusinessException(MemberErrorCode.EMAIL_CODE_ATTEMPTS_EXCEEDED);
         }
         throw new BusinessException(MemberErrorCode.EMAIL_CODE_INVALID);

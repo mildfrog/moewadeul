@@ -58,11 +58,11 @@ class NotificationEventHandler implements OutboxEventHandler {
                     NotificationTemplates::programSeatReleased));
 
     private final JsonMapper jsonMapper;
-    private final NotificationWriter notificationWriter;
+    private final NotificationService notificationService;
 
-    NotificationEventHandler(JsonMapper jsonMapper, NotificationWriter notificationWriter) {
+    NotificationEventHandler(JsonMapper jsonMapper, NotificationService notificationService) {
         this.jsonMapper = jsonMapper;
-        this.notificationWriter = notificationWriter;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -73,7 +73,7 @@ class NotificationEventHandler implements OutboxEventHandler {
     @Override
     public void handle(OutboxMessage message) {
         List<NotificationDraft> drafts = ROUTES.get(message.eventType()).drafts(message, jsonMapper);
-        notificationWriter.write(message.eventId(), drafts);
+        notificationService.write(message.eventId(), drafts);
     }
 
     private static <P> Map.Entry<String, Route<?>> route(

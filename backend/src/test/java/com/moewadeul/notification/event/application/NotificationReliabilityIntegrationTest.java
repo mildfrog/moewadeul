@@ -50,7 +50,7 @@ class NotificationReliabilityIntegrationTest {
     private NotificationEventHandler handler;
 
     @Autowired
-    private NotificationWriter writer;
+    private NotificationService service;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -173,7 +173,7 @@ class NotificationReliabilityIntegrationTest {
 
         // when
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
-                    writer.write(9002L, drafts);
+                    service.write(9002L, drafts);
                     throw new IllegalStateException("저장 뒤 실패");
                 }))
                 .isInstanceOf(IllegalStateException.class);

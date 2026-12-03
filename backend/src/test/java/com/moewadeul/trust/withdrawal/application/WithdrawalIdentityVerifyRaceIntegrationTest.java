@@ -32,7 +32,7 @@ class WithdrawalIdentityVerifyRaceIntegrationTest {
     private MemberFixture memberFixture;
 
     @Autowired
-    private WithdrawalApplier withdrawalApplier;
+    private WithdrawalService withdrawalService;
 
     @Autowired
     private IdentityVerifyFixture identityVerifyFixture;
@@ -56,7 +56,7 @@ class WithdrawalIdentityVerifyRaceIntegrationTest {
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             Future<?> withdrawal = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-                withdrawalApplier.apply(memberId);
+                withdrawalService.markWithdrawn(memberId);
                 applied.countDown();
                 awaitQuietly(release);
             }));

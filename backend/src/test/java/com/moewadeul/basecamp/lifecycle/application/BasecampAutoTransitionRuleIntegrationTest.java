@@ -44,7 +44,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
     private BasecampAutoTransitionMapper mapper;
 
     @Autowired
-    private BasecampAutoTransitionApplier applier;
+    private BasecampAutoTransitionService autoTransitionService;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -72,7 +72,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
 
     @FunctionalInterface
     private interface AutoTransition {
-        boolean apply(BasecampAutoTransitionApplier applier, long id);
+        boolean apply(BasecampAutoTransitionService service, long id);
     }
 
     private record Rule(
@@ -93,7 +93,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
             "확정",
             1,
             Set.of(BasecampStatus.RECRUITING, BasecampStatus.CLOSED),
-            (applier, id) -> applier.processDayBeforeDeparture(id, NOW),
+            (service, id) -> service.processDayBeforeDeparture(id, NOW),
             mapper -> mapper.selectDueForDepartureIds(START_DATE, 0, 100),
             Map.of("status", "CONFIRMED", "confirmed_at", NOW_IN_DB, "updated_at", NOW_IN_DB));
 
@@ -101,7 +101,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
             "인원 부족 취소",
             0,
             Set.of(BasecampStatus.RECRUITING, BasecampStatus.CLOSED),
-            (applier, id) -> applier.processDayBeforeDeparture(id, NOW),
+            (service, id) -> service.processDayBeforeDeparture(id, NOW),
             mapper -> mapper.selectDueForDepartureIds(START_DATE, 0, 100),
             Map.of(
                     "status",
@@ -117,7 +117,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
             "완료",
             1,
             Set.of(BasecampStatus.CONFIRMED),
-            (applier, id) -> applier.complete(id, TODAY, NOW),
+            (service, id) -> service.complete(id, TODAY, NOW),
             mapper -> mapper.selectDueForCompletionIds(TODAY, 0, 100),
             Map.of("status", "COMPLETED", "completed_at", NOW_IN_DB, "updated_at", NOW_IN_DB));
 
@@ -137,7 +137,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
 
         // when
         boolean selectedByScheduler = rule.selection().select(mapper).contains(id);
-        boolean transitioned = transactionTemplate.execute(tx -> rule.apply().apply(applier, id));
+        boolean transitioned = transactionTemplate.execute(tx -> rule.apply().apply(autoTransitionService, id));
 
         // then
         boolean allowed = rule.allowedFrom().contains(status);
@@ -166,7 +166,7 @@ class BasecampAutoTransitionRuleIntegrationTest {
 
         // when
         boolean selected = mapper.selectDueForCompletionIds(TODAY, 0, 100).contains(id);
-        boolean changed = applier.complete(id, TODAY, NOW);
+        boolean changed = autoTransitionService.complete(id, TODAY, NOW);
 
         // then
         assertThat(changed).isEqualTo(expectedChanged == 1);

@@ -52,7 +52,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     private ProgramPaymentService paymentService;
 
     @Autowired
-    private ProgramPaymentExpiryApplier expiryApplier;
+    private ProgramPaymentExpiryService expiryService;
 
     @Autowired
     private ProgramCatalogFixture catalog;
@@ -180,7 +180,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
 
         Future<Boolean> expire = executor.submit(
-                () -> expiryApplier.expire(new ExpiryTarget(applicationId, expiringMember, releasedProgramId), now));
+                () -> expiryService.expire(new ExpiryTarget(applicationId, expiringMember, releasedProgramId), now));
         awaitPaused();
 
         Future<Boolean> subscribe =

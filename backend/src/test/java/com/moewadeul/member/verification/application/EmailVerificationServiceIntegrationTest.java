@@ -40,9 +40,6 @@ class EmailVerificationServiceIntegrationTest {
     private EmailVerificationIssuer emailVerificationIssuer;
 
     @Autowired
-    private EmailVerificationApplier emailVerificationApplier;
-
-    @Autowired
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
@@ -160,7 +157,7 @@ class EmailVerificationServiceIntegrationTest {
         clock.advance(Duration.ofMinutes(10));
 
         // when & then
-        assertThatThrownBy(() -> emailVerificationApplier.activate(verificationId, member.getId(), clock.instant()))
+        assertThatThrownBy(() -> emailVerificationService.activate(verificationId, member.getId(), clock.instant()))
                 .hasFieldOrPropertyWithValue("errorCode", MemberErrorCode.EMAIL_ALREADY_VERIFIED);
         assertThat(jdbc.queryForObject(
                         "SELECT verified_at IS NULL FROM email_verification WHERE id = ?",

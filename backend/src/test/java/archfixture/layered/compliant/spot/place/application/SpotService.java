@@ -6,17 +6,18 @@ import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class SpotService {
 
     private final SpotRepository repository;
-    private final SpotApplier applier;
+    private final TransactionTemplate transaction;
     private final Clock clock;
 
-    SpotService(SpotRepository repository, SpotApplier applier, Clock clock) {
+    SpotService(SpotRepository repository, TransactionTemplate transaction, Clock clock) {
         this.repository = repository;
-        this.applier = applier;
+        this.transaction = transaction;
         this.clock = clock;
     }
 
@@ -27,7 +28,7 @@ public class SpotService {
 
     Instant recalculate() {
         OutsideTransaction.require("장소마다 따로 커밋해야 한다.");
-        applier.apply();
+        transaction.executeWithoutResult(status -> repository.find(1L));
         return Instant.now(clock);
     }
 }

@@ -32,9 +32,6 @@ class WithdrawalIdempotencyIntegrationTest {
     private WithdrawalService withdrawalService;
 
     @Autowired
-    private WithdrawalApplier withdrawalApplier;
-
-    @Autowired
     private MemberFixture memberFixture;
 
     @Autowired
@@ -67,10 +64,10 @@ class WithdrawalIdempotencyIntegrationTest {
     void lateApplyAfterConcurrentWithdrawalSucceeds() {
         // given
         Member member = memberFixture.saveWithPassword(PASSWORD);
-        withdrawalApplier.apply(member.getId());
+        withdrawalService.markWithdrawn(member.getId());
 
         // when, then
-        assertThatCode(() -> withdrawalApplier.apply(member.getId())).doesNotThrowAnyException();
+        assertThatCode(() -> withdrawalService.markWithdrawn(member.getId())).doesNotThrowAnyException();
         assertThat(cleanupEventCount(member)).isEqualTo(3);
     }
 
@@ -80,7 +77,7 @@ class WithdrawalIdempotencyIntegrationTest {
         // given
         Member member = memberFixture.saveWithPassword(PASSWORD);
         Cookie session = login(member);
-        withdrawalApplier.apply(member.getId());
+        withdrawalService.markWithdrawn(member.getId());
 
         // when
         MvcTestResult result = mvc.delete()

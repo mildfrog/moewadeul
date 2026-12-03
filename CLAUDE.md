@@ -8,7 +8,7 @@
 - 같은 모듈 안의 기능 패키지는 한 방향으로만 의존한다. 두 기능이 서로를 쓰게 되면 공통 부분을 아래 기능으로 내리거나, 둘을 함께 쓰는 일을 위 기능으로 올린다(예: program은 catalog ← enrollment ← query ← management). 아래 기능이 위 기능의 판단을 받아야 하면 아래 기능의 domain에 인터페이스를 두고 위 기능이 구현한다(예: trust.companion의 `TrustLevelGate`를 trust.profile의 `TrustSummaryService`가 구현). 순환은 `ArchitectureTest`가 예외 없이 막는다.
 - 다른 모듈은 그 모듈이 `@ModuleApi`를 붙인 클래스로만 부른다. 허용된 모듈 의존은 `backend/src/test/java/com/moewadeul/common/architecture/ArchitectureRules.java`의 `ALLOWED_DEPENDENCIES` 표가 정한다. 표에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다. 매퍼 SQL로 다른 모듈의 표를 읽는 것과 외래 키로 가리키는 것도 의존이다. 읽거나 가리키는 모듈이 그 모듈에 의존할 수 있을 때만 하고, `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`가 검사한다. 여러 모듈의 표를 모아 보여 주는 화면 조회는 그 모듈들 위의 모듈에 둔다(예: 장소 상세는 spotdetail).
 - 관리자 API는 그 기능을 가진 모듈 안에 둔다. 관리자 응답에는 회원 이메일과 연락 수단을 넣지 않는다.
-- `@Transactional`은 application 계층 클래스에만 둔다. `*Applier`는 `OutsideTransaction` 가드를 둔 같은 패키지의 `*Service`만 부른다.
+- `@Transactional`은 application 계층 클래스에만 둔다. 트랜잭션은 기본으로 서비스 메서드의 `@Transactional`로 연다. 해시 계산·외부 호출·건마다 커밋하는 반복처럼 트랜잭션 밖에서 해야 할 일이 있으면, 그 메서드는 `OutsideTransaction.require`로 밖임을 확인하고 같은 서비스 안에서 `TransactionTemplate`으로 필요한 구간만 감싼다. 트랜잭션을 여는 일만 맡는 클래스를 따로 두지 않는다.
 - `@Scheduled` 작업은 `ScheduledJobRunner`를 거친다. 현재 시각은 주입한 `Clock`으로만 얻는다.
 - 모듈의 public 최상위 클래스는 자기 패키지 밖의 운영 코드나 테스트 코드에서 쓰여야 한다. 자기 계층 패키지에서만 쓰면 `public`을 붙이지 않는다(package-private). 스프링이 만드는 빈도 같다. 테스트는 대상 클래스와 같은 계층 패키지에 둔다.
 - 이 규칙들은 ArchUnit 테스트(`ArchitectureTest`)가 CI에서 검사한다.

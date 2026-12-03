@@ -93,21 +93,9 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] *Applier 는 package-private 이라 짝 서비스를 거치지 않고 부를 수 없다")
-    void appliersArePackagePrivate() {
-        ArchitectureRules.applierVisibilityRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
     @DisplayName("[ADR-005] JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
     void proxiedInterfacesExposeOnlyPublicTypes() {
         ArchitectureRules.proxiedInterfaceSignatureRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] *Applier 는 OutsideTransaction 가드를 둔 같은 패키지의 *Service 만 부른다")
-    void appliersAreCalledOnlyFromGuardedServices() {
-        ArchitectureRules.applierCallerRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
