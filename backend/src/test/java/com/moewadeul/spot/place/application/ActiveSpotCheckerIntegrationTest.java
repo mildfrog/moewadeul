@@ -1,4 +1,4 @@
-package com.moewadeul.spot.place.infrastructure;
+package com.moewadeul.spot.place.application;
 
 import static com.moewadeul.common.testsupport.ProtectedAreaFixture.aProtectedArea;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,10 +9,10 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProtectedAreaFixture;
-import com.moewadeul.spot.place.application.ActiveSpotChecker;
 import com.moewadeul.spot.place.domain.GeoPoint;
 import com.moewadeul.spot.place.domain.ParkAreaJudgement;
 import com.moewadeul.spot.place.domain.Spot;
+import com.moewadeul.spot.place.domain.SpotRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,7 @@ class ActiveSpotCheckerIntegrationTest {
     private ActiveSpotChecker activeSpotChecker;
 
     @Autowired
-    private SpotJpaRepository spotRepository;
+    private SpotRepository spotRepository;
 
     @Autowired
     private JdbcTemplate jdbc;
