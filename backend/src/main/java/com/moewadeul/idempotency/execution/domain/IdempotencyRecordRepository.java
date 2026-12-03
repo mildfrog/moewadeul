@@ -1,9 +1,15 @@
 package com.moewadeul.idempotency.execution.domain;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
-public interface IdempotencyRecordRepository {
+public interface IdempotencyRecordRepository extends Repository<IdempotencyRecord, IdempotencyRecordId> {
 
     <S extends IdempotencyRecord> S saveAndFlush(S record);
 
@@ -11,9 +17,29 @@ public interface IdempotencyRecordRepository {
 
     Optional<IdempotencyRecord> findById(IdempotencyRecordId id);
 
-    Optional<IdempotencyRecord> findByIdForUpdate(IdempotencyRecordId id);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            "SELECT r FROM IdempotencyRecord r WHERE r.memberId = :#{#id.memberId()} AND r.idempotencyKey = :#{#id.idempotencyKey()}")
+    Optional<IdempotencyRecord> findByIdForUpdate(@Param("id") IdempotencyRecordId id);
 
-    int takeOverClaim(long memberId, String idempotencyKey, Instant claimedAt, Instant now);
+    @Modifying
+    @Query("""
+            UPDATE IdempotencyRecord r SET r.createdAt = :now
+            WHERE r.memberId = :memberId AND r.idempotencyKey = :idempotencyKey
+              AND r.createdAt = :claimedAt AND r.responseStatus IS NULL""")
+    int takeOverClaim(
+            @Param("memberId") long memberId,
+            @Param("idempotencyKey") String idempotencyKey,
+            @Param("claimedAt") Instant claimedAt,
+            @Param("now") Instant now);
 
-    int releaseClaim(long memberId, String idempotencyKey, Instant claimedAt);
+    @Modifying
+    @Query("""
+            DELETE FROM IdempotencyRecord r
+            WHERE r.memberId = :memberId AND r.idempotencyKey = :idempotencyKey
+              AND r.createdAt = :claimedAt AND r.responseStatus IS NULL""")
+    int releaseClaim(
+            @Param("memberId") long memberId,
+            @Param("idempotencyKey") String idempotencyKey,
+            @Param("claimedAt") Instant claimedAt);
 }
