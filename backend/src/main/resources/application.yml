@@ -9,7 +9,7 @@ spring:
         # Connector/J가 JVM 기본 시간대가 아니라 UTC로 변환해야 MyBatis가 쓴 Instant가 밀리지 않는다.
         connectionTimeZone: UTC
         sessionVariables: innodb_lock_wait_timeout=5
-        # readOnly 트랜잭션마다 SET SESSION TRANSACTION READ ONLY와 READ WRITE를 따로 보내지 않게 한다. 읽기 전용 여부는 Hibernate 플러시 모드로만 쓴다.
+        # readOnly 트랜잭션마다 SET SESSION TRANSACTION READ ONLY와 READ WRITE를 따로 보내지 않게 한다. readOnly 안의 쓰기는 이 설정과 상관없이 Connector/J가 서버로 보내기 전에 거절한다.
         readOnlyPropagatesToServer: false
   task:
     scheduling:
