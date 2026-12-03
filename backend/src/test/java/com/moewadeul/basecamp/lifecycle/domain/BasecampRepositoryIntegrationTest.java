@@ -1,17 +1,10 @@
-package com.moewadeul.basecamp.lifecycle.infrastructure;
+package com.moewadeul.basecamp.lifecycle.domain;
 
 import static com.moewadeul.basecamp.lifecycle.domain.BasecampBuilder.NOW;
 import static com.moewadeul.basecamp.lifecycle.domain.BasecampBuilder.details;
 import static com.moewadeul.common.testsupport.BasecampFixture.aBasecamp;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.basecamp.lifecycle.domain.Basecamp;
-import com.moewadeul.basecamp.lifecycle.domain.BasecampDetails;
-import com.moewadeul.basecamp.lifecycle.domain.BasecampMember;
-import com.moewadeul.basecamp.lifecycle.domain.BasecampMemberRole;
-import com.moewadeul.basecamp.lifecycle.domain.BasecampOpenPolicy;
-import com.moewadeul.basecamp.lifecycle.domain.BasecampStatus;
-import com.moewadeul.basecamp.lifecycle.domain.JoinCondition;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustLevel;
@@ -33,7 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
-class BasecampJpaRepositoryIntegrationTest {
+class BasecampRepositoryIntegrationTest {
 
     private static final Instant CREATED_AT = Instant.parse("2026-10-05T03:00:00Z");
 
@@ -46,7 +39,7 @@ class BasecampJpaRepositoryIntegrationTest {
     private MemberFixture memberFixture;
 
     @Autowired
-    private BasecampJpaRepository basecampRepository;
+    private BasecampRepository basecampRepository;
 
     @Autowired
     private SpotRepository spotRepository;
