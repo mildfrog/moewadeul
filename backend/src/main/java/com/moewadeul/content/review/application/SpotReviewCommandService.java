@@ -4,6 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
 import com.moewadeul.common.image.ImageView;
+import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.review.domain.ReviewErrorCode;
 import com.moewadeul.content.review.domain.SpotReview;
 import com.moewadeul.content.review.domain.SpotReviewRepository;
@@ -34,11 +35,13 @@ public class SpotReviewCommandService {
     private final Clock clock;
 
     public long write(long memberId, long spotId, SpotReviewWriteCommand command) {
+        OutsideTransaction.require("이미지 사전 검사는 저장소를 부르므로 작성 트랜잭션보다 먼저 끝나야 한다.");
         reviewImageAttachments.precheck(memberId, null, command.imageIds());
         return transaction.execute(status -> writeLocked(memberId, spotId, command));
     }
 
     public SpotReviewItem revise(long memberId, long reviewId, SpotReviewReviseCommand command) {
+        OutsideTransaction.require("이미지 사전 검사는 저장소를 부르므로 수정 트랜잭션보다 먼저 끝나야 한다.");
         if (command.imageIds() != null) {
             loadOwnReview(memberId, reviewId);
             reviewImageAttachments.precheck(memberId, reviewId, command.imageIds());

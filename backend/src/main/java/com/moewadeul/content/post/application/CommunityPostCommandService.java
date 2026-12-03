@@ -4,6 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.patch.PatchField;
+import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.image.domain.ImageAttachments;
 import com.moewadeul.content.post.domain.CommunityPost;
 import com.moewadeul.content.post.domain.CommunityPostRepository;
@@ -49,6 +50,7 @@ public class CommunityPostCommandService {
     }
 
     public CommunityPostItem revise(long memberId, long postId, CommunityPostReviseCommand command) {
+        OutsideTransaction.require("이미지 사전 검사는 저장소를 부르므로 수정 트랜잭션보다 먼저 끝나야 한다.");
         PatchField<List<Long>> imageIds = command.imageIds();
         if (imageIds.present()) {
             loadOwnActivePost(memberId, postId);

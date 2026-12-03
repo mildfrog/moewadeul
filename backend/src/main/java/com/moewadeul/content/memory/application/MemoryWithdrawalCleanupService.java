@@ -1,5 +1,6 @@
 package com.moewadeul.content.memory.application;
 
+import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.memory.infrastructure.MemoryMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ class MemoryWithdrawalCleanupService {
     private final MemoryImageCleanupService memoryImageCleanupService;
 
     public void cleanUp(long memberId) {
+        OutsideTransaction.require("추억 행 삭제를 먼저 커밋해야 저장소 사진을 지우는 동안 커넥션을 쥐지 않는다.");
         int deletedMemories = transaction.execute(status -> memoryMapper.deleteByMember(memberId));
         MemoryImageCleanupService.Result images = memoryImageCleanupService.deleteObjectsThenRowsOf(memberId);
         log.info("memory withdrawal cleanup memberId={} deletedMemories={}", memberId, deletedMemories);
