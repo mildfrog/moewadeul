@@ -1,25 +1,44 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.transaction.OutsideTransaction;
+import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.enrollment.domain.ExpiryTarget;
 import com.moewadeul.program.enrollment.infrastructure.ProgramPaymentExpiryMapper;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ProgramPaymentExpiryService {
 
     static final int BATCH_SIZE = 500;
 
     private final ProgramPaymentExpiryMapper expiryMapper;
-    private final ProgramPaymentExpiryApplier applier;
+    private final ProgramPaymentExpiryWriter expiryWriter;
+    private final ProgramSeatReleaseRecorder seatReleaseRecorder;
+    private final TransactionTemplate readCommitted;
     private final Clock clock;
+
+    ProgramPaymentExpiryService(
+            ProgramPaymentExpiryMapper expiryMapper,
+            ProgramPaymentExpiryWriter expiryWriter,
+            ProgramSeatReleaseRecorder seatReleaseRecorder,
+            PlatformTransactionManager transactionManager,
+            Clock clock) {
+        this.expiryMapper = expiryMapper;
+        this.expiryWriter = expiryWriter;
+        this.seatReleaseRecorder = seatReleaseRecorder;
+        this.readCommitted = new TransactionTemplate(transactionManager);
+        this.readCommitted.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        this.clock = clock;
+    }
 
     public Result run() {
         OutsideTransaction.require("신청마다 따로 커밋해야 한 건의 실패가 나머지 만료를 되돌리지 않는다.");
@@ -47,11 +66,19 @@ public class ProgramPaymentExpiryService {
 
     private ItemResult expireOne(ExpiryTarget target, Instant now) {
         try {
-            return applier.expire(target, now) ? ItemResult.EXPIRED : ItemResult.UNCHANGED;
+            return expire(target, now) ? ItemResult.EXPIRED : ItemResult.UNCHANGED;
         } catch (RuntimeException e) {
             log.error("program payment expiry failed applicationId={}", target.applicationId(), e);
             return ItemResult.FAILED;
         }
+    }
+
+    boolean expire(ExpiryTarget target, Instant now) {
+        return readCommitted.execute(status -> {
+            Optional<Program> expired = expiryWriter.expire(target, now);
+            expired.ifPresent(program -> seatReleaseRecorder.record(program, now));
+            return expired.isPresent();
+        });
     }
 
     private enum ItemResult {

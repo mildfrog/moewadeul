@@ -28,10 +28,10 @@ class ProgramReadCommittedGuardIntegrationTest {
     private ProgramVacancyAlertService vacancyAlertService;
 
     @Autowired
-    private ProgramSanctionCleanupApplier cleanupApplier;
+    private ProgramSanctionCleanupService cleanupService;
 
     @Autowired
-    private ProgramPaymentExpiryApplier expiryApplier;
+    private ProgramPaymentExpiryService expiryService;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -87,7 +87,7 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
-                        () -> cleanupApplier.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
+                        () -> cleanupService.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("READ COMMITTED");
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
@@ -104,7 +104,7 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
-                        () -> expiryApplier.expire(target, MutableClock.DEFAULT_INSTANT)))
+                        () -> expiryService.expire(target, MutableClock.DEFAULT_INSTANT)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("READ COMMITTED");
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");

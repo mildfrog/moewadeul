@@ -41,9 +41,6 @@ class ProgramPaymentExpiryConcurrencyIntegrationTest {
     private ProgramPaymentService programPaymentService;
 
     @Autowired
-    private ProgramPaymentExpiryApplier applier;
-
-    @Autowired
     private ProgramPaymentExpiryService expiryService;
 
     @Autowired
@@ -74,8 +71,8 @@ class ProgramPaymentExpiryConcurrencyIntegrationTest {
         clock.setInstant(dueAt.minusSeconds(1));
 
         // when
-        Outcomes outcomes = runConcurrently(
-                List.of(() -> programPaymentService.pay(memberId, applicationId), () -> applier.expire(target, dueAt)));
+        Outcomes outcomes = runConcurrently(List.of(
+                () -> programPaymentService.pay(memberId, applicationId), () -> expiryService.expire(target, dueAt)));
 
         // then
         boolean expired = fixture.applicationStatus(applicationId).equals("EXPIRED");
