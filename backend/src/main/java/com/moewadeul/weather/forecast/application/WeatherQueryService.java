@@ -1,7 +1,6 @@
 package com.moewadeul.weather.forecast.application;
 
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.weather.forecast.domain.KmaApiException;
@@ -22,12 +21,13 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class WeatherQueryService {
 
     private static final String API = "kma";

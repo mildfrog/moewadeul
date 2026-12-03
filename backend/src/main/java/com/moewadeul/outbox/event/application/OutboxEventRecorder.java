@@ -1,6 +1,5 @@
 package com.moewadeul.outbox.event.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.InsideTransaction;
 import com.moewadeul.outbox.event.domain.OutboxEvent;
 import com.moewadeul.outbox.event.domain.OutboxEventDraft;
@@ -11,11 +10,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 @Component
 @RequiredArgsConstructor
 public class OutboxEventRecorder {

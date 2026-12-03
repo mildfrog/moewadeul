@@ -32,44 +32,6 @@ public final class ArchitectureRules {
 
     static final String COMMON = "common";
 
-    static final List<String> MODULES = List.of(
-            "member",
-            "trust",
-            "spot",
-            "publicdata",
-            "weather",
-            "content",
-            "basecamp",
-            "program",
-            "notification",
-            "outbox",
-            "trip",
-            "aisearch",
-            "admin",
-            "idempotency",
-            "moderation",
-            "metrics",
-            "spotdetail",
-            COMMON);
-
-    static final Map<String, Set<String>> ALLOWED_DEPENDENCIES = Map.ofEntries(
-            Map.entry("aisearch", Set.of("metrics", "member")),
-            Map.entry("basecamp", Set.of("spot", "idempotency", "outbox", "member")),
-            Map.entry("idempotency", Set.of("member")),
-            Map.entry("content", Set.of("spot", "idempotency", "moderation", "outbox", "admin", "member")),
-            Map.entry("member", Set.of("outbox", "admin")),
-            Map.entry("moderation", Set.of("admin")),
-            Map.entry("notification", Set.of("metrics", "outbox", "member")),
-            Map.entry("outbox", Set.of("metrics")),
-            Map.entry("program", Set.of("trust", "spot", "idempotency", "outbox", "admin", "member")),
-            Map.entry("publicdata", Set.of("spot", "admin")),
-            Map.entry("spot", Set.of("moderation", "admin", "member")),
-            Map.entry(
-                    "spotdetail",
-                    Set.of("spot", "weather", "basecamp", "program", "content", "trip", "publicdata", "member")),
-            Map.entry("trip", Set.of("spot", "idempotency", "member")),
-            Map.entry("trust", Set.of("member", "moderation", "outbox", "admin", "basecamp")));
-
     /**
      * 생산 모듈 → 이벤트 이름 → 구독 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
      * 생산 모듈은 이벤트 이름만 기록하고 구독 모듈을 모른다. 구독 모듈은 common.event의 계약만 안다.
@@ -120,8 +82,6 @@ public final class ArchitectureRules {
     private static final String INFRA = "infrastructure";
     private static final Set<String> LAYERS = Set.of(API, APPLICATION, DOMAIN, INFRA);
 
-    // 뿌리 패키지 기준 이름이라 규칙 시험 픽스처가 자기 뿌리 아래에 같은 애너테이션을 둘 수 있다.
-    private static final String MODULE_API = "common.module.ModuleApi";
     private static final List<String> API_ANNOTATIONS = List.of(
             "org.springframework.stereotype.Controller",
             "org.springframework.web.bind.annotation.ControllerAdvice",
@@ -172,19 +132,6 @@ public final class ArchitectureRules {
 
     private ArchitectureRules() {}
 
-    public static ArchRule moduleDependencyRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(registeredModule(scope))
-                .andShould(noDependency(scope, "follow the allowed module dependency directions", (source, dep) -> {
-                    Optional<Location> target = scope.locate(dep.getTargetClass());
-                    return target.filter(t -> !isAllowedDirection(source.module(), t.module()))
-                            .map(t -> "모듈 " + source.module() + " 은(는) 모듈 " + t.module() + " 에 의존할 수 없다");
-                }))
-                .as("모듈은 허용된 방향으로만 의존한다")
-                .allowEmptyShould(true);
-    }
-
     /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. */
     public static ArchRule layerPlacementRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
@@ -199,22 +146,6 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(FeatureCycles.notFormCycles(scope::featureOf))
                 .as("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule crossModuleAccessRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(noDependency(
-                        scope,
-                        "access other modules only through @ModuleApi",
-                        (source, dep) -> scope.locate(dep.getTargetClass())
-                                .filter(t -> !t.module().equals(source.module()))
-                                .filter(t -> !COMMON.equals(t.module()))
-                                .filter(t -> !scope.isModulePublic(dep.getTargetClass()))
-                                .map(t -> "모듈 " + t.module() + " 은(는) @ModuleApi 를 붙인 클래스로만 접근할 수 있다(대상 계층: "
-                                        + t.layer() + ")")))
-                .as("다른 모듈은 @ModuleApi 를 붙인 클래스로만 접근한다")
                 .allowEmptyShould(true);
     }
 
@@ -486,9 +417,10 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .and(DescribedPredicate.describe(
                         "are in common",
-                        javaClass -> scope.locate(javaClass)
-                                .filter(l -> COMMON.equals(l.module()))
-                                .isPresent()));
+                        javaClass -> !javaClass.getSimpleName().equals(PACKAGE_INFO)
+                                && scope.locate(javaClass)
+                                        .filter(l -> COMMON.equals(l.module()))
+                                        .isPresent()));
     }
 
     private static String commonSubPackage(String rootPackage, JavaClass type) {
@@ -527,13 +459,6 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    private static boolean isAllowedDirection(String source, String target) {
-        if (source.equals(target) || COMMON.equals(target)) {
-            return true;
-        }
-        return ALLOWED_DEPENDENCIES.getOrDefault(source, Set.of()).contains(target);
-    }
-
     private static Optional<String> persistenceReason(Scope scope, JavaClass target) {
         Optional<Location> location = scope.locate(target);
         if (location.isPresent() && INFRA.equals(location.get().layer())) {
@@ -551,20 +476,6 @@ public final class ArchitectureRules {
     private static boolean hasPersistenceName(JavaClass target) {
         return PERSISTENCE_NAME_SUFFIXES.stream()
                 .anyMatch(suffix -> target.getSimpleName().endsWith(suffix));
-    }
-
-    private static ArchCondition<JavaClass> registeredModule(Scope scope) {
-        return new ArchCondition<>("belong to a registered module") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                scope.locate(item)
-                        .filter(location -> !MODULES.contains(location.module()))
-                        .ifPresent(location -> events.add(SimpleConditionEvent.violated(
-                                item,
-                                "등록되지 않은 모듈 " + location.module() + " 의 클래스 " + item.getName()
-                                        + " (ArchitectureRules.MODULES 에 등록해야 한다)")));
-            }
-        };
     }
 
     private static ArchCondition<JavaClass> noDependency(Scope scope, String description, DependencyJudge judge) {
@@ -944,10 +855,6 @@ public final class ArchitectureRules {
                 return Optional.empty();
             }
             return Optional.of(segments[0] + "." + segments[1]);
-        }
-
-        boolean isModulePublic(JavaClass target) {
-            return topLevelOf(target).isAnnotatedWith(rootPackage + "." + MODULE_API);
         }
 
         GivenClassesConjunction moduleClasses() {

@@ -1,8 +1,8 @@
 package com.moewadeul.spot.place.domain;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public enum SpotType {
     CAMPSITE,
     FOREST,

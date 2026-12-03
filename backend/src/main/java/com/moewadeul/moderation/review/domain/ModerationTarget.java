@@ -2,10 +2,10 @@ package com.moewadeul.moderation.review.domain;
 
 import com.moewadeul.admin.audit.domain.AdminAuditAction;
 import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Instant;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public interface ModerationTarget<T extends Moderatable> {
 
     AdminAuditAction hideAction();

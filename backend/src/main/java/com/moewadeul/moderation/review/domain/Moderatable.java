@@ -1,9 +1,9 @@
 package com.moewadeul.moderation.review.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Instant;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public interface Moderatable {
 
     ModerationStatus getStatus();

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.modulith.core.ApplicationModules;
 
 class ArchitectureRulesTest {
 
@@ -23,14 +24,13 @@ class ArchitectureRulesTest {
     private static final String COMPLIANT = "compliant";
     // 앱의 컴포넌트·엔티티·매퍼 스캔이 com.moewadeul 아래를 모두 읽으므로, @Service·@Entity·@Mapper 를 단 픽스처는 그 밖에 둔다.
     private static final String LAYERED_FIXTURE_PACKAGE = "archfixture.layered";
+    private static final String MODULITH_FIXTURE_PACKAGE = "archfixture.modulith";
 
     private static JavaClasses fixtureClasses;
 
     private enum Rule {
         LAYER_PLACEMENT(ArchitectureRules::layerPlacementRule),
-        MODULE_DEPENDENCY(ArchitectureRules::moduleDependencyRule),
         FEATURE_CYCLE(ArchitectureRules::featureCycleRule),
-        CROSS_MODULE_ACCESS(ArchitectureRules::crossModuleAccessRule),
         DOMAIN_INDEPENDENCE(ArchitectureRules::domainIndependenceRule),
         API_PERSISTENCE(ArchitectureRules::apiPersistenceRule),
         TRANSACTIONAL_PLACEMENT(ArchitectureRules::transactionalPlacementRule),
@@ -137,7 +137,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 @ModuleApi 로 다른 모듈에 열고, 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
+    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
     void compliantStructurePassesAllRules() {
         for (Rule rule : Rule.values()) {
             assertThatCode(() -> rule.checkAt(LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT))
@@ -179,45 +179,6 @@ class ArchitectureRulesTest {
         assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
         assertThatThrownBy(() -> Rule.FEATURE_CYCLE.checkAt(root))
                 .hasMessageContaining("[spot.detail, spot.map, spot.place]");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 모듈이 허용 목록에 없는 방향으로 의존하면 R1 위반이다")
-    void moduleDependencyRuleRejectsForbiddenDirection() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.MODULE_DEPENDENCY,
-                "violation.r1.direction",
-                "weather.place.application.SpotService",
-                "member.account.domain.MemberLookup");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] common이 도메인 모듈에 의존하면 @ModuleApi 클래스여도 R1 위반이다")
-    void moduleDependencyRuleRejectsCommonDependingOnModule() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.MODULE_DEPENDENCY,
-                "violation.r1.common",
-                "common.web.Util",
-                "member.account.application.MemberService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 등록되지 않은 모듈의 클래스는 R1 위반이다")
-    void moduleDependencyRuleRejectsUnregisteredModule() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.MODULE_DEPENDENCY, "violation.r1.unregistered", "billing.invoice.application.InvoiceService");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 모듈의 @ModuleApi 가 없는 클래스는 application 계층이어도 다른 모듈이 쓰면 R2 위반이다")
-    void crossModuleAccessRuleRejectsClassesWithoutModuleApi() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.CROSS_MODULE_ACCESS,
-                "violation.r2.internal",
-                "trip.solo.application.ReviewService",
-                "spot.place.application.SpotQueryService",
-                "spot.place.domain.Spot>",
-                "content.post.application.PostService");
     }
 
     @Test
@@ -521,35 +482,42 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 허용된 모듈 의존 표 자체에 순환이 없다")
-    void allowedModuleDependenciesHaveNoCycle() {
-        Map<String, Integer> state = new java.util.HashMap<>();
-        for (String module : ArchitectureRules.ALLOWED_DEPENDENCIES.keySet()) {
-            assertThat(findCycle(module, state, new java.util.ArrayDeque<>()))
-                    .as("허용 의존 순환")
-                    .isEmpty();
-        }
+    @DisplayName(
+            "[ADR-005] Modulith 검사는 선언하지 않은 모듈 의존, api 로 열지 않은 타입 접근(api 타입의 시그니처에 나온 타입 포함), common 의 모듈 의존을 잡고 선언한 api 의존은 통과시킨다")
+    void modulithRejectsUndeclaredDependenciesAndNonApiAccess() {
+        ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
+
+        assertThat(modules.detectViolations().getMessages().stream()
+                        .map(message -> message.lines().findFirst().orElseThrow())
+                        .distinct())
+                .containsExactlyInAnyOrder(
+                        "Module 'weather' depends on named interface(s) 'member :: api' via "
+                                + MODULITH_FIXTURE_PACKAGE
+                                + ".weather.forecast.application.ForecastService -> "
+                                + MODULITH_FIXTURE_PACKAGE
+                                + ".member.account.application.MemberLookup. Allowed targets: none.",
+                        "Module 'spot' depends on non-exposed type "
+                                + MODULITH_FIXTURE_PACKAGE
+                                + ".member.account.domain.Member within module 'member'!",
+                        "Module 'common' depends on named interface(s) 'member :: api' via "
+                                + MODULITH_FIXTURE_PACKAGE
+                                + ".common.text.Texts -> "
+                                + MODULITH_FIXTURE_PACKAGE
+                                + ".member.account.application.MemberLookup. Allowed targets: none.");
+        assertThat(ModuleDependencies.undeclared(modules)).containsExactly("billing");
     }
 
-    private static java.util.Optional<String> findCycle(
-            String module, Map<String, Integer> state, java.util.Deque<String> path) {
-        if (state.getOrDefault(module, 0) == 2) {
-            return java.util.Optional.empty();
-        }
-        if (state.getOrDefault(module, 0) == 1) {
-            return java.util.Optional.of(path + " -> " + module);
-        }
-        state.put(module, 1);
-        path.addLast(module);
-        for (String next : ArchitectureRules.ALLOWED_DEPENDENCIES.getOrDefault(module, Set.of())) {
-            var cycle = findCycle(next, state, path);
-            if (cycle.isPresent()) {
-                return cycle;
-            }
-        }
-        path.removeLast();
-        state.put(module, 2);
-        return java.util.Optional.empty();
+    @Test
+    @DisplayName("[ADR-005] 허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언끼리의 순환을 찾는다")
+    void moduleDependenciesReadDeclarationsAndFindCycles() {
+        ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
+
+        assertThat(ModuleDependencies.allowed(modules))
+                .containsEntry("spot", Set.of("member", "common"))
+                .containsEntry("weather", Set.of())
+                .containsEntry("common", Set.of());
+        assertThat(ModuleDependencies.cycle(Map.of("a", Set.of("b"), "b", Set.of("a"))))
+                .hasValueSatisfying(cycle -> assertThat(cycle).contains("a").contains("b"));
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {

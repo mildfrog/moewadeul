@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class ForeignKeyDirectionIntegrationTest {
                         + " WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL",
                 (rs, rowNum) -> rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getString(3));
 
+        Map<String, Set<String>> allowed = ModuleDependencies.allowed();
         List<String> reversed = foreignKeys.stream()
                 .filter(key -> {
                     String[] parts = key.split("\\|");
@@ -52,9 +54,7 @@ class ForeignKeyDirectionIntegrationTest {
                         return true;
                     }
                     return !owner.equals(referencedOwner)
-                            && !ArchitectureRules.ALLOWED_DEPENDENCIES
-                                    .getOrDefault(owner, Set.of())
-                                    .contains(referencedOwner);
+                            && !allowed.getOrDefault(owner, Set.of()).contains(referencedOwner);
                 })
                 .toList();
 

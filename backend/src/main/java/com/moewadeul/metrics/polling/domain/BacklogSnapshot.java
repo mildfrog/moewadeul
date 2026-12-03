@@ -1,10 +1,10 @@
 package com.moewadeul.metrics.polling.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Duration;
 import java.time.Instant;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record BacklogSnapshot(long pending, long failed, double oldestPendingAgeSeconds) {
 
     public static BacklogSnapshot at(Instant now, long pending, long failed, Instant oldestPendingCreatedAt) {

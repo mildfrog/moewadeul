@@ -1,6 +1,6 @@
 package com.moewadeul.outbox.event.domain;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record OutboxEventDraft(String eventType, String aggregateType, long aggregateId, Object payload) {}

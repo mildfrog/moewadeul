@@ -46,6 +46,8 @@ dependencies {
     // AWS SDK는 Spring Boot가 버전을 관리하지 않는다. BOM으로 SDK 모듈들의 버전을 하나로 맞춘다.
     implementation(platform("software.amazon.awssdk:bom:2.59.10"))
     implementation("software.amazon.awssdk:s3")
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
+    implementation("org.springframework.modulith:spring-modulith-api")
 
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
@@ -57,6 +59,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-mysql")
     testImplementation("com.tngtech.archunit:archunit:1.5.1")
+    testImplementation("org.springframework.modulith:spring-modulith-core")
     testImplementation("org.wiremock:wiremock-standalone:3.13.2")
     testCompileOnly("org.projectlombok:lombok")
     testAnnotationProcessor("org.projectlombok:lombok")

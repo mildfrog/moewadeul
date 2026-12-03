@@ -2,9 +2,9 @@ package com.moewadeul.moderation.review.domain;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.ErrorCode;
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public final class ModerationTransition {
 
     public static final long REPORT_THRESHOLD = 5;

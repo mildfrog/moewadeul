@@ -1,8 +1,8 @@
 package com.moewadeul.spot.place.domain;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record SpotSearchBox(double swLat, double swLng, double neLat, double neLng) {
 
     private static final double KM_PER_DEGREE = 111.0;

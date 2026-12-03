@@ -88,7 +88,7 @@ moewadeul
 └── .github    # CI·배포 워크플로, 이슈·PR 템플릿
 ```
 
-백엔드 패키지는 모듈 > 기능 > 계층 순서로 나눕니다. 다른 모듈은 `@ModuleApi`를 붙인 클래스로만 부를 수 있고, ArchUnit 테스트가 CI에서 이 규칙을 검사합니다.
+백엔드 패키지는 모듈 > 기능 > 계층 순서로 나눕니다. 다른 모듈은 `@NamedInterface("api")`로 연 타입으로만 부를 수 있고, 모듈마다 의존할 수 있는 모듈을 `package-info.java`의 `@ApplicationModule(allowedDependencies)`에 적습니다. Spring Modulith와 ArchUnit 테스트가 CI에서 이 규칙을 검사합니다.
 
 ```
 backend/src/main/java/com/moewadeul

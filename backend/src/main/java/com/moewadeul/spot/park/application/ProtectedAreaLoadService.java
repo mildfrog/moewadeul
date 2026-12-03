@@ -1,6 +1,5 @@
 package com.moewadeul.spot.park.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.park.domain.ProtectedAreaSource;
 import com.moewadeul.spot.park.domain.ProtectedAreaType;
 import com.moewadeul.spot.park.infrastructure.ProtectedAreaInsertRow;
@@ -16,12 +15,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class ProtectedAreaLoadService {
 
     private final ProtectedAreaMapper protectedAreaMapper;
