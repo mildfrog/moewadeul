@@ -4,7 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.catalog.domain.ProgramRepository;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -21,7 +21,7 @@ public class ProgramVacancyAlertService {
 
     private final ProgramRepository programRepository;
     private final ProgramVacancyAlertRepository vacancyAlertRepository;
-    private final ProgramApplicationRepository applicationRepository;
+    private final ProgramSeatHolderRepository seatHolderRepository;
     private final Clock clock;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -53,7 +53,7 @@ public class ProgramVacancyAlertService {
     }
 
     private void requireFull(Program program, Instant now) {
-        program.requireVacancyAlertAcceptableAt(now, applicationRepository.countSeatHolders(program.getId(), now));
+        program.requireVacancyAlertAcceptableAt(now, seatHolderRepository.countSeatHolders(program.getId(), now));
     }
 
     private Program findProgram(long programId) {

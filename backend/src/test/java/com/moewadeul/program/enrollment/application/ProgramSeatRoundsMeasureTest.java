@@ -8,7 +8,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.SeatClaim;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -70,7 +70,7 @@ class ProgramSeatRoundsMeasureTest {
     private ProgramVacancyAlertService vacancyAlertService;
 
     @Autowired
-    private ProgramApplicationRepository applicationRepository;
+    private ProgramSeatHolderRepository seatHolderRepository;
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
@@ -185,7 +185,7 @@ class ProgramSeatRoundsMeasureTest {
                 return applyService.apply(applicantId, programId);
             });
 
-            long holders = applicationRepository.countSeatHolders(programId, PAYMENT_DUE_AT.plusMillis(1));
+            long holders = seatHolderRepository.countSeatHolders(programId, PAYMENT_DUE_AT.plusMillis(1));
             count(counts, "pay=" + label(outcome[0]));
             count(counts, "apply=" + label(outcome[1]));
             count(counts, holders > 1 ? "violation=over-capacity" : "seats=within-capacity");

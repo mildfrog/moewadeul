@@ -1,5 +1,6 @@
 package com.moewadeul.program.enrollment.infrastructure;
 
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -7,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
-class ProgramSeatHolderCounterImpl implements ProgramSeatHolderCounter {
+class MyBatisProgramSeatHolderRepository implements ProgramSeatHolderRepository {
 
     private final EntityManager entityManager;
     private final ProgramApplicationMapper mapper;

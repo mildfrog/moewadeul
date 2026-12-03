@@ -4,7 +4,7 @@ import com.moewadeul.common.event.ProgramEvents;
 import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.catalog.domain.Program;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -24,7 +24,7 @@ public class ProgramSeatReleaseRecorder {
     static final Duration RENOTIFY_INTERVAL = Duration.ofMinutes(30);
 
     private final ProgramVacancyAlertRepository vacancyAlertRepository;
-    private final ProgramApplicationRepository applicationRepository;
+    private final ProgramSeatHolderRepository seatHolderRepository;
     private final OutboxEventRecorder outboxEventRecorder;
     private final SoldOutPrograms soldOutPrograms;
 
@@ -36,7 +36,7 @@ public class ProgramSeatReleaseRecorder {
         }
         long programId = program.getId();
         Instant notifiedBefore = now.minus(RENOTIFY_INTERVAL);
-        if (applicationRepository.countSeatHolders(programId, now) >= program.getCapacity()) {
+        if (seatHolderRepository.countSeatHolders(programId, now) >= program.getCapacity()) {
             return;
         }
         // 호출자가 행사 행을 배타 잠금으로 쥐고 있어서, INSERT 전에 행사 행 공유 잠금을 잡는 알림 신청은 이 반환이 커밋될 때까지 기다린다.
