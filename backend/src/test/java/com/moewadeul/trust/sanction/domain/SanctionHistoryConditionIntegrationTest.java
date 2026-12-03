@@ -1,4 +1,4 @@
-package com.moewadeul.trust.sanction.infrastructure;
+package com.moewadeul.trust.sanction.domain;
 
 import static com.moewadeul.common.testsupport.SanctionRowFixture.aSanction;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,10 +10,6 @@ import com.moewadeul.common.testsupport.SanctionRowFixture;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
 import com.moewadeul.trust.profile.infrastructure.TrustRecordFixture;
-import com.moewadeul.trust.sanction.domain.Sanction;
-import com.moewadeul.trust.sanction.domain.SanctionPolicy;
-import com.moewadeul.trust.sanction.domain.SanctionStatus;
-import com.moewadeul.trust.sanction.domain.SanctionType;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +26,7 @@ class SanctionHistoryConditionIntegrationTest {
     private static final Duration RECENT_PERIOD = Duration.ofDays(180);
 
     @Autowired
-    private SanctionJpaRepository sanctionRepository;
+    private SanctionRepository sanctionRepository;
 
     @Autowired
     private TrustRecordFixture trustRecords;
