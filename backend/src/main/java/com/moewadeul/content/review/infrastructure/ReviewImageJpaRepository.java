@@ -11,13 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface ReviewImageJpaRepository extends JpaRepository<ReviewImage, Long>, ReviewImageRepository {
-
-    @Override
-    ReviewImage saveAndFlush(ReviewImage image);
-
-    @Override
-    List<ReviewImage> findAllById(Iterable<Long> ids);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM ReviewImage i WHERE i.id IN :ids ORDER BY i.id")

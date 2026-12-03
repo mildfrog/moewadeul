@@ -10,14 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface EmailVerificationJpaRepository extends JpaRepository<EmailVerification, Long>, EmailVerificationRepository {
-
-    @Override
-    EmailVerification save(EmailVerification emailVerification);
-
     Optional<EmailVerification> findFirstByMemberIdOrderByIdDesc(long memberId);
-
-    @Override
-    Optional<EmailVerification> findByOutboxEventId(long outboxEventId);
 
     @Override
     default Optional<EmailVerification> findLatestByMemberId(long memberId) {

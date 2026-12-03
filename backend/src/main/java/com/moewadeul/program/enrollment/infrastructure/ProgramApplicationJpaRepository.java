@@ -15,7 +15,6 @@ import org.springframework.data.repository.query.Param;
 
 interface ProgramApplicationJpaRepository
         extends JpaRepository<ProgramApplication, Long>, ProgramApplicationRepository, ProgramSeatHolderCounter {
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from ProgramApplication a where a.id = :id")
@@ -86,7 +85,4 @@ interface ProgramApplicationJpaRepository
               and a.reviewRequestedAt is null
             """)
     int requestReviewForConfirmed(@Param("memberId") long memberId, @Param("now") Instant now);
-
-    @Override
-    boolean existsByProgramId(long programId);
 }

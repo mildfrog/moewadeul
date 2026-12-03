@@ -12,10 +12,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface SanctionJpaRepository extends JpaRepository<Sanction, Long>, SanctionRepository {
-
-    @Override
-    Sanction save(Sanction sanction);
-
     @Override
     @Query("""
             select max(s.level) from Sanction s
@@ -42,9 +38,6 @@ interface SanctionJpaRepository extends JpaRepository<Sanction, Long>, SanctionR
               and s.status <> com.moewadeul.trust.sanction.domain.SanctionStatus.REVOKED
             """)
     boolean existsCiRetentionSanction(@Param("memberId") long memberId);
-
-    @Override
-    Optional<Sanction> findById(Long id);
 
     @Override
     @Query("SELECT s.memberId FROM Sanction s WHERE s.id = :sanctionId")

@@ -13,10 +13,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface PaymentJpaRepository extends JpaRepository<Payment, Long>, PaymentRepository {
-
-    @Override
-    Payment saveAndFlush(Payment payment);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.programApplicationId = :programApplicationId")

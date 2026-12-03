@@ -10,10 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface LoginHistoryJpaRepository extends JpaRepository<LoginHistory, Long>, LoginHistoryRepository {
-
-    @Override
-    LoginHistory save(LoginHistory loginHistory);
-
     @Override
     @Query("""
             SELECT new com.moewadeul.member.login.domain.LoginFailure(h.createdAt, h.ip) FROM LoginHistory h

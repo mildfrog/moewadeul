@@ -10,10 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface CommunityReportJpaRepository extends JpaRepository<CommunityReport, Long>, CommunityReportRepository {
-
-    @Override
-    CommunityReport saveAndFlush(CommunityReport report);
-
     @Override
     @Modifying(flushAutomatically = true)
     @Query("UPDATE CommunityReport r SET r.reviewedAt = :now "

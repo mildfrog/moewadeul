@@ -11,13 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface CommunityImageJpaRepository extends JpaRepository<CommunityImage, Long>, CommunityImageRepository {
-
-    @Override
-    CommunityImage saveAndFlush(CommunityImage image);
-
-    @Override
-    List<CommunityImage> findAllById(Iterable<Long> ids);
-
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM CommunityImage i WHERE i.id IN :ids ORDER BY i.id")
