@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.password.domain.PasswordResetThrottle;
+import com.moewadeul.member.password.domain.PasswordResetThrottleRepository;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -26,7 +27,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     private PasswordResetThrottleMapper mapper;
 
     @Autowired
-    private PasswordResetThrottleJpaRepository repository;
+    private PasswordResetThrottleRepository repository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;

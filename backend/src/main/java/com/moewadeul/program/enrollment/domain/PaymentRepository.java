@@ -1,16 +1,40 @@
 package com.moewadeul.program.enrollment.domain;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
-public interface PaymentRepository {
+public interface PaymentRepository extends Repository<Payment, Long> {
 
     Payment saveAndFlush(Payment payment);
 
-    Optional<Payment> findByProgramApplicationIdForUpdate(long programApplicationId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Payment p where p.programApplicationId = :programApplicationId")
+    Optional<Payment> findByProgramApplicationIdForUpdate(@Param("programApplicationId") long programApplicationId);
 
-    List<Long> findPaidApplicationIdsByProgram(long programId);
+    @Query("""
+            select p.programApplicationId from Payment p
+            where p.status = com.moewadeul.program.enrollment.domain.PaymentStatus.PAID
+              and p.programApplicationId in (
+                  select a.id from ProgramApplication a where a.programId = :programId)
+            """)
+    List<Long> findPaidApplicationIdsByProgram(@Param("programId") long programId);
 
-    int refundPaidByProgram(long programId, Instant now);
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            update Payment p
+            set p.status = com.moewadeul.program.enrollment.domain.PaymentStatus.REFUNDED,
+                p.refundedAt = :now,
+                p.updatedAt = :now
+            where p.status = com.moewadeul.program.enrollment.domain.PaymentStatus.PAID
+              and p.programApplicationId in (
+                  select a.id from ProgramApplication a where a.programId = :programId)
+            """)
+    int refundPaidByProgram(@Param("programId") long programId, @Param("now") Instant now);
 }

@@ -11,6 +11,7 @@ import com.moewadeul.program.enrollment.application.ProgramApplyFixture;
 import com.moewadeul.program.enrollment.domain.ProgramApplication;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
 import com.moewadeul.program.enrollment.domain.ProgramCancelReason;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -34,7 +35,7 @@ class ProgramPaymentExpirySqlParityIntegrationTest {
     private ProgramPaymentExpiryMapper mapper;
 
     @Autowired
-    private ProgramApplicationJpaRepository applicationRepository;
+    private EntityManager entityManager;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -87,7 +88,7 @@ class ProgramPaymentExpirySqlParityIntegrationTest {
         assertThat(rowOf(sqlSide))
                 .containsEntry("status", ProgramApplicationStatus.EXPIRED.name())
                 .containsEntry("cancel_reason", ProgramCancelReason.EXPIRED.name());
-        ProgramApplication expired = applicationRepository.findById(sqlSide).orElseThrow();
+        ProgramApplication expired = entityManager.find(ProgramApplication.class, sqlSide);
         assertThat(expired.getCanceledAt()).isEqualTo(NOW);
         assertThat(expired.getUpdatedAt()).isEqualTo(NOW);
         assertThat(expired.getConfirmedAt()).isNull();
@@ -97,8 +98,7 @@ class ProgramPaymentExpirySqlParityIntegrationTest {
     private ProgramErrorCode rejectsPayment(long applicationId) {
         return transactionTemplate.execute(tx -> {
             tx.setRollbackOnly();
-            ProgramApplication application =
-                    applicationRepository.findById(applicationId).orElseThrow();
+            ProgramApplication application = entityManager.find(ProgramApplication.class, applicationId);
             try {
                 application.confirmPayment(NOW);
             } catch (BusinessException e) {

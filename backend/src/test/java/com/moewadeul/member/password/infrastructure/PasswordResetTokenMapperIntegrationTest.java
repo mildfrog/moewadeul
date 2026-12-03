@@ -9,7 +9,9 @@ import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.password.domain.PasswordResetPolicy;
 import com.moewadeul.member.password.domain.PasswordResetToken;
+import com.moewadeul.member.password.domain.PasswordResetTokenRepository;
 import com.moewadeul.member.password.domain.ResetToken;
+import jakarta.persistence.EntityManager;
 import java.security.SecureRandom;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class PasswordResetTokenMapperIntegrationTest {
@@ -30,13 +33,19 @@ class PasswordResetTokenMapperIntegrationTest {
     private PasswordResetTokenMapper mapper;
 
     @Autowired
-    private PasswordResetTokenJpaRepository tokenRepository;
+    private PasswordResetTokenRepository tokenRepository;
 
     @Autowired
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private TransactionTemplate transaction;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     @DisplayName("[F-02][PW-02] 처음 쓰는 토큰은 markUsed가 1을 돌려주고 사용 시각을 기록한다")
@@ -154,10 +163,10 @@ class PasswordResetTokenMapperIntegrationTest {
         // given
         long memberId = newMemberId();
         String hash = ResetToken.hash(ResetToken.generate(random).value());
-        tokenRepository.saveAndFlush(PasswordResetToken.issue(memberId, hash, ISSUED_AT));
+        save(PasswordResetToken.issue(memberId, hash, ISSUED_AT));
 
         // then
-        assertThatThrownBy(() -> tokenRepository.saveAndFlush(PasswordResetToken.issue(memberId, hash, ISSUED_AT)))
+        assertThatThrownBy(() -> save(PasswordResetToken.issue(memberId, hash, ISSUED_AT)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -167,7 +176,11 @@ class PasswordResetTokenMapperIntegrationTest {
 
     private PasswordResetToken issueFor(long memberId) {
         String hash = ResetToken.hash(ResetToken.generate(random).value());
-        return tokenRepository.saveAndFlush(PasswordResetToken.issue(memberId, hash, ISSUED_AT));
+        return save(PasswordResetToken.issue(memberId, hash, ISSUED_AT));
+    }
+
+    private PasswordResetToken save(PasswordResetToken token) {
+        return transaction.execute(status -> tokenRepository.save(token));
     }
 
     private boolean isUsed(long id) {
@@ -176,6 +189,6 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     private Instant usedAtOf(long id) {
-        return tokenRepository.findById(id).orElseThrow().getUsedAt();
+        return entityManager.find(PasswordResetToken.class, id).getUsedAt();
     }
 }

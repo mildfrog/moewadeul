@@ -2,12 +2,41 @@ package com.moewadeul.member.login.domain;
 
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
-public interface LoginHistoryRepository {
+public interface LoginHistoryRepository extends Repository<LoginHistory, Long> {
 
     LoginHistory save(LoginHistory loginHistory);
 
-    List<LoginFailure> findFailuresSinceLastSuccess(String attemptedEmail, Instant after);
+    @Query("""
+            SELECT new com.moewadeul.member.login.domain.LoginFailure(h.createdAt, h.ip) FROM LoginHistory h
+            WHERE h.attemptedEmail = :attemptedEmail
+              AND h.success = false
+              AND h.createdAt > :after
+              AND h.createdAt > COALESCE(
+                  (SELECT m.passwordChangedAt FROM Member m WHERE m.email = :attemptedEmail), :after)
+              AND h.id > COALESCE(
+                  (SELECT MAX(s.id) FROM LoginHistory s
+                   WHERE s.attemptedEmail = :attemptedEmail AND s.success = true), 0L)
+            ORDER BY h.createdAt ASC
+            """)
+    List<LoginFailure> findFailuresSinceLastSuccess(
+            @Param("attemptedEmail") String attemptedEmail, @Param("after") Instant after);
 
-    List<LoginFailure> findMemberFailuresSinceLastSuccess(long memberId, Instant after);
+    @Query("""
+            SELECT new com.moewadeul.member.login.domain.LoginFailure(h.createdAt, h.ip) FROM LoginHistory h
+            WHERE h.memberId = :memberId
+              AND h.success = false
+              AND h.createdAt > :after
+              AND h.createdAt > COALESCE(
+                  (SELECT m.passwordChangedAt FROM Member m WHERE m.id = :memberId), :after)
+              AND h.id > COALESCE(
+                  (SELECT MAX(s.id) FROM LoginHistory s
+                   WHERE s.memberId = :memberId AND s.success = true), 0L)
+            ORDER BY h.createdAt ASC
+            """)
+    List<LoginFailure> findMemberFailuresSinceLastSuccess(
+            @Param("memberId") long memberId, @Param("after") Instant after);
 }

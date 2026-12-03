@@ -16,8 +16,8 @@ import com.moewadeul.member.account.domain.MemberErrorCode;
 import com.moewadeul.member.account.domain.MemberRole;
 import com.moewadeul.member.account.domain.MemberStatus;
 import com.moewadeul.member.signup.domain.DisposableEmailDomain;
+import com.moewadeul.member.signup.domain.DisposableEmailDomainRepository;
 import com.moewadeul.member.signup.domain.DisposableEmailDomainSource;
-import com.moewadeul.member.signup.infrastructure.DisposableEmailDomainJpaRepository;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,10 +37,10 @@ class MemberSignupServiceIntegrationTest {
     MemberSignupService memberSignupService;
 
     @Autowired
-    MemberRepositoryFixture memberJpaRepository;
+    MemberRepositoryFixture memberRepository;
 
     @Autowired
-    DisposableEmailDomainJpaRepository disposableEmailDomainJpaRepository;
+    DisposableEmailDomainRepository disposableEmailDomainRepository;
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -64,7 +64,7 @@ class MemberSignupServiceIntegrationTest {
         // then
         assertThat(result.memberId()).isNotNull();
         assertThat(result.status()).isEqualTo(MemberStatus.UNVERIFIED);
-        Member member = memberJpaRepository.findById(result.memberId()).orElseThrow();
+        Member member = memberRepository.findById(result.memberId()).orElseThrow();
         assertThat(member.getStatus()).isEqualTo(MemberStatus.UNVERIFIED);
         assertThat(member.getRole()).isEqualTo(MemberRole.USER);
         assertThat(member.getEmail()).isEqualTo(email);
@@ -118,7 +118,7 @@ class MemberSignupServiceIntegrationTest {
     void duplicateEmailAttemptsCountTowardIpLimit() {
         // given
         String taken = TestSequence.email();
-        memberJpaRepository.saveAndFlush(MemberBuilder.aMember().email(taken).build());
+        memberRepository.saveAndFlush(MemberBuilder.aMember().email(taken).build());
         for (int attempted = 0; attempted < 20; attempted++) {
             SignupCommand duplicate = new SignupCommand(taken, VALID_PASSWORD, nickname(), REQUEST_IP);
             assertThatThrownBy(() -> memberSignupService.signUp(duplicate))
@@ -143,7 +143,7 @@ class MemberSignupServiceIntegrationTest {
     void duplicateNicknameAttemptsCountTowardIpLimit() {
         // given
         String taken = nickname();
-        memberJpaRepository.saveAndFlush(MemberBuilder.aMember().nickname(taken).build());
+        memberRepository.saveAndFlush(MemberBuilder.aMember().nickname(taken).build());
         for (int attempted = 0; attempted < 20; attempted++) {
             SignupCommand duplicate = new SignupCommand(TestSequence.email(), VALID_PASSWORD, taken, REQUEST_IP);
             assertThatThrownBy(() -> memberSignupService.signUp(duplicate))
@@ -175,8 +175,7 @@ class MemberSignupServiceIntegrationTest {
                 new SignupCommand(TestSequence.email(), VALID_PASSWORD, nickname(), REQUEST_IP));
 
         // then
-        String hash =
-                memberJpaRepository.findById(result.memberId()).orElseThrow().getPasswordHash();
+        String hash = memberRepository.findById(result.memberId()).orElseThrow().getPasswordHash();
         assertThat(hash).isNotEqualTo(VALID_PASSWORD);
         assertThat(hash).startsWith("$2");
         assertThat(hash.length()).isLessThanOrEqualTo(100);
@@ -191,14 +190,14 @@ class MemberSignupServiceIntegrationTest {
                 new SignupCommand("User@Example.com", VALID_PASSWORD, nickname(), REQUEST_IP));
 
         // when & then
-        assertThat(memberJpaRepository.findById(first.memberId()).orElseThrow().getEmail())
+        assertThat(memberRepository.findById(first.memberId()).orElseThrow().getEmail())
                 .isEqualTo("user@example.com");
         SignupCommand duplicate = new SignupCommand("USER@EXAMPLE.COM", VALID_PASSWORD, nickname(), REQUEST_IP);
         assertThatThrownBy(() -> memberSignupService.signUp(duplicate))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(MemberErrorCode.MEMBER_EMAIL_DUPLICATED));
-        assertThat(memberJpaRepository.count()).isEqualTo(1);
+        assertThat(memberRepository.count()).isEqualTo(1);
     }
 
     @ParameterizedTest
@@ -216,7 +215,7 @@ class MemberSignupServiceIntegrationTest {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.INVALID_INPUT));
-        assertThat(memberJpaRepository.count()).isEqualTo(1);
+        assertThat(memberRepository.count()).isEqualTo(1);
     }
 
     @Test
@@ -232,20 +231,20 @@ class MemberSignupServiceIntegrationTest {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(MemberErrorCode.MEMBER_NICKNAME_DUPLICATED));
-        assertThat(memberJpaRepository.count()).isEqualTo(1);
+        assertThat(memberRepository.count()).isEqualTo(1);
     }
 
     @Test
     @DisplayName("[F-01][EV-04] 차단 목록 도메인과 그 하위 도메인 이메일은 거부되고, 목록에 없는 도메인은 통과한다")
     void disposableEmailDomainIsRejected() {
         // given
-        disposableEmailDomainJpaRepository.save(DisposableEmailDomain.of(
+        disposableEmailDomainRepository.save(DisposableEmailDomain.of(
                 "mailinator.com", DisposableEmailDomainSource.PUBLIC, MutableClock.DEFAULT_INSTANT));
 
         // when & then
         assertDisposableRejected("x@mailinator.com");
         assertDisposableRejected("x@a.mailinator.com");
-        assertThat(memberJpaRepository.count()).isZero();
+        assertThat(memberRepository.count()).isZero();
         SignupResult result = memberSignupService.signUp(
                 new SignupCommand("x@notmailinator.com", VALID_PASSWORD, nickname(), REQUEST_IP));
         assertThat(result.memberId()).isNotNull();
@@ -262,7 +261,7 @@ class MemberSignupServiceIntegrationTest {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(MemberErrorCode.MEMBER_PASSWORD_POLICY));
-        assertThat(memberJpaRepository.count()).isZero();
+        assertThat(memberRepository.count()).isZero();
     }
 
     private void assertDisposableRejected(String email) {

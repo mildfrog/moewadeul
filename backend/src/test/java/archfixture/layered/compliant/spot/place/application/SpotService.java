@@ -23,12 +23,12 @@ public class SpotService {
 
     @Transactional(readOnly = true)
     public String name(long id) {
-        return repository.find(id).name();
+        return repository.findById(id).orElseThrow().name();
     }
 
     Instant recalculate() {
         OutsideTransaction.require("장소마다 따로 커밋해야 한다.");
-        transaction.executeWithoutResult(status -> repository.find(1L));
+        transaction.executeWithoutResult(status -> repository.findById(1L));
         return Instant.now(clock);
     }
 }

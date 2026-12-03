@@ -1,8 +1,9 @@
 package com.moewadeul.notification.setting.domain;
 
 import java.util.List;
+import org.springframework.data.repository.Repository;
 
-public interface NotificationSettingRepository {
+public interface NotificationSettingRepository extends Repository<NotificationSetting, NotificationSettingId> {
 
     List<NotificationSetting> findByMemberId(long memberId);
 

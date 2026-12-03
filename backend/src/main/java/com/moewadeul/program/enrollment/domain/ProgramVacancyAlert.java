@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "program_vacancy_alert")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ProgramVacancyAlert {
+class ProgramVacancyAlert {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

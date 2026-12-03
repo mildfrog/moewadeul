@@ -147,7 +147,8 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 계층 패키지 밖에 있거나 역할과 다른 계층 패키지에 있는 모듈 클래스는 배치 규칙 위반이고, common 은 보지 않는다")
+    @DisplayName(
+            "[ADR-005] 계층 패키지 밖에 있거나 역할과 다른 계층 패키지에 있는 모듈 클래스는 배치 규칙 위반이고, common 은 보지 않는다. domain 저장소가 JpaRepository·PagingAndSortingRepository를 상속하거나 선택 노출 저장소가 infrastructure 에 있어도 위반이다")
     void layerPlacementRuleRejectsMisplacedClasses() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_PLACEMENT,
@@ -155,7 +156,10 @@ class ArchitectureRulesTest {
                 "spot.place.SpotNaming",
                 "spot.place.domain.SpotController",
                 "spot.place.application.SpotRow",
-                "spot.place.domain.detail.SpotDetail");
+                "spot.place.domain.detail.SpotDetail",
+                "spot.place.domain.SpotRepository",
+                "spot.place.domain.SpotPageRepository",
+                "spot.place.infrastructure.SpotStore");
         assertThatThrownBy(() -> Rule.LAYER_PLACEMENT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
                 .hasMessageNotContaining("common.web")
                 .hasMessageNotContaining("SpotService");
@@ -232,7 +236,7 @@ class ArchitectureRulesTest {
                 "spot.place.presentation.SpotController",
                 "common.batch.MediaRow",
                 "spot.place.presentation.SpotPhotoController",
-                "spot.place.infrastructure.SpotPhotoStore");
+                "spot.place.domain.SpotPhotoStore");
     }
 
     @Test
@@ -263,7 +267,8 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-009] *Service·@Service 가 *JpaRepository나 Spring Data 리포지토리를 쓰면 R9 위반이다")
+    @DisplayName(
+            "[ADR-009] *Service·@Service 가 *JpaRepository나 CrudRepository를 상속한 Spring Data 리포지토리를 쓰면 R9 위반이고, domain 저장소는 쓸 수 있다")
     void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLICATION_JPA_REPOSITORY,
@@ -272,6 +277,8 @@ class ArchitectureRulesTest {
                 "spot.place.infrastructure.SpotJpaRepository",
                 "spot.place.application.SpotFinder",
                 "spot.place.infrastructure.SpotStore");
+        assertThatThrownBy(() -> Rule.APPLICATION_JPA_REPOSITORY.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r9.jpa"))
+                .hasMessageNotContaining("SpotReader");
     }
 
     @Test
@@ -366,20 +373,21 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스와 package-private 클래스는 공개 범위 규칙을 통과한다")
+    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스, package-private 클래스, public 저장소 시그니처에 든 타입은 공개 범위 규칙을 통과한다")
     void visibilityRuleAcceptsClassesUsedOutsideTheirPackage() {
         assertThatCode(() -> publicClassesRule("compliant").check(fixtureClasses))
                 .doesNotThrowAnyException();
     }
 
     @Test
-    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이다")
+    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이고, 프록시가 아닌 인터페이스 시그니처에 들어도 마찬가지다")
     void visibilityRuleRejectsPublicClassesUsedOnlyInsideTheirPackage() {
         String root = FIXTURE_PACKAGE + ".visibility.violation.member.api.";
         assertThatThrownBy(() -> publicClassesRule("violation").check(fixtureClasses))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining(root + "LoginResponse")
                 .hasMessageContaining(root + "UnusedConfig")
+                .hasMessageContaining(root + "FailedLogin")
                 .hasMessageNotContaining("LoginController")
                 .hasMessageNotContaining("Packaged");
     }

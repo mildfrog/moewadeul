@@ -6,6 +6,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.member.account.domain.Member;
+import com.moewadeul.member.account.domain.MemberRepository;
 import com.moewadeul.member.account.domain.MemberStatus;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -35,7 +36,7 @@ class MemberSuspensionReleaseSqlParityIntegrationTest {
     private MemberSuspensionMapper mapper;
 
     @Autowired
-    private MemberJpaRepository memberRepository;
+    private MemberRepository memberRepository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -96,7 +97,8 @@ class MemberSuspensionReleaseSqlParityIntegrationTest {
         return transactionTemplate.execute(tx -> {
             Member member = memberRepository.findById(id).orElseThrow();
             boolean released = member.releaseSuspensionIfExpired(NOW);
-            memberRepository.saveAndFlush(member);
+            memberRepository.save(member);
+            memberRepository.flush();
             return released;
         });
     }

@@ -123,6 +123,9 @@ public final class ArchitectureRules {
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String ENTITY = "jakarta.persistence.Entity";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
+    private static final List<String> SPRING_DATA_OPEN_REPOSITORIES = List.of(
+            "org.springframework.data.repository.CrudRepository",
+            "org.springframework.data.repository.PagingAndSortingRepository");
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
     private static final String DOMAIN_PORT_SUFFIX = "Repository";
     private static final List<String> EXTERNAL_ADAPTER_PACKAGES = List.of("storage", "mail");
@@ -191,13 +194,12 @@ public final class ArchitectureRules {
                         return Optional.empty();
                     }
                     JavaClass target = dep.getTargetClass();
-                    if (target.getSimpleName().endsWith(JPA_REPOSITORY_SUFFIX)
-                            || target.isAssignableTo(SPRING_DATA_REPOSITORY)) {
-                        return Optional.of("application 은(는) *JpaRepository 를 직접 쓸 수 없다(domain 저장소 포트를 거친다)");
+                    if (target.getSimpleName().endsWith(JPA_REPOSITORY_SUFFIX) || opensAllMethods(target)) {
+                        return Optional.of("application 은(는) CRUD 전체를 여는 *JpaRepository 를 쓸 수 없다(domain 저장소를 쓴다)");
                     }
                     return Optional.empty();
                 }))
-                .as("application 계층은 *JpaRepository를 직접 쓰지 않는다")
+                .as("application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -250,7 +252,7 @@ public final class ArchitectureRules {
                         javaClass -> javaClass.isTopLevelClass()
                                 && javaClass.getModifiers().contains(JavaModifier.PUBLIC)
                                 && !javaClass.getSimpleName().equals(PACKAGE_INFO)))
-                .should(beUsedOutsideOwnPackage())
+                .should(beUsedOutsideOwnPackage(rootPackage))
                 .as("모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰인다")
                 .allowEmptyShould(true);
     }
@@ -260,10 +262,7 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .and(DescribedPredicate.describe(
                         "are public interfaces that MyBatis or Spring Data implements with a JDK proxy",
-                        javaClass -> javaClass.isInterface()
-                                && isAccessibleEverywhere(javaClass)
-                                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
-                                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY))))
+                        ArchitectureRules::isPublicProxiedInterface))
                 .should(exposeOnlyPublicTypes(rootPackage))
                 .as("JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
                 .allowEmptyShould(true);
@@ -630,7 +629,8 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage() {
+    /** public 프록시 인터페이스의 시그니처에 든 타입은 제네릭 인자로만 쓰여 의존이 잡히지 않아도 프록시 규칙 때문에 public 이어야 한다. */
+    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage(String rootPackage) {
         return new ArchCondition<>("be used from another package") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
@@ -640,7 +640,12 @@ public final class ArchitectureRules {
                         .flatMap(member -> member.getDirectDependenciesToSelf().stream())
                         .anyMatch(dependency ->
                                 !dependency.getOriginClass().getPackageName().equals(ownPackage));
-                if (!usedOutside) {
+                boolean inProxiedSignature = item.getPackage().getClasses().stream()
+                        .filter(ArchitectureRules::isPublicProxiedInterface)
+                        .flatMap(proxied -> proxiedMethods(proxied, rootPackage).stream())
+                        .flatMap(method -> signatureTypes(method).stream())
+                        .anyMatch(type -> topLevelOf(type).equals(item));
+                if (!usedOutside && !inProxiedSignature) {
                     events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
                 }
             }
@@ -655,52 +660,67 @@ public final class ArchitectureRules {
         return new ArchCondition<>("declare only public types in method signatures") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
-                Set<JavaMethod> methods = new LinkedHashSet<>(item.getMethods());
-                item.getAllRawInterfaces().stream()
-                        .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
-                        .forEach(type -> methods.addAll(type.getMethods()));
-                for (JavaMethod method : methods) {
-                    if (method.getModifiers().contains(JavaModifier.STATIC)
-                            || method.getModifiers().contains(JavaModifier.PRIVATE)) {
-                        continue;
-                    }
-                    List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
-                    signature.add(method.getReturnType());
-                    signature.addAll(method.getThrowsClause().getTypes());
-                    Set<JavaClass> hidden = new LinkedHashSet<>();
-                    Set<JavaType> visited = new HashSet<>();
-                    signature.forEach(type -> collectHiddenTypes(type, hidden, visited));
-                    hidden.forEach(type -> events.add(SimpleConditionEvent.violated(
-                            item,
-                            "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
-                                    + " 이(가) public 이 아닌 타입을 쓴다: " + type.getName())));
+                for (JavaMethod method : proxiedMethods(item, rootPackage)) {
+                    signatureTypes(method).stream()
+                            .filter(type -> !isAccessibleEverywhere(type))
+                            .forEach(type -> events.add(SimpleConditionEvent.violated(
+                                    item,
+                                    "public 프록시 인터페이스 " + item.getName() + " 의 " + method.getFullName()
+                                            + " 이(가) public 이 아닌 타입을 쓴다: " + type.getName())));
                 }
             }
         };
     }
 
-    private static void collectHiddenTypes(JavaType type, Set<JavaClass> hidden, Set<JavaType> visited) {
+    private static boolean isPublicProxiedInterface(JavaClass javaClass) {
+        return javaClass.isInterface()
+                && isAccessibleEverywhere(javaClass)
+                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
+                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY));
+    }
+
+    private static Set<JavaMethod> proxiedMethods(JavaClass proxied, String rootPackage) {
+        Set<JavaMethod> methods = new LinkedHashSet<>(proxied.getMethods());
+        proxied.getAllRawInterfaces().stream()
+                .filter(type -> type.getPackageName().startsWith(rootPackage + "."))
+                .forEach(type -> methods.addAll(type.getMethods()));
+        methods.removeIf(method -> method.getModifiers().contains(JavaModifier.STATIC)
+                || method.getModifiers().contains(JavaModifier.PRIVATE));
+        return methods;
+    }
+
+    private static Set<JavaClass> signatureTypes(JavaMethod method) {
+        List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
+        signature.add(method.getReturnType());
+        signature.addAll(method.getThrowsClause().getTypes());
+        Set<JavaClass> types = new LinkedHashSet<>();
+        Set<JavaType> visited = new HashSet<>();
+        signature.forEach(type -> collectSignatureTypes(type, types, visited));
+        return types;
+    }
+
+    private static void collectSignatureTypes(JavaType type, Set<JavaClass> types, Set<JavaType> visited) {
         if (!visited.add(type)) {
             return;
         }
         switch (type) {
             case JavaParameterizedType parameterized -> {
-                collectHiddenTypes(parameterized.toErasure(), hidden, visited);
+                collectSignatureTypes(parameterized.toErasure(), types, visited);
                 parameterized
                         .getActualTypeArguments()
-                        .forEach(argument -> collectHiddenTypes(argument, hidden, visited));
+                        .forEach(argument -> collectSignatureTypes(argument, types, visited));
             }
             case JavaWildcardType wildcard -> {
-                wildcard.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
-                wildcard.getLowerBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
+                wildcard.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
+                wildcard.getLowerBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
             }
             case JavaTypeVariable<?> variable ->
-                variable.getUpperBounds().forEach(bound -> collectHiddenTypes(bound, hidden, visited));
-            case JavaGenericArrayType array -> collectHiddenTypes(array.getComponentType(), hidden, visited);
+                variable.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
+            case JavaGenericArrayType array -> collectSignatureTypes(array.getComponentType(), types, visited);
             case JavaClass javaClass -> {
                 JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
-                if (!base.isPrimitive() && !isAccessibleEverywhere(base)) {
-                    hidden.add(base);
+                if (!base.isPrimitive()) {
+                    types.add(base);
                 }
             }
             default -> {}
@@ -716,6 +736,10 @@ public final class ArchitectureRules {
                 return true;
             }
         }
+    }
+
+    private static boolean opensAllMethods(JavaClass type) {
+        return SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
     }
 
     private static JavaClass topLevelOf(JavaClass javaClass) {
@@ -772,14 +796,18 @@ public final class ArchitectureRules {
 
     /**
      * 클래스가 어느 계층 패키지에 있어야 하는지 정하는 표다. 계층 패키지가 없는 common 은 이 표로 계층을 읽는다. 애너테이션을 이름보다 먼저 보고,
-     * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다.
+     * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다. Spring Data 저장소는 쓰는 메서드만 고른 Repository 상속이면 애그리거트 저장소라 domain 이고,
+     * CrudRepository·PagingAndSortingRepository·JpaRepository 처럼 메서드를 통째로 여는 상속이면 infrastructure 다.
      */
     private static String roleLayer(JavaClass type) {
         if (hasAnyAnnotation(type, API_ANNOTATIONS)) {
             return API;
         }
-        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || type.isAssignableTo(SPRING_DATA_REPOSITORY)) {
+        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || opensAllMethods(type)) {
             return INFRA;
+        }
+        if (type.isAssignableTo(SPRING_DATA_REPOSITORY)) {
+            return DOMAIN;
         }
         if (hasAnyAnnotation(type, DOMAIN_ANNOTATIONS)) {
             return DOMAIN;

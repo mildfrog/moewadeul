@@ -47,7 +47,7 @@ class MemberSignupConcurrencyIntegrationTest {
     MemberSignupService memberSignupService;
 
     @Autowired
-    MemberRepositoryFixture memberJpaRepository;
+    MemberRepositoryFixture memberRepository;
 
     @Autowired
     EmailVerificationFixture emailVerificationFixture;
@@ -73,8 +73,8 @@ class MemberSignupConcurrencyIntegrationTest {
 
         // then
         assertOnlyDuplicateFailures(failures, MemberErrorCode.MEMBER_EMAIL_DUPLICATED);
-        assertThat(memberJpaRepository.count()).isEqualTo(1);
-        assertThat(memberJpaRepository.existsByEmail(email)).isTrue();
+        assertThat(memberRepository.count()).isEqualTo(1);
+        assertThat(memberRepository.existsByEmail(email)).isTrue();
     }
 
     @RepeatedTest(5)
@@ -89,8 +89,8 @@ class MemberSignupConcurrencyIntegrationTest {
 
         // then
         assertOnlyDuplicateFailures(failures, MemberErrorCode.MEMBER_NICKNAME_DUPLICATED);
-        assertThat(memberJpaRepository.count()).isEqualTo(1);
-        assertThat(memberJpaRepository.existsByNickname(new Nickname(nickname))).isTrue();
+        assertThat(memberRepository.count()).isEqualTo(1);
+        assertThat(memberRepository.existsByNickname(new Nickname(nickname))).isTrue();
     }
 
     @RepeatedTest(5)
@@ -132,7 +132,7 @@ class MemberSignupConcurrencyIntegrationTest {
             requests.add(() -> memberSignupService.signUp(command));
         }
         for (int i = 0; i < 5; i++) {
-            long memberId = memberJpaRepository.saveAndFlush(aMember().build()).getId();
+            long memberId = memberRepository.saveAndFlush(aMember().build()).getId();
             requests.add(() -> {
                 emailVerificationFixture.requestResend(memberId, REQUEST_IP);
                 return null;
@@ -170,7 +170,7 @@ class MemberSignupConcurrencyIntegrationTest {
         Instant now = clock.instant();
         Instant nextAttempt = now.plus(Duration.ofDays(1));
         for (int i = 0; i < count; i++) {
-            long memberId = memberJpaRepository.saveAndFlush(aMember().build()).getId();
+            long memberId = memberRepository.saveAndFlush(aMember().build()).getId();
             outboxFixture.insert(anOutboxEvent()
                     .eventType(EmailVerificationEvents.EVENT_TYPE)
                     .aggregateType(EmailVerificationEvents.AGGREGATE_TYPE)

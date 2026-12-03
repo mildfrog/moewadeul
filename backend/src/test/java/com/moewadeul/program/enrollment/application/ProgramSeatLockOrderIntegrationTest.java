@@ -12,8 +12,8 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PaymentFixture;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.SeatClaim;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -78,7 +78,7 @@ class ProgramSeatLockOrderIntegrationTest {
     private ProgramPaymentService programPaymentService;
 
     @Autowired
-    private ProgramApplicationRepository applicationRepository;
+    private ProgramSeatHolderRepository seatHolderRepository;
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
@@ -139,7 +139,7 @@ class ProgramSeatLockOrderIntegrationTest {
                             BusinessException.class,
                             e -> assertThat(e.getErrorCode()).isEqualTo(ProgramErrorCode.PROGRAM_SOLD_OUT));
             assertThat(fixture.applicationStatus(applicationId)).isEqualTo("CONFIRMED");
-            assertThat(applicationRepository.countSeatHolders(programId, AFTER_DUE))
+            assertThat(seatHolderRepository.countSeatHolders(programId, AFTER_DUE))
                     .isEqualTo(1);
         } finally {
             executor.shutdownNow();
@@ -182,7 +182,7 @@ class ProgramSeatLockOrderIntegrationTest {
             }
             assertThat(fixture.applicationStatus(applicationId)).isEqualTo("CANCELED");
             assertThat(fixture.paymentStatus(applicationId)).isEqualTo("REFUNDED");
-            assertThat(applicationRepository.countSeatHolders(programId, clock.instant()))
+            assertThat(seatHolderRepository.countSeatHolders(programId, clock.instant()))
                     .isEqualTo(seated ? 1 : 0);
         } finally {
             executor.shutdownNow();

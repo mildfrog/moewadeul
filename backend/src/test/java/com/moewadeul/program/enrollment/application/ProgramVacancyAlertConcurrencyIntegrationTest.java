@@ -11,7 +11,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import com.moewadeul.program.catalog.domain.ProgramRepository;
 import com.moewadeul.program.enrollment.domain.ExpiryTarget;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;
 import com.moewadeul.program.management.application.ProgramCatalogFixture;
 import java.lang.reflect.InvocationTargetException;
@@ -97,7 +97,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     @Test
     @DisplayName("[F-20][PG-07] 알림 신청이 정원이 찼다고 본 뒤 신청자가 취소해 커밋해도, 신청은 통보 없이 남지 않는다")
     void cancelCommitsAfterSubscriberSawFullProgram() throws Exception {
-        pauseAfter(Set.of("ProgramApplicationRepository.countSeatHolders"));
+        pauseAfter(Set.of("ProgramSeatHolderRepository.countSeatHolders"));
         Future<Boolean> subscribe = executor.submit(() -> vacancyAlertService.subscribe(subscriberId, programId));
         awaitPaused();
 
@@ -290,8 +290,8 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
             return new BeanPostProcessor() {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
-                    if (bean instanceof ProgramApplicationRepository) {
-                        return wrap(bean, ProgramApplicationRepository.class);
+                    if (bean instanceof ProgramSeatHolderRepository) {
+                        return wrap(bean, ProgramSeatHolderRepository.class);
                     }
                     if (bean instanceof ProgramRepository) {
                         return wrap(bean, ProgramRepository.class);
