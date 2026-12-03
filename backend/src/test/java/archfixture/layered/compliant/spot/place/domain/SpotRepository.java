@@ -1,6 +1,11 @@
 package archfixture.layered.compliant.spot.place.domain;
 
-public interface SpotRepository {
+import java.util.Optional;
+import org.springframework.data.repository.NoRepositoryBean;
+import org.springframework.data.repository.Repository;
 
-    Spot find(long id);
+@NoRepositoryBean
+public interface SpotRepository extends Repository<Spot, Long> {
+
+    Optional<Spot> findById(Long id);
 }

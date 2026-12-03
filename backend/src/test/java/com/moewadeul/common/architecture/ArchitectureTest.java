@@ -103,7 +103,7 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-009] application 계층은 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("[ADR-009] application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
