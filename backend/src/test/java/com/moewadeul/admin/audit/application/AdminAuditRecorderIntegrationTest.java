@@ -7,9 +7,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.admin.audit.domain.AdminAuditAction;
 import com.moewadeul.admin.audit.domain.AdminAuditLog;
 import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
-import com.moewadeul.admin.audit.infrastructure.AdminAuditLogJpaRepository;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +26,7 @@ class AdminAuditRecorderIntegrationTest {
     private AdminAuditRecorder recorder;
 
     @Autowired
-    private AdminAuditLogJpaRepository repository;
+    private EntityManager entityManager;
 
     @Autowired
     private MemberRepositoryFixture memberRepository;
@@ -54,7 +54,7 @@ class AdminAuditRecorderIntegrationTest {
                 7L,
                 Map.of("fromStatus", "ACTIVE", "toStatus", "ENDED_EARLY")));
 
-        List<AdminAuditLog> logs = repository.findAll();
+        List<AdminAuditLog> logs = logs();
         assertThat(logs).hasSize(1);
         AdminAuditLog log = logs.get(0);
         assertThat(log.getAdminId()).isEqualTo(adminId);
@@ -71,7 +71,7 @@ class AdminAuditRecorderIntegrationTest {
         transactionTemplate.executeWithoutResult(status ->
                 recorder.record(adminId, AdminAuditAction.SYNC_JOB_RUN, AdminAuditTargetType.SYNC_JOB_RUN, 1L, null));
 
-        assertThat(repository.findAll())
+        assertThat(logs())
                 .singleElement()
                 .satisfies(log -> assertThat(log.getDetail()).isNull());
     }
@@ -83,7 +83,7 @@ class AdminAuditRecorderIntegrationTest {
                         adminId, AdminAuditAction.REPORT_ACTION, AdminAuditTargetType.MEMBER_REPORT, 1L, Map.of()))
                 .isInstanceOf(IllegalStateException.class);
 
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
@@ -96,6 +96,18 @@ class AdminAuditRecorderIntegrationTest {
                 }))
                 .isInstanceOf(IllegalStateException.class);
 
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
+    }
+
+    private List<AdminAuditLog> logs() {
+        return entityManager
+                .createQuery("SELECT l FROM AdminAuditLog l ORDER BY l.id", AdminAuditLog.class)
+                .getResultList();
+    }
+
+    private long count() {
+        return entityManager
+                .createQuery("SELECT COUNT(l) FROM AdminAuditLog l", Long.class)
+                .getSingleResult();
     }
 }
