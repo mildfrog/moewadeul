@@ -48,7 +48,8 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] @NamedInterface 는 이름 api 와 propagate = false 로만 단다(기본값 true 는 api 타입의 시그니처에 나온 타입까지 연다)")
+    @DisplayName(
+            "[ADR-005] @NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
     void namedInterfacesOpenOnlyAnnotatedTypes() {
         List<String> loose = productionClasses.stream()
                 .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
@@ -56,21 +57,28 @@ class ArchitectureTest {
                     NamedInterface named = javaClass.getAnnotationOfType(NamedInterface.class);
                     List<String> names = Stream.concat(Arrays.stream(named.value()), Arrays.stream(named.name()))
                             .toList();
-                    return named.propagate() || !names.equals(List.of("api"));
+                    return javaClass.getSimpleName().equals("package-info")
+                            || named.propagate()
+                            || !names.equals(List.of("api"));
                 })
                 .map(JavaClass::getName)
                 .sorted()
                 .toList();
 
-        assertThat(loose).as("api 가 아니거나 propagate = true 인 @NamedInterface").isEmpty();
+        assertThat(loose)
+                .as("package-info 에 달렸거나, api 가 아니거나, propagate = true 인 @NamedInterface")
+                .isEmpty();
     }
 
     @Test
-    @DisplayName("[ADR-005] 모든 모듈은 package-info 에 허용 의존을 닫힌 목록으로 선언하고, 선언끼리 순환하지 않는다")
+    @DisplayName("[ADR-005] 모든 모듈은 package-info 에 허용 의존을 닫힌 목록으로 선언하고, common 만 OPEN 이며, 선언끼리 순환하지 않는다")
     void everyModuleDeclaresAcyclicAllowedDependencies() {
         assertThat(ModuleDependencies.undeclared(ModuleDependencies.application()))
                 .as("allowedDependencies 를 선언하지 않은 모듈")
                 .isEmpty();
+        assertThat(ModuleDependencies.open(ModuleDependencies.application()))
+                .as("내부 타입까지 여는 OPEN 모듈")
+                .containsExactly("common");
         assertThat(ModuleDependencies.cycle(ModuleDependencies.allowed()))
                 .as("허용 의존 선언의 순환")
                 .isEmpty();

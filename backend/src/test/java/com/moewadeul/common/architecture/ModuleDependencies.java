@@ -51,6 +51,17 @@ final class ModuleDependencies {
                 .toList();
     }
 
+    static List<String> open(ApplicationModules modules) {
+        return modules.stream()
+                .filter(module -> module.getBasePackage()
+                        .getAnnotation(ApplicationModule.class)
+                        .map(annotation -> annotation.type() == ApplicationModule.Type.OPEN)
+                        .orElse(false))
+                .map(module -> module.getIdentifier().toString())
+                .sorted()
+                .toList();
+    }
+
     /** Modulith 는 코드 의존의 순환만 막는다. 표 읽기와 외래 키도 이 선언을 따르므로 선언 자체의 순환도 막는다. */
     static Optional<String> cycle(Map<String, Set<String>> allowed) {
         Map<String, Integer> state = new HashMap<>();
