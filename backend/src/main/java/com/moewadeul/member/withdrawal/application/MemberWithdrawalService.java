@@ -2,7 +2,6 @@ package com.moewadeul.member.withdrawal.application;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.member.account.application.MemberSessionCleanup;
 import com.moewadeul.member.account.domain.Member;
@@ -14,6 +13,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class MemberWithdrawalService {
 
     private final MemberRepository memberRepository;

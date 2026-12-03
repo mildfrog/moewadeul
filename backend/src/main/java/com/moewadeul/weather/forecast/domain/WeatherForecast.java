@@ -1,11 +1,11 @@
 package com.moewadeul.weather.forecast.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record WeatherForecast(String source, List<ShortTermForecast> shortTerm, List<MidTermForecast> midTerm) {
 
     public static final String KMA_SOURCE = "기상청";
@@ -15,9 +15,11 @@ public record WeatherForecast(String source, List<ShortTermForecast> shortTerm, 
         midTerm = List.copyOf(midTerm);
     }
 
+    @NamedInterface(name = "api", propagate = false)
     public record ShortTermForecast(
             Instant at, Integer temperature, Integer precipitationProbability, Double windSpeed) {}
 
+    @NamedInterface(name = "api", propagate = false)
     public record MidTermForecast(
             LocalDate date,
             Integer minTemperature,

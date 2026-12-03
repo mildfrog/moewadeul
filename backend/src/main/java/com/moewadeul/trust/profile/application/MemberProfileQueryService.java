@@ -1,17 +1,17 @@
 package com.moewadeul.trust.profile.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.MemberProfileLookup;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.profile.MemberTrustProfile;
 import com.moewadeul.common.profile.TrustDetail;
 import com.moewadeul.member.profile.application.MemberProfileService;
 import com.moewadeul.member.profile.domain.MemberProfile;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class MemberProfileQueryService implements MemberProfileLookup {
 
     private final MemberProfileService memberProfileService;

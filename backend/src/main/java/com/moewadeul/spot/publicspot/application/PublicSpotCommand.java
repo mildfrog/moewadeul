@@ -1,13 +1,13 @@
 package com.moewadeul.spot.publicspot.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.publicspot.domain.PublicSpotOperatingStatus;
 import com.moewadeul.spot.publicspot.domain.PublicSpotSetting;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record PublicSpotCommand(
         String externalId,
         String name,

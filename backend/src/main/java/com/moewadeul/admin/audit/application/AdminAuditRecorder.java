@@ -4,16 +4,16 @@ import com.moewadeul.admin.audit.domain.AdminAuditAction;
 import com.moewadeul.admin.audit.domain.AdminAuditLog;
 import com.moewadeul.admin.audit.domain.AdminAuditLogRepository;
 import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.InsideTransaction;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 @Component
 @RequiredArgsConstructor
 public class AdminAuditRecorder {

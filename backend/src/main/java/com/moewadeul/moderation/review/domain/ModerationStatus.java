@@ -1,13 +1,13 @@
 package com.moewadeul.moderation.review.domain;
 
 import com.moewadeul.common.error.EnumParser;
-import com.moewadeul.common.module.ModuleApi;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public interface ModerationStatus {
 
     boolean isActive();

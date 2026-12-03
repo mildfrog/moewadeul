@@ -2,7 +2,6 @@ package com.moewadeul.moderation.review.application;
 
 import com.moewadeul.admin.audit.application.AdminAuditRecorder;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.moderation.review.domain.Moderatable;
 import com.moewadeul.moderation.review.domain.ModerationAuditDetails;
 import com.moewadeul.moderation.review.domain.ModerationStatus;
@@ -11,9 +10,10 @@ import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 @Slf4j
 @Component
 @RequiredArgsConstructor

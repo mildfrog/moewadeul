@@ -1,6 +1,6 @@
 package com.moewadeul.idempotency.execution.application;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record IdempotentCommand(long memberId, String key, String operation, Object payload) {}

@@ -1,7 +1,6 @@
 package com.moewadeul.moderation.retention.domain;
 
 import com.moewadeul.common.batch.BatchDeletion;
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.Period;
@@ -9,8 +8,9 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public abstract class ReportContentCleanup {
 
     public static final Period RETENTION = Period.ofYears(1);

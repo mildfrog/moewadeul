@@ -12,12 +12,15 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
 import java.beans.Introspector;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.modulith.NamedInterface;
 
 class ArchitectureTest {
 
@@ -39,21 +42,44 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 모듈은 허용된 방향으로만 의존한다")
-    void modulesDependOnlyInAllowedDirections() {
-        ArchitectureRules.moduleDependencyRule(ROOT_PACKAGE).check(productionClasses);
+    @DisplayName("[ADR-005] 모듈은 package-info 에 선언한 모듈에만, 그 모듈이 api 이름의 @NamedInterface 로 연 타입으로만 의존하고 순환하지 않는다")
+    void modulesFollowDeclaredBoundaries() {
+        ModuleDependencies.application().verify();
+    }
+
+    @Test
+    @DisplayName("[ADR-005] @NamedInterface 는 이름 api 와 propagate = false 로만 단다(기본값 true 는 api 타입의 시그니처에 나온 타입까지 연다)")
+    void namedInterfacesOpenOnlyAnnotatedTypes() {
+        List<String> loose = productionClasses.stream()
+                .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
+                .filter(javaClass -> {
+                    NamedInterface named = javaClass.getAnnotationOfType(NamedInterface.class);
+                    List<String> names = Stream.concat(Arrays.stream(named.value()), Arrays.stream(named.name()))
+                            .toList();
+                    return named.propagate() || !names.equals(List.of("api"));
+                })
+                .map(JavaClass::getName)
+                .sorted()
+                .toList();
+
+        assertThat(loose).as("api 가 아니거나 propagate = true 인 @NamedInterface").isEmpty();
+    }
+
+    @Test
+    @DisplayName("[ADR-005] 모든 모듈은 package-info 에 허용 의존을 닫힌 목록으로 선언하고, 선언끼리 순환하지 않는다")
+    void everyModuleDeclaresAcyclicAllowedDependencies() {
+        assertThat(ModuleDependencies.undeclared(ModuleDependencies.application()))
+                .as("allowedDependencies 를 선언하지 않은 모듈")
+                .isEmpty();
+        assertThat(ModuleDependencies.cycle(ModuleDependencies.allowed()))
+                .as("허용 의존 선언의 순환")
+                .isEmpty();
     }
 
     @Test
     @DisplayName("[ADR-005] 같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
     void featuresDoNotDependOnEachOtherInCycles() {
         ArchitectureRules.featureCycleRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 다른 모듈은 @ModuleApi 를 붙인 클래스로만 접근한다")
-    void otherModulesAreAccessedOnlyThroughModuleApi() {
-        ArchitectureRules.crossModuleAccessRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test

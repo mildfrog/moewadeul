@@ -1,17 +1,17 @@
 package com.moewadeul.member.profile.application;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.account.domain.MemberRepository;
 import com.moewadeul.member.profile.domain.MemberProfile;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class MemberProfileService {
 
     private final MemberRepository memberRepository;

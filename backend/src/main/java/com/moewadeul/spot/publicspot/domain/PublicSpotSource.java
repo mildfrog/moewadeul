@@ -1,9 +1,9 @@
 package com.moewadeul.spot.publicspot.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.place.domain.SpotType;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public enum PublicSpotSource {
     GOCAMPING(SpotType.CAMPSITE),
     FOREST(SpotType.FOREST),

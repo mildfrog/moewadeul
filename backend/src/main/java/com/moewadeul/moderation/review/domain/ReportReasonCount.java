@@ -1,13 +1,13 @@
 package com.moewadeul.moderation.review.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record ReportReasonCount(long targetId, String reason, long reportCount) {
 
     // 신고가 없는 사유도 0으로 채워 관리자 목록이 사유 키를 모두 받게 한다. 키 순서는 enum 선언 순서다.

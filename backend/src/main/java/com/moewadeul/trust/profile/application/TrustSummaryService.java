@@ -2,7 +2,6 @@ package com.moewadeul.trust.profile.application;
 
 import com.moewadeul.basecamp.lifecycle.domain.TrustLookup;
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.profile.AgeGroup;
 import com.moewadeul.common.profile.Gender;
 import com.moewadeul.common.profile.TrustDetail;
@@ -28,12 +27,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class TrustSummaryService implements TrustLookup, TrustLevelGate, TrustLevelJudge {
 
     private static final TrustSummary NOT_VERIFIED_LEVEL_ZERO = new TrustSummary(false, TrustLevel.EMAIL_VERIFIED);

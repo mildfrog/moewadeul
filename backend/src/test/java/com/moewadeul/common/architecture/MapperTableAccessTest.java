@@ -140,12 +140,11 @@ class MapperTableAccessTest {
     @Test
     @DisplayName("[ADR-005] 다른 모듈의 표를 읽는 방향은 코드 의존 방향과 같다(읽는 모듈이 소유 모듈에 의존할 수 있다)")
     void crossModuleReadsFollowModuleDependencies() {
+        Map<String, Set<String>> allowed = ModuleDependencies.allowed();
         List<String> reversed = new ArrayList<>();
         CROSS_MODULE_READS.forEach((module, tables) -> tables.forEach(table -> {
             String owner = TABLE_OWNERS.get(table);
-            if (!ArchitectureRules.ALLOWED_DEPENDENCIES
-                    .getOrDefault(module, Set.of())
-                    .contains(owner)) {
+            if (!allowed.getOrDefault(module, Set.of()).contains(owner)) {
                 reversed.add(module + " -> " + table + " (소유: " + owner + ")");
             }
         }));
