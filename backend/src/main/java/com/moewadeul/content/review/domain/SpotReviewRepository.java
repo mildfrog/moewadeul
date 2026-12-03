@@ -1,8 +1,9 @@
 package com.moewadeul.content.review.domain;
 
 import java.util.Optional;
+import org.springframework.data.repository.Repository;
 
-public interface SpotReviewRepository {
+public interface SpotReviewRepository extends Repository<SpotReview, Long> {
 
     SpotReview saveAndFlush(SpotReview review);
 
