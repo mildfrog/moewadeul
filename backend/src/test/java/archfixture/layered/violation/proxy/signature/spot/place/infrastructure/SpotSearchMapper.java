@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface SpotSearchMapper {
+public interface SpotSearchMapper extends SpotLockPort {
 
     SpotSummaryRow selectSummary(long id);
 

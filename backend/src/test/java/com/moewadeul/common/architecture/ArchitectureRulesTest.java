@@ -310,7 +310,9 @@ class ArchitectureRulesTest {
                 "spot.place.infrastructure.SpotSearchMapper.selectLock(long) 이(가) public 이 아닌 타입을 쓴다: " + root
                         + ".spot.place.infrastructure.SpotLockRow",
                 "spot.place.infrastructure.SpotSearchMapper.lockOrThrow(long) 이(가) public 이 아닌 타입을 쓴다: " + root
-                        + ".spot.place.infrastructure.SpotLockRow$Locked");
+                        + ".spot.place.infrastructure.SpotLockRow$Locked",
+                "spot.place.infrastructure.SpotLockPort.lockRow(long) 이(가) public 이 아닌 타입을 쓴다: " + root
+                        + ".spot.place.infrastructure.SpotLockRow");
         assertThatThrownBy(() -> Rule.PROXIED_INTERFACE_SIGNATURE.checkAt(root))
                 .hasMessageNotContaining("selectSummary")
                 .hasMessageNotContaining("countAll")

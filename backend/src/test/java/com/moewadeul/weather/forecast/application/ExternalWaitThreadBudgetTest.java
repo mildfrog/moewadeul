@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.core.env.PropertySourcesPropertyResolver;
@@ -48,12 +49,12 @@ class ExternalWaitThreadBudgetTest {
 
     // 클래스에 단 한도는 그 클래스의 메서드가 함께 쓰므로 한 번만 센다.
     private static Stream<ConcurrencyLimit> concurrencyLimits(Class<?> type) {
-        ConcurrencyLimit shared = type.getAnnotation(ConcurrencyLimit.class);
+        ConcurrencyLimit shared = AnnotatedElementUtils.findMergedAnnotation(type, ConcurrencyLimit.class);
         if (shared != null) {
             return Stream.of(shared);
         }
         return Arrays.stream(type.getDeclaredMethods())
-                .map(method -> method.getAnnotation(ConcurrencyLimit.class))
+                .map(method -> AnnotatedElementUtils.findMergedAnnotation(method, ConcurrencyLimit.class))
                 .filter(Objects::nonNull);
     }
 

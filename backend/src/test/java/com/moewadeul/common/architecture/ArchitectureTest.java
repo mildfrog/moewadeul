@@ -58,7 +58,7 @@ class ArchitectureTest {
             "@NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
     void namedInterfacesOpenOnlyAnnotatedTypes() {
         List<String> loose = productionClasses.stream()
-                .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
+                .filter(javaClass -> javaClass.isMetaAnnotatedWith(NamedInterface.class))
                 .filter(javaClass -> {
                     if (javaClass.getSimpleName().equals("package-info")) {
                         return true;
@@ -162,7 +162,7 @@ class ArchitectureTest {
 
     private static boolean isScannedBean(JavaClass javaClass) {
         if (javaClass.isInterface()) {
-            return javaClass.isAnnotatedWith("org.apache.ibatis.annotations.Mapper")
+            return javaClass.isMetaAnnotatedWith("org.apache.ibatis.annotations.Mapper")
                     || javaClass.isAssignableTo("org.springframework.data.repository.Repository");
         }
         return !javaClass.isAnnotation() && javaClass.isMetaAnnotatedWith("org.springframework.stereotype.Component");
