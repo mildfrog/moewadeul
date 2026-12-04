@@ -67,7 +67,7 @@ class OutboxSubscriberMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 소비자별 옛 이름의 미처리 행은 사건 이름과 구독 모듈로 옮겨지고 시도 횟수와 재시도 시각은 그대로 남는다")
+    @DisplayName("소비자별 옛 이름의 미처리 행은 사건 이름과 구독 모듈로 옮겨지고 시도 횟수와 재시도 시각은 그대로 남는다")
     void pendingAndFailedRowsMoveToEventNameAndSubscriber() {
         // given
         long sanctionBasecamp = insertOld("SANCTION_BASECAMP_CLEANUP", "PENDING", 2, RETRY_AT);
@@ -97,7 +97,7 @@ class OutboxSubscriberMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 직전 버전으로 되돌린 동안 쓴 옛 이름 행은 같은 UPDATE를 다시 돌려 옮기고, 이미 옮긴 행은 다시 바뀌지 않는다")
+    @DisplayName("직전 버전으로 되돌린 동안 쓴 옛 이름 행은 같은 UPDATE를 다시 돌려 옮기고, 이미 옮긴 행은 다시 바뀌지 않는다")
     void rerunningUpdateMovesOnlyRowsWrittenByOldCode() throws IOException {
         // given
         long migrated = insertOld("SANCTION_BASECAMP_CLEANUP", "PENDING", 3, RETRY_AT);
@@ -113,7 +113,7 @@ class OutboxSubscriberMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 옮긴 옛 탈퇴 정리 행은 구독 모듈의 새 처리기가 처리한다")
+    @DisplayName("옮긴 옛 탈퇴 정리 행은 구독 모듈의 새 처리기가 처리한다")
     void movedRowsAreHandledBySubscriberHandlers() throws IOException {
         // given
         List.of("WITHDRAWAL_BASECAMP_CLEANUP", "WITHDRAWAL_PROGRAM_CLEANUP", "WITHDRAWAL_MEMORY_CLEANUP")

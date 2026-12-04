@@ -20,7 +20,7 @@ class SpotReviewTest {
     private static final LocalDate VISITED = LocalDate.of(2026, 10, 4);
 
     @Test
-    @DisplayName("[F-10] 후기를 만들면 장소, 작성자, 방문일, 평점, 내용을 담고 작성·수정 시각은 만든 시각이다")
+    @DisplayName("후기를 만들면 장소, 작성자, 방문일, 평점, 내용을 담고 작성·수정 시각은 만든 시각이다")
     void writeKeepsValues() {
         // when
         SpotReview review = SpotReview.write(11L, 7L, VISITED, 4, "물이 가까웠다", NOW);
@@ -36,7 +36,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 방문일이 오늘(한국 날짜)이면 후기를 쓸 수 있고, 내일이면 INVALID_INPUT으로 거부한다")
+    @DisplayName("방문일이 오늘(한국 날짜)이면 후기를 쓸 수 있고, 내일이면 INVALID_INPUT으로 거부한다")
     void writeRejectsFutureVisitedDate() {
         LocalDate today = LocalDate.of(2026, 10, 5);
 
@@ -49,7 +49,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 방문일의 기준은 UTC가 아니라 한국 날짜라서, 한국에서 이미 다음 날인 시각에는 그 날짜까지 받는다")
+    @DisplayName("방문일의 기준은 UTC가 아니라 한국 날짜라서, 한국에서 이미 다음 날인 시각에는 그 날짜까지 받는다")
     void futureCheckUsesKoreaDate() {
         Instant lateUtc = Instant.parse("2026-10-05T15:30:00Z");
 
@@ -60,7 +60,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 작성자가 아니면 requireWrittenBy가 ACCESS_DENIED다")
+    @DisplayName("작성자가 아니면 requireWrittenBy가 ACCESS_DENIED다")
     void requireWrittenByRejectsOthers() {
         // given
         SpotReview review = SpotReview.write(11L, 7L, VISITED, 4, "좋다", NOW);
@@ -74,7 +74,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 고치면 평점, 내용, 수정 시각만 바뀌고 방문일과 작성 시각은 그대로다")
+    @DisplayName("후기를 고치면 평점, 내용, 수정 시각만 바뀌고 방문일과 작성 시각은 그대로다")
     void reviseChangesOnlyRatingContentAndUpdatedAt() {
         // given
         SpotReview review = SpotReview.write(11L, 7L, VISITED, 4, "좋다", NOW);
@@ -93,7 +93,7 @@ class SpotReviewTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 6, -1})
-    @DisplayName("[F-10] 평점이 1~5가 아니면 만들 때도 고칠 때도 거부한다")
+    @DisplayName("평점이 1~5가 아니면 만들 때도 고칠 때도 거부한다")
     void rejectsRatingOutOfRange(int rating) {
         // given
         SpotReview review = SpotReview.write(11L, 7L, VISITED, 3, "좋다", NOW);
@@ -105,7 +105,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 내용이 null이거나 공백뿐이거나 2000자를 넘으면 거부하고, 2000자는 받는다")
+    @DisplayName("내용이 null이거나 공백뿐이거나 2000자를 넘으면 거부하고, 2000자는 받는다")
     void validatesContent() {
         // then
         assertThatThrownBy(() -> SpotReview.write(11L, 7L, VISITED, 3, null, NOW))
@@ -119,7 +119,7 @@ class SpotReviewTest {
     }
 
     @Test
-    @DisplayName("[F-10] 방문일이나 시각이 null이면 거부한다")
+    @DisplayName("방문일이나 시각이 null이면 거부한다")
     void rejectsNullDateOrTime() {
         assertThatThrownBy(() -> SpotReview.write(11L, 7L, null, 3, "좋다", NOW))
                 .isInstanceOf(IllegalArgumentException.class);

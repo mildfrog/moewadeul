@@ -67,7 +67,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 7일 정지를 처분 취소하면 로그인할 수 있고 다음 제재 단계는 해제 전 단계로 돌아간다")
+    @DisplayName("7일 정지를 처분 취소하면 로그인할 수 있고 다음 제재 단계는 해제 전 단계로 돌아간다")
     void revokeSuspensionAllowsLoginAndRestoresNextLevel() {
         confirm(SanctionType.WARNING);
         long sanctionId = confirm(SanctionType.SUSPEND_7D);
@@ -94,7 +94,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 7일 정지를 조기 종료하면 로그인할 수 있고 제재는 ENDED_EARLY로 이력에 남는다")
+    @DisplayName("7일 정지를 조기 종료하면 로그인할 수 있고 제재는 ENDED_EARLY로 이력에 남는다")
     void endEarlySuspensionAllowsLogin() {
         confirm(SanctionType.WARNING);
         long sanctionId = confirm(SanctionType.SUSPEND_7D);
@@ -114,7 +114,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10][SN-15] 30일 정지를 조기 종료하면 다음 위반은 영구 정지로 한 단계 높게 확정된다")
+    @DisplayName("30일 정지를 조기 종료하면 다음 위반은 영구 정지로 한 단계 높게 확정된다")
     void nextLevelRisesAfterEndedEarly() {
         confirm(SanctionType.WARNING);
         confirm(SanctionType.SUSPEND_7D);
@@ -128,7 +128,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10][SN-15] 30일 정지를 처분 취소하면 다음 위반은 같은 30일 정지로 다시 확정된다")
+    @DisplayName("30일 정지를 처분 취소하면 다음 위반은 같은 30일 정지로 다시 확정된다")
     void nextLevelRepeatsAfterRevoked() {
         confirm(SanctionType.WARNING);
         confirm(SanctionType.SUSPEND_7D);
@@ -141,7 +141,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 해제 사유가 없거나 올바르지 않으면 400 INVALID_INPUT이고 제재는 그대로 적용 중이다")
+    @DisplayName("해제 사유가 없거나 올바르지 않으면 400 INVALID_INPUT이고 제재는 그대로 적용 중이다")
     void liftRequiresValidReason() {
         long sanctionId = confirm(SanctionType.WARNING);
 
@@ -158,7 +158,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 영구 정지를 해제하면 로그인할 수 있다")
+    @DisplayName("영구 정지를 해제하면 로그인할 수 있다")
     void liftPermanentSuspension() {
         long sanctionId = confirm(SanctionType.PERMANENT);
 
@@ -169,7 +169,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 경고를 처분 취소해도 회원 상태는 그대로이고 다음 제재는 다시 경고부터다")
+    @DisplayName("경고를 처분 취소해도 회원 상태는 그대로이고 다음 제재는 다시 경고부터다")
     void revokeWarning() {
         long sanctionId = confirm(SanctionType.WARNING);
 
@@ -180,7 +180,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 두 정지 중 더 늦게 끝나는 정지를 해제하면 종료 시각이 남은 정지로 줄어든다")
+    @DisplayName("두 정지 중 더 늦게 끝나는 정지를 해제하면 종료 시각이 남은 정지로 줄어든다")
     void liftLongerSuspensionShortensUntil() {
         confirm(SanctionType.WARNING);
         confirm(SanctionType.SUSPEND_7D);
@@ -195,7 +195,7 @@ class AdminSanctionLiftApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 이미 해제됐거나 기간이 끝난 제재를 해제하면 409 SANCTION_INVALID_STATE이다")
+    @DisplayName("이미 해제됐거나 기간이 끝난 제재를 해제하면 409 SANCTION_INVALID_STATE이다")
     void liftInactiveSanctionIsConflict() {
         long lifted = confirm(SanctionType.WARNING);
         api.lift(lifted, "REVOKE");

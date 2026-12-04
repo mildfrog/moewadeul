@@ -58,7 +58,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03][PG-04] 신청하면 결제 대기 신청이 생기고 결제 기한은 신청 시각에 결제 기한(분)을 더한 시각이다")
+    @DisplayName("신청하면 결제 대기 신청이 생기고 결제 기한은 신청 시각에 결제 기한(분)을 더한 시각이다")
     void applyCreatesPendingPaymentApplication() {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -83,7 +83,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 신청 시작 전과 신청 마감 뒤에는 PROGRAM_NOT_IN_APPLY_PERIOD이다")
+    @DisplayName("신청 시작 전과 신청 마감 뒤에는 PROGRAM_NOT_IN_APPLY_PERIOD이다")
     void rejectsOutsideApplyPeriod() {
         // given
         long beforeOpen = fixture.saveProgram(
@@ -110,7 +110,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 취소된 행사에 신청하면 PROGRAM_INVALID_STATE이다")
+    @DisplayName("취소된 행사에 신청하면 PROGRAM_INVALID_STATE이다")
     void rejectsCanceledProgram() {
         long programId = fixture.saveProgram(
                 3,
@@ -124,7 +124,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 없는 행사에 신청하면 NOT_FOUND이다")
+    @DisplayName("없는 행사에 신청하면 NOT_FOUND이다")
     void rejectsMissingProgram() {
         long memberId = fixture.saveMember();
 
@@ -132,7 +132,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-02] 숙박 행사는 신뢰 단계 0이면 TRUST_LEVEL_INSUFFICIENT, 단계 1이면 성공한다")
+    @DisplayName("숙박 행사는 신뢰 단계 0이면 TRUST_LEVEL_INSUFFICIENT, 단계 1이면 성공한다")
     void overnightProgramRequiresTrustLevelOne() {
         // given
         long programId = fixture.saveProgram(3, true);
@@ -147,7 +147,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][SF-03] 본인확인한 미성년은 숙박 행사에 신청할 수 없고, 숙박이 없는 행사에는 신청할 수 있다")
+    @DisplayName("본인확인한 미성년은 숙박 행사에 신청할 수 없고, 숙박이 없는 행사에는 신청할 수 있다")
     void minorCannotApplyToOvernightProgram() {
         // given
         long overnight = fixture.saveProgram(3, true);
@@ -162,7 +162,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-02] 숙박이 없는 행사는 신뢰 단계 0 회원도 신청할 수 있다")
+    @DisplayName("숙박이 없는 행사는 신뢰 단계 0 회원도 신청할 수 있다")
     void dayProgramAllowsTrustLevelZero() {
         long programId = fixture.saveProgram(3, false);
         long memberId = fixture.saveMember();
@@ -172,7 +172,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 이미 결제 대기·확정 신청이 있으면 PROGRAM_ALREADY_APPLIED이고, 취소·만료된 뒤에는 다시 신청할 수 있다")
+    @DisplayName("이미 결제 대기·확정 신청이 있으면 PROGRAM_ALREADY_APPLIED이고, 취소·만료된 뒤에는 다시 신청할 수 있다")
     void allowsOneActiveApplicationPerMember() {
         // given
         long programId = fixture.saveProgram(5, false);
@@ -194,7 +194,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 자리가 없으면 PROGRAM_SOLD_OUT이고, 이미 신청한 회원에게는 자리가 없어도 PROGRAM_ALREADY_APPLIED이다")
+    @DisplayName("자리가 없으면 PROGRAM_SOLD_OUT이고, 이미 신청한 회원에게는 자리가 없어도 PROGRAM_ALREADY_APPLIED이다")
     void soldOutAndAlreadyAppliedOrder() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -209,7 +209,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-02] 자리가 없으면 행사 행을 다른 트랜잭션이 잠그고 있어도 기다리지 않고 PROGRAM_SOLD_OUT이다")
+    @DisplayName("자리가 없으면 행사 행을 다른 트랜잭션이 잠그고 있어도 기다리지 않고 PROGRAM_SOLD_OUT이다")
     void soldOutPrecheckDoesNotWaitForProgramRowLock() throws SQLException {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -230,7 +230,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-02][NFR-02] 숙박 행사에 자리가 남아 있어도 신뢰 단계 0이면 행사 행 잠금을 기다리지 않고 TRUST_LEVEL_INSUFFICIENT이다")
+    @DisplayName("숙박 행사에 자리가 남아 있어도 신뢰 단계 0이면 행사 행 잠금을 기다리지 않고 TRUST_LEVEL_INSUFFICIENT이다")
     void trustPrecheckDoesNotWaitForProgramRowLockWhileSeatsRemain() throws SQLException {
         // given
         long programId = fixture.saveProgram(3, true);
@@ -251,7 +251,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 자리가 남아 있으면 사전 확인도 잠금 경로와 같은 순서로 신청 기간 오류를 신뢰 단계보다 먼저 낸다")
+    @DisplayName("자리가 남아 있으면 사전 확인도 잠금 경로와 같은 순서로 신청 기간 오류를 신뢰 단계보다 먼저 낸다")
     void precheckWithSeatsLeftKeepsErrorOrder() {
         // given
         long programId = fixture.saveProgram(3, true);
@@ -265,7 +265,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 자리가 남았거나 본인 신청이 남아 있으면 사전 확인이 거절하지 않고 잠금 경로에 맡긴다")
+    @DisplayName("자리가 남았거나 본인 신청이 남아 있으면 사전 확인이 거절하지 않고 잠금 경로에 맡긴다")
     void soldOutPrecheckLeavesUncertainCasesToLockedPath() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -286,7 +286,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 자리가 없어도 사전 확인은 잠금 경로와 같은 순서로 신청 기간과 신뢰 단계 오류를 먼저 낸다")
+    @DisplayName("자리가 없어도 사전 확인은 잠금 경로와 같은 순서로 신청 기간과 신뢰 단계 오류를 먼저 낸다")
     void soldOutPrecheckKeepsErrorOrder() {
         // given
         long programId = fixture.saveProgram(1, true);
@@ -305,7 +305,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 없는 행사는 사전 확인에서도 NOT_FOUND이다")
+    @DisplayName("없는 행사는 사전 확인에서도 NOT_FOUND이다")
     void soldOutPrecheckRejectsMissingProgram() {
         assertErrorCode(
                 () -> programApplyService.rejectIfSoldOutWithoutLock(fixture.saveMember(), Long.MAX_VALUE),
@@ -313,7 +313,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-05] 취소된 신청은 정원을 차지하지 않아 자리가 다시 난다")
+    @DisplayName("취소된 신청은 정원을 차지하지 않아 자리가 다시 난다")
     void canceledApplicationFreesSeat() {
         long programId = fixture.saveProgram(1, false);
         long first = fixture.saveMember();
@@ -327,7 +327,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-05] 결제 기한이 지난 결제 대기 신청은 만료 작업이 돌기 전에도 정원을 차지하지 않고, 그 신청은 결제할 수 없다")
+    @DisplayName("결제 기한이 지난 결제 대기 신청은 만료 작업이 돌기 전에도 정원을 차지하지 않고, 그 신청은 결제할 수 없다")
     void overduePendingApplicationDoesNotHoldSeatBeforeExpiryRuns() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -360,7 +360,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03][PG-05] 본인의 결제 기한이 지난 결제 대기 신청은 만료 작업 전에도 재신청하면 먼저 만료되고 새 신청이 성공한다")
+    @DisplayName("본인의 결제 기한이 지난 결제 대기 신청은 만료 작업 전에도 재신청하면 먼저 만료되고 새 신청이 성공한다")
     void memberCanApplyAgainWhenOwnApplicationIsOverdueBeforeExpiryRuns() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -381,7 +381,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 본인의 결제 기한이 아직 남은 결제 대기 신청은 만료시키지 않고 PROGRAM_ALREADY_APPLIED이다")
+    @DisplayName("본인의 결제 기한이 아직 남은 결제 대기 신청은 만료시키지 않고 PROGRAM_ALREADY_APPLIED이다")
     void doesNotExpireOwnApplicationBeforeDue() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -395,7 +395,7 @@ class ProgramApplyServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 다른 제약 위반은 PROGRAM_ALREADY_APPLIED로 바꾸지 않는다")
+    @DisplayName("다른 제약 위반은 PROGRAM_ALREADY_APPLIED로 바꾸지 않는다")
     void doesNotTranslateOtherConstraintViolation() {
         // given
         long programId = fixture.saveProgram(3, false);

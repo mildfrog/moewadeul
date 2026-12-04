@@ -96,7 +96,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-07][SN-04] 비밀번호를 바꾸는 사이 관리자가 정지를 확정하면, 회원은 SUSPENDED로 남는다")
+    @DisplayName("비밀번호를 바꾸는 사이 관리자가 정지를 확정하면, 회원은 SUSPENDED로 남는다")
     void passwordChangeDuringSuspensionKeepsSuspended() throws Exception {
         Member target = activeMember();
         long adminId = memberFixture.save().getId();
@@ -116,7 +116,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 내 정보를 고치는 사이 비밀번호 재설정이 끝나면, 새 비밀번호와 새 닉네임이 함께 남는다")
+    @DisplayName("내 정보를 고치는 사이 비밀번호 재설정이 끝나면, 새 비밀번호와 새 닉네임이 함께 남는다")
     void myInfoUpdateDuringPasswordResetKeepsNewPassword() throws Exception {
         Member member = activeMember();
         String rawToken = passwordFixture.issueResetToken(member.getId());
@@ -141,7 +141,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-07][F-01] 비밀번호 변경이 회원을 읽은 뒤 탈퇴가 커밋되면, 탈퇴한 회원 행에 비밀번호가 되살아나지 않는다")
+    @DisplayName("비밀번호 변경이 회원을 읽은 뒤 탈퇴가 커밋되면, 탈퇴한 회원 행에 비밀번호가 되살아나지 않는다")
     void passwordChangeAfterWithdrawalLeavesNoPassword() throws Exception {
         Member member = activeMember();
         pauseOutsideTransactionAfter(MEMBER_READ);
@@ -165,7 +165,7 @@ class MemberRowLostUpdateConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-07][PW-02] 비밀번호 변경이 현재 비밀번호를 확인한 뒤 재설정이 커밋되면, 변경은 거절되고 재설정한 비밀번호가 남는다")
+    @DisplayName("비밀번호 변경이 현재 비밀번호를 확인한 뒤 재설정이 커밋되면, 변경은 거절되고 재설정한 비밀번호가 남는다")
     void passwordChangeAfterResetKeepsResetPassword() throws Exception {
         Member member = activeMember();
         String rawToken = passwordFixture.issueResetToken(member.getId());

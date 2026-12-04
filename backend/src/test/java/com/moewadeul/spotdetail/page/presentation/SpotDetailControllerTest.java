@@ -87,7 +87,7 @@ class SpotDetailControllerTest {
 
     @Test
     @DisplayName(
-            "[F-05][SF-06] 로그인하지 않은 사용자가 경고 박지 상세를 조회하면 박지 상세와 제보자를 받고 확인 안내 notice는 없으며, publicDetail은 null이고 아직 채우지 않는 항목은 빈 값이다")
+            "로그인하지 않은 사용자가 경고 박지 상세를 조회하면 박지 상세와 제보자를 받고 확인 안내 notice는 없으며, publicDetail은 null이고 아직 채우지 않는 항목은 빈 값이다")
     void anonymousReadsBakjiDetail() {
         // given
         SpotBakjiDetail bakji =
@@ -134,7 +134,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05][SF-06] 경고가 아닌 박지의 상세는 bakji에 관할 기관 확인 안내 notice를 담는다")
+    @DisplayName("경고가 아닌 박지의 상세는 bakji에 관할 기관 확인 안내 notice를 담는다")
     void notWarnedBakjiDetailHasCheckNotice() {
         // given
         SpotBakjiDetail bakji = new SpotBakjiDetail("해변 솔숲", true, true, null, 0L, 31L, "새벽능선", "확인 안내");
@@ -164,7 +164,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기가 있는 장소의 상세는 평균 평점, 후기 수, 최근 후기를 후기 목록 항목과 같은 모양으로 응답한다")
+    @DisplayName("후기가 있는 장소의 상세는 평균 평점, 후기 수, 최근 후기를 후기 목록 항목과 같은 모양으로 응답한다")
     void detailShowsRatingAndRecentReviews() {
         // given
         SpotRecentReviewView review = new SpotRecentReviewView(
@@ -220,7 +220,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05] 야영장 상세를 조회하면 원천 정보와 시설, 휴장 여부를 받고, bakji는 null이다")
+    @DisplayName("야영장 상세를 조회하면 원천 정보와 시설, 휴장 여부를 받고, bakji는 null이다")
     void readsCampsiteDetail() {
         // given
         SpotFacilities facilities = new SpotFacilities("4", "2", "3", "개별", "전기,온수", null, "산책로", "계곡", "불가능");
@@ -282,7 +282,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05][SF-05] 경고 박지 상세는 경고 필드 전체와 예상 인원, 모집 중 베이스캠프를 응답하고 weather 필드는 없다")
+    @DisplayName("경고 박지 상세는 경고 필드 전체와 예상 인원, 모집 중 베이스캠프를 응답하고 weather 필드는 없다")
     void readsWarnedBakjiDetailWithoutWeather() {
         // given
         SpotBakjiDetail bakji =
@@ -358,7 +358,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-09] 날씨를 조회하면 weather에 출처, 단기·중기 예보, 출몰시각을 응답한다")
+    @DisplayName("날씨를 조회하면 weather에 출처, 단기·중기 예보, 출몰시각을 응답한다")
     void readsWeather() {
         // given
         WeatherForecast forecast = new WeatherForecast(
@@ -393,7 +393,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연만 실패해 sun이 없으면 weather 안에 sun 필드를 null로 남긴다")
+    @DisplayName("천문연만 실패해 sun이 없으면 weather 안에 sun 필드를 null로 남긴다")
     void keepsSunFieldAsNullWhenSunMissing() {
         // given
         WeatherForecast forecast = new WeatherForecast("기상청", List.of(), List.of());
@@ -415,7 +415,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-09] 한 IP가 1분에 60번을 넘게 날씨를 물으면 429와 Retry-After로 막고 서비스를 부르지 않으며, 다른 IP는 그대로 받는다")
+    @DisplayName("한 IP가 1분에 60번을 넘게 날씨를 물으면 429와 Retry-After로 막고 서비스를 부르지 않으며, 다른 IP는 그대로 받는다")
     void limitsWeatherRequestsPerIp() {
         // given
         when(spotWeatherQueryService.findWeather(106L)).thenReturn(Optional.empty());
@@ -446,7 +446,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청이 실패해 날씨가 없으면 200으로 weather 필드를 null로 남긴다")
+    @DisplayName("기상청이 실패해 날씨가 없으면 200으로 weather 필드를 null로 남긴다")
     void keepsWeatherFieldAsNullWhenForecastMissing() {
         // given
         when(spotWeatherQueryService.findWeather(105L)).thenReturn(Optional.empty());
@@ -462,7 +462,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-09] 날씨를 조회할 장소를 서비스가 찾지 못하면 404 NOT_FOUND를 응답한다")
+    @DisplayName("날씨를 조회할 장소를 서비스가 찾지 못하면 404 NOT_FOUND를 응답한다")
     void missingSpotWeatherReturnsNotFound() {
         // given
         when(spotWeatherQueryService.findWeather(999L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
@@ -476,7 +476,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05] 경고가 아닌 장소의 parkWarning은 warned false만 담고 다른 필드는 응답에서 뺀다")
+    @DisplayName("경고가 아닌 장소의 parkWarning은 warned false만 담고 다른 필드는 응답에서 뺀다")
     void notWarnedParkWarningHasOnlyWarnedField() {
         // given
         when(spotDetailQueryService.findDetail(105L))
@@ -505,7 +505,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05] 서비스가 장소를 찾지 못하면 404 NOT_FOUND를 응답한다")
+    @DisplayName("서비스가 장소를 찾지 못하면 404 NOT_FOUND를 응답한다")
     void missingSpotReturnsNotFound() {
         // given
         when(spotDetailQueryService.findDetail(999L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
@@ -519,7 +519,7 @@ class SpotDetailControllerTest {
     }
 
     @Test
-    @DisplayName("[F-05] 장소 ID가 숫자가 아니면 400 INVALID_INPUT과 spotId 필드 오류를 응답한다")
+    @DisplayName("장소 ID가 숫자가 아니면 400 INVALID_INPUT과 spotId 필드 오류를 응답한다")
     void nonNumericSpotIdReturnsInvalidInput() {
         // when
         MvcTestResult result = mvc.get().uri(PATH + "/abc").exchange();

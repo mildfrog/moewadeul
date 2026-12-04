@@ -89,7 +89,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-04] 가입된 이메일과 없는 이메일 모두 본문 없는 204로 같게 응답하고, 가입된 경우에만 이벤트가 쌓인다")
+    @DisplayName("가입된 이메일과 없는 이메일 모두 본문 없는 204로 같게 응답하고, 가입된 경우에만 이벤트가 쌓인다")
     void requestResponseDoesNotRevealMembership() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
 
@@ -113,7 +113,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 요청하고 메일의 토큰으로 확인하면 204이고, 예전 비밀번호는 401 LOGIN_FAILED, 새 비밀번호는 200이다")
+    @DisplayName("요청하고 메일의 토큰으로 확인하면 204이고, 예전 비밀번호는 401 LOGIN_FAILED, 새 비밀번호는 200이다")
     void resetsPasswordEndToEnd() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
 
@@ -130,7 +130,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 확인하면 그 회원의 세션이 모두 사라지고 쿠키는 401이며 다른 회원의 세션은 그대로다")
+    @DisplayName("확인하면 그 회원의 세션이 모두 사라지고 쿠키는 401이며 다른 회원의 세션은 그대로다")
     void invalidatesAllSessionsOfTheMemberOnly() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member other = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -150,7 +150,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 세션 삭제가 한 번 실패해도 확인은 204이고, outbox 처리기가 옛 세션을 마저 지운다")
+    @DisplayName("세션 삭제가 한 번 실패해도 확인은 204이고, outbox 처리기가 옛 세션을 마저 지운다")
     void outboxFinishesSessionDeletionWhenFirstAttemptFails() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);
@@ -170,7 +170,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 세션 삭제가 한 번 실패한 뒤 새 비밀번호로 다시 로그인하면, outbox 처리기는 옛 세션만 지우고 새 세션은 남긴다")
+    @DisplayName("세션 삭제가 한 번 실패한 뒤 새 비밀번호로 다시 로그인하면, outbox 처리기는 옛 세션만 지우고 새 세션은 남긴다")
     void outboxKeepsSessionLoggedInAfterTheReset() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie oldSession = login(member);
@@ -193,7 +193,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 옛 비밀번호 상태로 로그인한 세션은 로그인 시각이 이벤트 기록 시각보다 늦어도 outbox 처리기가 지운다")
+    @DisplayName("옛 비밀번호 상태로 로그인한 세션은 로그인 시각이 이벤트 기록 시각보다 늦어도 outbox 처리기가 지운다")
     void outboxDeletesOldPasswordSessionEvenWhenItsLoginIsLaterThanTheEvent() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Instant start = clock.instant();
@@ -214,7 +214,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 확인 요청이 그 회원의 세션 쿠키를 달고 와도 응답 뒤에 그 세션은 되살아나지 않는다")
+    @DisplayName("확인 요청이 그 회원의 세션 쿠키를 달고 와도 응답 뒤에 그 세션은 되살아나지 않는다")
     void sessionOfTheConfirmRequestIsNotResurrected() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);
@@ -227,7 +227,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 같은 토큰을 두 번 쓰면 두 번째는 400 PASSWORD_RESET_TOKEN_INVALID이고 비밀번호는 첫 번째 값이다")
+    @DisplayName("같은 토큰을 두 번 쓰면 두 번째는 400 PASSWORD_RESET_TOKEN_INVALID이고 비밀번호는 첫 번째 값이다")
     void tokenIsSingleUse() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         String token = issueToken(member);
@@ -243,7 +243,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 만료 1초 전까지는 되고, 30분이 되는 순간과 그 뒤에는 400 PASSWORD_RESET_TOKEN_INVALID이다")
+    @DisplayName("만료 1초 전까지는 되고, 30분이 되는 순간과 그 뒤에는 400 PASSWORD_RESET_TOKEN_INVALID이다")
     void expiryBoundary() {
         String justBefore = issueToken(memberFixture.saveWithPassword(OLD_PASSWORD));
         String atBoundary = issueToken(memberFixture.saveWithPassword(OLD_PASSWORD));
@@ -264,7 +264,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 발급한 적 없는 토큰과 형식이 틀린 토큰은 모두 400 PASSWORD_RESET_TOKEN_INVALID이고 본문 모양이 같다")
+    @DisplayName("발급한 적 없는 토큰과 형식이 틀린 토큰은 모두 400 PASSWORD_RESET_TOKEN_INVALID이고 본문 모양이 같다")
     void unknownAndMalformedTokensGiveSameResponse() {
         String neverIssued = ResetToken.generate(new SecureRandom()).value();
         List<String> inputs = List.of(neverIssued, "abc", "a".repeat(42), "a".repeat(44), "a".repeat(42) + "!");
@@ -282,7 +282,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-01] 규칙을 어긴 새 비밀번호는 400 MEMBER_PASSWORD_POLICY이고 토큰은 소모되지 않아 다시 쓸 수 있다")
+    @DisplayName("규칙을 어긴 새 비밀번호는 400 MEMBER_PASSWORD_POLICY이고 토큰은 소모되지 않아 다시 쓸 수 있다")
     void policyViolationDoesNotConsumeToken() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         String token = issueToken(member);
@@ -302,7 +302,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-01][PW-02] 토큰이 유효하지 않으면 새 비밀번호가 규칙을 어겨도 400 PASSWORD_RESET_TOKEN_INVALID다")
+    @DisplayName("토큰이 유효하지 않으면 새 비밀번호가 규칙을 어겨도 400 PASSWORD_RESET_TOKEN_INVALID다")
     void invalidTokenIsReportedBeforePasswordPolicy() {
         String neverIssued = ResetToken.generate(new SecureRandom()).value();
         String expired = issueToken(memberFixture.saveWithPassword(OLD_PASSWORD));
@@ -320,7 +320,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 재설정에 성공하면 그 회원의 사용하지 않은 다른 토큰도 무효가 된다")
+    @DisplayName("재설정에 성공하면 그 회원의 사용하지 않은 다른 토큰도 무효가 된다")
     void otherUnusedTokensAreInvalidated() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         String first = issueToken(member);
@@ -338,7 +338,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 확인이 실패하면(만료된 토큰, 규칙을 어긴 비밀번호) 그 회원의 세션은 지워지지 않는다")
+    @DisplayName("확인이 실패하면(만료된 토큰, 규칙을 어긴 비밀번호) 그 회원의 세션은 지워지지 않는다")
     void failedConfirmKeepsSessions() {
         Member expiredMember = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member weakMember = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -362,7 +362,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02][PW-03] 재설정해도 회원 상태는 그대로이고 로그인 실패 기록은 지워지지 않는다")
+    @DisplayName("재설정해도 회원 상태는 그대로이고 로그인 실패 기록은 지워지지 않는다")
     void keepsStatusAndLoginFailureHistory() {
         Member unverified = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member active = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -380,7 +380,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-04] 이메일이 비었거나 형식이 틀리면 400 INVALID_INPUT이고, CSRF 토큰이 없으면 두 경로 모두 403 ACCESS_DENIED다")
+    @DisplayName("이메일이 비었거나 형식이 틀리면 400 INVALID_INPUT이고, CSRF 토큰이 없으면 두 경로 모두 403 ACCESS_DENIED다")
     void validationAndCsrf() {
         for (String body : List.of(
                 "{\"email\":\"\"}",
@@ -413,7 +413,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 토큰은 해시로만 저장되고, 토큰과 새 비밀번호는 접속 기록·아웃박스·응답 본문에 남지 않는다")
+    @DisplayName("토큰은 해시로만 저장되고, 토큰과 새 비밀번호는 접속 기록·아웃박스·응답 본문에 남지 않는다")
     void secretsAreNotLeaked() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         postJson(REQUEST_PATH, emailBody(member.getEmail()), null);
@@ -441,7 +441,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02][PW-07] 재설정 토큰을 받은 회원이 비밀번호를 바꾸면 그 토큰은 사용 처리되고, 확인하면 400 PASSWORD_RESET_TOKEN_INVALID이다")
+    @DisplayName("재설정 토큰을 받은 회원이 비밀번호를 바꾸면 그 토큰은 사용 처리되고, 확인하면 400 PASSWORD_RESET_TOKEN_INVALID이다")
     void passwordChangeInvalidatesIssuedToken() {
         // given
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -469,8 +469,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-01][PV-01] 재설정 토큰을 받은 회원이 탈퇴하면 그 토큰은 사용 처리되고, 확인하면 400 PASSWORD_RESET_TOKEN_INVALID이며 비밀번호 해시는 NULL로 남는다")
+    @DisplayName("재설정 토큰을 받은 회원이 탈퇴하면 그 토큰은 사용 처리되고, 확인하면 400 PASSWORD_RESET_TOKEN_INVALID이며 비밀번호 해시는 NULL로 남는다")
     void withdrawalInvalidatesIssuedToken() {
         // given
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -497,7 +496,7 @@ class PasswordResetApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] 탈퇴한 뒤에 만들어진 재설정 토큰으로 확인해도 400 PASSWORD_RESET_TOKEN_INVALID이고 비밀번호 해시는 NULL로 남는다")
+    @DisplayName("탈퇴한 뒤에 만들어진 재설정 토큰으로 확인해도 400 PASSWORD_RESET_TOKEN_INVALID이고 비밀번호 해시는 NULL로 남는다")
     void tokenOfWithdrawnMemberIsRejected() {
         // given
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);

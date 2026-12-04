@@ -50,7 +50,7 @@ class SoloTripApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-23] 인증 회원이 일정을 등록하면 201이고, 내 일정 목록에 장소와 날짜가 보이며, 삭제하면 204이고 목록에서 빠진다")
+    @DisplayName("인증 회원이 일정을 등록하면 201이고, 내 일정 목록에 장소와 날짜가 보이며, 삭제하면 204이고 목록에서 빠진다")
     void registerListAndDelete() {
         // given
         long spotId = saveSpot();
@@ -84,7 +84,7 @@ class SoloTripApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][NFR-03] 같은 Idempotency-Key로 일정을 두 번 보내면 일정은 하나만 만들고, 두 번째에도 처음 soloTripId를 응답한다")
+    @DisplayName("같은 Idempotency-Key로 일정을 두 번 보내면 일정은 하나만 만들고, 두 번째에도 처음 soloTripId를 응답한다")
     void sameKeyRegistersOneTrip() {
         // given
         long spotId = saveSpot();
@@ -105,7 +105,7 @@ class SoloTripApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-01] 로그인하지 않으면 등록·목록이 401이고, 이메일 인증 전 회원은 등록이 403 MEMBER_NOT_VERIFIED이며 목록은 볼 수 있다")
+    @DisplayName("로그인하지 않으면 등록·목록이 401이고, 이메일 인증 전 회원은 등록이 403 MEMBER_NOT_VERIFIED이며 목록은 볼 수 있다")
     void authorizationLevels() {
         // given
         long spotId = saveSpot();
@@ -135,7 +135,7 @@ class SoloTripApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-02] 날짜가 범위를 벗어나거나 빠지면 400 SOLO_TRIP_SCHEDULE_INVALID, 장소가 빠지면 400 INVALID_INPUT이다")
+    @DisplayName("날짜가 범위를 벗어나거나 빠지면 400 SOLO_TRIP_SCHEDULE_INVALID, 장소가 빠지면 400 INVALID_INPUT이다")
     void rejectsInvalidRequest() {
         // given
         long spotId = saveSpot();
@@ -162,7 +162,7 @@ class SoloTripApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-03] 내 일정과 밤이 겹치면 409 SOLO_TRIP_OVERLAP이다")
+    @DisplayName("내 일정과 밤이 겹치면 409 SOLO_TRIP_OVERLAP이다")
     void overlapIsConflict() {
         // given
         long spotId = saveSpot();
@@ -179,7 +179,7 @@ class SoloTripApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 다른 회원의 일정을 지우면 403 ACCESS_DENIED이고, 그 회원의 목록에는 보이지 않는다")
+    @DisplayName("다른 회원의 일정을 지우면 403 ACCESS_DENIED이고, 그 회원의 목록에는 보이지 않는다")
     void otherMembersTripIsForbidden() {
         // given
         long spotId = saveSpot();

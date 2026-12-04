@@ -46,7 +46,7 @@ class BasecampContactCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-23][PV-13] 완료한 지 7일이 된 베이스캠프의 연락 수단은 지우고, 6일 된 베이스캠프의 것은 남긴다")
+    @DisplayName("완료한 지 7일이 된 베이스캠프의 연락 수단은 지우고, 6일 된 베이스캠프의 것은 남긴다")
     void clearsContactOnlyAfterVisibleWindow() {
         long sevenDays = completedBasecampWithContact(Basecamp.CONTACT_VISIBLE_AFTER_COMPLETION.toSeconds());
         long sixDays = completedBasecampWithContact(
@@ -60,7 +60,7 @@ class BasecampContactCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-23][PV-13] 취소된 베이스캠프의 연락 수단은 시점과 상관없이 지운다")
+    @DisplayName("취소된 베이스캠프의 연락 수단은 시점과 상관없이 지운다")
     void clearsContactOfCanceledBasecamp() {
         long canceled = basecampWithContact("CANCELED");
 
@@ -70,7 +70,7 @@ class BasecampContactCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-23][PV-13] 확정 전·확정 상태 베이스캠프의 연락 수단은 남긴다")
+    @DisplayName("확정 전·확정 상태 베이스캠프의 연락 수단은 남긴다")
     void keepsContactWhileStillNeeded() {
         long recruiting = basecampWithContact("RECRUITING");
         long confirmed = basecampWithContact("CONFIRMED");
@@ -83,7 +83,7 @@ class BasecampContactCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-23][PV-13] 이미 지운 행은 다시 건드리지 않아 두 번 돌려도 0건이다")
+    @DisplayName("이미 지운 행은 다시 건드리지 않아 두 번 돌려도 0건이다")
     void secondRunClearsNothing() {
         completedBasecampWithContact(
                 Basecamp.CONTACT_VISIBLE_AFTER_COMPLETION.plusDays(1).toSeconds());
@@ -93,7 +93,7 @@ class BasecampContactCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-23][PV-13] 여러 묶음에 걸친 취소·옛 완료 베이스캠프의 연락 수단을 모두 지우고, 모집 중이거나 최근 완료한 것은 남긴다")
+    @DisplayName("여러 묶음에 걸친 취소·옛 완료 베이스캠프의 연락 수단을 모두 지우고, 모집 중이거나 최근 완료한 것은 남긴다")
     void clearsAcrossBatchesAndKeepsOthers() {
         long canceledTemplate = basecampWithContact("CANCELED");
         long completedTemplate = completedBasecampWithContact(

@@ -23,7 +23,7 @@ class SpotVersionBumpMapperTest {
             Pattern.compile("\\b(\\w+\\.)?version\\s*=\\s*(\\w+\\.)?version\\s*\\+\\s*1\\b", Pattern.CASE_INSENSITIVE);
 
     @Test
-    @DisplayName("[BC-04] spot 행을 고치는 MyBatis UPDATE는 모두 version을 1 올린다")
+    @DisplayName("spot 행을 고치는 MyBatis UPDATE는 모두 version을 1 올린다")
     void everySpotUpdateStatementBumpsVersion() throws Exception {
         // given
         List<String> spotUpdates = new ArrayList<>();

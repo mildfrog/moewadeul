@@ -103,7 +103,7 @@ class CommunityPostControllerTest {
 
     @Test
     @DisplayName(
-            "[F-29] 로그인하지 않은 사용자도 글 목록을 조회하면 항목의 모든 필드와 전체 글 수·페이지 수를 담은 페이지 정보를 받고, 좋아요 수와 댓글 수와 이미지 수는 있고 이미지가 없으면 thumbnailUrl과 likedByMe는 없다")
+            "로그인하지 않은 사용자도 글 목록을 조회하면 항목의 모든 필드와 전체 글 수·페이지 수를 담은 페이지 정보를 받고, 좋아요 수와 댓글 수와 이미지 수는 있고 이미지가 없으면 thumbnailUrl과 likedByMe는 없다")
     void anonymousReadsPostList() {
         // given
         when(communityPostQueryService.list(CommunityPostListQuery.all(), null, 20))
@@ -134,7 +134,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 연결한 장소가 없거나 보이지 않는 글은 spot 필드가 null이 아니라 아예 없다")
+    @DisplayName("연결한 장소가 없거나 보이지 않는 글은 spot 필드가 null이 아니라 아예 없다")
     void listOmitsSpotFieldWhenNoVisibleSpot() {
         // given
         when(communityPostQueryService.list(CommunityPostListQuery.all(), null, 20))
@@ -164,7 +164,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-12] 목록의 spotId, popular, cursor, size를 서비스에 그대로 넘긴다")
+    @DisplayName("목록의 spotId, popular, cursor, size를 서비스에 그대로 넘긴다")
     void listPassesFiltersAndPaging() {
         // given
         when(communityPostQueryService.list(new CommunityPostListQuery(101L, true), 77L, 50))
@@ -181,7 +181,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 검색어는 앞뒤 공백을 지워 검색 대상과 함께 서비스에 넘기고, 검색 대상만 보내면 검색하지 않는다")
+    @DisplayName("검색어는 앞뒤 공백을 지워 검색 대상과 함께 서비스에 넘기고, 검색 대상만 보내면 검색하지 않는다")
     void listPassesTrimmedKeywordAndSearchType() {
         // given
         when(communityPostQueryService.list(any(), any(), anyInt()))
@@ -206,7 +206,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 공백을 지운 검색어가 1자나 51자이거나 검색 대상이 알 수 없는 값이면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("공백을 지운 검색어가 1자나 51자이거나 검색 대상이 알 수 없는 값이면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void listRejectsInvalidSearch() {
         // when
         MvcTestResult one = mvc.get().uri(POSTS + "?keyword={keyword}", " 가 ").exchange();
@@ -224,7 +224,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 범위를 벗어난 size·cursor는 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("범위를 벗어난 size·cursor는 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void listRejectsOutOfRangePaging() {
         // when
         MvcTestResult tooBig = mvc.get().uri(POSTS + "?size=51").exchange();
@@ -240,7 +240,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 로그인하지 않은 사용자도 글 상세를 조회하면 본문과 수정 시각을 받고 likedByMe 필드는 없다")
+    @DisplayName("로그인하지 않은 사용자도 글 상세를 조회하면 본문과 수정 시각을 받고 likedByMe 필드는 없다")
     void anonymousReadsDetail() {
         // given
         when(communityPostQueryService.detail(9L, null)).thenReturn(ITEM);
@@ -268,7 +268,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 인증 회원이 글 상세를 조회하면 자기 회원 ID로 조회하고 likedByMe를 받는다")
+    @DisplayName("인증 회원이 글 상세를 조회하면 자기 회원 ID로 조회하고 likedByMe를 받는다")
     void verifiedMemberReadsDetailWithLikedByMe() {
         // given
         CommunityPostItem liked = new CommunityPostItem(
@@ -301,7 +301,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 서비스가 던진 NOT_FOUND를 글 상세에서 404로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND를 글 상세에서 404로 응답한다")
     void detailOfMissingPostIsNotFound() {
         // given
         when(communityPostQueryService.detail(anyLong(), any()))
@@ -316,7 +316,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 글을 쓰면 201과 postId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("글을 쓰면 201과 postId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void writeReturnsCreatedWithPostId() {
         // given
         when(communityPostCommandService.write(eq(MEMBER_ID), any())).thenReturn(55L);
@@ -333,7 +333,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 장소를 연결하지 않은 글도 쓸 수 있고, 서비스에는 spotId가 null로 간다")
+    @DisplayName("장소를 연결하지 않은 글도 쓸 수 있고, 서비스에는 spotId가 null로 간다")
     void writeWithoutSpot() {
         // given
         when(communityPostCommandService.write(eq(MEMBER_ID), any())).thenReturn(56L);
@@ -354,7 +354,7 @@ class CommunityPostControllerTest {
                 "{\"title\":\"제목\"}",
                 "{\"title\":\"제목\",\"content\":\"   \"}"
             })
-    @DisplayName("[F-29][CM-02] 제목이나 본문이 비면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("제목이나 본문이 비면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void writeRejectsInvalidBody(String body) {
         // when
         MvcTestResult result = send(mvc.post().uri(POSTS), verified(), body);
@@ -366,7 +366,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 제목 100자와 본문 10000자는 받고, 101자와 10001자는 필드 오류로 400을 응답한다")
+    @DisplayName("제목 100자와 본문 10000자는 받고, 101자와 10001자는 필드 오류로 400을 응답한다")
     void writeChecksLengthBoundaries() {
         // given
         when(communityPostCommandService.write(anyLong(), any())).thenReturn(1L);
@@ -393,7 +393,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 연결할 장소가 ACTIVE가 아니어서 서비스가 던진 INVALID_INPUT을 400으로 응답한다")
+    @DisplayName("연결할 장소가 ACTIVE가 아니어서 서비스가 던진 INVALID_INPUT을 400으로 응답한다")
     void writeWithUnlinkableSpotIsBadRequest() {
         // given
         when(communityPostCommandService.write(anyLong(), any()))
@@ -408,7 +408,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 로그인하지 않은 사용자가 쓰면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 쓰면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousWriteIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -425,7 +425,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][TR-03] 이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberCannotWrite() {
         // when
         MvcTestResult write = send(mvc.post().uri(POSTS), unverified(), VALID_BODY);
@@ -444,7 +444,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 고치면 200과 고친 글 상세를 응답하고, 보낸 필드와 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("글을 고치면 200과 고친 글 상세를 응답하고, 보낸 필드와 로그인한 회원의 ID를 서비스에 넘긴다")
     void updateReturnsRevisedDetail() {
         // given
         when(communityPostCommandService.revise(eq(MEMBER_ID), eq(9L), any())).thenReturn(ITEM);
@@ -464,7 +464,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 빈 JSON 객체로 고치면 모든 필드가 요청에 없는 것으로 서비스에 넘어간다")
+    @DisplayName("빈 JSON 객체로 고치면 모든 필드가 요청에 없는 것으로 서비스에 넘어간다")
     void updateWithEmptyObjectPassesAbsentFields() {
         // given
         when(communityPostCommandService.revise(eq(MEMBER_ID), eq(9L), any())).thenReturn(ITEM);
@@ -483,7 +483,7 @@ class CommunityPostControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"{\"title\":null}", "{\"content\":null}"})
-    @DisplayName("[F-29][CM-03] title, content를 null로 보내면 서비스가 던진 INVALID_INPUT을 400으로 응답한다")
+    @DisplayName("title, content를 null로 보내면 서비스가 던진 INVALID_INPUT을 400으로 응답한다")
     void updateWithExplicitNullIsBadRequest(String body) {
         // given
         when(communityPostCommandService.revise(anyLong(), anyLong(), any()))
@@ -505,7 +505,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 다른 회원의 글을 고치거나 지우면 403 ACCESS_DENIED를, 없는 글이면 404 NOT_FOUND를 응답한다")
+    @DisplayName("다른 회원의 글을 고치거나 지우면 403 ACCESS_DENIED를, 없는 글이면 404 NOT_FOUND를 응답한다")
     void updateAndDeletePropagateAuthorizationAndMissing() {
         // given
         when(communityPostCommandService.revise(anyLong(), eq(9L), any()))
@@ -530,7 +530,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
+    @DisplayName("글을 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
     void deleteReturnsNoContent() {
         // when
         MvcTestResult result =
@@ -543,7 +543,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 목록 파라미터를 보내지 않으면 장소와 인기글로 거르지 않고 cursor 없이 size 20으로 서비스를 부른다")
+    @DisplayName("목록 파라미터를 보내지 않으면 장소와 인기글로 거르지 않고 cursor 없이 size 20으로 서비스를 부른다")
     void listWithoutParametersUsesDefaults() {
         // given
         when(communityPostQueryService.list(any(), any(), anyInt()))
@@ -558,7 +558,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 목록 항목에 첫 이미지가 있으면 imageCount와 thumbnailUrl을 spot 다음에 함께 응답한다")
+    @DisplayName("목록 항목에 첫 이미지가 있으면 imageCount와 thumbnailUrl을 spot 다음에 함께 응답한다")
     void listIncludesThumbnailAndImageCount() {
         // given
         CommunityPostItem withImages = new CommunityPostItem(
@@ -594,7 +594,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글 상세는 이미지를 글 안 순서대로 imageId와 url로 응답하고 thumbnailUrl과 imageCount는 내보내지 않는다")
+    @DisplayName("글 상세는 이미지를 글 안 순서대로 imageId와 url로 응답하고 thumbnailUrl과 imageCount는 내보내지 않는다")
     void detailIncludesImagesInOrder() {
         // given
         CommunityPostItem withImages = new CommunityPostItem(
@@ -630,7 +630,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글을 쓸 때 imageIds를 보내면 순서를 지켜 서비스에 넘기고, 보내지 않으면 빈 목록이다")
+    @DisplayName("글을 쓸 때 imageIds를 보내면 순서를 지켜 서비스에 넘기고, 보내지 않으면 빈 목록이다")
     void writePassesImageIds() {
         // given
         when(communityPostCommandService.write(eq(MEMBER_ID), any())).thenReturn(57L);
@@ -646,7 +646,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글을 쓸 때 imageIds에 null이 들어 있으면 서비스를 부르지 않고 400 INVALID_INPUT이다")
+    @DisplayName("글을 쓸 때 imageIds에 null이 들어 있으면 서비스를 부르지 않고 400 INVALID_INPUT이다")
     void writeRejectsNullImageId() {
         // when
         MvcTestResult result =
@@ -664,7 +664,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 수정에서 imageIds를 보내면 요청에 있는 필드로, null로 보내면 값이 null인 필드로 서비스에 넘긴다")
+    @DisplayName("수정에서 imageIds를 보내면 요청에 있는 필드로, null로 보내면 값이 null인 필드로 서비스에 넘긴다")
     void updatePassesImageIdsAsPatchField() {
         // given
         when(communityPostCommandService.revise(eq(MEMBER_ID), eq(9L), any())).thenReturn(ITEM);
@@ -682,7 +682,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 서비스가 imageIds 필드 오류를 던지면 400 INVALID_INPUT과 fieldErrors의 imageIds를 응답한다")
+    @DisplayName("서비스가 imageIds 필드 오류를 던지면 400 INVALID_INPUT과 fieldErrors의 imageIds를 응답한다")
     void imageIdsFieldErrorIsReportedAsFieldError() {
         // given
         when(communityPostCommandService.write(anyLong(), any()))
@@ -702,7 +702,7 @@ class CommunityPostControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][NFR-03] Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
     void writeRequiresIdempotencyKey() {
         // when
         MvcTestResult result = mvc.post()

@@ -33,7 +33,7 @@ class ImageCleanupSchedulerIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    @DisplayName("[F-29] 켠 종류만 설정한 cron을 한국 시간대로 등록하고, 끈 종류는 등록하지 않는다")
+    @DisplayName("켠 종류만 설정한 cron을 한국 시간대로 등록하고, 끈 종류는 등록하지 않는다")
     void registersOnlyEnabledKinds() {
         // given
         Instant nineAmSeoul = Instant.parse("2026-11-01T00:00:00Z");

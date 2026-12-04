@@ -78,8 +78,7 @@ class BakjiControllerTest {
     private BakjiFeedbackService bakjiFeedbackService;
 
     @Test
-    @DisplayName(
-            "[F-07][SF-06] 경고 박지를 제보하면 201과 함께 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 안내 문구, 중복 후보를 응답하고 확인 안내 notice는 뺀다")
+    @DisplayName("경고 박지를 제보하면 201과 함께 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 안내 문구, 중복 후보를 응답하고 확인 안내 notice는 뺀다")
     void warnedReportReturnsCreatedWithAreaName() {
         // given
         when(bakjiCommandService.report(eq(MEMBER_ID), any()))
@@ -114,7 +113,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07][SF-06] 경고가 아닌 박지를 제보하면 parkWarning에 warned만 있고, 최상위에 관할 기관 확인 안내 notice를 응답한다")
+    @DisplayName("경고가 아닌 박지를 제보하면 parkWarning에 warned만 있고, 최상위에 관할 기관 확인 안내 notice를 응답한다")
     void notWarnedReportOmitsAreaName() {
         // given
         when(bakjiCommandService.report(eq(MEMBER_ID), any()))
@@ -137,7 +136,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 요청 값을 서비스 명령으로 그대로 넘기고, 제보한 회원의 ID를 쓴다")
+    @DisplayName("요청 값을 서비스 명령으로 그대로 넘기고, 제보한 회원의 ID를 쓴다")
     void reportPassesRequestToService() {
         // given
         when(bakjiCommandService.report(anyLong(), any()))
@@ -157,7 +156,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 이름이 비었거나 물·화장실 유무가 빠졌거나 위도가 범위를 벗어나면 400 INVALID_INPUT과 필드 오류를 응답한다")
+    @DisplayName("이름이 비었거나 물·화장실 유무가 빠졌거나 위도가 범위를 벗어나면 400 INVALID_INPUT과 필드 오류를 응답한다")
     void invalidBodyReturnsFieldErrors() {
         // when
         MvcTestResult result = post(verified(), "{\"name\":\" \",\"lat\":91,\"lng\":128.7,\"hasWater\":true}");
@@ -184,7 +183,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 기상청 격자 밖 좌표로 제보하면 400 INVALID_INPUT이고 lat와 lng에 필드 오류가 하나씩 붙는다")
+    @DisplayName("기상청 격자 밖 좌표로 제보하면 400 INVALID_INPUT이고 lat와 lng에 필드 오류가 하나씩 붙는다")
     void outsideWeatherGridReturnsFieldErrorsOnLatAndLng() {
         // when
         MvcTestResult result = post(
@@ -208,7 +207,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 위도나 경도를 문자열 \"NaN\"으로 보내면 500이 아니라 400 INVALID_INPUT이다")
+    @DisplayName("위도나 경도를 문자열 \"NaN\"으로 보내면 500이 아니라 400 INVALID_INPUT이다")
     void nonFiniteCoordinateReturnsBadRequest() {
         // when
         MvcTestResult result = post(
@@ -221,7 +220,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 로그인하지 않은 사용자가 제보하면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 제보하면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousReportIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -237,7 +236,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 수정 요청은 보낸 필드와 null로 보낸 필드를 구별해서 서비스에 넘기고, 200과 제보와 같은 본문을 응답한다")
+    @DisplayName("수정 요청은 보낸 필드와 null로 보낸 필드를 구별해서 서비스에 넘기고, 200과 제보와 같은 본문을 응답한다")
     void updateDistinguishesAbsentAndNullFields() {
         // given
         when(bakjiEditService.update(eq(MEMBER_ID), eq(205L), any()))
@@ -262,7 +261,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 서비스가 ACCESS_DENIED로 거부하면 수정은 403을 응답한다")
+    @DisplayName("서비스가 ACCESS_DENIED로 거부하면 수정은 403을 응답한다")
     void updateByOtherMemberIsForbidden() {
         // given
         when(bakjiEditService.update(anyLong(), anyLong(), any()))
@@ -277,7 +276,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 삭제하면 204를 응답하고 제보한 회원의 ID와 장소 ID로 서비스를 부른다")
+    @DisplayName("삭제하면 204를 응답하고 제보한 회원의 ID와 장소 ID로 서비스를 부른다")
     void deleteReturnsNoContent() {
         // when
         MvcTestResult result =
@@ -289,7 +288,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-07] 삭제 요청에 CSRF 토큰이 없으면 403을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("삭제 요청에 CSRF 토큰이 없으면 403을 응답하고 서비스를 부르지 않는다")
     void deleteWithoutCsrfIsForbidden() {
         // when
         MvcTestResult result = mvc.delete().uri(PATH + "/205").with(verified()).exchange();
@@ -300,7 +299,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 박지를 확인하면 201과 함께 확인 수를 응답하고, 확인한 회원의 ID와 장소 ID로 서비스를 부른다")
+    @DisplayName("박지를 확인하면 201과 함께 확인 수를 응답하고, 확인한 회원의 ID와 장소 ID로 서비스를 부른다")
     void confirmReturnsCreatedWithCount() {
         // given
         when(bakjiFeedbackService.confirm(MEMBER_ID, 205L)).thenReturn(3L);
@@ -320,7 +319,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 이미 확인한 박지를 서비스가 BAKJI_ALREADY_CONFIRMED로 거부하면 409를 응답한다")
+    @DisplayName("이미 확인한 박지를 서비스가 BAKJI_ALREADY_CONFIRMED로 거부하면 409를 응답한다")
     void confirmAgainReturnsConflict() {
         // given
         when(bakjiFeedbackService.confirm(anyLong(), anyLong()))
@@ -339,7 +338,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 박지를 신고하면 201을 본문 없이 응답하고, 요청 값을 서비스 명령으로 넘긴다")
+    @DisplayName("박지를 신고하면 201을 본문 없이 응답하고, 요청 값을 서비스 명령으로 넘긴다")
     void problemReportReturnsCreatedWithoutBody() {
         // when
         MvcTestResult result = postReport(verified(), 205L, "{\"reason\":\"CLOSED\",\"content\":\"입구가 막혀 있다\"}");
@@ -352,7 +351,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 신고 사유가 없으면 400 INVALID_INPUT과 reason 필드 오류를 응답하고 서비스를 부르지 않는다")
+    @DisplayName("신고 사유가 없으면 400 INVALID_INPUT과 reason 필드 오류를 응답하고 서비스를 부르지 않는다")
     void problemReportWithoutReasonReturnsFieldError() {
         // when
         MvcTestResult result = postReport(verified(), 205L, "{\"content\":\"설명\"}");
@@ -369,7 +368,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 신고 내용이 1001자이면 400 INVALID_INPUT과 content 필드 오류를 응답하고, 1000자는 받는다")
+    @DisplayName("신고 내용이 1001자이면 400 INVALID_INPUT과 content 필드 오류를 응답하고, 1000자는 받는다")
     void problemReportContentLengthIsLimited() {
         // when
         MvcTestResult max = postReport(verified(), 205L, reportBody("가".repeat(1000)));
@@ -387,7 +386,7 @@ class BakjiControllerTest {
     }
 
     @Test
-    @DisplayName("[F-08] 로그인하지 않은 사용자가 확인하거나 신고하면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 확인하거나 신고하면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousConfirmAndReportAreUnauthorized() {
         // when
         MvcTestResult confirm =

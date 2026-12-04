@@ -19,7 +19,7 @@ class AiSearchUsageCleanupSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09][PV-11] AI 사용 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("AI 사용 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void aiSearchUsageCleanup() {
         AiSearchUsageCleanupService service = mock(AiSearchUsageCleanupService.class);
         AiSearchUsageCleanupScheduler scheduler = new AiSearchUsageCleanupScheduler(service, runner);

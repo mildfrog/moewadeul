@@ -39,7 +39,7 @@ class PasswordResetControllerTest {
     private PasswordResetConfirmService passwordResetConfirmService;
 
     @Test
-    @DisplayName("[F-02][PW-01] 새 비밀번호 확인이 없으면 newPasswordConfirm 필드 오류로 400을 응답한다")
+    @DisplayName("새 비밀번호 확인이 없으면 newPasswordConfirm 필드 오류로 400을 응답한다")
     void missingNewPasswordConfirmReturnsFieldError() {
         MvcTestResult result = post("{\"token\":\"%s\",\"newPassword\":\"%s\"}".formatted(RESET_LINK_ID, NEW_PASSWORD));
 
@@ -47,7 +47,7 @@ class PasswordResetControllerTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-01] 새 비밀번호 확인이 다르면 newPasswordConfirm 필드 오류 하나로 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("새 비밀번호 확인이 다르면 newPasswordConfirm 필드 오류 하나로 400을 응답하고 서비스를 부르지 않는다")
     void mismatchedNewPasswordConfirmReturnsSingleFieldError() {
         MvcTestResult result = post("{\"token\":\"%s\",\"newPassword\":\"%s\",\"newPasswordConfirm\":\"Other-pass-2!\"}"
                 .formatted(RESET_LINK_ID, NEW_PASSWORD));
@@ -57,7 +57,7 @@ class PasswordResetControllerTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-01] 새 비밀번호 확인이 같으면 204를 응답하고 토큰과 새 비밀번호를 서비스에 넘긴다")
+    @DisplayName("새 비밀번호 확인이 같으면 204를 응답하고 토큰과 새 비밀번호를 서비스에 넘긴다")
     void matchingNewPasswordConfirmReturnsNoContent() {
         MvcTestResult result = post("{\"token\":\"%s\",\"newPassword\":\"%s\",\"newPasswordConfirm\":\"%s\"}"
                 .formatted(RESET_LINK_ID, NEW_PASSWORD, NEW_PASSWORD));

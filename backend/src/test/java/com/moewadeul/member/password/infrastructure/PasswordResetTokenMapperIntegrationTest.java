@@ -48,7 +48,7 @@ class PasswordResetTokenMapperIntegrationTest {
     private EntityManager entityManager;
 
     @Test
-    @DisplayName("[F-02][PW-02] 처음 쓰는 토큰은 markUsed가 1을 돌려주고 사용 시각을 기록한다")
+    @DisplayName("처음 쓰는 토큰은 markUsed가 1을 돌려주고 사용 시각을 기록한다")
     void markUsedMarksFreshToken() {
         // given
         PasswordResetToken token = issueFor(newMemberId());
@@ -63,7 +63,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 이미 쓴 토큰은 markUsed가 0을 돌려준다")
+    @DisplayName("이미 쓴 토큰은 markUsed가 0을 돌려준다")
     void markUsedReturnsZeroOnSecondCall() {
         // given
         PasswordResetToken token = issueFor(newMemberId());
@@ -77,7 +77,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 만료 1초 전에는 1, 만료 시각 정각과 그 뒤에는 0을 돌려준다")
+    @DisplayName("만료 1초 전에는 1, 만료 시각 정각과 그 뒤에는 0을 돌려준다")
     void markUsedHonorsExpiryBoundary() {
         // given
         PasswordResetToken beforeExpiry = issueFor(newMemberId());
@@ -99,7 +99,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 사용 시각이 있는 토큰은 저장소에서 다시 읽어도 쓸 수 없다")
+    @DisplayName("사용 시각이 있는 토큰은 저장소에서 다시 읽어도 쓸 수 없다")
     void usedTokenIsNotUsableWhenReloaded() {
         // given
         PasswordResetToken token = issueFor(newMemberId());
@@ -117,7 +117,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] invalidateUnusedTokens는 그 회원의 쓰지 않은 토큰만 사용 처리하고 바꾼 행 수를 돌려준다")
+    @DisplayName("invalidateUnusedTokens는 그 회원의 쓰지 않은 토큰만 사용 처리하고 바꾼 행 수를 돌려준다")
     void invalidateUnusedTokensTouchesOnlyUnusedRowsOfThatMember() {
         // given
         long memberId = newMemberId();
@@ -143,7 +143,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] invalidateUnusedTokens는 만료된 쓰지 않은 행도 사용 처리한다")
+    @DisplayName("invalidateUnusedTokens는 만료된 쓰지 않은 행도 사용 처리한다")
     void invalidateUnusedTokensIncludesExpiredRows() {
         // given
         long memberId = newMemberId();
@@ -158,7 +158,7 @@ class PasswordResetTokenMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 같은 token_hash를 두 번 저장하면 유니크 제약을 어긴다")
+    @DisplayName("같은 token_hash를 두 번 저장하면 유니크 제약을 어긴다")
     void duplicateTokenHashViolatesUniqueConstraint() {
         // given
         long memberId = newMemberId();

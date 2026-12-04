@@ -18,7 +18,7 @@ class CommunityViewCountFlusherTest {
     private final CommunityViewCountFlusher flusher = new CommunityViewCountFlusher(buffer, mapper);
 
     @Test
-    @DisplayName("[CM-11] 쌓인 조회 수를 글마다 UPDATE 한 번으로 더한다")
+    @DisplayName("쌓인 조회 수를 글마다 UPDATE 한 번으로 더한다")
     void addsAccumulatedViewsOncePerPost() {
         buffer.add(1L, 1);
         buffer.add(1L, 1);
@@ -33,7 +33,7 @@ class CommunityViewCountFlusherTest {
     }
 
     @Test
-    @DisplayName("[CM-11] DB에 더하지 못한 글의 조회 수는 버퍼에 되돌려 다음 회차에 더하고, 다른 글은 계속 더한다")
+    @DisplayName("DB에 더하지 못한 글의 조회 수는 버퍼에 되돌려 다음 회차에 더하고, 다른 글은 계속 더한다")
     void failedPostKeepsViewsForNextFlush() {
         when(mapper.addViewCount(1L, 2L)).thenThrow(new QueryTimeoutException("simulated"));
         buffer.add(1L, 2);
@@ -47,7 +47,7 @@ class CommunityViewCountFlusherTest {
     }
 
     @Test
-    @DisplayName("[CM-11] 앱이 정상 종료할 때 남은 조회 수를 더한다")
+    @DisplayName("앱이 정상 종료할 때 남은 조회 수를 더한다")
     void flushesOnShutdown() {
         when(mapper.addViewCount(anyLong(), anyLong())).thenReturn(1);
         buffer.add(3L, 4);

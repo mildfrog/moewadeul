@@ -42,7 +42,7 @@ class MyTrustControllerTest {
     private TrustSummaryService trustSummaryService;
 
     @Test
-    @DisplayName("[TR-01] 단계 1이면 nextLevel에 단계 2 조건과 현재 값을 담고, 후기가 없으면 rejoinRate.current는 null이다")
+    @DisplayName("단계 1이면 nextLevel에 단계 2 조건과 현재 값을 담고, 후기가 없으면 rejoinRate.current는 null이다")
     void levelOneHasNextLevel() {
         when(trustSummaryService.detail(MEMBER_ID))
                 .thenReturn(new TrustDetail(
@@ -76,7 +76,7 @@ class MyTrustControllerTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 단계 2이면 nextLevel 필드를 응답에서 뺀다")
+    @DisplayName("단계 2이면 nextLevel 필드를 응답에서 뺀다")
     void levelTwoOmitsNextLevel() {
         when(trustSummaryService.detail(MEMBER_ID))
                 .thenReturn(new TrustDetail(

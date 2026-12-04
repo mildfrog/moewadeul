@@ -93,7 +93,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 원래 작업의 트랜잭션이 롤백되면 outbox_event 행이 남지 않고 처리기도 호출되지 않는다")
+    @DisplayName("원래 작업의 트랜잭션이 롤백되면 outbox_event 행이 남지 않고 처리기도 호출되지 않는다")
     void rolledBackTransactionLeavesNoEventAndNeverCallsHandler() {
         // when
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
@@ -110,7 +110,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 처리기가 예외를 던지면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다음 발행에서 처리돼 PUBLISHED가 된다")
+    @DisplayName("처리기가 예외를 던지면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다음 발행에서 처리돼 PUBLISHED가 된다")
     void eventStaysPendingWhenHandlerFailsAndIsPublishedAfterRetryDelay() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
@@ -147,7 +147,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 재시도 한도(maxAttempts)만큼 실패하면 이벤트는 FAILED가 되고 더 이상 처리되지 않는다")
+    @DisplayName("재시도 한도(maxAttempts)만큼 실패하면 이벤트는 FAILED가 되고 더 이상 처리되지 않는다")
     void eventBecomesFailedWhenAttemptsReachMaxAttempts() {
         // given
         int maxAttempts = properties.maxAttempts();
@@ -178,7 +178,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 실패할 때마다 다음 재시도까지의 간격이 두 배로 늘고 상한에서 멈춘다")
+    @DisplayName("실패할 때마다 다음 재시도까지의 간격이 두 배로 늘고 상한에서 멈춘다")
     void retryDelayDoublesOnEachFailureUpToMaxDelay() {
         // given
         int failures = properties.maxAttempts() - 1;
@@ -201,7 +201,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 메일 서버에 연결하지 못한 일시적인 실패는 한도를 넘어도 FAILED로 두지 않고, 서버가 돌아오면 PUBLISHED가 된다")
+    @DisplayName("메일 서버에 연결하지 못한 일시적인 실패는 한도를 넘어도 FAILED로 두지 않고, 서버가 돌아오면 PUBLISHED가 된다")
     void transientMailFailureIsRetriedBeyondMaxAttemptsUntilItSucceeds() {
         // given
         int failures = properties.maxAttempts() + 2;
@@ -229,7 +229,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 일시적인 실패도 이벤트를 만든 지 일시 실패 재시도 기간(26시간)이 지났으면 FAILED로 굳히고, 기간 안의 이벤트는 PENDING으로 둔다")
+    @DisplayName("일시적인 실패도 이벤트를 만든 지 일시 실패 재시도 기간(26시간)이 지났으면 FAILED로 굳히고, 기간 안의 이벤트는 PENDING으로 둔다")
     void transientFailureBecomesFailedOnlyAfterRetryWindow() {
         // given
         long older = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
@@ -252,7 +252,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 행의 이벤트 종류와 구독 모듈에 맞는 처리기가 없으면 시도 횟수를 올리고 오류를 기록한다")
+    @DisplayName("행의 이벤트 종류와 구독 모듈에 맞는 처리기가 없으면 시도 횟수를 올리고 오류를 기록한다")
     void missingHandlerIsRecordedAsFailedAttempt() {
         // given
         long eventId = outboxFixture.insert(anOutboxEvent().eventType(UNKNOWN_EVENT_TYPE));
@@ -270,7 +270,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 사건을 구독한 처리기마다 행이 따로라서, 한 처리기만 실패하면 그 행만 재시도되고 성공한 처리기는 다시 불리지 않는다")
+    @DisplayName("사건을 구독한 처리기마다 행이 따로라서, 한 처리기만 실패하면 그 행만 재시도되고 성공한 처리기는 다시 불리지 않는다")
     void eachSubscriberRetriesIndependently() {
         // given
         OtherModuleOutboxEventHandler otherModule =
@@ -320,7 +320,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[NFR-04] 발행기 두 개가 동시에 발행해도 이벤트마다 처리기는 한 번만 호출된다")
+    @DisplayName("발행기 두 개가 동시에 발행해도 이벤트마다 처리기는 한 번만 호출된다")
     void eachEventIsHandledOnceWhenTwoPublishersRunConcurrently() throws Exception {
         // given
         List<Long> eventIds = recordEvents(CONCURRENT_EVENT_COUNT, RecordingOutboxEventHandler.EVENT_TYPE);
@@ -356,7 +356,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 임대가 끝나지 않은 이벤트는 다른 발행기가 집지 않고, 임대 시간이 지나면 다시 집는다")
+    @DisplayName("임대가 끝나지 않은 이벤트는 다른 발행기가 집지 않고, 임대 시간이 지나면 다시 집는다")
     void leasedEventIsClaimedAgainOnlyAfterLeaseExpires() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
@@ -382,7 +382,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 앱이 죽어 임대만 남은 이벤트는 다시 뜰 때 풀려 바로 처리하고, 실패해 재시도를 기다리는 이벤트의 간격은 그대로 둔다")
+    @DisplayName("앱이 죽어 임대만 남은 이벤트는 다시 뜰 때 풀려 바로 처리하고, 실패해 재시도를 기다리는 이벤트의 간격은 그대로 둔다")
     void restartReleasesLeasesOfDeadRunButKeepsRetryDelay() {
         // given
         long waitingRetry =
@@ -405,7 +405,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 앱이 종료를 시작하면 발행기는 처리하던 이벤트 하나만 마치고 멈추고, 처리하지 않은 이벤트는 임대를 풀어 다음 발행기가 바로 집는다")
+    @DisplayName("앱이 종료를 시작하면 발행기는 처리하던 이벤트 하나만 마치고 멈추고, 처리하지 않은 이벤트는 임대를 풀어 다음 발행기가 바로 집는다")
     void stopsAfterCurrentEventOnShutdownAndReleasesLeaseOfUnprocessedEvents() {
         // given
         List<Long> eventIds = recordEvents(3, RecordingOutboxEventHandler.EVENT_TYPE);
@@ -445,7 +445,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 종료가 이미 시작됐으면 발행기는 이벤트를 집지 않아서 임대도 걸리지 않는다")
+    @DisplayName("종료가 이미 시작됐으면 발행기는 이벤트를 집지 않아서 임대도 걸리지 않는다")
     void doesNotClaimEventsAfterShutdownStarted() {
         // given
         List<Long> eventIds = recordEvents(2, RecordingOutboxEventHandler.EVENT_TYPE);
@@ -464,7 +464,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트는, 처음 집은 발행기가 임대를 풀려 해도 풀리지 않는다")
+    @DisplayName("임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트는, 처음 집은 발행기가 임대를 풀려 해도 풀리지 않는다")
     void releaseLeaseKeepsEventsThatAnotherPublisherClaimedAgain() {
         // given
         List<Long> eventIds = recordEvents(2, RecordingOutboxEventHandler.EVENT_TYPE);
@@ -491,7 +491,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트에, 처음 집은 발행기가 발행 완료를 써도 PENDING으로 남고 다시 집은 발행기의 임대가 유지된다")
+    @DisplayName("임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트에, 처음 집은 발행기가 발행 완료를 써도 PENDING으로 남고 다시 집은 발행기의 임대가 유지된다")
     void staleLeaseHolderCannotMarkPublished() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);
@@ -512,7 +512,7 @@ class OutboxReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트에, 처음 집은 발행기가 실패를 써도 시도 횟수와 임대가 바뀌지 않는다")
+    @DisplayName("임대가 끝난 뒤 다른 발행기가 다시 집은 이벤트에, 처음 집은 발행기가 실패를 써도 시도 횟수와 임대가 바뀌지 않는다")
     void staleLeaseHolderCannotMarkFailedAttempt() {
         // given
         long eventId = recordEvents(1, RecordingOutboxEventHandler.EVENT_TYPE).get(0);

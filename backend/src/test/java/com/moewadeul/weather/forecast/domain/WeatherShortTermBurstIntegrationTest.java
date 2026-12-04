@@ -64,7 +64,7 @@ class WeatherShortTermBurstIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-09][NFR-06] 단기예보 발표가 바뀐 직후 같은 격자를 100건 동시에 읽어도 서버는 기상청 단기예보를 한 번만 부르고, 기다릴 자리를 얻지 못한 요청만 날씨 없이 응답하고 나머지는 예보를 받는다. 이후 요청은 보관한 예보를 받는다")
+            "단기예보 발표가 바뀐 직후 같은 격자를 100건 동시에 읽어도 서버는 기상청 단기예보를 한 번만 부르고, 기다릴 자리를 얻지 못한 요청만 날씨 없이 응답하고 나머지는 예보를 받는다. 이후 요청은 보관한 예보를 받는다")
     void callsShortTermOnceAndRejectsWaitersBeyondLimit() throws Exception {
         // given
         fillPreviousPublish();
@@ -100,7 +100,7 @@ class WeatherShortTermBurstIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 발표가 바뀐 직후 첫 기상청 호출이 실패하면 동시에 온 100건 모두 날씨 없이 응답하고, 다음 요청은 기상청을 다시 부른다")
+    @DisplayName("발표가 바뀐 직후 첫 기상청 호출이 실패하면 동시에 온 100건 모두 날씨 없이 응답하고, 다음 요청은 기상청을 다시 부른다")
     void allWaitersFallBackWhenFirstCallFailsAndNextRequestRetries() throws Exception {
         // given
         fillPreviousPublish();

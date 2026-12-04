@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class GoCampingRecordConverterTest {
 
     @Test
-    @DisplayName("[F-06] 고캠핑 항목을 mapY는 위도, mapX는 경도로 읽어 장소 적재 명령으로 바꾼다")
+    @DisplayName("고캠핑 항목을 mapY는 위도, mapX는 경도로 읽어 장소 적재 명령으로 바꾼다")
     void convertsItemToCommandWithMapYAsLatitude() {
         // given
         GoCampingRecord item = gangbyeonSari("", "127.190085215523", "35.4952105728394");
@@ -34,7 +34,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 상세 주소가 있으면 기본 주소 뒤에 공백 하나를 두고 붙인다")
+    @DisplayName("상세 주소가 있으면 기본 주소 뒤에 공백 하나를 두고 붙인다")
     void joinsDetailAddressWithSingleSpace() {
         // given
         GoCampingRecord item = gangbyeonSari(" 2층 관리동 ", "127.190085215523", "35.4952105728394");
@@ -47,7 +47,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 값이 비어 있는 원천 필드는 null로 바꾸고, 시설 정보에는 값이 있는 항목만 원천 이름 그대로 담는다")
+    @DisplayName("값이 비어 있는 원천 필드는 null로 바꾸고, 시설 정보에는 값이 있는 항목만 원천 이름 그대로 담는다")
     void convertsBlankValuesToNullAndKeepsOnlyFilledFacilities() {
         // given
         GoCampingRecord item = new GoCampingRecord(
@@ -93,7 +93,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-31] 쉼표로 구분한 입지를 각각 입지 값으로 바꾼다")
+    @DisplayName("쉼표로 구분한 입지를 각각 입지 값으로 바꾼다")
     void convertsCommaSeparatedSettings() {
         // when
         PublicSpotCommand command = convertWithSettings("산,숲,계곡");
@@ -105,7 +105,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지 값 앞뒤 공백은 지우고, 비어 있거나 없는 입지는 빈 집합으로 둔다")
+    @DisplayName("입지 값 앞뒤 공백은 지우고, 비어 있거나 없는 입지는 빈 집합으로 둔다")
     void stripsSettingWhitespaceAndTreatsBlankAsEmpty() {
         // when, then
         assertThat(convertWithSettings(" 산 , 강 ").settings())
@@ -115,7 +115,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-31] 모르는 입지는 버리고 아는 입지만 남긴다")
+    @DisplayName("모르는 입지는 버리고 아는 입지만 남긴다")
     void discardsUnknownSetting() {
         // when
         PublicSpotCommand command = convertWithSettings("산,바다");
@@ -125,7 +125,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-31] 같은 입지가 여러 번 와도 한 번만 담는다")
+    @DisplayName("같은 입지가 여러 번 와도 한 번만 담는다")
     void keepsDuplicateSettingOnce() {
         // when
         PublicSpotCommand command = convertWithSettings("산,산");
@@ -135,7 +135,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표를 숫자로 읽을 수 없거나 비어 있으면 그 항목을 건너뛴다")
+    @DisplayName("좌표를 숫자로 읽을 수 없거나 비어 있으면 그 항목을 건너뛴다")
     void skipsItemWithUnparseableCoordinate() {
         // when, then
         assertThat(GoCampingRecordConverter.convert(gangbyeonSari("", "127.19x", "35.4952105728394")))
@@ -147,7 +147,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태는 운영, 휴장, 폐업을 각각 OPERATING, TEMPORARILY_CLOSED, PERMANENTLY_CLOSED로 읽는다")
+    @DisplayName("운영 상태는 운영, 휴장, 폐업을 각각 OPERATING, TEMPORARILY_CLOSED, PERMANENTLY_CLOSED로 읽는다")
     void mapsOperatingStatus() {
         // when, then
         assertThat(convertWith(" 운영 ", "", "").operatingStatus()).isEqualTo(PublicSpotOperatingStatus.OPERATING);
@@ -156,7 +156,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태가 비었거나 모르는 값이면 null로 두고 항목은 그대로 적재한다")
+    @DisplayName("운영 상태가 비었거나 모르는 값이면 null로 두고 항목은 그대로 적재한다")
     void leavesOperatingStatusNullWhenBlankOrUnknown() {
         // when, then
         assertThat(convertWith("", "", "").operatingStatus()).isNull();
@@ -166,7 +166,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 휴장 시작일과 종료일은 yyyy-MM-dd로 읽고, 앞뒤 공백은 지운다")
+    @DisplayName("휴장 시작일과 종료일은 yyyy-MM-dd로 읽고, 앞뒤 공백은 지운다")
     void parsesClosedDates() {
         // when
         PublicSpotCommand command = convertWith("휴장", " 2026-11-16 ", "2027-03-15");
@@ -177,7 +177,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 휴장 기간이 비었거나 날짜로 읽을 수 없으면 null로 두고 항목은 그대로 적재한다")
+    @DisplayName("휴장 기간이 비었거나 날짜로 읽을 수 없으면 null로 두고 항목은 그대로 적재한다")
     void leavesClosedDatesNullWhenBlankOrUnparseable() {
         // when
         PublicSpotCommand blank = convertWith("운영", "", null);
@@ -191,7 +191,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천 수정일(modifiedtime)은 yyyy-MM-dd로 읽어 기준일로 쓰고, 앞뒤 공백은 지운다")
+    @DisplayName("원천 수정일(modifiedtime)은 yyyy-MM-dd로 읽어 기준일로 쓰고, 앞뒤 공백은 지운다")
     void parsesModifiedTimeAsSourceDate() {
         // when
         PublicSpotCommand command = convertWithModifiedTime(" 2026-10-02 ");
@@ -201,7 +201,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천 수정일이 비었거나 응답에 없거나 날짜로 읽을 수 없으면 기준일을 null로 두고 항목은 그대로 적재한다")
+    @DisplayName("원천 수정일이 비었거나 응답에 없거나 날짜로 읽을 수 없으면 기준일을 null로 두고 항목은 그대로 적재한다")
     void leavesSourceDateNullWhenModifiedTimeIsBlankMissingOrUnparseable() {
         assertThat(convertWithModifiedTime("").sourceDate()).isNull();
         assertThat(convertWithModifiedTime(null).sourceDate()).isNull();
@@ -210,7 +210,7 @@ class GoCampingRecordConverterTest {
     }
 
     @Test
-    @DisplayName("[F-06] 동기화 상태가 D인 항목만 삭제된 항목으로 본다")
+    @DisplayName("동기화 상태가 D인 항목만 삭제된 항목으로 본다")
     void treatsOnlySyncStatusDAsRemoved() {
         // when, then
         assertThat(GoCampingRecordConverter.isRemoved(withSyncStatus("D"))).isTrue();

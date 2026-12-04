@@ -33,7 +33,7 @@ class MemberLoginServiceIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-02] 이메일 형식이 올바르지 않아도 500이 아니라 LOGIN_FAILED로 거부하고 실패를 기록한다")
+    @DisplayName("이메일 형식이 올바르지 않아도 500이 아니라 LOGIN_FAILED로 거부하고 실패를 기록한다")
     void malformedEmailIsRejectedAsLoginFailed() {
         assertThatThrownBy(() -> memberLoginService.login(new LoginCommand("Not-An-Email", PASSWORD, IP)))
                 .isInstanceOf(BusinessException.class)
@@ -47,7 +47,7 @@ class MemberLoginServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 이메일이 컬럼 길이보다 길면 잘라서 기록하고 LOGIN_FAILED로 거부한다")
+    @DisplayName("이메일이 컬럼 길이보다 길면 잘라서 기록하고 LOGIN_FAILED로 거부한다")
     void overlongEmailIsTruncatedWhenRecorded() {
         String overlong = "x".repeat(ATTEMPTED_EMAIL_MAX_LENGTH + 46);
 
@@ -61,7 +61,7 @@ class MemberLoginServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-03] 악센트만 다른 기존 계정 한쪽에서 5번 틀려도 다른 계정은 잠기지 않는다")
+    @DisplayName("악센트만 다른 기존 계정 한쪽에서 5번 틀려도 다른 계정은 잠기지 않는다")
     void failuresOfAccentVariantAccountDoNotLockOtherAccount() {
         String localPart = "tomas-" + TestSequence.next();
         Member plain = memberFixture.saveWithPassword(aMember().email(localPart + "@example.com"), PASSWORD);

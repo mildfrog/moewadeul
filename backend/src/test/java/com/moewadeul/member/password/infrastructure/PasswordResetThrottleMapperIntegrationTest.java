@@ -36,7 +36,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[F-02][PW-05] insertIfAbsent는 새 키에 요청 0번인 행을 한 개 만든다")
+    @DisplayName("insertIfAbsent는 새 키에 요청 0번인 행을 한 개 만든다")
     void insertIfAbsentCreatesRowForNewKey() {
         // when
         int inserted = mapper.insertIfAbsent(KEY, NOW);
@@ -54,7 +54,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] insertIfAbsent는 이미 있는 키의 값을 바꾸지 않고 행도 늘리지 않는다")
+    @DisplayName("insertIfAbsent는 이미 있는 키의 값을 바꾸지 않고 행도 늘리지 않는다")
     void insertIfAbsentKeepsExistingRow() {
         // given
         insertRow(KEY, NOW, 3, NOW.plusSeconds(10));
@@ -73,7 +73,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] findByKeyForUpdate는 저장된 값을 읽고, 없는 키는 빈 값을 돌려준다")
+    @DisplayName("findByKeyForUpdate는 저장된 값을 읽고, 없는 키는 빈 값을 돌려준다")
     void findByKeyForUpdateReadsStoredValues() {
         // given
         Instant lastRequestAt = NOW.plusSeconds(10);
@@ -96,7 +96,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] insertIfAbsent로 만든 행은 마지막 요청 시각이 비어 있어도 읽힌다")
+    @DisplayName("insertIfAbsent로 만든 행은 마지막 요청 시각이 비어 있어도 읽힌다")
     void rowCreatedByMapperIsReadable() {
         // given
         mapper.insertIfAbsent(KEY, NOW);
@@ -112,7 +112,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] deleteStale은 마지막 요청이 cutoff보다 이른 행만 지운다")
+    @DisplayName("deleteStale은 마지막 요청이 cutoff보다 이른 행만 지운다")
     void deleteStaleRemovesOnlyRowsBeforeCutoff() {
         // given
         Instant cutoff = NOW;
@@ -131,7 +131,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] deleteStale은 limit개까지만 지우고 지운 수를 돌려준다")
+    @DisplayName("deleteStale은 limit개까지만 지우고 지운 수를 돌려준다")
     void deleteStaleHonorsLimit() {
         // given
         for (int i = 0; i < 5; i++) {
@@ -151,7 +151,7 @@ class PasswordResetThrottleMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 마이그레이션이 member.password_changed_at 칼럼을 만든다")
+    @DisplayName("마이그레이션이 member.password_changed_at 칼럼을 만든다")
     void migrationAddsPasswordChangedAtColumn() {
         // when
         Integer columns = jdbcTemplate.queryForObject(

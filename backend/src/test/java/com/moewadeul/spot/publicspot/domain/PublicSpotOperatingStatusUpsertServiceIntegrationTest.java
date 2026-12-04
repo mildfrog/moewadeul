@@ -44,7 +44,7 @@ class PublicSpotOperatingStatusUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태와 휴장 기간을 상세에 저장하고, 값이 없으면 NULL로 저장한다")
+    @DisplayName("운영 상태와 휴장 기간을 상세에 저장하고, 값이 없으면 NULL로 저장한다")
     void storesOperatingStatusAndClosedDates() {
         // given
         PublicSpotCommand closed = campsite(
@@ -75,7 +75,7 @@ class PublicSpotOperatingStatusUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태와 휴장 기간이 있는 데이터를 두 번 적재해도 수정 시각과 동기화 시각이 바뀌지 않는다")
+    @DisplayName("운영 상태와 휴장 기간이 있는 데이터를 두 번 적재해도 수정 시각과 동기화 시각이 바뀌지 않는다")
     void upsertingSameStatusAndDatesTwiceLeavesRowsUntouched() {
         // given
         List<PublicSpotCommand> batch = List.of(campsite(
@@ -101,7 +101,7 @@ class PublicSpotOperatingStatusUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태나 휴장 기간만 바뀌면 상세와 동기화 시각만 갱신하고 장소의 수정 시각은 그대로 둔다")
+    @DisplayName("운영 상태나 휴장 기간만 바뀌면 상세와 동기화 시각만 갱신하고 장소의 수정 시각은 그대로 둔다")
     void operatingStatusOnlyChangeUpdatesDetailButNotSpot() {
         // given
         publicSpotSyncService.upsert(
@@ -140,7 +140,7 @@ class PublicSpotOperatingStatusUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 자연휴양림 출처로 적재하면 FOREST 장소로 저장하고, 기준일만 바뀌어도 상세를 갱신한다")
+    @DisplayName("자연휴양림 출처로 적재하면 FOREST 장소로 저장하고, 기준일만 바뀌어도 상세를 갱신한다")
     void forestUpsertStoresSourceDateAndUpdatesWhenOnlySourceDateChanges() {
         // given
         LocalDate firstDate = LocalDate.parse("2026-03-25");
@@ -165,7 +165,7 @@ class PublicSpotOperatingStatusUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 자연휴양림 출처로 처음 적재하면 기준일을 public_spot_detail.source_date에 저장한다")
+    @DisplayName("자연휴양림 출처로 처음 적재하면 기준일을 public_spot_detail.source_date에 저장한다")
     void forestUpsertStoresSourceDate() {
         // given
         LocalDate sourceDate = LocalDate.parse("2026-03-25");

@@ -46,7 +46,7 @@ class AdminAuditRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 트랜잭션 안에서 기록하면 관리자, 조치, 대상, JSON detail, 기록 시각이 저장된다")
+    @DisplayName("트랜잭션 안에서 기록하면 관리자, 조치, 대상, JSON detail, 기록 시각이 저장된다")
     void recordInTransactionSavesRow() {
         transactionTemplate.executeWithoutResult(status -> recorder.record(
                 adminId,
@@ -67,7 +67,7 @@ class AdminAuditRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] detail이 없으면 NULL로 저장한다")
+    @DisplayName("detail이 없으면 NULL로 저장한다")
     void recordWithoutDetail() {
         transactionTemplate.executeWithoutResult(status ->
                 recorder.record(adminId, AdminAuditAction.SYNC_JOB_RUN, AdminAuditTargetType.SYNC_JOB_RUN, 1L, null));
@@ -78,7 +78,7 @@ class AdminAuditRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 트랜잭션 없이 기록하면 IllegalTransactionStateException을 던지고 아무것도 저장하지 않는다")
+    @DisplayName("트랜잭션 없이 기록하면 IllegalTransactionStateException을 던지고 아무것도 저장하지 않는다")
     void recordWithoutTransactionIsRejected() {
         assertThatThrownBy(() -> recorder.record(
                         adminId, AdminAuditAction.REPORT_ACTION, AdminAuditTargetType.MEMBER_REPORT, 1L, Map.of()))
@@ -88,7 +88,7 @@ class AdminAuditRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 조치와 같은 트랜잭션이 롤백되면 감사 로그도 남지 않는다")
+    @DisplayName("조치와 같은 트랜잭션이 롤백되면 감사 로그도 남지 않는다")
     void rolledBackActionLeavesNoAuditLog() {
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
                     recorder.record(

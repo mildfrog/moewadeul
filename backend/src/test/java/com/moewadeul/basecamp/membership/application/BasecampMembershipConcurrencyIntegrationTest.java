@@ -57,8 +57,7 @@ class BasecampMembershipConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName(
-            "[F-13][BC-22] 같은 멤버를 강퇴하는 요청과 그 멤버의 탈퇴가 동시에 오면 1건만 성공하고 나머지는 NOT_FOUND이며, 인원은 1명만 줄고 자동 마감은 한 번만 다시 열린다")
+    @DisplayName("같은 멤버를 강퇴하는 요청과 그 멤버의 탈퇴가 동시에 오면 1건만 성공하고 나머지는 NOT_FOUND이며, 인원은 1명만 줄고 자동 마감은 한 번만 다시 열린다")
     void kickAndLeaveOfSameMemberSucceedOnce() throws Exception {
         // given
         Scenario scenario = saveFullBasecamp();
@@ -97,7 +96,7 @@ class BasecampMembershipConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-13][BC-08] 멤버의 탈퇴와 그 자리를 채우는 승인이 동시에 오면 둘 다 성공하고 ACTIVE 멤버는 정원을 넘지 않으며 모집 중으로 끝난다")
+    @DisplayName("멤버의 탈퇴와 그 자리를 채우는 승인이 동시에 오면 둘 다 성공하고 ACTIVE 멤버는 정원을 넘지 않으며 모집 중으로 끝난다")
     void leaveAndApprovalIntoFreedSeatBothSucceed() throws Exception {
         // given
         Scenario scenario = saveRecruitingBasecampWithPendingApplication();

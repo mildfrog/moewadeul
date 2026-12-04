@@ -73,7 +73,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 5번 실패해서 잠긴 회원이 재설정을 확인하면 바로 새 비밀번호로 로그인할 수 있다")
+    @DisplayName("5번 실패해서 잠긴 회원이 재설정을 확인하면 바로 새 비밀번호로 로그인할 수 있다")
     void resetReleasesLockout() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         failLogin(member, 5);
@@ -88,7 +88,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 메일로 받은 토큰으로 재설정해도 잠금이 풀린다")
+    @DisplayName("메일로 받은 토큰으로 재설정해도 잠금이 풀린다")
     void resetThroughMailReleasesLockout() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         failLogin(member, 5);
@@ -105,7 +105,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 재설정해도 그 전의 로그인 실패 기록은 지워지지 않는다")
+    @DisplayName("재설정해도 그 전의 로그인 실패 기록은 지워지지 않는다")
     void resetKeepsFailureRecords() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         failLogin(member, 5);
@@ -121,7 +121,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03][PW-06] 재설정한 뒤에는 실패를 처음부터 센다: 4번 실패까지는 로그인할 수 있고 5번째 실패 뒤에 잠긴다")
+    @DisplayName("재설정한 뒤에는 실패를 처음부터 센다: 4번 실패까지는 로그인할 수 있고 5번째 실패 뒤에 잠긴다")
     void failuresAreCountedAgainAfterReset() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         failLogin(member, 5);
@@ -140,7 +140,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 한 회원이 재설정해도 다른 회원의 잠금은 그대로다")
+    @DisplayName("한 회원이 재설정해도 다른 회원의 잠금은 그대로다")
     void resetDoesNotReleaseOtherMembers() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member other = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -159,7 +159,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 재설정이 실패하면(잘못된 토큰·만료·비밀번호 규칙 위반) 잠금은 풀리지 않고 변경 시각도 비어 있다")
+    @DisplayName("재설정이 실패하면(잘못된 토큰·만료·비밀번호 규칙 위반) 잠금은 풀리지 않고 변경 시각도 비어 있다")
     void failedResetKeepsLockout() {
         Member invalidMember = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member expiredMember = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -186,7 +186,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 가입하지 않은 이메일의 실패 기록과 잠금은 다른 회원의 재설정에 영향받지 않는다")
+    @DisplayName("가입하지 않은 이메일의 실패 기록과 잠금은 다른 회원의 재설정에 영향받지 않는다")
     void unknownEmailLockoutIsUnaffected() {
         String unknownEmail = TestSequence.email();
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -205,7 +205,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03][PW-06] 재설정과 같은 시각의 실패는 재설정 전으로 세므로 잠금이 풀린다")
+    @DisplayName("재설정과 같은 시각의 실패는 재설정 전으로 세므로 잠금이 풀린다")
     void failuresAtTheSameInstantCountAsBeforeReset() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         failLogin(member, 5);
@@ -219,7 +219,7 @@ class PasswordResetUnlockApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 재설정한 뒤 1초가 지나서 쌓인 실패는 센다")
+    @DisplayName("재설정한 뒤 1초가 지나서 쌓인 실패는 센다")
     void failureOneSecondAfterResetIsCounted() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         assertThat(confirm(issueToken(member), NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);

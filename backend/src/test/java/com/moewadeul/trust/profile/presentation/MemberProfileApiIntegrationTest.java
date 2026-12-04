@@ -48,7 +48,7 @@ class MemberProfileApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[NFR-11] 같은 회원의 프로필을 비회원은 닉네임만, 다른 회원·본인·관리자는 연령대·성별·신뢰 정보까지 본다")
+    @DisplayName("같은 회원의 프로필을 비회원은 닉네임만, 다른 회원·본인·관리자는 연령대·성별·신뢰 정보까지 본다")
     void viewsDifferByRequester() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie targetSession = verifiedSession(target);
@@ -88,7 +88,7 @@ class MemberProfileApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][F-15] 공개된 후기가 있으면 프로필에 단계 2, 완료 동행, 다시 동행 비율, 대표 태그를 채운다")
+    @DisplayName("공개된 후기가 있으면 프로필에 단계 2, 완료 동행, 다시 동행 비율, 대표 태그를 채운다")
     void profileShowsCompanionRecord() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         verifyIdentity(verifiedSession(target), 1990, "demo-target");
@@ -115,7 +115,7 @@ class MemberProfileApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 어느 요청자의 응답에도 이메일, 출생연도, CI 해시 필드가 없다")
+    @DisplayName("어느 요청자의 응답에도 이메일, 출생연도, CI 해시 필드가 없다")
     void neverExposesSensitiveFields() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie targetSession = verifiedSession(target);
@@ -136,7 +136,7 @@ class MemberProfileApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 본인확인이 없으면 자기 신고 값을 verified false로 응답하고, 신고하지 않은 값은 null이다")
+    @DisplayName("본인확인이 없으면 자기 신고 값을 verified false로 응답하고, 신고하지 않은 값은 null이다")
     void withoutVerificationUsesSelfReportedValues() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         jdbc.update("UPDATE member SET self_age_group = 'FORTIES' WHERE id = ?", target.getId());
@@ -161,7 +161,7 @@ class MemberProfileApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 본인확인한 성인은 자기 신고 값이 달라도 본인확인한 값(verified true)을 응답한다")
+    @DisplayName("본인확인한 성인은 자기 신고 값이 달라도 본인확인한 값(verified true)을 응답한다")
     void verifiedValuesWinOverSelfReported() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         jdbc.update("UPDATE member SET self_age_group = 'TWENTIES', self_gender = 'MALE' WHERE id = ?", target.getId());
@@ -177,7 +177,7 @@ class MemberProfileApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-11][ID-03] 본인확인한 미성년은 연령대로 자기 신고 값(verified false)을, 성별로 본인확인 값을 응답한다")
+    @DisplayName("본인확인한 미성년은 연령대로 자기 신고 값(verified false)을, 성별로 본인확인 값을 응답한다")
     void verifiedMinorUsesSelfReportedAgeGroup() {
         Member target = memberFixture.saveWithPassword(VALID_PASSWORD);
         jdbc.update("UPDATE member SET self_age_group = 'TWENTIES' WHERE id = ?", target.getId());

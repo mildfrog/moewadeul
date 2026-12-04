@@ -71,7 +71,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     private MySQLContainer mysql;
 
     @RepeatedTest(5)
-    @DisplayName("[F-08] 신고 3건인 박지에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 박지가 PENDING_REVIEW가 된다")
+    @DisplayName("신고 3건인 박지에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 박지가 PENDING_REVIEW가 된다")
     void concurrentReportsCrossingThresholdMoveToPendingReview() throws Exception {
         // given
         long spotId = saveBakji();
@@ -93,7 +93,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-08] 신고가 없는 박지에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고, 그 뒤 신고는 NOT_FOUND이며 신고 행은 5건이다")
+    @DisplayName("신고가 없는 박지에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고, 그 뒤 신고는 NOT_FOUND이며 신고 행은 5건이다")
     void concurrentReportsStopAtThreshold() throws Exception {
         // given
         long spotId = saveBakji();
@@ -117,7 +117,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-08] 같은 회원이 같은 박지를 동시에 신고하면 1건만 성공하고 나머지는 BAKJI_ALREADY_REPORTED다")
+    @DisplayName("같은 회원이 같은 박지를 동시에 신고하면 1건만 성공하고 나머지는 BAKJI_ALREADY_REPORTED다")
     void sameMemberReportsOnlyOnce() throws Exception {
         // given
         long spotId = saveBakji();
@@ -140,7 +140,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-08] 같은 회원이 같은 박지를 동시에 확인하면 1건만 성공하고 나머지는 BAKJI_ALREADY_CONFIRMED다")
+    @DisplayName("같은 회원이 같은 박지를 동시에 확인하면 1건만 성공하고 나머지는 BAKJI_ALREADY_CONFIRMED다")
     void sameMemberConfirmsOnlyOnce() throws Exception {
         // given
         long spotId = saveBakji();
@@ -163,7 +163,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-08][F-21] 관리자가 박지를 숨기는 트랜잭션이 끝나기 전에 들어온 확인은 숨김이 커밋된 뒤 404로 거절되고 확인 행을 남기지 않는다")
+    @DisplayName("관리자가 박지를 숨기는 트랜잭션이 끝나기 전에 들어온 확인은 숨김이 커밋된 뒤 404로 거절되고 확인 행을 남기지 않는다")
     void confirmArrivingWhileBakjiIsBeingHiddenIsRejected() throws Exception {
         // given
         long spotId = saveBakji();
@@ -203,7 +203,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 MySQL 기본값 50초가 아니라 약 5초 기다린 뒤 잠금 대기 실패로 끝난다")
+    @DisplayName("다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 MySQL 기본값 50초가 아니라 약 5초 기다린 뒤 잠금 대기 실패로 끝난다")
     void reportGivesUpWaitingForLockedBakjiAfterAboutFiveSeconds() throws Exception {
         // given
         long spotId = saveBakji();
@@ -251,7 +251,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 확인한 회원이 없어서 외래 키가 깨지면 이미 확인했다고 바꾸지 않고 무결성 위반을 그대로 던진다")
+    @DisplayName("확인한 회원이 없어서 외래 키가 깨지면 이미 확인했다고 바꾸지 않고 무결성 위반을 그대로 던진다")
     void confirmForeignKeyViolationIsNotReportedAsDuplicate() {
         // given
         long spotId = saveBakji();
@@ -262,7 +262,7 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 신고자가 없어서 외래 키가 깨지면 이미 신고했다고 바꾸지 않고 무결성 위반을 그대로 던진다")
+    @DisplayName("신고자가 없어서 외래 키가 깨지면 이미 신고했다고 바꾸지 않고 무결성 위반을 그대로 던진다")
     void reportForeignKeyViolationIsNotReportedAsDuplicate() {
         // given
         long spotId = saveBakji();

@@ -79,7 +79,7 @@ class CommunityCommentControllerTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[F-29][CM-04] 로그인하지 않은 사용자도 댓글 목록을 조회하면 댓글 아래에 답글이 묶여 나오고, 답글에 답한 답글에만 replyTo가 있다")
+    @DisplayName("로그인하지 않은 사용자도 댓글 목록을 조회하면 댓글 아래에 답글이 묶여 나오고, 답글에 답한 답글에만 replyTo가 있다")
     void anonymousReadsCommentList() {
         // given
         when(communityCommentQueryService.list(9L, 0, 20))
@@ -124,7 +124,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 삭제된 댓글 자리는 commentId, deleted, replies만 있고 작성자·내용·시각 필드가 JSON에 없다")
+    @DisplayName("삭제된 댓글 자리는 commentId, deleted, replies만 있고 작성자·내용·시각 필드가 JSON에 없다")
     void deletedPlaceholderOmitsAuthorContentAndTimes() {
         // given
         when(communityCommentQueryService.list(9L, 0, 20))
@@ -156,7 +156,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 목록의 page와 size를 서비스에 넘기고, 보내지 않으면 page 0, size 20을 쓴다")
+    @DisplayName("목록의 page와 size를 서비스에 넘기고, 보내지 않으면 page 0, size 20을 쓴다")
     void listPassesPagingAndDefaults() {
         // given
         when(communityCommentQueryService.list(any(Long.class), any(Integer.class), any(Integer.class)))
@@ -174,7 +174,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 범위를 벗어난 size나 page는 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("범위를 벗어난 size나 page는 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void listRejectsOutOfRangePaging() {
         // when
         MvcTestResult tooBig = mvc.get().uri(COMMENTS + "?size=51").exchange();
@@ -190,7 +190,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 댓글을 쓰면 201과 commentId를 응답하고, 내용·부모 댓글·글 ID·로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("댓글을 쓰면 201과 commentId를 응답하고, 내용·부모 댓글·글 ID·로그인한 회원의 ID를 서비스에 넘긴다")
     void writeReturnsCreatedWithCommentId() {
         // given
         when(communityCommentCommandService.write(eq(MEMBER_ID), eq(9L), any())).thenReturn(55L);
@@ -206,7 +206,7 @@ class CommunityCommentControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"{}", "{\"content\":\"   \"}", "{\"content\":null}"})
-    @DisplayName("[F-29] 내용이 없거나 공백뿐이면 400 INVALID_INPUT과 content 필드 오류를 응답하고 서비스를 부르지 않는다")
+    @DisplayName("내용이 없거나 공백뿐이면 400 INVALID_INPUT과 content 필드 오류를 응답하고 서비스를 부르지 않는다")
     void writeRejectsBlankContent(String body) {
         // when
         MvcTestResult result = send(mvc.post().uri(COMMENTS), verified(), body);
@@ -223,7 +223,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 내용 1000자는 받고 1001자는 필드 오류로 400을 응답한다. 수정도 같다")
+    @DisplayName("내용 1000자는 받고 1001자는 필드 오류로 400을 응답한다. 수정도 같다")
     void contentLengthBoundaries() {
         // given
         when(communityCommentCommandService.write(any(Long.class), any(Long.class), any()))
@@ -254,7 +254,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 로그인하지 않은 사용자가 쓰거나 고치거나 지우면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 쓰거나 고치거나 지우면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousWriteIsUnauthorized() {
         // when
         MvcTestResult write = mvc.post()
@@ -280,7 +280,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][TR-03] 이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberCannotWrite() {
         // when
         MvcTestResult write = send(mvc.post().uri(COMMENTS), unverified(), "{\"content\":\"댓글\"}");
@@ -299,7 +299,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29] 댓글을 고치면 200과 고친 댓글 항목을 응답하고, 로그인한 회원의 ID와 내용을 서비스에 넘긴다")
+    @DisplayName("댓글을 고치면 200과 고친 댓글 항목을 응답하고, 로그인한 회원의 ID와 내용을 서비스에 넘긴다")
     void updateReturnsRevisedItem() {
         // given
         when(communityCommentCommandService.revise(eq(MEMBER_ID), eq(21L), any()))
@@ -316,7 +316,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 댓글을 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
+    @DisplayName("댓글을 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
     void deleteReturnsNoContent() {
         // when
         MvcTestResult result =
@@ -329,7 +329,7 @@ class CommunityCommentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][NFR-03] Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
     void writeRequiresIdempotencyKey() {
         // when
         MvcTestResult result = mvc.post()

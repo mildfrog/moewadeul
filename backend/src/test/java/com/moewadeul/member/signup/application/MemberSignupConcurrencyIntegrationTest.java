@@ -62,7 +62,7 @@ class MemberSignupConcurrencyIntegrationTest {
     OutboxEventRowFixture outboxFixture;
 
     @RepeatedTest(5)
-    @DisplayName("[F-01][EV-06] 같은 이메일로 동시에 가입하면 1건만 성공하고 나머지는 MEMBER_EMAIL_DUPLICATED")
+    @DisplayName("같은 이메일로 동시에 가입하면 1건만 성공하고 나머지는 MEMBER_EMAIL_DUPLICATED")
     void onlyOneSignupSucceedsForSameEmail() throws Exception {
         // given
         String email = TestSequence.email();
@@ -78,7 +78,7 @@ class MemberSignupConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-01] 같은 닉네임으로 동시에 가입하면 1건만 성공하고 나머지는 MEMBER_NICKNAME_DUPLICATED")
+    @DisplayName("같은 닉네임으로 동시에 가입하면 1건만 성공하고 나머지는 MEMBER_NICKNAME_DUPLICATED")
     void onlyOneSignupSucceedsForSameNickname() throws Exception {
         // given
         String nickname = TestSequence.nickname();
@@ -94,7 +94,7 @@ class MemberSignupConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-01][EV-03] 한 시간에 인증 메일을 19건 요청한 IP에서 가입 10건이 동시에 오면 1건만 성공하고 나머지는 SIGNUP_LIMITED다")
+    @DisplayName("한 시간에 인증 메일을 19건 요청한 IP에서 가입 10건이 동시에 오면 1건만 성공하고 나머지는 SIGNUP_LIMITED다")
     void onlyOneSignupSucceedsWhenIpIsOneBelowHourlyLimit() throws Exception {
         // given
         insertQueuedSends(REQUEST_IP, IP_HOURLY_LIMIT - 1);
@@ -108,7 +108,7 @@ class MemberSignupConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(3)
-    @DisplayName("[F-01][EV-03] 처음 보는 IP에서 가입 30건이 동시에 오면 한 시간 한도인 20건만 성공하고 나머지는 SIGNUP_LIMITED다")
+    @DisplayName("처음 보는 IP에서 가입 30건이 동시에 오면 한 시간 한도인 20건만 성공하고 나머지는 SIGNUP_LIMITED다")
     void signupsFromOneIpNeverExceedHourlyLimit() throws Exception {
         // given
         int requests = 30;
@@ -122,7 +122,7 @@ class MemberSignupConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-01][EV-03] 한 시간에 인증 메일을 19건 요청한 IP에서 가입 5건과 다른 회원의 재발송 5건이 동시에 오면 1건만 성공하고 그 IP의 발송은 20건이다")
+    @DisplayName("한 시간에 인증 메일을 19건 요청한 IP에서 가입 5건과 다른 회원의 재발송 5건이 동시에 오면 1건만 성공하고 그 IP의 발송은 20건이다")
     void signupsAndResendsFromOneIpShareHourlyLimit() throws Exception {
         // given
         insertQueuedSends(REQUEST_IP, IP_HOURLY_LIMIT - 1);

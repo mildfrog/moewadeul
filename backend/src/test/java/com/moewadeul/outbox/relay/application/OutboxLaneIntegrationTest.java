@@ -66,7 +66,7 @@ class OutboxLaneIntegrationTest {
     private final CountDownLatch releaseMailHandler = new CountDownLatch(1);
 
     @Test
-    @DisplayName("[NFR-04] 메일 줄 처리기가 멈춰 있어도 기본 줄 이벤트는 바로 발행된다")
+    @DisplayName("메일 줄 처리기가 멈춰 있어도 기본 줄 이벤트는 바로 발행된다")
     void blockedMailLaneDoesNotStopDefaultLane() throws Exception {
         // given
         OutboxSubscriptions subscriptions = subscriptionsOf(blockingMailHandler(), defaultHandler());
@@ -98,7 +98,7 @@ class OutboxLaneIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 각 줄은 자기 줄 이벤트만 집는다")
+    @DisplayName("각 줄은 자기 줄 이벤트만 집는다")
     void eachLaneClaimsOnlyItsOwnEvents() {
         // given
         OutboxSubscriptions subscriptions = subscriptionsOf(blockingMailHandler(), defaultHandler());
@@ -125,7 +125,7 @@ class OutboxLaneIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 처리기가 없는 기본 줄 행은 기본 줄이 집어 처리기 없음 오류로 기록하고 메일 줄은 건드리지 않는다")
+    @DisplayName("처리기가 없는 기본 줄 행은 기본 줄이 집어 처리기 없음 오류로 기록하고 메일 줄은 건드리지 않는다")
     void eventWithoutHandlerStaysInDefaultLane() {
         // given
         long eventId = outboxFixture.insert(anOutboxEvent().eventType(UNKNOWN_EVENT_TYPE));
@@ -148,7 +148,7 @@ class OutboxLaneIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 한 사건을 메일 처리기와 기본 처리기가 함께 구독하면 메일 구독 행은 메일 줄이, 기본 구독 행은 기본 줄이 집는다")
+    @DisplayName("한 사건을 메일 처리기와 기본 처리기가 함께 구독하면 메일 구독 행은 메일 줄이, 기본 구독 행은 기본 줄이 집는다")
     void sharedEventIsSplitIntoLanesBySubscriber() {
         // given
         OtherModuleOutboxEventHandler mailSubscriber =

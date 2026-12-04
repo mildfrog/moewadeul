@@ -46,7 +46,7 @@ class SunQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 진행 중인 천문연 호출을 기다릴 자리가 없으면 예외 없이 출몰시각 없이 응답하고, 자리가 없었던 수만 따로 지표에 남긴다")
+    @DisplayName("진행 중인 천문연 호출을 기다릴 자리가 없으면 예외 없이 출몰시각 없이 응답하고, 자리가 없었던 수만 따로 지표에 남긴다")
     void returnsEmptyWithoutWaitingWhenNoWaiterSlotIsLeft() throws Exception {
         // given
         LocalDate date = LocalDate.of(2026, 10, 5);
@@ -102,7 +102,7 @@ class SunQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09] 같은 0.1도 칸의 장소는 칸 가운데 좌표로 천문연을 한 번만 부르고 결과를 나눠 쓴다")
+    @DisplayName("같은 0.1도 칸의 장소는 칸 가운데 좌표로 천문연을 한 번만 부르고 결과를 나눠 쓴다")
     void sharesOneCallPerTenthDegreeCell() {
         // given
         LocalDate date = LocalDate.of(2026, 10, 5);
@@ -128,7 +128,7 @@ class SunQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연 동시 호출 한도에 닿아 거부되면 출몰시각 없이 응답하고, 거부한 수와 출몰시각 없이 응답한 수를 지표에 남긴다")
+    @DisplayName("천문연 동시 호출 한도에 닿아 거부되면 출몰시각 없이 응답하고, 거부한 수와 출몰시각 없이 응답한 수를 지표에 남긴다")
     void returnsEmptyWhenConcurrencyLimitRejects() {
         // given
         MeterRegistry meterRegistry = new SimpleMeterRegistry();

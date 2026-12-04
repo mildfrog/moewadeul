@@ -31,7 +31,7 @@ class DisposableEmailDomainSeedIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-01][EV-01] 빈 테이블에 공개 목록을 PUBLIC으로 넣고, 다시 실행하면 0건이다")
+    @DisplayName("빈 테이블에 공개 목록을 PUBLIC으로 넣고, 다시 실행하면 0건이다")
     void seedPublicDomains_isIdempotent() {
         // given
         jdbc.update("DELETE FROM disposable_email_domain");
@@ -55,7 +55,7 @@ class DisposableEmailDomainSeedIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 후보 도메인 중 하나라도 있으면 existsByDomainIn이 true다")
+    @DisplayName("후보 도메인 중 하나라도 있으면 existsByDomainIn이 true다")
     void existsByDomainIn_matchesAnyCandidate() {
         // given
         jdbc.update("DELETE FROM disposable_email_domain");

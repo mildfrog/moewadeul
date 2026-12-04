@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class BatchDeletionTest {
 
     @Test
-    @DisplayName("[NFR-09] id를 고른 뒤 갱신하는 배치는 대상이 배치 크기보다 많으면 여러 번 돌고, 마지막 배치가 차지 않으면 멈춘다")
+    @DisplayName("id를 고른 뒤 갱신하는 배치는 대상이 배치 크기보다 많으면 여러 번 돌고, 마지막 배치가 차지 않으면 멈춘다")
     void runsUntilBatchIsNotFull() {
         List<Long> pending =
                 new ArrayList<>(LongStream.rangeClosed(1, 7).boxed().toList());
@@ -33,7 +33,7 @@ class BatchDeletionTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 고를 대상이 없으면 갱신하지 않고 0을 돌려준다")
+    @DisplayName("고를 대상이 없으면 갱신하지 않고 0을 돌려준다")
     void doesNotUpdateWhenNothingSelected() {
         int total = BatchDeletion.untilDrainedByIds(3, size -> List.of(), ids -> {
             throw new AssertionError("갱신하면 안 된다");
@@ -43,7 +43,7 @@ class BatchDeletionTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 고른 id가 모두 그사이 조건에서 벗어나 한 건도 못 바꾸면 같은 id를 되풀이하지 않고 멈춘다")
+    @DisplayName("고른 id가 모두 그사이 조건에서 벗어나 한 건도 못 바꾸면 같은 id를 되풀이하지 않고 멈춘다")
     void stopsWhenNothingWasUpdated() {
         List<Integer> calls = new ArrayList<>();
 

@@ -26,7 +26,7 @@ class MemberTest {
     private static final Instant LATER = NOW.plus(Duration.ofMinutes(5));
 
     @Test
-    @DisplayName("[F-01] 가입하면 미인증 일반 회원이고 시각은 now이다")
+    @DisplayName("가입하면 미인증 일반 회원이고 시각은 now이다")
     void register_setsInitialState() {
         Member member = Member.register(EMAIL, HASH, "nick", NOW);
 
@@ -44,14 +44,14 @@ class MemberTest {
     }
 
     @Test
-    @DisplayName("[F-01][ID-01] 이메일은 소문자 문자열로 저장한다")
+    @DisplayName("이메일은 소문자 문자열로 저장한다")
     void register_storesLowercaseEmail() {
         assertThat(Member.register(EMAIL, HASH, "nick", NOW).getEmail()).isEqualTo("user@example.com");
     }
 
     @ParameterizedTest
     @ValueSource(ints = {2, 20})
-    @DisplayName("[F-01] 닉네임이 2~20자이면 허용한다")
+    @DisplayName("닉네임이 2~20자이면 허용한다")
     void register_acceptsNicknameBoundary(int length) {
         String nickname = "n".repeat(length);
 
@@ -60,7 +60,7 @@ class MemberTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 21})
-    @DisplayName("[F-01] 닉네임이 범위를 벗어나면 INVALID_INPUT으로 거부한다")
+    @DisplayName("닉네임이 범위를 벗어나면 INVALID_INPUT으로 거부한다")
     void register_rejectsNicknameOutOfRange(int length) {
         String nickname = "n".repeat(length);
 
@@ -70,21 +70,21 @@ class MemberTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "  ", "   \t"})
-    @DisplayName("[F-01] 닉네임이 null이거나 공백이면 INVALID_INPUT으로 거부한다")
+    @DisplayName("닉네임이 null이거나 공백이면 INVALID_INPUT으로 거부한다")
     void register_rejectsBlankNickname(String nickname) {
         assertInvalidInput(() -> Member.register(EMAIL, HASH, nickname, NOW));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {" nick", "nick ", " nick ", "\tnick", "nick\n", "ni ck ", "ni  ck"})
-    @DisplayName("[F-01] 닉네임 앞뒤에 공백이 있거나 공백이 연속하면 INVALID_INPUT으로 거부한다")
+    @DisplayName("닉네임 앞뒤에 공백이 있거나 공백이 연속하면 INVALID_INPUT으로 거부한다")
     void register_rejectsMisplacedSpaces(String nickname) {
         assertInvalidInput(() -> Member.register(EMAIL, HASH, nickname, NOW));
     }
 
     @ParameterizedTest
     @EnumSource(HiddenCharacter.class)
-    @DisplayName("[F-01] 닉네임 앞·가운데·뒤 어디든 공백류·제어·서식 문자나 한글 채움 문자가 있으면 INVALID_INPUT으로 거부한다")
+    @DisplayName("닉네임 앞·가운데·뒤 어디든 공백류·제어·서식 문자나 한글 채움 문자가 있으면 INVALID_INPUT으로 거부한다")
     void register_rejectsHiddenCharacters(HiddenCharacter hidden) {
         String ch = hidden.text();
 
@@ -95,7 +95,7 @@ class MemberTest {
     }
 
     @Test
-    @DisplayName("[F-01] 폭 없는 결합자로 이은 가족 이모지도 닉네임으로 받지 않는다")
+    @DisplayName("폭 없는 결합자로 이은 가족 이모지도 닉네임으로 받지 않는다")
     void register_rejectsZeroWidthJoinedEmoji() {
         String zwj = HiddenCharacter.ZERO_WIDTH_JOINER.text();
 
@@ -136,13 +136,13 @@ class MemberTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"백패커 민수", "hi ker", "하이커❤\uFE0F", "굿👍\uD83C\uDFFB"})
-    @DisplayName("[F-01] 닉네임 가운데의 일반 공백 한 칸과 이모지의 변이 선택자·피부색 수정자는 허용한다")
+    @DisplayName("닉네임 가운데의 일반 공백 한 칸과 이모지의 변이 선택자·피부색 수정자는 허용한다")
     void register_acceptsInnerSpaceAndEmojiModifiers(String nickname) {
         assertThat(Member.register(EMAIL, HASH, nickname, NOW).getNickname()).isEqualTo(nickname);
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임 길이는 UTF-16 문자 수가 아니라 실제 글자 수로 센다")
+    @DisplayName("닉네임 길이는 UTF-16 문자 수가 아니라 실제 글자 수로 센다")
     void register_countsNicknameLengthInCodePoints() {
         String twentyEmoji = "😀".repeat(20);
 
@@ -165,14 +165,14 @@ class MemberTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   "})
-    @DisplayName("[F-01] 비밀번호 해시가 비어 있으면 거부한다")
+    @DisplayName("비밀번호 해시가 비어 있으면 거부한다")
     void register_rejectsBlankHash(String hash) {
         assertThatThrownBy(() -> Member.register(EMAIL, hash, "nick", NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[F-01] 이메일, 비밀번호 해시, 시각이 null이면 거부한다")
+    @DisplayName("이메일, 비밀번호 해시, 시각이 null이면 거부한다")
     void register_rejectsNulls() {
         assertThatThrownBy(() -> Member.register(null, HASH, "nick", NOW)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Member.register(EMAIL, null, "nick", NOW))

@@ -57,7 +57,7 @@ class EmailVerificationCleanupIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 인증 코드 정리는 created_at 인덱스로 기한이 지난 행만 읽고 지운다")
+    @DisplayName("인증 코드 정리는 created_at 인덱스로 기한이 지난 행만 읽고 지운다")
     void emailVerificationCleanupUsesCreatedAtIndex() {
         // given
         List<NewEmailVerification> rows = new ArrayList<>();

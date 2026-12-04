@@ -68,7 +68,7 @@ class SpotApiIntegrationTest {
     private WireMockServer wireMock;
 
     @Test
-    @DisplayName("[F-03] 로그인하지 않은 사용자가 CSRF 토큰 없이 영역을 조회하면 영역 안 장소만 마커로 받고, 휴장 중인 야영장도 숨기지 않는다")
+    @DisplayName("로그인하지 않은 사용자가 CSRF 토큰 없이 영역을 조회하면 영역 안 장소만 마커로 받고, 휴장 중인 야영장도 숨기지 않는다")
     void anonymousReadsMarkersInsideArea() {
         // given
         long insideId = insertCampsite("영역 안 야영장", 37.5, 127.5);
@@ -108,7 +108,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 남서쪽 위도가 북동쪽 위도보다 크면 400 INVALID_INPUT과 필드 오류, traceId를 응답한다")
+    @DisplayName("남서쪽 위도가 북동쪽 위도보다 크면 400 INVALID_INPUT과 필드 오류, traceId를 응답한다")
     void invalidAreaReturnsInvalidInputWithTraceId() {
         // when
         MvcTestResult result = mvc.get()
@@ -136,7 +136,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 로그인하지 않은 사용자가 반경 검색을 하면 반경 안 장소만 가까운 순서와 거리로 받고, 휴장 중인 야영장도 숨기지 않는다")
+    @DisplayName("로그인하지 않은 사용자가 반경 검색을 하면 반경 안 장소만 가까운 순서와 거리로 받고, 휴장 중인 야영장도 숨기지 않는다")
     void anonymousReadsNearbySpotsInDistanceOrder() {
         // given
         long farId = insertCampsite("5km 야영장", 37.55, 127.0);
@@ -176,7 +176,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경 검색 결과가 페이지 크기보다 많으면 hasNext가 true이고, 다음 페이지에 남은 장소를 이어서 준다")
+    @DisplayName("반경 검색 결과가 페이지 크기보다 많으면 hasNext가 true이고, 다음 페이지에 남은 장소를 이어서 준다")
     void nearbyResultsArePaged() {
         // given
         long firstId = insertCampsite("첫째 야영장", 37.51, 127.0);
@@ -219,7 +219,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경이 50km를 넘으면 400 SPOT_RADIUS_TOO_LARGE와 traceId를 응답한다")
+    @DisplayName("반경이 50km를 넘으면 400 SPOT_RADIUS_TOO_LARGE와 traceId를 응답한다")
     void radiusOverFiftyKmReturnsRadiusTooLarge() {
         // when
         MvcTestResult result = mvc.get()
@@ -239,7 +239,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 로그인하지 않은 사용자가 박지 상세를 조회하면 박지 상세와 확인 수, 제보자 닉네임을 받고 publicDetail은 null이다")
+    @DisplayName("로그인하지 않은 사용자가 박지 상세를 조회하면 박지 상세와 확인 수, 제보자 닉네임을 받고 publicDetail은 null이다")
     void anonymousReadsBakjiDetail() {
         // given
         long reporterId = memberFixture
@@ -285,7 +285,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 로그인하지 않은 사용자도 장소 상세에서 모집 중인 베이스캠프를 받고, 연락 수단은 받지 않는다")
+    @DisplayName("로그인하지 않은 사용자도 장소 상세에서 모집 중인 베이스캠프를 받고, 연락 수단은 받지 않는다")
     void anonymousReadsRecruitingBasecampsWithoutContactInfo() {
         // given
         long reporterId =
@@ -324,7 +324,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05][F-09] 장소 상세 응답에는 weather 필드가 없고, 서버는 상세를 줄 때 기상청을 부르지 않는다")
+    @DisplayName("장소 상세 응답에는 weather 필드가 없고, 서버는 상세를 줄 때 기상청을 부르지 않는다")
     void detailHasNoWeatherField() {
         // given
         long reporterId =
@@ -342,7 +342,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청 응답이 응답 대기 시간보다 늦어도 날씨 조회는 200으로 응답하고 weather가 null이다")
+    @DisplayName("기상청 응답이 응답 대기 시간보다 늦어도 날씨 조회는 200으로 응답하고 weather가 null이다")
     void weatherRespondsWithNullWhenKmaIsSlow() {
         // given
         long reporterId =
@@ -362,7 +362,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 로그인하지 않은 사용자가 휴장 중인 야영장 상세를 조회하면 publicDetail과 closedNow true를 받고 bakji는 null이다")
+    @DisplayName("로그인하지 않은 사용자가 휴장 중인 야영장 상세를 조회하면 publicDetail과 closedNow true를 받고 bakji는 null이다")
     void anonymousReadsCampsiteDetail() {
         // given
         long spotId = insertCampsite("상세 야영장", 37.5, 127.5);
@@ -393,7 +393,7 @@ class SpotApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 숨김 상태인 장소의 상세를 조회하면 404 NOT_FOUND를 응답한다")
+    @DisplayName("숨김 상태인 장소의 상세를 조회하면 404 NOT_FOUND를 응답한다")
     void hiddenSpotReturnsNotFound() {
         // given
         long spotId = insertBakji(

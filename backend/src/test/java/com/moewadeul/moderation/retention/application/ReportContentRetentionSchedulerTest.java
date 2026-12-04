@@ -21,7 +21,7 @@ class ReportContentRetentionSchedulerTest {
     private final List<String> ran = new ArrayList<>();
 
     @Test
-    @DisplayName("[NFR-09][PV-07] 대상 하나가 실패해도 나머지 대상의 신고 내용을 지우고, 실패는 그 대상의 작업 실패로만 센다")
+    @DisplayName("대상 하나가 실패해도 나머지 대상의 신고 내용을 지우고, 실패는 그 대상의 작업 실패로만 센다")
     void continuesAfterOneTargetFails() {
         new ReportContentRetentionScheduler(
                         List.of(cleanup("community", false), cleanup("memory", true), cleanup("bakji", false)), runner)

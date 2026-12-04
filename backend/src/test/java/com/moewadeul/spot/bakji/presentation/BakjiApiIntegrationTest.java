@@ -51,7 +51,7 @@ class BakjiApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-07] 로그인하지 않고 제보하면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않고 제보하면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousReportIsUnauthorized() {
         MvcTestResult result = mvc.post()
                 .uri(PATH)
@@ -65,7 +65,7 @@ class BakjiApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07][TR-03] 이메일 인증 전인 회원이 제보하면 403 MEMBER_NOT_VERIFIED를 응답하고 박지를 저장하지 않는다")
+    @DisplayName("이메일 인증 전인 회원이 제보하면 403 MEMBER_NOT_VERIFIED를 응답하고 박지를 저장하지 않는다")
     void unverifiedMemberCannotReport() {
         Cookie session = login(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -78,7 +78,7 @@ class BakjiApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] CSRF 토큰 없이 제보하면 403을 응답하고 박지를 저장하지 않는다")
+    @DisplayName("CSRF 토큰 없이 제보하면 403을 응답하고 박지를 저장하지 않는다")
     void reportWithoutCsrfIsForbidden() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -96,7 +96,7 @@ class BakjiApiIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-07] 인증 회원이 공원 경계 안 좌표로 제보하면 201과 함께 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 안내 문구를 응답하고, 30m 옆 두 번째 제보는 첫 박지를 중복 후보로 받는다")
+            "인증 회원이 공원 경계 안 좌표로 제보하면 201과 함께 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 안내 문구를 응답하고, 30m 옆 두 번째 제보는 첫 박지를 중복 후보로 받는다")
     void verifiedMemberReportsInsideBoundaryAndSeesDuplicate() {
         // given
         String areaName = TestSequence.unique("설악산");
@@ -160,7 +160,7 @@ class BakjiApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 기상청 격자 밖 좌표로 제보하면 400 INVALID_INPUT과 lat·lng 필드 오류를 응답한다")
+    @DisplayName("기상청 격자 밖 좌표로 제보하면 400 INVALID_INPUT과 lat·lng 필드 오류를 응답한다")
     void reportOutsideWeatherGridReturnsFieldErrors() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -186,7 +186,7 @@ class BakjiApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 제보자가 수정하면 200과 함께 바뀐 값이 저장되고, 삭제하면 204 뒤에 장소 상세가 404가 된다")
+    @DisplayName("제보자가 수정하면 200과 함께 바뀐 값이 저장되고, 삭제하면 204 뒤에 장소 상세가 404가 된다")
     void reporterUpdatesAndDeletes() {
         // given
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -220,7 +220,7 @@ class BakjiApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 다른 회원이 수정하거나 삭제하면 403 ACCESS_DENIED를 응답하고 박지는 그대로다")
+    @DisplayName("다른 회원이 수정하거나 삭제하면 403 ACCESS_DENIED를 응답하고 박지는 그대로다")
     void otherMemberCannotUpdateOrDelete() {
         // given
         Cookie reporter = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));

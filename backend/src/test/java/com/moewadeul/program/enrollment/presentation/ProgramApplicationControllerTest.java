@@ -63,7 +63,7 @@ class ProgramApplicationControllerTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[F-19] 인증 회원이 결제하면 200과 신청 ID, 상태, 결제 시각을 응답하고 로그인한 회원 ID로 서비스를 부른다")
+    @DisplayName("인증 회원이 결제하면 200과 신청 ID, 상태, 결제 시각을 응답하고 로그인한 회원 ID로 서비스를 부른다")
     void payReturnsOk() {
         when(programPaymentService.pay(4L, 70L))
                 .thenReturn(new ProgramPayResult(70L, ProgramApplicationStatus.CONFIRMED, AT));
@@ -79,7 +79,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19][NFR-03] Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
     void payRequiresIdempotencyKey() {
         MvcTestResult result = mvc.post()
                 .uri("/api/program-applications/70/pay")
@@ -95,7 +95,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19] method가 없거나 모르는 값이거나 본문이 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("method가 없거나 모르는 값이거나 본문이 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void payRejectsInvalidMethod() {
         for (String body : new String[] {"{}", "{\"method\":\"BANK\"}", "{\"method\":null}"}) {
             MvcTestResult result =
@@ -115,7 +115,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19] 로그인하지 않고 결제하거나 취소하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 결제하거나 취소하면 401 AUTHENTICATION_REQUIRED이다")
     void requiresLogin() {
         MvcTestResult pay = payRequest(70L, "key-1", VALID_BODY).exchange();
         MvcTestResult cancel = mvc.post()
@@ -130,7 +130,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19][TR-03] 이메일 인증 전의 회원이 결제하거나 취소하면 403 MEMBER_NOT_VERIFIED이다")
+    @DisplayName("이메일 인증 전의 회원이 결제하거나 취소하면 403 MEMBER_NOT_VERIFIED이다")
     void rejectsUnverifiedMember() {
         LoginMember unverified = new LoginMember(4L, "USER", false);
         RequestPostProcessor principal = authentication(UsernamePasswordAuthenticationToken.authenticated(
@@ -150,7 +150,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19] 서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
+    @DisplayName("서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
     void payMapsServiceErrors() {
         when(programPaymentService.pay(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(programPaymentService.pay(4L, 2L)).thenThrow(new BusinessException(CommonErrorCode.ACCESS_DENIED));
@@ -166,7 +166,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 인증 회원이 취소하면 200과 상태, 환불 여부를 응답하고 멱등성 키 없이도 된다")
+    @DisplayName("인증 회원이 취소하면 200과 상태, 환불 여부를 응답하고 멱등성 키 없이도 된다")
     void cancelReturnsOk() {
         when(programPaymentService.cancel(4L, 70L))
                 .thenReturn(new ProgramApplicationCancelResult(ProgramApplicationStatus.CANCELED, true));
@@ -183,7 +183,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 취소 오류 코드를 상태 코드와 함께 응답한다")
+    @DisplayName("취소 오류 코드를 상태 코드와 함께 응답한다")
     void cancelMapsServiceErrors() {
         when(programPaymentService.cancel(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.ACCESS_DENIED));
         when(programPaymentService.cancel(4L, 2L))
@@ -207,7 +207,7 @@ class ProgramApplicationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-19] CSRF 토큰 없이 결제하면 403이다")
+    @DisplayName("CSRF 토큰 없이 결제하면 403이다")
     void payRequiresCsrf() {
         MvcTestResult result = mvc.post()
                 .uri("/api/program-applications/70/pay")

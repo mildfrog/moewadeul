@@ -58,7 +58,7 @@ class ProgramSeatReleaseBurstIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 매진 행사의 결제 대기 신청이 한 번의 만료 실행에 모두 만료돼도 빈자리 이벤트는 1건이고 메일은 50통을 넘지 않는다")
+    @DisplayName("매진 행사의 결제 대기 신청이 한 번의 만료 실행에 모두 만료돼도 빈자리 이벤트는 1건이고 메일은 50통을 넘지 않는다")
     void burstExpiryNotifiesOnce() {
         // given
         long programId = fixture.saveProgram(CAPACITY, false);
@@ -81,7 +81,7 @@ class ProgramSeatReleaseBurstIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-20][PG-07] 같은 행사에서 본인 취소 여러 건이 같은 순간에 자리를 돌려줘도 알림 신청자는 빈자리 이벤트 하나에만 들어간다")
+    @DisplayName("같은 행사에서 본인 취소 여러 건이 같은 순간에 자리를 돌려줘도 알림 신청자는 빈자리 이벤트 하나에만 들어간다")
     void concurrentReleasesNotifyEachSubscriberOnce() throws Exception {
         // given
         long programId = fixture.saveProgram(THREADS, false);

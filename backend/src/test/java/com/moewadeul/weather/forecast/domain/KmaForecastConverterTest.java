@@ -26,7 +26,7 @@ class KmaForecastConverterTest {
     private static final Instant FIXTURE_START = Instant.parse("2026-10-03T21:00:00Z");
 
     @Test
-    @DisplayName("[F-09] 단기예보 픽스처에서 같은 시각의 기온·강수확률·풍속을 한 항목으로 묶는다")
+    @DisplayName("단기예보 픽스처에서 같은 시각의 기온·강수확률·풍속을 한 항목으로 묶는다")
     void groupsTemperatureProbabilityAndWindByTime() {
         // given
         List<KmaShortTermRecord> items = shortTermFixture();
@@ -48,7 +48,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 예보 시각은 한국 시각을 UTC 시각으로 바꾼다")
+    @DisplayName("예보 시각은 한국 시각을 UTC 시각으로 바꾼다")
     void convertsKoreanTimeToUtc() {
         // given
         List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("TMP", "20261004", "0900", "3"));
@@ -61,7 +61,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 현재 시각보다 앞선 예보 시각은 뺀다")
+    @DisplayName("현재 시각보다 앞선 예보 시각은 뺀다")
     void dropsTimesBeforeNow() {
         // given
         Instant now = Instant.parse("2026-10-04T03:00:00Z");
@@ -76,7 +76,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 기온·강수확률·풍속이 아닌 항목은 쓰지 않는다")
+    @DisplayName("기온·강수확률·풍속이 아닌 항목은 쓰지 않는다")
     void ignoresOtherCategories() {
         // given
         List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("SKY", "20261004", "0900", "1"));
@@ -89,7 +89,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기온이 숫자가 아니면 기상청 호출 실패와 같은 예외를 던진다")
+    @DisplayName("기온이 숫자가 아니면 기상청 호출 실패와 같은 예외를 던진다")
     void throwsKmaApiExceptionWhenValueIsNotNumber() {
         // given
         List<KmaShortTermRecord> items = List.of(new KmaShortTermRecord("TMP", "20261004", "0900", "abc"));
@@ -100,7 +100,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 중기예보 픽스처에서 4~7일차는 오전·오후를 나누고 8~10일차는 오전·오후에 같은 값을 넣는다")
+    @DisplayName("중기예보 픽스처에서 4~7일차는 오전·오후를 나누고 8~10일차는 오전·오후에 같은 값을 넣는다")
     void convertsMidTermFixture() {
         // given
         LocalDate tmFcDate = LocalDate.of(2026, 10, 4);
@@ -124,7 +124,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 오늘 이전 날짜의 중기예보는 뺀다")
+    @DisplayName("오늘 이전 날짜의 중기예보는 뺀다")
     void dropsMidTermDatesBeforeToday() {
         // given
         LocalDate tmFcDate = LocalDate.of(2026, 10, 4);
@@ -140,7 +140,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 18시 발표처럼 4일차 값이 없으면 그 날짜를 빼고 나머지만 돌려준다")
+    @DisplayName("18시 발표처럼 4일차 값이 없으면 그 날짜를 빼고 나머지만 돌려준다")
     void skipsDaysWithoutAnyValue() {
         // given
         Map<String, String> landFields = new HashMap<>();
@@ -160,7 +160,7 @@ class KmaForecastConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 중기예보 값이 정수가 아니면 기상청 호출 실패와 같은 예외를 던진다")
+    @DisplayName("중기예보 값이 정수가 아니면 기상청 호출 실패와 같은 예외를 던진다")
     void throwsKmaApiExceptionWhenMidTermValueIsNotNumber() {
         // given
         Optional<KmaMidTermRecord> ta = Optional.of(new KmaMidTermRecord(Map.of("taMin4", "춥다")));

@@ -62,7 +62,7 @@ class IdentityVerificationApiIntegrationTest {
     private IdentityProvider identityProvider;
 
     @Test
-    @DisplayName("[F-11][ID-01][ID-02] 본인확인하면 200 {true, true, 1}이고, DB에는 출생연도·성별·CI 해시만 저장되고 CI 원값과 식별 문자열은 없다")
+    @DisplayName("본인확인하면 200 {true, true, 1}이고, DB에는 출생연도·성별·CI 해시만 저장되고 CI 원값과 식별 문자열은 없다")
     void storesOnlyMinimalData() {
         // given
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
@@ -94,7 +94,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-01] 이미 본인확인한 회원이 다시 요청하면 409 IDENTITY_ALREADY_VERIFIED이고 기록은 하나다")
+    @DisplayName("이미 본인확인한 회원이 다시 요청하면 409 IDENTITY_ALREADY_VERIFIED이고 기록은 하나다")
     void secondRequestIsConflict() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = verifiedSession(member);
@@ -108,7 +108,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 다른 회원이 같은 시연용 식별 문자열로 본인확인하면 409 IDENTITY_CI_DUPLICATED이고, 다른 문자열이면 성공한다")
+    @DisplayName("다른 회원이 같은 시연용 식별 문자열로 본인확인하면 409 IDENTITY_CI_DUPLICATED이고, 다른 문자열이면 성공한다")
     void sameKeyFromAnotherMemberIsConflict() {
         Cookie first = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         Cookie second = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -125,7 +125,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-03] 올해에서 18을 뺀 해에 태어난 회원은 200 {true, false, 0}이고 기록은 저장된다")
+    @DisplayName("올해에서 18을 뺀 해에 태어난 회원은 200 {true, false, 0}이고 기록은 저장된다")
     void minorIsVerifiedButNotAdult() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = verifiedSession(member);
@@ -140,7 +140,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11] 출생연도가 범위를 벗어나거나 필드가 빠지면 400 INVALID_INPUT이고 저장하지 않는다")
+    @DisplayName("출생연도가 범위를 벗어나거나 필드가 빠지면 400 INVALID_INPUT이고 저장하지 않는다")
     void invalidInputIsRejected() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -157,7 +157,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전인 회원은 403 MEMBER_NOT_VERIFIED이고 저장하지 않는다")
+    @DisplayName("이메일 인증 전인 회원은 403 MEMBER_NOT_VERIFIED이고 저장하지 않는다")
     void emailUnverifiedMemberIsForbidden() {
         Cookie session = login(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -169,7 +169,7 @@ class IdentityVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11] 본인확인한 뒤 GET /api/me가 identityVerified와 trustLevel을 반영한다")
+    @DisplayName("본인확인한 뒤 GET /api/me가 identityVerified와 trustLevel을 반영한다")
     void meReflectsVerification() throws Exception {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         verify(session, ADULT_BIRTH_YEAR, "FEMALE", "demo-1");

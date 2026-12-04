@@ -20,7 +20,7 @@ class PasswordResetTokenTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 만료 시각은 발급 시각 30분 뒤다")
+    @DisplayName("만료 시각은 발급 시각 30분 뒤다")
     void expiresThirtyMinutesAfterIssue() {
         // when
         PasswordResetToken token = issue();
@@ -32,7 +32,7 @@ class PasswordResetTokenTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 만료 1초 전까지는 쓸 수 있다")
+    @DisplayName("만료 1초 전까지는 쓸 수 있다")
     void usableOneSecondBeforeExpiry() {
         // given
         PasswordResetToken token = issue();
@@ -43,7 +43,7 @@ class PasswordResetTokenTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 만료 시각 정각부터는 쓸 수 없다")
+    @DisplayName("만료 시각 정각부터는 쓸 수 없다")
     void notUsableAtExpiry() {
         // given
         PasswordResetToken token = issue();
@@ -53,7 +53,7 @@ class PasswordResetTokenTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 만료 뒤에는 쓸 수 없다")
+    @DisplayName("만료 뒤에는 쓸 수 없다")
     void notUsableAfterExpiry() {
         // given
         PasswordResetToken token = issue();
@@ -63,7 +63,7 @@ class PasswordResetTokenTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 해시가 64자가 아니면 발급할 수 없다")
+    @DisplayName("해시가 64자가 아니면 발급할 수 없다")
     void rejectsMalformedHash() {
         assertThatThrownBy(() -> PasswordResetToken.issue(1L, "short", clock.instant()))
                 .isInstanceOf(IllegalArgumentException.class);

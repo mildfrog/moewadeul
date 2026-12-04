@@ -18,7 +18,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 이미지를 발급하면 글에 붙지 않은 상태이고 올린 회원만 올린 이미지로 본다")
+    @DisplayName("이미지를 발급하면 글에 붙지 않은 상태이고 올린 회원만 올린 이미지로 본다")
     void issuedImageIsUnattached() {
         // when
         CommunityImage image = issued();
@@ -32,14 +32,14 @@ class CommunityImageTest {
 
     @ParameterizedTest
     @CsvSource({"image/jpeg,jpg", "image/png,png", "image/webp,webp"})
-    @DisplayName("[F-29][CM-06] JPEG, PNG, WebP를 허용하고 형식마다 확장자를 정한다")
+    @DisplayName("JPEG, PNG, WebP를 허용하고 형식마다 확장자를 정한다")
     void allowedContentTypesHaveExtensions(String contentType, String extension) {
         assertThat(CommunityImage.isAllowedContentType(contentType)).isTrue();
         assertThat(CommunityImage.extensionOf(contentType)).contains(extension);
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] GIF와 null은 허용하지 않는다")
+    @DisplayName("GIF와 null은 허용하지 않는다")
     void otherContentTypesAreRejected() {
         assertThat(CommunityImage.isAllowedContentType("image/gif")).isFalse();
         assertThat(CommunityImage.isAllowedContentType(null)).isFalse();
@@ -49,7 +49,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 크기는 1바이트부터 5MB(5242880바이트)까지 허용한다")
+    @DisplayName("크기는 1바이트부터 5MB(5242880바이트)까지 허용한다")
     void sizeBoundaries() {
         assertThat(CommunityImage.isAllowedSize(1)).isTrue();
         assertThat(CommunityImage.isAllowedSize(5_242_880L)).isTrue();
@@ -60,7 +60,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글에 붙이면 글과 순서를 기록하고, 떼면 붙지 않은 상태로 돌아간다")
+    @DisplayName("글에 붙이면 글과 순서를 기록하고, 떼면 붙지 않은 상태로 돌아간다")
     void attachAndDetach() {
         // given
         CommunityImage image = issued();
@@ -84,7 +84,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글 안 순서는 0부터 4까지만 허용한다")
+    @DisplayName("글 안 순서는 0부터 4까지만 허용한다")
     void orderRange() {
         CommunityImage image = issued();
         assertThatThrownBy(() -> image.attachTo(9L, -1)).isInstanceOf(IllegalArgumentException.class);
@@ -92,7 +92,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 썸네일 크기는 1바이트부터 256KB(262144바이트)까지 허용한다")
+    @DisplayName("썸네일 크기는 1바이트부터 256KB(262144바이트)까지 허용한다")
     void thumbnailSizeBoundaries() {
         assertThat(CommunityImage.isAllowedThumbnailSize(0)).isFalse();
         assertThat(CommunityImage.isAllowedThumbnailSize(1)).isTrue();
@@ -105,7 +105,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 썸네일과 함께 만든 이미지는 썸네일 키와 크기를 갖고, 썸네일 없이 만든 이미지는 둘 다 없다")
+    @DisplayName("썸네일과 함께 만든 이미지는 썸네일 키와 크기를 갖고, 썸네일 없이 만든 이미지는 둘 다 없다")
     void issuesWithOrWithoutThumbnail() {
         // when
         CommunityImage smallest = withThumbnail("community/7/key_thumb.jpg", 1);
@@ -123,7 +123,7 @@ class CommunityImageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 썸네일 키가 비었으면 만들지 않는다")
+    @DisplayName("썸네일 키가 비었으면 만들지 않는다")
     void rejectsBlankThumbnailKey() {
         assertThatThrownBy(() -> withThumbnail(" ", 100)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> withThumbnail(null, 100)).isInstanceOf(IllegalArgumentException.class);

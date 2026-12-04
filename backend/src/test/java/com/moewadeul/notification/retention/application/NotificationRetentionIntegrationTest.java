@@ -56,7 +56,7 @@ class NotificationRetentionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 읽은 지 91일 된 알림은 지우고, 89일 된 알림과 안 읽은 알림은 남긴다")
+    @DisplayName("읽은 지 91일 된 알림은 지우고, 89일 된 알림과 안 읽은 알림은 남긴다")
     void deletesOnlyNotificationsReadMoreThanNinetyDaysAgo() {
         // given
         long readNinetyOneDaysAgo = insert(daysAgo(91), "SENT");
@@ -74,7 +74,7 @@ class NotificationRetentionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 오래전에 읽었어도 메일을 아직 보내지 않은 알림은 남기고, 메일이 끝난 알림은 상태와 관계없이 지운다")
+    @DisplayName("오래전에 읽었어도 메일을 아직 보내지 않은 알림은 남기고, 메일이 끝난 알림은 상태와 관계없이 지운다")
     void keepsNotificationsWithPendingMail() {
         // given
         long pending = insert(daysAgo(91), "PENDING");
@@ -94,7 +94,7 @@ class NotificationRetentionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 지울 알림이 한 쪽 크기보다 많아도 모두 지운다")
+    @DisplayName("지울 알림이 한 쪽 크기보다 많아도 모두 지운다")
     void deletesAllExpiredBeyondBatchSize() {
         // given
         int total = NotificationRetentionService.BATCH_SIZE * 2 + 1;
@@ -111,7 +111,7 @@ class NotificationRetentionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 정리 대상 id는 (read_at, email_status) 인덱스만 읽어 고르고 정렬을 따로 하지 않는다")
+    @DisplayName("정리 대상 id는 (read_at, email_status) 인덱스만 읽어 고르고 정렬을 따로 하지 않는다")
     void selectionUsesReadAtIndex() {
         // given
         insertMany(300, daysAgo(1));

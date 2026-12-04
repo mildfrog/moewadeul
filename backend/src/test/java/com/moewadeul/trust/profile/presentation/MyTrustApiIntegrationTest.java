@@ -59,7 +59,7 @@ class MyTrustApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 본인확인 전인 회원은 단계 0이고, 단계 2 조건의 현재 값은 0회와 null이다")
+    @DisplayName("본인확인 전인 회원은 단계 0이고, 단계 2 조건의 현재 값은 0회와 null이다")
     void beforeIdentityVerificationIsLevelZero() {
         Cookie session = login(memberFixture.saveWithPassword(VALID_PASSWORD));
 
@@ -70,7 +70,7 @@ class MyTrustApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 본인확인을 마친 성인은 단계 1이고 nextLevel이 단계 2 조건을 알려 준다")
+    @DisplayName("본인확인을 마친 성인은 단계 1이고 nextLevel이 단계 2 조건을 알려 준다")
     void adultIsLevelOne() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         verifyIdentity(session, 2007, "demo-adult");
@@ -82,7 +82,7 @@ class MyTrustApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][ID-03] 본인확인을 마친 미성년은 단계 0이다")
+    @DisplayName("본인확인을 마친 미성년은 단계 0이다")
     void minorIsLevelZero() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         verifyIdentity(session, 2008, "demo-minor");
@@ -94,7 +94,7 @@ class MyTrustApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 완료 동행 3회와 다시 동행 80%를 채운 성인은 단계 2이고 nextLevel 필드가 없다")
+    @DisplayName("완료 동행 3회와 다시 동행 80%를 채운 성인은 단계 2이고 nextLevel 필드가 없다")
     void trustedAdultIsLevelTwoWithoutNextLevel() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = verifiedSession(member);
@@ -111,7 +111,7 @@ class MyTrustApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-21] 임박 탈퇴 3회면 다른 조건을 채워도 단계 1이고 recentEarlyLeaves가 현재 3회와 한도 3을 알려 준다")
+    @DisplayName("임박 탈퇴 3회면 다른 조건을 채워도 단계 1이고 recentEarlyLeaves가 현재 3회와 한도 3을 알려 준다")
     void earlyLeavesKeepLevelOne() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = verifiedSession(member);

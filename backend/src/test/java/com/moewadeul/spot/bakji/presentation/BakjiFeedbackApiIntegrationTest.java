@@ -64,7 +64,7 @@ class BakjiFeedbackApiIntegrationTest {
     private TransactionTemplate transactionTemplate;
 
     @Test
-    @DisplayName("[F-08] 회원이 박지를 확인하면 201과 확인 수 1을 응답하고, 같은 회원의 두 번째 확인은 409 BAKJI_ALREADY_CONFIRMED이며, 상세의 확인 수에 반영된다")
+    @DisplayName("회원이 박지를 확인하면 201과 확인 수 1을 응답하고, 같은 회원의 두 번째 확인은 409 BAKJI_ALREADY_CONFIRMED이며, 상세의 확인 수에 반영된다")
     void memberConfirmsOnceAndDetailShowsCount() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -90,7 +90,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 다른 회원이 확인하면 확인 수가 2가 된다")
+    @DisplayName("다른 회원이 확인하면 확인 수가 2가 된다")
     void confirmationCountGrowsWithMembers() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -111,7 +111,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08][SN-06] 회원이 박지를 신고하면 201을 본문 없이 응답하고 사유와 내용을 저장하며, 같은 회원의 두 번째 신고는 409 BAKJI_ALREADY_REPORTED다")
+    @DisplayName("회원이 박지를 신고하면 201을 본문 없이 응답하고 사유와 내용을 저장하며, 같은 회원의 두 번째 신고는 409 BAKJI_ALREADY_REPORTED다")
     void memberReportsOnce() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -137,7 +137,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 신고가 4건까지는 박지가 ACTIVE이고, 5번째 신고에 PENDING_REVIEW가 되어 지도 영역 조회와 상세에서 빠지며 더 신고하면 404다")
+    @DisplayName("신고가 4건까지는 박지가 ACTIVE이고, 5번째 신고에 PENDING_REVIEW가 되어 지도 영역 조회와 상세에서 빠지며 더 신고하면 404다")
     void fifthReportMovesBakjiToPendingReview() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -175,7 +175,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 없는 장소, 공공데이터 장소, 삭제됐거나 검토 대기인 박지를 확인하거나 신고하면 404 NOT_FOUND를 응답한다")
+    @DisplayName("없는 장소, 공공데이터 장소, 삭제됐거나 검토 대기인 박지를 확인하거나 신고하면 404 NOT_FOUND를 응답한다")
     void unavailableTargetsAreNotFound() {
         // given
         Cookie member = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -204,7 +204,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 제보자가 자기 박지를 확인하거나 신고하는 것은 막지 않는다")
+    @DisplayName("제보자가 자기 박지를 확인하거나 신고하는 것은 막지 않는다")
     void reporterMayConfirmAndReportOwnBakji() {
         // given
         Cookie reporter = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -220,7 +220,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08][TR-03] 이메일 인증 전인 회원이 확인하거나 신고하면 403 MEMBER_NOT_VERIFIED를 응답하고, 로그인하지 않으면 401이다")
+    @DisplayName("이메일 인증 전인 회원이 확인하거나 신고하면 403 MEMBER_NOT_VERIFIED를 응답하고, 로그인하지 않으면 401이다")
     void unverifiedAndAnonymousCannotConfirmOrReport() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -245,7 +245,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 모르는 신고 사유로 신고하면 400 INVALID_INPUT을 응답하고 신고를 저장하지 않는다")
+    @DisplayName("모르는 신고 사유로 신고하면 400 INVALID_INPUT을 응답하고 신고를 저장하지 않는다")
     void unknownReasonIsInvalidInput() {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
@@ -261,7 +261,7 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 503 RESOURCE_BUSY와 Retry-After로 끝나고 신고를 저장하지 않는다")
+    @DisplayName("다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 503 RESOURCE_BUSY와 Retry-After로 끝나고 신고를 저장하지 않는다")
     void reportReturnsResourceBusyWhileBakjiRowIsLocked() throws Exception {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));

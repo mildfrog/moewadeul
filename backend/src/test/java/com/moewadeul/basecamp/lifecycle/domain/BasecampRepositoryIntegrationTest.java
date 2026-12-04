@@ -51,7 +51,7 @@ class BasecampRepositoryIntegrationTest {
     private TransactionTemplate transactionTemplate;
 
     @Test
-    @DisplayName("[F-12] 저장한 베이스캠프를 다시 읽으면 캠프 리더 멤버 행과 합류 조건이 그대로 매핑된다")
+    @DisplayName("저장한 베이스캠프를 다시 읽으면 캠프 리더 멤버 행과 합류 조건이 그대로 매핑된다")
     void savedBasecampIsReadBackWithMembersAndJoinCondition() {
         // given
         Member leader = memberFixture.save();
@@ -90,7 +90,7 @@ class BasecampRepositoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-01] 개수는 지정한 회원의 베이스캠프 중 지정한 상태만 센다")
+    @DisplayName("개수는 지정한 회원의 베이스캠프 중 지정한 상태만 센다")
     void countsOnlyGivenLeaderAndStatuses() {
         // given
         Member leader = memberFixture.save();

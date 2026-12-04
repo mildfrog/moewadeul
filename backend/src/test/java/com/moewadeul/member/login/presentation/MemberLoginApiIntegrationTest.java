@@ -64,7 +64,7 @@ class MemberLoginApiIntegrationTest {
     private PasswordEncoder passwordEncoder;
 
     @Test
-    @DisplayName("[F-02] 올바른 이메일과 비밀번호로 로그인하면 200과 SESSION 쿠키를 응답하고 성공을 기록한다")
+    @DisplayName("올바른 이메일과 비밀번호로 로그인하면 200과 SESSION 쿠키를 응답하고 성공을 기록한다")
     void loginSucceedsWithSessionCookie() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -85,7 +85,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그인 성공 응답에는 이메일·비밀번호·해시가 없다")
+    @DisplayName("로그인 성공 응답에는 이메일·비밀번호·해시가 없다")
     void successResponseHasNoSensitiveFields() {
         String email = TestSequence.email();
         saveMember(email);
@@ -99,7 +99,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 대소문자가 다른 이메일로도 로그인되고 기록에는 소문자 이메일이 남는다")
+    @DisplayName("대소문자가 다른 이메일로도 로그인되고 기록에는 소문자 이메일이 남는다")
     void emailIsNormalizedToLowerCase() {
         String email = TestSequence.email();
         saveMember(email);
@@ -112,7 +112,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 이미 세션 쿠키가 있는 상태에서 로그인하면 세션 ID가 바뀌고 이전 세션은 저장소에서 사라진다")
+    @DisplayName("이미 세션 쿠키가 있는 상태에서 로그인하면 세션 ID가 바뀌고 이전 세션은 저장소에서 사라진다")
     void loginReplacesPreviousSession() {
         String email = TestSequence.email();
         saveMember(email);
@@ -131,7 +131,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 비밀번호가 틀린 경우와 없는 이메일은 같은 401 LOGIN_FAILED를 응답하고 실패를 기록한다")
+    @DisplayName("비밀번호가 틀린 경우와 없는 이메일은 같은 401 LOGIN_FAILED를 응답하고 실패를 기록한다")
     void wrongPasswordAndUnknownEmailGiveSameResponse() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -153,7 +153,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 5번 실패하면 올바른 비밀번호로도 429 LOGIN_LOCKED와 Retry-After를 응답하고 잠긴 동안은 기록하지 않는다")
+    @DisplayName("5번 실패하면 올바른 비밀번호로도 429 LOGIN_LOCKED와 Retry-After를 응답하고 잠긴 동안은 기록하지 않는다")
     void fiveFailuresLockLogin() {
         String email = TestSequence.email();
         saveMember(email);
@@ -170,7 +170,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 4번 실패한 뒤에는 올바른 비밀번호로 로그인할 수 있다")
+    @DisplayName("4번 실패한 뒤에는 올바른 비밀번호로 로그인할 수 있다")
     void fourFailuresDoNotLockLogin() {
         String email = TestSequence.email();
         saveMember(email);
@@ -182,7 +182,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 잠금이 풀리기 1초 전까지는 429이고, 풀리는 시각이 되면 다시 로그인할 수 있다")
+    @DisplayName("잠금이 풀리기 1초 전까지는 429이고, 풀리는 시각이 되면 다시 로그인할 수 있다")
     void lockIsReleasedAfterWindow() {
         String email = TestSequence.email();
         saveMember(email);
@@ -199,7 +199,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 마지막 성공 이후의 실패만 센다")
+    @DisplayName("마지막 성공 이후의 실패만 센다")
     void onlyFailuresAfterLastSuccessCount() {
         String email = TestSequence.email();
         saveMember(email);
@@ -215,7 +215,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 다른 IP에서 5번 틀려도 본인 IP에서는 올바른 비밀번호로 로그인할 수 있다")
+    @DisplayName("다른 IP에서 5번 틀려도 본인 IP에서는 올바른 비밀번호로 로그인할 수 있다")
     void failuresFromOtherIpDoNotLockOwnIp() {
         String email = TestSequence.email();
         saveMember(email);
@@ -227,7 +227,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 같은 IP에서 5번 틀리면 그 IP는 올바른 비밀번호로도 429이고 다른 IP는 막지 않는다")
+    @DisplayName("같은 IP에서 5번 틀리면 그 IP는 올바른 비밀번호로도 429이고 다른 IP는 막지 않는다")
     void fiveFailuresFromOneIpLockOnlyThatIp() {
         String email = TestSequence.email();
         saveMember(email);
@@ -242,7 +242,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 여러 IP에서 합쳐 50번 틀려도 본인 IP는 로그인할 수 있고, 51번 틀리면 본인 IP도 429다")
+    @DisplayName("여러 IP에서 합쳐 50번 틀려도 본인 IP는 로그인할 수 있고, 51번 틀리면 본인 IP도 429다")
     void accountWideFailuresAboveFiftyLockEveryIp() {
         String email = TestSequence.email();
         saveMember(email);
@@ -261,7 +261,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 가입하지 않은 이메일도 IP별로 세서 다른 IP의 5번 실패로는 막지 않는다")
+    @DisplayName("가입하지 않은 이메일도 IP별로 세서 다른 IP의 5번 실패로는 막지 않는다")
     void unknownEmailIsCountedPerIp() {
         String unknownEmail = TestSequence.email();
         failLoginFrom(unknownEmail, LoginLockout.MAX_FAILURES, "198.51.100.1");
@@ -271,7 +271,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-03] 한 이메일이 잠겨도 다른 이메일은 로그인할 수 있다")
+    @DisplayName("한 이메일이 잠겨도 다른 이메일은 로그인할 수 있다")
     void lockDoesNotAffectOtherEmail() {
         String lockedEmail = TestSequence.email();
         String otherEmail = TestSequence.email();
@@ -285,7 +285,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][TR-03] 이메일을 인증하지 않은 회원과 인증한 회원 모두 로그인할 수 있다")
+    @DisplayName("이메일을 인증하지 않은 회원과 인증한 회원 모두 로그인할 수 있다")
     void unverifiedAndActiveMembersCanLogIn() {
         String unverifiedEmail = TestSequence.email();
         String activeEmail = TestSequence.email();
@@ -304,7 +304,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][SN-12] 정지 기간이 있는 회원은 403 MEMBER_SUSPENDED와 suspendedUntil을 응답하고 실패로 기록하지 않는다")
+    @DisplayName("정지 기간이 있는 회원은 403 MEMBER_SUSPENDED와 suspendedUntil을 응답하고 실패로 기록하지 않는다")
     void temporarilySuspendedMemberIsRejectedWithSuspendedUntil() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -324,7 +324,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][SN-12] 영구 정지 회원의 403 응답에는 suspendedUntil 키가 없다")
+    @DisplayName("영구 정지 회원의 403 응답에는 suspendedUntil 키가 없다")
     void permanentlySuspendedMemberResponseHasNoSuspendedUntil() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -338,7 +338,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][SN-12] 정지 회원이라도 비밀번호가 틀리면 정지 여부를 알리지 않고 LOGIN_FAILED를 응답한다")
+    @DisplayName("정지 회원이라도 비밀번호가 틀리면 정지 여부를 알리지 않고 LOGIN_FAILED를 응답한다")
     void suspendedMemberWithWrongPasswordGetsLoginFailed() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -351,7 +351,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 탈퇴한 회원의 옛 이메일로는 로그인할 수 없다")
+    @DisplayName("탈퇴한 회원의 옛 이메일로는 로그인할 수 없다")
     void withdrawnMemberCannotLogIn() {
         String email = TestSequence.email();
         Member member = saveMember(email);
@@ -364,7 +364,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그아웃하면 204와 함께 세션 쿠키를 지우고, 같은 세션 쿠키로 다시 로그아웃하면 401을 응답한다")
+    @DisplayName("로그아웃하면 204와 함께 세션 쿠키를 지우고, 같은 세션 쿠키로 다시 로그아웃하면 401을 응답한다")
     void logoutInvalidatesSession() {
         String email = TestSequence.email();
         saveMember(email);
@@ -384,7 +384,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그인하지 않고 로그인이 필요한 경로를 부르면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않고 로그인이 필요한 경로를 부르면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void protectedPathWithoutLoginReturnsUnauthorized() {
         MvcTestResult result = mvc.get().uri("/api/me").exchange();
 
@@ -394,7 +394,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] CSRF 토큰 없이 로그인 요청을 보내면 403 ACCESS_DENIED를 응답하고 시도를 기록하지 않는다")
+    @DisplayName("CSRF 토큰 없이 로그인 요청을 보내면 403 ACCESS_DENIED를 응답하고 시도를 기록하지 않는다")
     void loginWithoutCsrfTokenIsForbidden() {
         String email = TestSequence.email();
         saveMember(email);
@@ -411,7 +411,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 비밀번호가 비어 있으면 400 INVALID_INPUT을 응답하고 시도를 기록하지 않는다")
+    @DisplayName("비밀번호가 비어 있으면 400 INVALID_INPUT을 응답하고 시도를 기록하지 않는다")
     void blankPasswordReturnsBadRequest() {
         MvcTestResult result = login(TestSequence.email(), " ");
 
@@ -421,7 +421,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 한 IP에서 없는 이메일로 20번 실패하면 21번째는 올바른 비밀번호여도 429 LOGIN_LOCKED와 Retry-After를 응답한다")
+    @DisplayName("한 IP에서 없는 이메일로 20번 실패하면 21번째는 올바른 비밀번호여도 429 LOGIN_LOCKED와 Retry-After를 응답한다")
     void ipFailureBudgetBlocksRotatingEmails() {
         Member member = saveMember(TestSequence.email());
         for (int i = 0; i < LoginLockout.IP_FAILURE_CAPACITY; i++) {
@@ -440,7 +440,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 실패 한도를 다 쓴 IP와 다른 IP에서는 로그인할 수 있고, 3초가 지나면 그 IP도 다시 시도할 수 있다")
+    @DisplayName("실패 한도를 다 쓴 IP와 다른 IP에서는 로그인할 수 있고, 3초가 지나면 그 IP도 다시 시도할 수 있다")
     void ipFailureBudgetIsPerIpAndRefills() {
         Member member = saveMember(TestSequence.email());
         for (int i = 0; i < LoginLockout.IP_FAILURE_CAPACITY; i++) {
@@ -454,7 +454,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그인에 성공하는 것은 IP의 실패 한도를 쓰지 않는다")
+    @DisplayName("로그인에 성공하는 것은 IP의 실패 한도를 쓰지 않는다")
     void successfulLoginsDoNotConsumeIpFailureBudget() {
         Member member = saveMember(TestSequence.email());
         for (int i = 0; i < LoginLockout.IP_FAILURE_CAPACITY + 5; i++) {
@@ -465,7 +465,7 @@ class MemberLoginApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 이메일별 잠금으로 거절된 요청은 IP의 실패 한도를 쓰지 않는다")
+    @DisplayName("이메일별 잠금으로 거절된 요청은 IP의 실패 한도를 쓰지 않는다")
     void emailLockoutRejectionDoesNotConsumeIpFailureBudget() {
         String email = TestSequence.email();
         saveMember(email);

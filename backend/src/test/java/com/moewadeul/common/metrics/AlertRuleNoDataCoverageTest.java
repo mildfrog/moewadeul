@@ -30,7 +30,7 @@ class AlertRuleNoDataCoverageTest {
             "caddy_http_request_duration_seconds_count{job=\"caddy\",code=\"502\"}";
 
     @Test
-    @DisplayName("[NFR-09] noDataState가 OK인 규칙의 시계열은 끊김 경보가 지켜보거나, 없어도 되는 이유가 있다")
+    @DisplayName("noDataState가 OK인 규칙의 시계열은 끊김 경보가 지켜보거나, 없어도 되는 이유가 있다")
     void everyQuietRuleSelectorIsWatchedOrExplained() throws IOException {
         JsonNode rules = rules();
 
@@ -38,7 +38,7 @@ class AlertRuleNoDataCoverageTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 라벨이 어긋난 규칙이 끊김 경보 밖에 있으면 찾아낸다")
+    @DisplayName("라벨이 어긋난 규칙이 끊김 경보 밖에 있으면 찾아낸다")
     void detectsSelectorDriftingFromTheWatchList() {
         JsonNode rules = JsonMapper.builder().build().readTree("""
                 {"rules": [

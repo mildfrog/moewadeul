@@ -41,7 +41,7 @@ class MemberReportConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[SN-03] 같은 신고를 동시에 2번 하면 1건만 저장되고 나머지는 REPORT_DUPLICATED다")
+    @DisplayName("같은 신고를 동시에 2번 하면 1건만 저장되고 나머지는 REPORT_DUPLICATED다")
     void sameReportSubmittedConcurrentlyIsSavedOnce() throws Exception {
         // given
         Scenario scenario = scenario();
@@ -61,7 +61,7 @@ class MemberReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[SN-03][SN-05] 같은 성희롱·위협 신고를 동시에 2번 하면 신고와 임시 정지 기록이 1건씩만 남는다")
+    @DisplayName("같은 성희롱·위협 신고를 동시에 2번 하면 신고와 임시 정지 기록이 1건씩만 남는다")
     void sameUrgentReportCreatesOneSanction() throws Exception {
         // given
         Scenario scenario = scenario();
@@ -85,7 +85,7 @@ class MemberReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[SN-05][SN-12] 서로 다른 신고자 2명이 같은 대상을 동시에 긴급 신고하면 둘 다 접수되고 임시 정지 기록이 2건 남는다")
+    @DisplayName("서로 다른 신고자 2명이 같은 대상을 동시에 긴급 신고하면 둘 다 접수되고 임시 정지 기록이 2건 남는다")
     void differentReportersUrgentReportsOnSameTargetBothSucceed() throws Exception {
         // given
         Scenario scenario = scenario();
@@ -114,7 +114,7 @@ class MemberReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-16][NFR-08] 두 회원이 동시에 서로를 긴급 신고하면 교착 없이 두 신고와 임시 정지 기록이 모두 남는다")
+    @DisplayName("두 회원이 동시에 서로를 긴급 신고하면 교착 없이 두 신고와 임시 정지 기록이 모두 남는다")
     void mutualUrgentReportsBothSucceed() throws Exception {
         // given
         Scenario scenario = scenario();

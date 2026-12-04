@@ -55,7 +55,7 @@ class CommunityPostSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 제목+내용·제목·내용·글쓴이 대상마다 검색어가 들어간 글만 나오고, 검색 대상을 보내지 않으면 제목+내용을 찾는다")
+    @DisplayName("제목+내용·제목·내용·글쓴이 대상마다 검색어가 들어간 글만 나오고, 검색 대상을 보내지 않으면 제목+내용을 찾는다")
     void searchesBySearchType() {
         // given
         Member writer = fixture.saveMember("새벽능선");
@@ -89,7 +89,7 @@ class CommunityPostSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 검색은 최근 ACTIVE 글 10,000개 안에서만 찾고, 활성이 아닌 글은 10,000개에 넣지 않으며, 검색하지 않는 목록은 그보다 오래된 글도 준다")
+    @DisplayName("검색은 최근 ACTIVE 글 10,000개 안에서만 찾고, 활성이 아닌 글은 10,000개에 넣지 않으며, 검색하지 않는 목록은 그보다 오래된 글도 준다")
     void searchLooksOnlyAtRecentActivePosts() {
         // given
         Member author = fixture.saveMember(null);
@@ -114,7 +114,7 @@ class CommunityPostSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 검색어의 %, _, 역슬래시는 와일드카드가 아닌 글자 그대로 찾는다")
+    @DisplayName("검색어의 %, _, 역슬래시는 와일드카드가 아닌 글자 그대로 찾는다")
     void searchTreatsWildcardsLiterally() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -140,7 +140,7 @@ class CommunityPostSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 공백을 지운 검색어가 1자이거나 51자이면 400 INVALID_INPUT이고, 공백뿐이면 검색하지 않는다")
+    @DisplayName("공백을 지운 검색어가 1자이거나 51자이면 400 INVALID_INPUT이고, 공백뿐이면 검색하지 않는다")
     void rejectsKeywordOutOfLengthAndIgnoresBlank() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -170,7 +170,7 @@ class CommunityPostSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-13] 검색은 인기글·장소 조건, 페이지 번호와 함께 쓸 수 있고, 탈퇴한 작성자는 익명화된 닉네임으로 찾힌다")
+    @DisplayName("검색은 인기글·장소 조건, 페이지 번호와 함께 쓸 수 있고, 탈퇴한 작성자는 익명화된 닉네임으로 찾힌다")
     void searchCombinesWithOtherConditions() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");

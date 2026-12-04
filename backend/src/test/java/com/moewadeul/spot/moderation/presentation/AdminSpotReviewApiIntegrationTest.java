@@ -96,7 +96,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 검토 대기 박지는 제보자, 검토 전 신고 수, 사유별 수, 최근 신고 5건(최신순)과 함께 목록에 나오고 ACTIVE 장소는 나오지 않는다")
+    @DisplayName("검토 대기 박지는 제보자, 검토 전 신고 수, 사유별 수, 최근 신고 5건(최신순)과 함께 목록에 나오고 ACTIVE 장소는 나오지 않는다")
     void listShowsPendingReviewSpotWithReports() {
         // given
         long pending = insertBakji("PENDING_REVIEW", BASE);
@@ -146,7 +146,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 목록은 상태가 바뀐 시각이 이른 순서이고, 신고 없는 공공데이터 장소는 reporter가 null이고 사유별 수가 모두 0이며, 페이지를 넘기면 hasNext를 알린다")
+    @DisplayName("목록은 상태가 바뀐 시각이 이른 순서이고, 신고 없는 공공데이터 장소는 reporter가 null이고 사유별 수가 모두 0이며, 페이지를 넘기면 hasNext를 알린다")
     void listIsOrderedByStatusChangeAndPaged() {
         // given
         long newer = insertBakji("PENDING_REVIEW", BASE.plus(Duration.ofHours(2)));
@@ -178,7 +178,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] status=HIDDEN이면 숨긴 장소만 나오고, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
+    @DisplayName("status=HIDDEN이면 숨긴 장소만 나오고, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
     void listFiltersByStatusAndValidatesInput() {
         long hidden = insertBakji("HIDDEN", BASE);
         insertBakji("PENDING_REVIEW", BASE);
@@ -192,7 +192,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 검토 대기 박지를 숨기면 HIDDEN이 되어 상세가 404이고 status=HIDDEN 목록에 나오며 감사 로그 한 줄이 남는다")
+    @DisplayName("검토 대기 박지를 숨기면 HIDDEN이 되어 상세가 404이고 status=HIDDEN 목록에 나오며 감사 로그 한 줄이 남는다")
     void hideMakesSpotInvisibleAndWritesAuditLog() {
         // given
         long spotId = insertBakji("PENDING_REVIEW", BASE);
@@ -227,7 +227,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] ACTIVE 박지와 공공데이터 장소도 숨길 수 있다")
+    @DisplayName("ACTIVE 박지와 공공데이터 장소도 숨길 수 있다")
     void hideWorksForActiveBakjiAndPublicSpot() {
         long active = insertBakji("ACTIVE", BASE);
         long campsite = insertCampsite("ACTIVE", BASE);
@@ -241,7 +241,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 검토 대기 박지를 복구하면 ACTIVE가 되어 상세가 200이고, 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
+    @DisplayName("검토 대기 박지를 복구하면 ACTIVE가 되어 상세가 200이고, 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
     void restoreMakesSpotVisibleAndMarksReportsReviewed() {
         // given
         long spotId = insertBakji("PENDING_REVIEW", BASE);
@@ -271,7 +271,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08][F-21] 복구한 박지는 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 되며, 이미 신고한 회원은 다시 신고할 수 없다")
+    @DisplayName("복구한 박지는 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 되며, 이미 신고한 회원은 다시 신고할 수 없다")
     void afterRestoreOnlyNewReportsCountTowardPendingReview() {
         // given
         long spotId = insertBakji("PENDING_REVIEW", BASE);
@@ -305,7 +305,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-21] 원천 삭제로 숨겨진 공공데이터 장소를 복구하면 ACTIVE가 되고 source_removed_at은 그대로 남는다")
+    @DisplayName("원천 삭제로 숨겨진 공공데이터 장소를 복구하면 ACTIVE가 되고 source_removed_at은 그대로 남는다")
     void restoreKeepsSourceRemovedOfPublicSpot() {
         // given
         long spotId = insertCampsite("HIDDEN", BASE);
@@ -325,7 +325,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-21] 동기화가 원천 삭제로 숨긴 장소를 관리자가 복구하면 다음 동기화가 같은 삭제 항목을 받아도 다시 숨기지 않는다")
+    @DisplayName("동기화가 원천 삭제로 숨긴 장소를 관리자가 복구하면 다음 동기화가 같은 삭제 항목을 받아도 다시 숨기지 않는다")
     void restoredPublicSpotIsNotHiddenAgainBySameRemoval() {
         // given
         long spotId = insertCampsite("ACTIVE", BASE);
@@ -345,7 +345,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-21] 관리자가 숨겼다가 복구한 공공데이터 장소는 원천 삭제 표시를 새로 받아 삭제 항목이 와도 다시 숨지 않는다")
+    @DisplayName("관리자가 숨겼다가 복구한 공공데이터 장소는 원천 삭제 표시를 새로 받아 삭제 항목이 와도 다시 숨지 않는다")
     void adminHiddenThenRestoredPublicSpotIsNotHiddenBySourceRemoval() {
         // given
         long spotId = insertCampsite("ACTIVE", BASE);
@@ -365,7 +365,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-21] 원천 삭제 표시가 있는 장소를 관리자가 숨기면 표시가 비워진다")
+    @DisplayName("원천 삭제 표시가 있는 장소를 관리자가 숨기면 표시가 비워진다")
     void hideClearsSourceRemovedOfPublicSpot() {
         long spotId = insertCampsite("ACTIVE", BASE);
         jdbc.update("UPDATE public_spot_detail SET source_removed_at = ? WHERE spot_id = ?", BASE, spotId);
@@ -376,7 +376,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 없는 장소나 삭제한 박지를 숨기거나 복구하면 404 NOT_FOUND이고 감사 로그를 남기지 않는다")
+    @DisplayName("없는 장소나 삭제한 박지를 숨기거나 복구하면 404 NOT_FOUND이고 감사 로그를 남기지 않는다")
     void missingAndDeletedSpotsAreNotFound() {
         long deleted = insertBakji("DELETED", BASE);
 
@@ -393,7 +393,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 숨긴 장소를 또 숨기거나 ACTIVE 장소를 복구하면 409 SPOT_INVALID_STATE이고 상태와 감사 로그는 그대로다")
+    @DisplayName("숨긴 장소를 또 숨기거나 ACTIVE 장소를 복구하면 409 SPOT_INVALID_STATE이고 상태와 감사 로그는 그대로다")
     void invalidTransitionsAreConflicts() {
         long hidden = insertBakji("HIDDEN", BASE);
         long active = insertBakji("ACTIVE", BASE);
@@ -413,7 +413,7 @@ class AdminSpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 아닌 회원은 박지 검토 API를 쓸 수 없다")
+    @DisplayName("관리자가 아닌 회원은 박지 검토 API를 쓸 수 없다")
     void memberCannotUseSpotReviewApi() {
         long spotId = insertBakji("PENDING_REVIEW", BASE);
         Cookie member = login(fixture.saveVerifiedMember(TestSequence.nickname()));

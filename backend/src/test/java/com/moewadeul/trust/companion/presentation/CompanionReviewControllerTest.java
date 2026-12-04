@@ -71,7 +71,7 @@ class CompanionReviewControllerTest {
     private CompanionReviewQueryService queryService;
 
     @Test
-    @DisplayName("[F-15] 후기를 쓰면 201과 reviewId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("후기를 쓰면 201과 reviewId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void writeReturnsCreatedWithReviewId() {
         // given
         when(commandService.write(eq(MEMBER_ID), eq(BASECAMP_ID), any())).thenReturn(55L);
@@ -90,7 +90,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 태그와 코멘트는 생략할 수 있다")
+    @DisplayName("태그와 코멘트는 생략할 수 있다")
     void writeAllowsMissingTagsAndComment() {
         // given
         when(commandService.write(anyLong(), anyLong(), any())).thenReturn(1L);
@@ -119,7 +119,7 @@ class CompanionReviewControllerTest {
                 "{\"revieweeId\":31,\"rejoinWanted\":true,\"tags\":[\"ON_TIME\",\"LEAVE_NO_TRACE\",\"CONSIDERATE\","
                         + "\"WELL_PREPARED\",\"LATE\",\"NO_SHOW\",\"LITTERING\",\"ON_TIME\"]}"
             })
-    @DisplayName("[F-15] 상대나 다시 동행 여부가 없거나, 태그가 중복이거나 잘못된 값이거나 7개를 넘으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("상대나 다시 동행 여부가 없거나, 태그가 중복이거나 잘못된 값이거나 7개를 넘으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void writeRejectsInvalidBody(String body) {
         // when
         MvcTestResult result = post(verified(), body);
@@ -131,7 +131,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 같은 태그를 두 번 넣으면 tags 필드 오류를 응답한다")
+    @DisplayName("같은 태그를 두 번 넣으면 tags 필드 오류를 응답한다")
     void duplicateTagsReportFieldError() {
         // when
         MvcTestResult result =
@@ -147,7 +147,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[RV-04] 태그가 7개이고 코멘트가 300자이면 받고, 코멘트가 301자이면 comment 필드 오류로 400을 응답한다")
+    @DisplayName("태그가 7개이고 코멘트가 300자이면 받고, 코멘트가 301자이면 comment 필드 오류로 400을 응답한다")
     void writeChecksLimitBoundaries() {
         // given
         when(commandService.write(anyLong(), anyLong(), any())).thenReturn(1L);
@@ -173,7 +173,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 서비스가 던진 오류 코드를 그대로 상태 코드로 응답한다")
+    @DisplayName("서비스가 던진 오류 코드를 그대로 상태 코드로 응답한다")
     void writePropagatesServiceErrors() {
         // given
         when(commandService.write(anyLong(), eq(1L), any()))
@@ -203,7 +203,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 로그인하지 않은 사용자는 쓰기·작성 목록·받은 후기·회원 후기 모두 401 AUTHENTICATION_REQUIRED다")
+    @DisplayName("로그인하지 않은 사용자는 쓰기·작성 목록·받은 후기·회원 후기 모두 401 AUTHENTICATION_REQUIRED다")
     void anonymousIsUnauthorized() {
         // when
         MvcTestResult write = mvc.post()
@@ -225,7 +225,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 이메일 인증 전의 회원은 쓰기·작성 목록·회원 후기가 403 MEMBER_NOT_VERIFIED지만, 받은 후기는 볼 수 있다")
+    @DisplayName("이메일 인증 전의 회원은 쓰기·작성 목록·회원 후기가 403 MEMBER_NOT_VERIFIED지만, 받은 후기는 볼 수 있다")
     void unverifiedMemberCanOnlyReadReceived() {
         // given
         when(queryService.received(MEMBER_ID, 0, 20)).thenReturn(new PageSlice<>(List.of(), 0, 20, false));
@@ -246,7 +246,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 작성할 후기 목록은 배열로 응답한다")
+    @DisplayName("작성할 후기 목록은 배열로 응답한다")
     void pendingReturnsArray() {
         // given
         when(queryService.pending(MEMBER_ID))
@@ -274,7 +274,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 받은 후기는 공개된 항목에 모든 필드를, 공개 전 항목에는 basecampId와 revealed만 담는다")
+    @DisplayName("받은 후기는 공개된 항목에 모든 필드를, 공개 전 항목에는 basecampId와 revealed만 담는다")
     void receivedOmitsFieldsOfSealedItem() {
         // given
         ReceivedCompanionReview revealed = new ReceivedCompanionReview(
@@ -310,7 +310,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[RV-06] 회원이 받은 후기 항목은 tags, comment, createdAt뿐이고 page와 size를 서비스에 넘긴다")
+    @DisplayName("회원이 받은 후기 항목은 tags, comment, createdAt뿐이고 page와 size를 서비스에 넘긴다")
     void memberReviewsHaveOnlyPublicFields() {
         // given
         when(queryService.forMember(31L, 1, 5))
@@ -335,7 +335,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-15] 없는 회원의 후기를 조회하면 서비스가 던진 NOT_FOUND를 404로 응답한다")
+    @DisplayName("없는 회원의 후기를 조회하면 서비스가 던진 NOT_FOUND를 404로 응답한다")
     void memberReviewsOfMissingMemberIsNotFound() {
         // given
         when(queryService.forMember(anyLong(), anyInt(), anyInt()))
@@ -351,7 +351,7 @@ class CompanionReviewControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"?size=51", "?size=0", "?page=-1"})
-    @DisplayName("[F-15] 목록의 size나 page가 범위를 벗어나면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("목록의 size나 page가 범위를 벗어나면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void listsRejectOutOfRangePaging(String query) {
         // when
         MvcTestResult received =
@@ -367,7 +367,7 @@ class CompanionReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[RV-05] 후기를 고치거나 지우는 요청은 컨트롤러에 닿지 않고 거부된다")
+    @DisplayName("후기를 고치거나 지우는 요청은 컨트롤러에 닿지 않고 거부된다")
     void patchAndDeleteAreRejected() {
         // when
         MvcTestResult patch = mvc.patch()

@@ -33,7 +33,7 @@ class PublicSpotSettingUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 새 야영장의 입지를 public_spot_setting에 저장하고, 입지가 없는 야영장은 행을 만들지 않는다")
+    @DisplayName("새 야영장의 입지를 public_spot_setting에 저장하고, 입지가 없는 야영장은 행을 만들지 않는다")
     void insertsSettingsOfNewCampsite() {
         // given
         PublicSpotCommand withSettings =
@@ -51,7 +51,7 @@ class PublicSpotSettingUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지가 그대로인 야영장을 다시 적재하면 바뀌지 않은 것으로 센다")
+    @DisplayName("입지가 그대로인 야영장을 다시 적재하면 바뀌지 않은 것으로 센다")
     void unchangedSettingsAreNotUpdated() {
         // given
         PublicSpotCommand command = campsiteWithSettings("100", Set.of(PublicSpotSetting.RIVER));
@@ -66,7 +66,7 @@ class PublicSpotSettingUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지가 바뀐 야영장은 입지 행을 새 값으로 바꾸고 갱신 한 건으로 센다")
+    @DisplayName("입지가 바뀐 야영장은 입지 행을 새 값으로 바꾸고 갱신 한 건으로 센다")
     void changedSettingsReplaceRowsAndCountAsOneUpdate() {
         // given
         publicSpotSyncService.upsert(
@@ -84,7 +84,7 @@ class PublicSpotSettingUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지가 비게 된 야영장은 입지 행을 모두 지운다")
+    @DisplayName("입지가 비게 된 야영장은 입지 행을 모두 지운다")
     void emptiedSettingsDeleteRows() {
         // given
         publicSpotSyncService.upsert(

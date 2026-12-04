@@ -64,7 +64,7 @@ class SessionAccessIntegrationTest {
     private MySQLContainer mysql;
 
     @Test
-    @DisplayName("[F-03] 로그인한 회원이 지도 영역을 조회해도 서버는 세션을 읽거나 저장하지 않는다")
+    @DisplayName("로그인한 회원이 지도 영역을 조회해도 서버는 세션을 읽거나 저장하지 않는다")
     void publicMapRequestDoesNotTouchSession() throws Exception {
         // given
         for (int i = 0; i < CAMPSITE_COUNT; i++) {
@@ -83,7 +83,7 @@ class SessionAccessIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그인 정보가 필요한 요청은 세션을 한 번 읽고, 저장된 마지막 접근 시각이 60초 안이면 저장하지 않는다")
+    @DisplayName("로그인 정보가 필요한 요청은 세션을 한 번 읽고, 저장된 마지막 접근 시각이 60초 안이면 저장하지 않는다")
     void authenticatedRequestReadsSessionOnceAndDoesNotSave() throws Exception {
         // given
         String cookie = login();
@@ -98,7 +98,7 @@ class SessionAccessIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 로그인 정보가 필요한 요청이 오류 응답으로 끝나도 세션을 한 번만 읽는다")
+    @DisplayName("로그인 정보가 필요한 요청이 오류 응답으로 끝나도 세션을 한 번만 읽는다")
     void authenticatedErrorResponseReadsSessionOnce() throws Exception {
         // given
         String cookie = login();
@@ -114,7 +114,7 @@ class SessionAccessIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 저장된 마지막 접근 시각이 60초보다 오래됐으면 요청이 끝날 때 그 시각을 새로 저장한다")
+    @DisplayName("저장된 마지막 접근 시각이 60초보다 오래됐으면 요청이 끝날 때 그 시각을 새로 저장한다")
     void staleLastAccessTimeIsWrittenAgain() throws Exception {
         // given
         String cookie = login();
@@ -132,7 +132,7 @@ class SessionAccessIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02] 저장된 마지막 접근 시각이 60초 안이면 요청이 끝나도 그 시각을 저장하지 않는다")
+    @DisplayName("저장된 마지막 접근 시각이 60초 안이면 요청이 끝나도 그 시각을 저장하지 않는다")
     void recentLastAccessTimeIsLeftAlone() throws Exception {
         // given
         String cookie = login();

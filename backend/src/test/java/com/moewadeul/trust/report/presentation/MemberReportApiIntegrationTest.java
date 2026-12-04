@@ -64,7 +64,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-02] 승인 대기 신청자가 멤버를 신고하면 201과 reportId, RECEIVED를 응답하고 임시 정지는 없다")
+    @DisplayName("승인 대기 신청자가 멤버를 신고하면 201과 reportId, RECEIVED를 응답하고 임시 정지는 없다")
     void applicantReportsMember() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long member = joinedMember(basecampId);
@@ -87,7 +87,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-02] 멤버가 캠프 리더를, 캠프 리더가 멤버를 신고하면 모두 201이다")
+    @DisplayName("멤버가 캠프 리더를, 캠프 리더가 멤버를 신고하면 모두 201이다")
     void memberAndLeaderReportEachOther() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long leader = fixture.leaderIdOf(basecampId);
@@ -104,7 +104,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-02] 거절·취소된 신청자와 탈퇴한 멤버도 이력이 있으면 신고할 수 있다")
+    @DisplayName("거절·취소된 신청자와 탈퇴한 멤버도 이력이 있으면 신고할 수 있다")
     void historyOfAnyStatusIsEnough() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long member = joinedMember(basecampId);
@@ -120,7 +120,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-02] 베이스캠프와 무관한 신고자, 무관한 대상, 자기 자신, 없는 베이스캠프는 403 REPORT_NOT_ELIGIBLE이다")
+    @DisplayName("베이스캠프와 무관한 신고자, 무관한 대상, 자기 자신, 없는 베이스캠프는 403 REPORT_NOT_ELIGIBLE이다")
     void rejectsIneligibleReports() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long member = joinedMember(basecampId);
@@ -141,7 +141,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-03] 같은 베이스캠프에서 같은 회원을 같은 종류로 다시 신고하면 409 REPORT_DUPLICATED이고, 유형이 달라도 같은 종류면 중복이다")
+    @DisplayName("같은 베이스캠프에서 같은 회원을 같은 종류로 다시 신고하면 409 REPORT_DUPLICATED이고, 유형이 달라도 같은 종류면 중복이다")
     void duplicateReportIsConflict() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long leader = fixture.leaderIdOf(basecampId);
@@ -159,7 +159,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-03] 같은 상대와 같은 베이스캠프라도 종류가 다르면 따로 신고할 수 있다")
+    @DisplayName("같은 상대와 같은 베이스캠프라도 종류가 다르면 따로 신고할 수 있다")
     void differentKindIsNotDuplicate() {
         CompletedScenario scenario = completedScenario(Duration.ofDays(20));
         long reviewId = fixture.insertReview(
@@ -174,7 +174,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 내가 받은 공개된 후기를 신고하면 201이고 두 번째는 409 REPORT_DUPLICATED다")
+    @DisplayName("내가 받은 공개된 후기를 신고하면 201이고 두 번째는 409 REPORT_DUPLICATED다")
     void reportsReceivedRevealedReview() {
         CompletedScenario scenario = completedScenario(Duration.ofDays(20));
         long reviewId = fixture.insertReview(
@@ -193,7 +193,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 작성 기한이 남아 있어도 내가 상대에게 후기를 썼다면 공개된 후기라서 신고할 수 있다")
+    @DisplayName("작성 기한이 남아 있어도 내가 상대에게 후기를 썼다면 공개된 후기라서 신고할 수 있다")
     void reviewRevealedByReverseReviewIsReportable() {
         CompletedScenario scenario = completedScenario(Duration.ZERO);
         long reviewId = fixture.insertReview(
@@ -207,7 +207,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 남의 후기, 다른 베이스캠프의 후기, 숨긴 후기, 블라인드 공개 전 후기는 403 REPORT_NOT_ELIGIBLE이다")
+    @DisplayName("남의 후기, 다른 베이스캠프의 후기, 숨긴 후기, 블라인드 공개 전 후기는 403 REPORT_NOT_ELIGIBLE이다")
     void rejectsIneligibleReviews() {
         CompletedScenario scenario = completedScenario(Duration.ofDays(20));
         long thirdParty = joinedMember(scenario.basecampId);
@@ -244,7 +244,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16] 종류와 유형이 맞지 않거나 후기 ID가 종류와 맞지 않으면 400 INVALID_INPUT이다")
+    @DisplayName("종류와 유형이 맞지 않거나 후기 ID가 종류와 맞지 않으면 400 INVALID_INPUT이다")
     void rejectsInconsistentKind() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long leader = fixture.leaderIdOf(basecampId);
@@ -263,7 +263,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이고, 로그인하지 않으면 401 AUTHENTICATION_REQUIRED다")
+    @DisplayName("이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이고, 로그인하지 않으면 401 AUTHENTICATION_REQUIRED다")
     void requiresVerifiedMember() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long member = joinedMember(basecampId);
@@ -279,7 +279,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05][SN-12] 성희롱·위협 신고는 대상을 72시간 임시 정지하고 기록을 남기며, 대상의 세션만 모두 지운다")
+    @DisplayName("성희롱·위협 신고는 대상을 72시간 임시 정지하고 기록을 남기며, 대상의 세션만 모두 지운다")
     void harassmentReportSuspendsTargetAndInvalidatesItsSessions() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long target = joinedMember(basecampId);
@@ -315,7 +315,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 같은 대상에게 긴급 신고가 두 건 오면 임시 정지 기록이 하나씩 생기고 정지 종료 시각은 늦은 쪽이다")
+    @DisplayName("같은 대상에게 긴급 신고가 두 건 오면 임시 정지 기록이 하나씩 생기고 정지 종료 시각은 늦은 쪽이다")
     void secondUrgentReportExtendsSuspension() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long target = joinedMember(basecampId);
@@ -333,7 +333,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 신청만 한 회원이 멤버를 신고하거나 멤버가 신청만 한 회원을 신고하면, 성희롱·위협 신고는 긴급으로 접수되지만 임시 정지·제재 기록·세션 삭제가 없다")
+    @DisplayName("신청만 한 회원이 멤버를 신고하거나 멤버가 신청만 한 회원을 신고하면, 성희롱·위협 신고는 긴급으로 접수되지만 임시 정지·제재 기록·세션 삭제가 없다")
     void harassmentReportWithApplicantDoesNotSuspend() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long member = joinedMember(basecampId);
@@ -358,7 +358,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 나간 멤버나 강퇴된 멤버가 신고해도 둘 다 멤버였던 적이 있으면 성희롱·위협 신고로 대상을 임시 정지한다")
+    @DisplayName("나간 멤버나 강퇴된 멤버가 신고해도 둘 다 멤버였던 적이 있으면 성희롱·위협 신고로 대상을 임시 정지한다")
     void harassmentReportByFormerMembersSuspends() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long target = joinedMember(basecampId);
@@ -380,7 +380,7 @@ class MemberReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 멤버가 캠프 리더를 성희롱·위협으로 신고하면 캠프 리더도 멤버라서 임시 정지한다")
+    @DisplayName("멤버가 캠프 리더를 성희롱·위협으로 신고하면 캠프 리더도 멤버라서 임시 정지한다")
     void harassmentReportOnLeaderSuspends() {
         long basecampId = fixture.saveBasecamp("RECRUITING", null);
         long leader = fixture.leaderIdOf(basecampId);

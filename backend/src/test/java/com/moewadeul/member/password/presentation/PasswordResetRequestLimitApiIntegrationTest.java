@@ -48,7 +48,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-02][PW-05] 같은 이메일로 곧바로 다시 요청하면 429 PASSWORD_RESET_LIMITED이고 Retry-After가 남은 초다")
+    @DisplayName("같은 이메일로 곧바로 다시 요청하면 429 PASSWORD_RESET_LIMITED이고 Retry-After가 남은 초다")
     void secondRequestIsLimitedWithRetryAfter() {
         // given
         String email = TestSequence.email();
@@ -67,7 +67,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 가입된 이메일과 없는 이메일이 같은 상태 순서(204, 429)와 같은 응답 모양을 받는다")
+    @DisplayName("가입된 이메일과 없는 이메일이 같은 상태 순서(204, 429)와 같은 응답 모양을 받는다")
     void registeredAndUnknownEmailGetSameResponses() {
         // given
         Member member = memberRepository.save(
@@ -98,7 +98,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 시계를 60초 움직이면 같은 이메일이 다시 204를 받는다")
+    @DisplayName("시계를 60초 움직이면 같은 이메일이 다시 204를 받는다")
     void requestPassesAgainAfterInterval() {
         // given
         String email = TestSequence.email();
@@ -115,7 +115,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 같은 IP로 서로 다른 이메일 21개를 보내면 21번째가 429이고 Retry-After가 1시간 안이다")
+    @DisplayName("같은 IP로 서로 다른 이메일 21개를 보내면 21번째가 429이고 Retry-After가 1시간 안이다")
     void twentyFirstRequestFromSameIpIsLimited() {
         // given
         List<MvcTestResult> results = new ArrayList<>();
@@ -136,7 +136,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] CSRF 토큰이 없으면 403이고 한도에 세지 않는다")
+    @DisplayName("CSRF 토큰이 없으면 403이고 한도에 세지 않는다")
     void missingCsrfIsForbiddenAndNotCounted() {
         // given
         String email = TestSequence.email();
@@ -156,7 +156,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 형식이 틀린 이메일은 400이고 한도에 세지 않는다")
+    @DisplayName("형식이 틀린 이메일은 400이고 한도에 세지 않는다")
     void malformedEmailIsBadRequestAndNotCounted() {
         // when
         MvcTestResult malformed = postRequest("not-an-email", CLIENT_IP);
@@ -168,7 +168,7 @@ class PasswordResetRequestLimitApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05][EV-06] 가입한 이메일의 글자 폭만 바꾼 변형은 400이고 한도에 세지 않으며 메일을 보내지 않는다")
+    @DisplayName("가입한 이메일의 글자 폭만 바꾼 변형은 400이고 한도에 세지 않으며 메일을 보내지 않는다")
     void fullWidthVariantOfRegisteredEmailIsBadRequest() {
         // given
         String suffix = String.valueOf(TestSequence.next());

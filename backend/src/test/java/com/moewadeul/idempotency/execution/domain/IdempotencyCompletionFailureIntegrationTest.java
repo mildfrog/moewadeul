@@ -58,7 +58,7 @@ class IdempotencyCompletionFailureIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 완료 기록이 실패하면 추억 기록도 남지 않고, 같은 키로 다시 보내면 한 번만 만들어진다")
+    @DisplayName("완료 기록이 실패하면 추억 기록도 남지 않고, 같은 키로 다시 보내면 한 번만 만들어진다")
     void memoryIsRolledBackWithFailedCompletion() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(PASSWORD));
 
@@ -77,7 +77,7 @@ class IdempotencyCompletionFailureIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 사진 검사가 없는 요청도 완료 기록이 실패하면 일정이 남지 않고, 같은 키로 다시 보내면 한 번만 만들어진다")
+    @DisplayName("사진 검사가 없는 요청도 완료 기록이 실패하면 일정이 남지 않고, 같은 키로 다시 보내면 한 번만 만들어진다")
     void soloTripIsRolledBackWithFailedCompletion() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(PASSWORD));
         String body = "{\"spotId\":%d,\"startDate\":\"2026-11-07\",\"endDate\":\"2026-11-09\"}"

@@ -38,7 +38,7 @@ class PublicSpotMarkMissingRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 현재 목록에 없는 외부 ID의 장소만 숨기고, 다른 출처의 장소는 건드리지 않는다")
+    @DisplayName("현재 목록에 없는 외부 ID의 장소만 숨기고, 다른 출처의 장소는 건드리지 않는다")
     void markMissingRemovedHidesOnlyMissingIdsOfGivenSource() {
         // given
         publicSpotSyncService.upsert(
@@ -60,7 +60,7 @@ class PublicSpotMarkMissingRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 모든 외부 ID가 목록에 있으면 아무것도 숨기지 않고 0을 돌려준다")
+    @DisplayName("모든 외부 ID가 목록에 있으면 아무것도 숨기지 않고 0을 돌려준다")
     void markMissingRemovedReturnsZeroWhenAllPresent() {
         // given
         publicSpotSyncService.upsert(
@@ -76,7 +76,7 @@ class PublicSpotMarkMissingRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천 목록이 비어 있으면 예외를 던지고 아무 장소도 숨기지 않는다")
+    @DisplayName("원천 목록이 비어 있으면 예외를 던지고 아무 장소도 숨기지 않는다")
     void markMissingRemovedRejectsEmptyPresentList() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.FOREST, List.of(seoulCampsite("100", "솔숲 휴양림")));
@@ -88,7 +88,7 @@ class PublicSpotMarkMissingRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이미 숨긴 표시가 있거나 관리자가 숨긴 장소는 목록에 없어도 다시 숨기지 않는다")
+    @DisplayName("이미 숨긴 표시가 있거나 관리자가 숨긴 장소는 목록에 없어도 다시 숨기지 않는다")
     void markMissingRemovedSkipsAlreadyMarkedAndAdminHiddenSpots() {
         // given
         publicSpotSyncService.upsert(
@@ -115,7 +115,7 @@ class PublicSpotMarkMissingRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 목록의 외부 ID에 앞뒤 공백이 있어도 그 장소는 목록에 있는 것으로 본다")
+    @DisplayName("목록의 외부 ID에 앞뒤 공백이 있어도 그 장소는 목록에 있는 것으로 본다")
     void markMissingRemovedTreatsPaddedPresentIdsAsPresent() {
         // given
         publicSpotSyncService.upsert(

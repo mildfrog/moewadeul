@@ -51,7 +51,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-07] 좌표가 공원 경계 안이면 경고 대상으로 판정하고 그 경계의 ID를 돌려준다")
+    @DisplayName("좌표가 공원 경계 안이면 경고 대상으로 판정하고 그 경계의 ID를 돌려준다")
     void judgesPointInsideBoundaryAsWarned() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -67,7 +67,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 좌표를 포함하는 공원 경계가 없으면 경고 없이 판정하고 경계 ID는 비운다")
+    @DisplayName("좌표를 포함하는 공원 경계가 없으면 경고 없이 판정하고 경계 ID는 비운다")
     void judgesPointOutsideEveryBoundaryAsNotWarned() {
         // given
         protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -83,7 +83,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 여러 조각으로 된 경계에서 두 번째 조각 안의 좌표도 경고 대상으로 판정한다")
+    @DisplayName("여러 조각으로 된 경계에서 두 번째 조각 안의 좌표도 경고 대상으로 판정한다")
     void judgesPointInsideSecondPolygonOfMultiPolygonAsWarned() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea()
@@ -99,7 +99,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 위도와 경도를 뒤바꾼 좌표는 경계 밖으로 판정한다")
+    @DisplayName("위도와 경도를 뒤바꾼 좌표는 경계 밖으로 판정한다")
     void judgesSwappedCoordinateAsOutside() {
         // given
         long areaId = protectedAreaFixture.insert(
@@ -116,7 +116,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 겹친 경계 두 곳에 들어가는 좌표는 ID가 작은 경계로 판정한다")
+    @DisplayName("겹친 경계 두 곳에 들어가는 좌표는 ID가 작은 경계로 판정한다")
     void choosesSmallestIdWhenBoundariesOverlap() {
         // given
         long smallerId = protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -132,7 +132,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 저장 크기가 큰 경계가 여럿 있어도 좌표를 판정한다")
+    @DisplayName("저장 크기가 큰 경계가 여럿 있어도 좌표를 판정한다")
     void judgesWhenManyBoundariesAreLarge() {
         // given
         long areaId = 0;
@@ -162,7 +162,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-07] 재판정은 상태와 상관없이 모든 박지를 새 경계로 다시 판정하고, 박지가 아닌 장소와 updated_at은 건드리지 않는다")
+    @DisplayName("재판정은 상태와 상관없이 모든 박지를 새 경계로 다시 판정하고, 박지가 아닌 장소와 updated_at은 건드리지 않는다")
     void rejudgesEveryBakjiWithCurrentBoundaries() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -197,7 +197,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-07] 경고를 유지하면서 근거 경계만 바뀐 박지는 새 경고와 해제에 세지 않고 새 경계로 기록한다")
+    @DisplayName("경고를 유지하면서 근거 경계만 바뀐 박지는 새 경고와 해제에 세지 않고 새 경계로 기록한다")
     void doesNotCountBakjiWhoseWarningStaysWithChangedArea() {
         // given
         long oldAreaId = protectedAreaFixture.insert(
@@ -220,7 +220,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-07] 재판정은 한 번에 기록하는 묶음(1,000건)보다 박지가 많아도 모든 박지를 판정한다")
+    @DisplayName("재판정은 한 번에 기록하는 묶음(1,000건)보다 박지가 많아도 모든 박지를 판정한다")
     void rejudgesEveryBakjiAcrossUpdateChunks() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -241,7 +241,7 @@ class ParkAreaJudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-07] 재판정 묶음은 afterId보다 큰 박지만 ID 순서로 limit건 판정하고, 남은 박지가 없으면 빈 마지막 ID를 돌려준다")
+    @DisplayName("재판정 묶음은 afterId보다 큰 박지만 ID 순서로 limit건 판정하고, 남은 박지가 없으면 빈 마지막 ID를 돌려준다")
     void rejudgesOnlyOneChunkAfterGivenId() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));

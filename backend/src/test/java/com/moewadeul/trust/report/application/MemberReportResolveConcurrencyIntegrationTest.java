@@ -74,7 +74,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-21][NFR-10] 같은 신고에 조치와 기각이 동시에 오면 하나만 성공하고 다른 하나는 REPORT_INVALID_STATE이며 감사 로그는 1건이다")
+    @DisplayName("같은 신고에 조치와 기각이 동시에 오면 하나만 성공하고 다른 하나는 REPORT_INVALID_STATE이며 감사 로그는 1건이다")
     void onlyOneOfActionAndDismissSucceeds() throws Exception {
         long reportId = inReviewUrgentReport();
 
@@ -109,7 +109,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-21][NFR-10] 같은 신고를 동시에 기각하면 하나만 성공하고 감사 로그와 결과 이벤트는 1건이다")
+    @DisplayName("같은 신고를 동시에 기각하면 하나만 성공하고 감사 로그와 결과 이벤트는 1건이다")
     void onlyOneDismissSucceeds() throws Exception {
         long reportId = inReviewUrgentReport();
 
@@ -127,7 +127,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-21][SN-15] 같은 제재를 동시에 해제하면 하나만 성공하고 다른 하나는 SANCTION_INVALID_STATE이며 감사 로그는 1건이다")
+    @DisplayName("같은 제재를 동시에 해제하면 하나만 성공하고 다른 하나는 SANCTION_INVALID_STATE이며 감사 로그는 1건이다")
     void onlyOneLiftSucceeds() throws Exception {
         long sanctionId = sanctionFixture
                 .confirm(targetId, adminId, SanctionType.PERMANENT, "심각한 위반")
@@ -150,7 +150,7 @@ class MemberReportResolveConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-21][SN-05] 신고 기각과 그 임시 정지의 직접 해제가 동시에 와도 데드락 없이 임시 정지는 REVOKED, 회원은 정지가 풀린다")
+    @DisplayName("신고 기각과 그 임시 정지의 직접 해제가 동시에 와도 데드락 없이 임시 정지는 REVOKED, 회원은 정지가 풀린다")
     void dismissAndLiftOfTemporarySuspensionDoNotDeadlock() throws Exception {
         long reportId = inReviewUrgentReport();
         long temporaryId = jdbc.queryForObject("SELECT id FROM sanction WHERE report_id = ?", Long.class, reportId);

@@ -48,7 +48,7 @@ class SanctionLiftConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-21][SN-15] 같은 회원에게 정지 해제와 새 영구 정지 확정이 동시에 와도 회원은 매번 영구 정지 상태로 남는다")
+    @DisplayName("같은 회원에게 정지 해제와 새 영구 정지 확정이 동시에 와도 회원은 매번 영구 정지 상태로 남는다")
     void liftDoesNotUndoConcurrentlyConfirmedSuspension() throws Exception {
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         SanctionFixture sanctionFixture =

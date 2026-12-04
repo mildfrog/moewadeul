@@ -52,7 +52,7 @@ class SanctionProgramCleanupReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-14][NFR-04] 행사 신청 정리가 실패해도 제재와 회원 정지는 유지되고, 같은 정지 확정의 베이스캠프 정리와 알림 행은 각자 끝나며 행사 행만 재시도된다")
+    @DisplayName("행사 신청 정리가 실패해도 제재와 회원 정지는 유지되고, 같은 정지 확정의 베이스캠프 정리와 알림 행은 각자 끝나며 행사 행만 재시도된다")
     void programCleanupFailureKeepsSanctionAndRetriesEvent() {
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());

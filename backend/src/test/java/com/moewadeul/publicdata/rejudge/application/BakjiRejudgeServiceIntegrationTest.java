@@ -72,7 +72,7 @@ class BakjiRejudgeServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-06] 공원 경계를 바꾼 뒤 재판정하면 박지의 공원 경고가 새 경계와 일치한다")
+    @DisplayName("공원 경계를 바꾼 뒤 재판정하면 박지의 공원 경고가 새 경계와 일치한다")
     void rejudgeMatchesNewBoundaries() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -107,7 +107,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 재판정이 끝나면 실행 기록이 COMPLETED가 되고 처리 건수가 박지 수와 같다")
+    @DisplayName("재판정이 끝나면 실행 기록이 COMPLETED가 되고 처리 건수가 박지 수와 같다")
     void rejudgeCompletesRunWithBakjiCount() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -125,7 +125,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 다른 박지 재판정이 실행 중이면 시작하지 않고 빈 값을 돌려준다")
+    @DisplayName("다른 박지 재판정이 실행 중이면 시작하지 않고 빈 값을 돌려준다")
     void rejudgeReturnsEmptyWhileAnotherRunIsInProgress() {
         // given
         syncJobRunService
@@ -140,7 +140,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 재판정은 박지를 묶음 크기만큼씩 나눠 모두 판정하고, 묶음마다 실행 기록에 처리 수와 마지막 박지 ID를 남긴다")
+    @DisplayName("재판정은 박지를 묶음 크기만큼씩 나눠 모두 판정하고, 묶음마다 실행 기록에 처리 수와 마지막 박지 ID를 남긴다")
     void rejudgeProcessesBakjisInChunks() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -171,7 +171,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-08] 재판정이 다음 묶음을 처리하는 동안 앞 묶음의 박지 행은 잠겨 있지 않다")
+    @DisplayName("재판정이 다음 묶음을 처리하는 동안 앞 묶음의 박지 행은 잠겨 있지 않다")
     void rejudgeReleasesRowLocksBetweenChunks() throws Exception {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -197,7 +197,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 재판정이 중간 묶음에서 실패하면 실행 기록이 FAILED로 남고, 다음 재판정은 처음부터 모든 박지를 판정한다")
+    @DisplayName("재판정이 중간 묶음에서 실패하면 실행 기록이 FAILED로 남고, 다음 재판정은 처음부터 모든 박지를 판정한다")
     void rejudgeRestartsFromBeginningAfterFailure() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -235,7 +235,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 종료 신호를 받으면 재판정은 지금 묶음의 진행 위치를 남기고 실패로 끝나, 다음 재판정을 막지 않는다")
+    @DisplayName("종료 신호를 받으면 재판정은 지금 묶음의 진행 위치를 남기고 실패로 끝나, 다음 재판정을 막지 않는다")
     void rejudgeStopsAfterRecordingProgressWhenShutdownRequested() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -276,7 +276,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 재판정이 도는 사이에 공원 경계 적재가 끝나면 재판정을 마친 뒤 처음부터 다시 판정해, 앞 묶음에서 옛 경계로 판정한 박지에도 경고를 붙인다")
+    @DisplayName("재판정이 도는 사이에 공원 경계 적재가 끝나면 재판정을 마친 뒤 처음부터 다시 판정해, 앞 묶음에서 옛 경계로 판정한 박지에도 경고를 붙인다")
     void rejudgeRepeatsWhenBoundaryLoadFinishesWhileRunning() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));
@@ -303,7 +303,7 @@ class BakjiRejudgeServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 공원 경계 적재가 재판정을 시작하기 전에 끝났으면 재판정을 다시 시작하지 않는다")
+    @DisplayName("공원 경계 적재가 재판정을 시작하기 전에 끝났으면 재판정을 다시 시작하지 않는다")
     void rejudgeDoesNotRepeatWhenBoundaryLoadFinishedBeforeItStarted() throws IOException {
         // given
         parkBoundaryFixture.load(fixture(FIXTURE));

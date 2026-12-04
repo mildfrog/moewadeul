@@ -19,7 +19,7 @@ class NotificationRetentionSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09] 읽은 알림 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("읽은 알림 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void notificationRetentionCleanup() {
         NotificationRetentionService service = mock(NotificationRetentionService.class);
         NotificationRetentionScheduler scheduler = new NotificationRetentionScheduler(service, runner);

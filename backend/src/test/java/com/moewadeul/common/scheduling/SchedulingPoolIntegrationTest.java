@@ -15,8 +15,7 @@ class SchedulingPoolIntegrationTest {
     private ThreadPoolTaskScheduler taskScheduler;
 
     @Test
-    @DisplayName(
-            "[PG-05][F-20] @Scheduled 작업은 스레드 5개를 나눠 써서, SMTP 장애로 아웃박스 메일 줄과 알림 메일 발송이 스레드를 붙들어도 결제 만료 같은 작업이 멈추지 않는다")
+    @DisplayName("@Scheduled 작업은 스레드 5개를 나눠 써서, SMTP 장애로 아웃박스 메일 줄과 알림 메일 발송이 스레드를 붙들어도 결제 만료 같은 작업이 멈추지 않는다")
     void scheduledJobsShareFiveThreads() {
         assertThat(taskScheduler.getScheduledThreadPoolExecutor().getCorePoolSize())
                 .isEqualTo(5);

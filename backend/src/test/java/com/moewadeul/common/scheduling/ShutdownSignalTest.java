@@ -9,7 +9,7 @@ import org.springframework.context.support.GenericApplicationContext;
 class ShutdownSignalTest {
 
     @Test
-    @DisplayName("[NFR-04] 앱 컨텍스트를 닫기 시작하면 종료 신호가 켜진다")
+    @DisplayName("앱 컨텍스트를 닫기 시작하면 종료 신호가 켜진다")
     void isRequestedOnceApplicationContextCloses() {
         // given
         GenericApplicationContext context = new GenericApplicationContext();

@@ -110,8 +110,7 @@ class ProgramSeatLockOrderIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(SeatCountPlan.class)
-    @DisplayName(
-            "[F-18][F-19][NFR-02] 결제가 기한 전 시각을 읽고 반영하기 전에 기한이 지나 들어온 신청은 결제를 기다려 PROGRAM_SOLD_OUT을 받고, 결제는 잠금 실패 없이 확정된다")
+    @DisplayName("결제가 기한 전 시각을 읽고 반영하기 전에 기한이 지나 들어온 신청은 결제를 기다려 PROGRAM_SOLD_OUT을 받고, 결제는 잠금 실패 없이 확정된다")
     void applyAfterDueWaitsForInFlightPayment(SeatCountPlan plan) throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -148,7 +147,7 @@ class ProgramSeatLockOrderIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(SeatCountPlan.class)
-    @DisplayName("[F-18][F-19] 회원 취소가 잠금만 쥐고 반영하기 전에 신청이 들어와도 둘 다 잠금 실패 없이 끝나고, 신청은 자리를 받거나 PROGRAM_SOLD_OUT을 받는다")
+    @DisplayName("회원 취소가 잠금만 쥐고 반영하기 전에 신청이 들어와도 둘 다 잠금 실패 없이 끝나고, 신청은 자리를 받거나 PROGRAM_SOLD_OUT을 받는다")
     void applyDuringMemberCancelEndsWithoutLockFailure(SeatCountPlan plan) throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -190,7 +189,7 @@ class ProgramSeatLockOrderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 결제가 반영을 마치기 전에 같은 신청의 회원 취소가 들어와도 결제 확정을 기다린 뒤 환불로 끝난다")
+    @DisplayName("결제가 반영을 마치기 전에 같은 신청의 회원 취소가 들어와도 결제 확정을 기다린 뒤 환불로 끝난다")
     void cancelRacingInFlightPaymentRefundsIt() throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);

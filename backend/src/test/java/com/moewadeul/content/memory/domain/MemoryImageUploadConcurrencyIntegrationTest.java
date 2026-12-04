@@ -42,7 +42,7 @@ class MemoryImageUploadConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-33][MM-05] 상한에 한 장 모자랄 때 같은 회원이 동시에 발급을 요청하면 하나만 성공하고 나머지는 IMAGE_UPLOAD_LIMITED다")
+    @DisplayName("상한에 한 장 모자랄 때 같은 회원이 동시에 발급을 요청하면 하나만 성공하고 나머지는 IMAGE_UPLOAD_LIMITED다")
     void concurrentIssuesAtLimitSucceedOnce() throws Exception {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

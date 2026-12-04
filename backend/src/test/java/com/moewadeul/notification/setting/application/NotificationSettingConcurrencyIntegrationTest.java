@@ -49,7 +49,7 @@ class NotificationSettingConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-20][NFR-10] 설정이 없는 회원이 알림 설정 변경 5건을 동시에 보내면 모두 성공하고, 남은 설정은 요청 하나와 같다")
+    @DisplayName("설정이 없는 회원이 알림 설정 변경 5건을 동시에 보내면 모두 성공하고, 남은 설정은 요청 하나와 같다")
     void concurrentReplacesWithoutStoredSettingsAllSucceed() throws Exception {
         List<Throwable> failures = replaceConcurrently();
 
@@ -58,7 +58,7 @@ class NotificationSettingConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-20][NFR-10] 설정이 있는 회원이 알림 설정 변경 5건을 동시에 보내면 모두 성공하고, 남은 설정은 요청 하나와 같다")
+    @DisplayName("설정이 있는 회원이 알림 설정 변경 5건을 동시에 보내면 모두 성공하고, 남은 설정은 요청 하나와 같다")
     void concurrentReplacesWithStoredSettingsAllSucceed() throws Exception {
         notificationSettingService.replace(memberId, disabled(NotificationEventTypes.EMAIL_CONFIGURABLE));
 
@@ -69,7 +69,7 @@ class NotificationSettingConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-20][NFR-10] 설정이 없는 이웃한 회원들이 알림 설정을 동시에 바꿔도 교착 없이 모두 성공한다")
+    @DisplayName("설정이 없는 이웃한 회원들이 알림 설정을 동시에 바꿔도 교착 없이 모두 성공한다")
     void concurrentReplacesOfNeighbouringMembersAllSucceed() throws Exception {
         List<Long> neighbours = new ArrayList<>();
         for (int i = 0; i < THREADS; i++) {

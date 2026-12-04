@@ -48,7 +48,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 완료된 베이스캠프의 ACTIVE 멤버끼리 쓰면 후기와 태그가 저장되고, 캠프 리더도 쓸 수 있다")
+    @DisplayName("완료된 베이스캠프의 ACTIVE 멤버끼리 쓰면 후기와 태그가 저장되고, 캠프 리더도 쓸 수 있다")
     void writesBetweenActiveMembers() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_AT);
@@ -83,7 +83,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-04] 공백뿐인 코멘트는 null로 저장한다")
+    @DisplayName("공백뿐인 코멘트는 null로 저장한다")
     void blankCommentIsStoredAsNull() {
         // given
         Pair pair = completedPair();
@@ -100,7 +100,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 본인확인을 하지 않은 단계 0 회원은 TRUST_LEVEL_INSUFFICIENT이고, 베이스캠프가 없어도 이 오류가 먼저다")
+    @DisplayName("본인확인을 하지 않은 단계 0 회원은 TRUST_LEVEL_INSUFFICIENT이고, 베이스캠프가 없어도 이 오류가 먼저다")
     void levelZeroIsRejectedFirst() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_AT);
@@ -120,7 +120,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 없는 베이스캠프는 NOT_FOUND다")
+    @DisplayName("없는 베이스캠프는 NOT_FOUND다")
     void missingBasecampIsNotFound() {
         // given
         long reviewer = fixture.saveVerifiedMember("작성자");
@@ -134,7 +134,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 완료되지 않은 베이스캠프에는 쓸 수 없다")
+    @DisplayName("완료되지 않은 베이스캠프에는 쓸 수 없다")
     void notCompletedBasecampIsNotEligible() {
         for (String status : List.of("RECRUITING", "CONFIRMED", "CANCELED")) {
             // given
@@ -153,7 +153,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 탈퇴한 멤버와 강퇴된 멤버는 쓸 수도, 받을 수도 없다")
+    @DisplayName("탈퇴한 멤버와 강퇴된 멤버는 쓸 수도, 받을 수도 없다")
     void leftAndKickedMembersAreNotEligible() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_AT);
@@ -180,7 +180,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 베이스캠프 멤버가 아닌 회원과는 후기를 주고받을 수 없고, 자기 자신에게도 쓸 수 없다")
+    @DisplayName("베이스캠프 멤버가 아닌 회원과는 후기를 주고받을 수 없고, 자기 자신에게도 쓸 수 없다")
     void strangerAndSelfAreNotEligible() {
         // given
         Pair pair = completedPair();
@@ -208,7 +208,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-02] 완료 후 정확히 14일이 되는 시각까지 쓸 수 있고, 1초라도 지나면 COMPANION_REVIEW_DEADLINE_PASSED다")
+    @DisplayName("완료 후 정확히 14일이 되는 시각까지 쓸 수 있고, 1초라도 지나면 COMPANION_REVIEW_DEADLINE_PASSED다")
     void deadlineBoundaryIsInclusive() {
         // given
         Pair pair = completedPair();
@@ -235,7 +235,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 같은 상대에게 같은 베이스캠프에서 두 번 쓰면 COMPANION_REVIEW_DUPLICATED이고, 반대 방향이나 다른 상대에게는 쓸 수 있다")
+    @DisplayName("같은 상대에게 같은 베이스캠프에서 두 번 쓰면 COMPANION_REVIEW_DUPLICATED이고, 반대 방향이나 다른 상대에게는 쓸 수 있다")
     void duplicateIsRejectedButOtherDirectionsAreNot() {
         // given
         Pair pair = completedPair();
@@ -263,7 +263,7 @@ class CompanionReviewCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-02] 기한이 지났으면 이미 쓴 상대에게도 COMPANION_REVIEW_DEADLINE_PASSED가 중복 오류보다 먼저다")
+    @DisplayName("기한이 지났으면 이미 쓴 상대에게도 COMPANION_REVIEW_DEADLINE_PASSED가 중복 오류보다 먼저다")
     void deadlineIsCheckedBeforeDuplicate() {
         // given
         Pair pair = completedPair();

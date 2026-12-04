@@ -49,7 +49,7 @@ class PasswordChangeLockConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(3)
-    @DisplayName("[PW-07][PW-03] 현재 비밀번호를 틀린 변경 요청이 동시에 와도 실패는 5번만 기록하고 나머지는 LOGIN_LOCKED로 거부한다")
+    @DisplayName("현재 비밀번호를 틀린 변경 요청이 동시에 와도 실패는 5번만 기록하고 나머지는 LOGIN_LOCKED로 거부한다")
     void burstOfWrongCurrentPasswordsRecordsOnlyFiveFailures() throws Exception {
         Member member = memberRepository.save(aMember()
                 .email(TestSequence.email())

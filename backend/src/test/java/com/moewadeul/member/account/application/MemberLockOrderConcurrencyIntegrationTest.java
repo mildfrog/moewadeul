@@ -85,7 +85,7 @@ class MemberLockOrderConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(10)
-    @DisplayName("[SN-04] 한 회원을 두고 승인, 제재, 탈퇴, 행사 신청과 취소, 내 정보 수정, 정리 작업이 동시에 돌아도 잠금 실패가 나지 않는다")
+    @DisplayName("한 회원을 두고 승인, 제재, 탈퇴, 행사 신청과 취소, 내 정보 수정, 정리 작업이 동시에 돌아도 잠금 실패가 나지 않는다")
     void everyPathTouchingOneMemberAvoidsLockFailures() throws Exception {
         long target = saveVerifiedMember();
         long admin = memberFixture.save().getId();

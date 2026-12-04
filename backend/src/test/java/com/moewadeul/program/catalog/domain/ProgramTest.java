@@ -18,7 +18,7 @@ class ProgramTest {
     private static final long ADMIN_ID = 1L;
 
     @Test
-    @DisplayName("[F-17] 값이 올바르면 SCHEDULED 상태로 행사를 만든다")
+    @DisplayName("값이 올바르면 SCHEDULED 상태로 행사를 만든다")
     void createsScheduledProgram() {
         // when
         Program program = Program.create(ADMIN_ID, details(), NOW);
@@ -32,7 +32,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 환불 취소 기한은 행사 시작 72시간 전이다")
+    @DisplayName("환불 취소 기한은 행사 시작 72시간 전이다")
     void refundDeadlineIsSeventyTwoHoursBeforeStart() {
         Instant start = NOW.plus(Duration.ofDays(14));
 
@@ -42,7 +42,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 시각 순서(신청 시작 < 신청 마감 <= 행사 시작 < 행사 종료)가 틀리면 만들 수 없다")
+    @DisplayName("시각 순서(신청 시작 < 신청 마감 <= 행사 시작 < 행사 종료)가 틀리면 만들 수 없다")
     void rejectsWrongScheduleOrder() {
         Instant start = NOW.plus(Duration.ofDays(14));
 
@@ -54,7 +54,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청 마감 시각이 행사 시작 시각과 같은 것은 허용한다")
+    @DisplayName("신청 마감 시각이 행사 시작 시각과 같은 것은 허용한다")
     void allowsApplyCloseAtStart() {
         Instant start = NOW.plus(Duration.ofDays(14));
 
@@ -64,7 +64,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 시작이 현재 이전이면 만들 수 없고, 신청 시작이 현재 이전인 것은 허용한다")
+    @DisplayName("행사 시작이 현재 이전이면 만들 수 없고, 신청 시작이 현재 이전인 것은 허용한다")
     void requiresFutureStartButAllowsPastApplyOpen() {
         assertThatThrownBy(() -> create(withTimes(NOW.minus(Duration.ofDays(3)), NOW.minus(Duration.ofDays(2)), NOW)))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -76,7 +76,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 제목·설명·장소 설명이 비었거나 길고, 정원·참가비·결제 기한이 범위 밖이면 만들 수 없다")
+    @DisplayName("제목·설명·장소 설명이 비었거나 길고, 정원·참가비·결제 기한이 범위 밖이면 만들 수 없다")
     void rejectsOutOfRangeValues() {
         String longTitle = "가".repeat(Program.TITLE_MAX_LENGTH + 1);
         String longDescription = "가".repeat(Program.DESCRIPTION_MAX_LENGTH + 1);
@@ -105,7 +105,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 범위의 경계값(정원 1·1000, 참가비 0·1,000,000, 결제 기한 1·1440)은 허용한다")
+    @DisplayName("범위의 경계값(정원 1·1000, 참가비 0·1,000,000, 결제 기한 1·1440)은 허용한다")
     void allowsBoundaryValues() {
         assertThat(create(detail("제목", "설명", "장소", 1, 0, 1)).getCapacity()).isEqualTo(1);
         assertThat(create(detail("제목", "설명", "장소", 1000, 1_000_000, 1440)).getFee())
@@ -113,7 +113,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청 시작 전에는 정원을 줄일 수 있다")
+    @DisplayName("신청 시작 전에는 정원을 줄일 수 있다")
     void allowsCapacityDecreaseBeforeApplyOpen() {
         Program program = create(details());
 
@@ -127,7 +127,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-01] 신청 시작 시각이 지난 뒤에는 정원을 줄일 수 없고 PROGRAM_CAPACITY_DECREASE로 거부한다")
+    @DisplayName("신청 시작 시각이 지난 뒤에는 정원을 줄일 수 없고 PROGRAM_CAPACITY_DECREASE로 거부한다")
     void rejectsCapacityDecreaseAfterApplyOpen() {
         Program program = create(details());
         Instant afterOpen = program.getApplyOpenAt();
@@ -140,7 +140,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청 시작 시각이 지난 뒤에도 정원을 늘리거나 그대로 두는 것은 허용한다")
+    @DisplayName("신청 시작 시각이 지난 뒤에도 정원을 늘리거나 그대로 두는 것은 허용한다")
     void allowsCapacityIncreaseAfterApplyOpen() {
         Program program = create(details());
         Instant afterOpen = program.getApplyOpenAt().plusSeconds(1);
@@ -155,7 +155,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청 시작 시각을 늦춰도 정원 축소 기준은 수정 전의 신청 시작 시각이다")
+    @DisplayName("신청 시작 시각을 늦춰도 정원 축소 기준은 수정 전의 신청 시작 시각이다")
     void usesApplyOpenAtBeforeRevision() {
         Program program = create(details());
         Instant afterOpen = program.getApplyOpenAt().plusSeconds(1);
@@ -171,7 +171,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-01] 신청 시작 시각이 아직 오지 않았어도 신청이 하나라도 있으면 정원을 줄일 수 없고, 늘리는 것은 허용한다")
+    @DisplayName("신청 시작 시각이 아직 오지 않았어도 신청이 하나라도 있으면 정원을 줄일 수 없고, 늘리는 것은 허용한다")
     void rejectsCapacityDecreaseWhenApplicationsExistBeforeApplyOpen() {
         Program program = create(details());
 
@@ -185,7 +185,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 수정은 보내지 않은 필드를 그대로 두고, 바뀐 필드 이름만 알려 준다")
+    @DisplayName("수정은 보내지 않은 필드를 그대로 두고, 바뀐 필드 이름만 알려 준다")
     void reviseKeepsUntouchedFields() {
         Program program = create(details());
 
@@ -199,7 +199,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 장소를 null로 보내면 연결을 끊고, 보내지 않으면 그대로 둔다")
+    @DisplayName("장소를 null로 보내면 연결을 끊고, 보내지 않으면 그대로 둔다")
     void reviseHandlesSpotPatchField() {
         Program program = create(detailWithSpot(7L));
 
@@ -214,7 +214,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 고친 뒤의 값으로 시각 순서를 다시 검사하고, 틀리면 행사를 바꾸지 않는다")
+    @DisplayName("고친 뒤의 값으로 시각 순서를 다시 검사하고, 틀리면 행사를 바꾸지 않는다")
     void reviseRevalidatesMergedValues() {
         Program program = create(details());
         Instant originalClose = program.getApplyCloseAt();
@@ -238,7 +238,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 취소된 행사는 수정할 수 없고 PROGRAM_INVALID_STATE로 거부한다")
+    @DisplayName("취소된 행사는 수정할 수 없고 PROGRAM_INVALID_STATE로 거부한다")
     void rejectsReviseOfCanceledProgram() {
         Program program = create(details());
         program.cancel(NOW);
@@ -250,7 +250,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 취소하면 CANCELED가 되고, 이미 취소된 행사를 다시 취소하면 PROGRAM_INVALID_STATE로 거부한다")
+    @DisplayName("취소하면 CANCELED가 되고, 이미 취소된 행사를 다시 취소하면 PROGRAM_INVALID_STATE로 거부한다")
     void cancelsOnlyOnce() {
         Program program = create(details());
 
@@ -264,7 +264,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-09] 행사 종료 직전까지는 취소할 수 있고, 종료 시각부터는 PROGRAM_ENDED로 거부하며 상태를 바꾸지 않는다")
+    @DisplayName("행사 종료 직전까지는 취소할 수 있고, 종료 시각부터는 PROGRAM_ENDED로 거부하며 상태를 바꾸지 않는다")
     void cancelsOnlyBeforeEnd() {
         Program running = create(details());
         Program ended = create(details());
@@ -280,7 +280,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-17] 진행 단계는 신청 시작 시각 이상부터 OPEN, 마감 시각 이상부터 CLOSED이고 취소하면 CANCELED이다")
+    @DisplayName("진행 단계는 신청 시작 시각 이상부터 OPEN, 마감 시각 이상부터 CLOSED이고 취소하면 CANCELED이다")
     void phaseChangesAtBoundaries() {
         Program program = create(details());
         Instant open = program.getApplyOpenAt();
@@ -297,7 +297,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 신청 시작 직전은 PROGRAM_NOT_IN_APPLY_PERIOD, 신청 시작 시각부터 마감 직전까지는 통과한다")
+    @DisplayName("신청 시작 직전은 PROGRAM_NOT_IN_APPLY_PERIOD, 신청 시작 시각부터 마감 직전까지는 통과한다")
     void applicableFromOpenUntilJustBeforeClose() {
         Program program = create(details());
         Instant open = program.getApplyOpenAt();
@@ -313,7 +313,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 신청 마감 시각부터는 PROGRAM_NOT_IN_APPLY_PERIOD이다")
+    @DisplayName("신청 마감 시각부터는 PROGRAM_NOT_IN_APPLY_PERIOD이다")
     void notApplicableFromCloseAt() {
         Program program = create(details());
 
@@ -324,7 +324,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-18] 취소된 행사는 신청 기간 안이어도 PROGRAM_INVALID_STATE이다")
+    @DisplayName("취소된 행사는 신청 기간 안이어도 PROGRAM_INVALID_STATE이다")
     void canceledProgramIsInvalidState() {
         Program program = create(details());
         program.cancel(NOW);
@@ -336,7 +336,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 빈자리 알림은 취소되거나 신청이 마감된 행사에는 받지 않고, 신청 시작 전과 모집 중에는 받는다")
+    @DisplayName("빈자리 알림은 취소되거나 신청이 마감된 행사에는 받지 않고, 신청 시작 전과 모집 중에는 받는다")
     void takesVacancyAlertsUntilCanceledOrClosed() {
         Program program = create(details());
         Instant open = program.getApplyOpenAt();
@@ -353,7 +353,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 자리 보유 수가 정원 이상일 때만 빈자리 알림을 받고, 모자라면 PROGRAM_SEATS_AVAILABLE이다")
+    @DisplayName("자리 보유 수가 정원 이상일 때만 빈자리 알림을 받고, 모자라면 PROGRAM_SEATS_AVAILABLE이다")
     void vacancyAlertRequiresFullSeats() {
         Program program = create(details());
         Instant open = program.getApplyOpenAt();
@@ -367,7 +367,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 취소되거나 마감된 행사는 자리가 남았어도 PROGRAM_INVALID_STATE가 먼저다")
+    @DisplayName("취소되거나 마감된 행사는 자리가 남았어도 PROGRAM_INVALID_STATE가 먼저다")
     void vacancyAlertInvalidStateComesBeforeSeatsAvailable() {
         Program program = create(details());
 
@@ -385,7 +385,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-04] 결제 기한은 신청 시각에 결제 기한(분)을 더한 시각이다")
+    @DisplayName("결제 기한은 신청 시각에 결제 기한(분)을 더한 시각이다")
     void paymentDueAtAddsDeadlineMinutes() {
         Program program = create(detail("제목", "설명", "장소", 20, 30000, 45));
 
@@ -393,7 +393,7 @@ class ProgramTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-04] 결제 기한이 행사 시작을 넘으면 행사 시작 시각으로 자른다")
+    @DisplayName("결제 기한이 행사 시작을 넘으면 행사 시작 시각으로 자른다")
     void paymentDueAtIsCutAtStart() {
         Program program = create(detail("제목", "설명", "장소", 20, 30000, 1440));
         Instant nearStart = program.getStartAt().minus(Duration.ofMinutes(10));

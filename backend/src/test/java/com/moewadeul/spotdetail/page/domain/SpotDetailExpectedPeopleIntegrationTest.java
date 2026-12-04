@@ -59,7 +59,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 겹치는 확정 베이스캠프는 밤마다 인원을 합산하고, 종료일은 밤으로 세지 않는다")
+    @DisplayName("겹치는 확정 베이스캠프는 밤마다 인원을 합산하고, 종료일은 밤으로 세지 않는다")
     void sumsConfirmedMembersPerNightAndExcludesEndDate() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -80,7 +80,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 탈퇴하거나 강퇴된 멤버는 예상 인원에 세지 않는다")
+    @DisplayName("탈퇴하거나 강퇴된 멤버는 예상 인원에 세지 않는다")
     void doesNotCountLeftOrKickedMembers() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -98,7 +98,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 확정이 아닌 베이스캠프와 다른 장소의 베이스캠프는 예상 인원에 세지 않는다")
+    @DisplayName("확정이 아닌 베이스캠프와 다른 장소의 베이스캠프는 예상 인원에 세지 않는다")
     void countsOnlyConfirmedBasecampsOfThisSpot() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -119,7 +119,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 이미 지난 밤은 예상 인원에서 빼고, 오늘 밤부터 센다")
+    @DisplayName("이미 지난 밤은 예상 인원에서 빼고, 오늘 밤부터 센다")
     void excludesPastNights() {
         // given
         clock.setInstant(Instant.parse("2026-11-08T03:00:00Z"));
@@ -140,7 +140,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 개인 일정은 밤마다 1명으로 예상 인원에 더하고, 같은 밤의 확정 베이스캠프 인원과 합산한다")
+    @DisplayName("개인 일정은 밤마다 1명으로 예상 인원에 더하고, 같은 밤의 확정 베이스캠프 인원과 합산한다")
     void addsSoloTripsToExpectedPeople() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -161,7 +161,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 탈퇴한 회원의 개인 일정, 다른 장소의 일정, 이미 끝난 일정은 예상 인원에 세지 않는다")
+    @DisplayName("탈퇴한 회원의 개인 일정, 다른 장소의 일정, 이미 끝난 일정은 예상 인원에 세지 않는다")
     void excludesWithdrawnOtherSpotAndFinishedSoloTrips() {
         // given
         clock.setInstant(Instant.parse("2026-11-08T03:00:00Z"));
@@ -189,7 +189,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 예상 인원의 오늘은 UTC가 아니라 한국 날짜로 정한다")
+    @DisplayName("예상 인원의 오늘은 UTC가 아니라 한국 날짜로 정한다")
     void decidesTodayByKoreanDate() {
         // given
         clock.setInstant(Instant.parse("2026-11-07T15:30:00Z"));
@@ -205,7 +205,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 숙박 행사의 확정 참가자를 예상 인원에 더하고, 같은 밤의 확정 베이스캠프 인원과 합산한다")
+    @DisplayName("숙박 행사의 확정 참가자를 예상 인원에 더하고, 같은 밤의 확정 베이스캠프 인원과 합산한다")
     void addsConfirmedProgramParticipantsToExpectedPeople() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -229,7 +229,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 행사의 야영 밤은 시작·종료 시각의 UTC 날짜가 아니라 한국 날짜로 정한다")
+    @DisplayName("행사의 야영 밤은 시작·종료 시각의 UTC 날짜가 아니라 한국 날짜로 정한다")
     void countsProgramNightsByKoreanDate() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -245,7 +245,7 @@ class SpotDetailExpectedPeopleIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 당일 행사, 취소된 행사, 다른 장소의 행사, 끝난 행사의 참가자는 예상 인원에 세지 않는다")
+    @DisplayName("당일 행사, 취소된 행사, 다른 장소의 행사, 끝난 행사의 참가자는 예상 인원에 세지 않는다")
     void excludesDayCanceledOtherSpotAndPastPrograms() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));

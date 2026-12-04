@@ -62,7 +62,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] /api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 email·phone·contact·ci 이름 필드를 찾는다")
+    @DisplayName("/api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 email·phone·contact·ci 이름 필드를 찾는다")
     void adminResponseRuleRejectsPersonalContactFields() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
@@ -76,7 +76,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] /api/admin 응답이 sealed 인터페이스면 허용된 하위 타입의 필드까지, 열린 인터페이스면 구현 타입의 필드까지 본다")
+    @DisplayName("/api/admin 응답이 sealed 인터페이스면 허용된 하위 타입의 필드까지, 열린 인터페이스면 구현 타입의 필드까지 본다")
     void adminResponseRuleWalksSubtypes() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
@@ -89,7 +89,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] /api/admin 응답에서 Object·?·타입 변수·raw 제네릭·프로젝트 밖 타입·구현 없는 인터페이스처럼 필드를 알 수 없는 타입은 위반이다")
+    @DisplayName("/api/admin 응답에서 Object·?·타입 변수·raw 제네릭·프로젝트 밖 타입·구현 없는 인터페이스처럼 필드를 알 수 없는 타입은 위반이다")
     void adminResponseRuleRejectsTypesWithUnknownFields() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
@@ -107,7 +107,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 예외 표에 올린 필드의 알 수 없는 타입은 넘기고, 표에 올리지 않은 것은 계속 위반이다")
+    @DisplayName("예외 표에 올린 필드의 알 수 없는 타입은 넘기고, 표에 올리지 않은 것은 계속 위반이다")
     void adminResponseRuleSkipsExemptedFieldsOnly() {
         String payload = FIXTURE_PACKAGE
                 + ".violation.nfr11.opaque.admin.console.presentation.AdminOpaqueController$Envelope.payload";
@@ -120,7 +120,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 예외 표의 키가 어떤 위반에도 맞지 않으면 오래된 키라 실패한다")
+    @DisplayName("예외 표의 키가 어떤 위반에도 맞지 않으면 오래된 키라 실패한다")
     void adminResponseRuleRejectsStaleExemptions() {
         var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
                 LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT, Map.of("com.example.Gone.field", "지워진 필드"));
@@ -130,7 +130,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 클래스를 역할에 맞는 계층 패키지에 두고 계층과 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
+    @DisplayName("클래스를 역할에 맞는 계층 패키지에 두고 계층과 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
     void compliantStructurePassesAllRules() {
         for (Rule rule : Rule.values()) {
             assertThatCode(() -> rule.checkAt(LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT))
@@ -140,7 +140,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 계층 패키지 밖이나 계층 패키지의 하위 패키지에 있는 모듈 클래스는 위반이고, common 은 보지 않는다")
+    @DisplayName("계층 패키지 밖이나 계층 패키지의 하위 패키지에 있는 모듈 클래스는 위반이고, common 은 보지 않는다")
     void layerPackagesRuleRejectsClassesOutsideLayerPackages() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_PACKAGES,
@@ -154,7 +154,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-005] 컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나 저장소가 상속한 인터페이스와 다른 계층에 있으면 위반이다")
+            "컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나 저장소가 상속한 인터페이스와 다른 계층에 있으면 위반이다")
     void layerRolesRuleRejectsClassesInWrongLayer() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_ROLES,
@@ -173,7 +173,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 같은 모듈의 두 기능 패키지가 서로를 쓰면 순환 규칙 위반이다")
+    @DisplayName("같은 모듈의 두 기능 패키지가 서로를 쓰면 순환 규칙 위반이다")
     void featureCycleRuleRejectsCyclesBetweenFeatures() {
         String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.cycle";
         assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
@@ -183,7 +183,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 세 기능이 한 바퀴로 이어진 간접 순환도 순환 규칙 위반이다")
+    @DisplayName("세 기능이 한 바퀴로 이어진 간접 순환도 순환 규칙 위반이다")
     void featureCycleRuleRejectsIndirectCycles() {
         String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.indirect";
         assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
@@ -194,7 +194,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 이 같은 모듈의 presentation·application·infrastructure 에 의존하면 계층 방향 위반이다")
+    @DisplayName("domain 이 같은 모듈의 presentation·application·infrastructure 에 의존하면 계층 방향 위반이다")
     void layerDependenciesRuleRejectsDomainDependingOutward() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
@@ -208,8 +208,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName(
-            "[ADR-005] presentation 이 infrastructure 의 *JpaRepository·*Row 나 domain 의 Spring Data 저장소를 쓰면 계층 방향 위반이다")
+    @DisplayName("presentation 이 infrastructure 의 *JpaRepository·*Row 나 domain 의 Spring Data 저장소를 쓰면 계층 방향 위반이다")
     void layerDependenciesRuleRejectsPresentationUsingPersistence() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
@@ -225,7 +224,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] presentation 이 common.storage·common.mail 을 쓰면 계층 방향 위반이다")
+    @DisplayName("presentation 이 common.storage·common.mail 을 쓰면 계층 방향 위반이다")
     void layerDependenciesRuleRejectsPresentationUsingStorageAndMail() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
@@ -238,7 +237,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-005] @Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 위반이다")
+            "@Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 위반이다")
     void transactionalPlacementRuleRejectsTransactionalOutsideApplication() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.TRANSACTIONAL_PLACEMENT,
@@ -254,7 +253,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-012] @Scheduled·@Schedules 메서드나 ScheduledTaskRegistrar 에 작업을 등록하는 클래스가 run·runCountingFailures 를 부르지 않으면 위반이다")
+            "@Scheduled·@Schedules 메서드나 ScheduledTaskRegistrar 에 작업을 등록하는 클래스가 run·runCountingFailures 를 부르지 않으면 위반이다")
     void scheduledJobRuleRejectsSchedulerBypassingRunner() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.SCHEDULED_JOB_RUNNER,
@@ -268,7 +267,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-009] *Service·@Service 가 *JpaRepository나 CrudRepository·PagingAndSortingRepository를 상속한 Spring Data 리포지토리를 쓰면 위반이고, domain 저장소는 쓸 수 있다")
+            "*Service·@Service 가 *JpaRepository나 CrudRepository·PagingAndSortingRepository를 상속한 Spring Data 리포지토리를 쓰면 위반이고, domain 저장소는 쓸 수 있다")
     void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLICATION_JPA_REPOSITORY,
@@ -284,7 +283,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] now()·Clock.system*을 부르면 위반이다")
+    @DisplayName("now()·Clock.system*을 부르면 위반이다")
     void noImplicitSystemClockRuleRejectsDirectSystemClockRead() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.NO_IMPLICIT_SYSTEM_CLOCK,
@@ -295,7 +294,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-005] public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드·타입 변수 경계·throws 에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
+            "public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드·타입 변수 경계·throws 에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
     void proxiedInterfaceRuleRejectsNonPublicTypesInPublicProxiedInterfaces() {
         String root = LAYERED_FIXTURE_PACKAGE + ".violation.r15.proxy";
         assertOnlyRuleFailsInLayeredLayout(
@@ -320,7 +319,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] /api/admin 응답에 email 필드가 있으면 위반이다")
+    @DisplayName("/api/admin 응답에 email 필드가 있으면 위반이다")
     void adminResponseRuleRejectsPersonalContactFieldsInLayeredModule() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
@@ -330,26 +329,26 @@ class ArchitectureRulesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
-    @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
+    @DisplayName("이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
     void personalContactNamesAreDetected(String fieldName) {
         assertThat(AdminResponseRules.isPersonalContactName(fieldName)).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"city", "specificArea", "ciphertext", "social", "nickname", "id", "decimal"})
-    @DisplayName("[NFR-11] ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
+    @DisplayName("ci·phone 철자가 단어 안에만 들어 있으면 개인 연락 정보 필드로 보지 않는다")
     void wordsContainingTheLettersAreNotDetected(String fieldName) {
         assertThat(AdminResponseRules.isPersonalContactName(fieldName)).isFalse();
     }
 
     @Test
-    @DisplayName("[ADR-005] common 에 엔티티가 있으면 위반이다")
+    @DisplayName("common 에 엔티티가 있으면 위반이다")
     void commonOwnsNoTablesRuleRejectsEntities() {
         assertOnlyRuleFailsInLayeredLayout(Rule.COMMON_NO_TABLES, "violation.b2.table", "common.storage.StoredFile");
     }
 
     @Test
-    @DisplayName("[ADR-005] 허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언이 없는 모듈과 선언끼리의 순환을 찾는다")
+    @DisplayName("허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언이 없는 모듈과 선언끼리의 순환을 찾는다")
     void moduleDependenciesReadDeclarationsAndFindCycles() {
         ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
 

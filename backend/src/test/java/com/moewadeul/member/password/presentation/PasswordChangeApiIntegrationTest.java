@@ -65,7 +65,7 @@ class PasswordChangeApiIntegrationTest {
     private MemberSessionCleanup memberSessionCleanup;
 
     @Test
-    @DisplayName("[F-32][PW-07] 이메일 인증 전인 회원이 바꾸면 204이고, 예전 비밀번호는 401 LOGIN_FAILED, 새 비밀번호는 200이다")
+    @DisplayName("이메일 인증 전인 회원이 바꾸면 204이고, 예전 비밀번호는 401 LOGIN_FAILED, 새 비밀번호는 200이다")
     void changesPassword() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);
@@ -80,7 +80,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 바꾸면 같은 회원의 다른 세션은 401이 되고, 요청한 세션은 새 ID로 유지되며 다른 회원의 세션은 그대로다")
+    @DisplayName("바꾸면 같은 회원의 다른 세션은 401이 되고, 요청한 세션은 새 ID로 유지되며 다른 회원의 세션은 그대로다")
     void keepsOnlyTheRequestingSessionWithNewId() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Member other = memberFixture.saveWithPassword(OLD_PASSWORD);
@@ -104,7 +104,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 다른 세션 삭제가 한 번 실패해도 변경은 204이고, outbox 처리기가 다른 세션을 지우며 요청한 세션은 남긴다")
+    @DisplayName("다른 세션 삭제가 한 번 실패해도 변경은 204이고, outbox 처리기가 다른 세션을 지우며 요청한 세션은 남긴다")
     void outboxFinishesDeletingOtherSessionsAndKeepsTheCurrentOne() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie current = login(member);
@@ -132,7 +132,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 변경이 커밋된 직후 outbox 처리기가 돌아도 요청한 세션은 지워지지 않고, 30초가 지나 처리해도 그대로다")
+    @DisplayName("변경이 커밋된 직후 outbox 처리기가 돌아도 요청한 세션은 지워지지 않고, 30초가 지나 처리해도 그대로다")
     void keepsTheCurrentSessionWhenTheOutboxRunsBeforeTheResponseIsCommitted() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie current = login(member);
@@ -163,7 +163,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 현재 비밀번호가 틀리면 400 MEMBER_CURRENT_PASSWORD_MISMATCH이고, 실패 기록이 남고 비밀번호와 세션은 그대로다")
+    @DisplayName("현재 비밀번호가 틀리면 400 MEMBER_CURRENT_PASSWORD_MISMATCH이고, 실패 기록이 남고 비밀번호와 세션은 그대로다")
     void wrongCurrentPasswordIsRecordedAsFailure() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie current = login(member);
@@ -180,8 +180,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-32][PW-01][PW-07] 새 비밀번호가 규칙을 어기면 400 MEMBER_PASSWORD_POLICY, 현재와 같으면 400 MEMBER_PASSWORD_UNCHANGED이고 실패로 세지 않는다")
+    @DisplayName("새 비밀번호가 규칙을 어기면 400 MEMBER_PASSWORD_POLICY, 현재와 같으면 400 MEMBER_PASSWORD_UNCHANGED이고 실패로 세지 않는다")
     void rejectsInvalidNewPasswordWithoutCountingFailure() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);
@@ -199,7 +198,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-03][PW-07] 현재 비밀번호를 5번 틀리면 변경과 로그인 모두 429 LOGIN_LOCKED와 Retry-After를 받는다")
+    @DisplayName("현재 비밀번호를 5번 틀리면 변경과 로그인 모두 429 LOGIN_LOCKED와 Retry-After를 받는다")
     void repeatedMismatchLocksChangeAndLogin() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);
@@ -219,7 +218,7 @@ class PasswordChangeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-06][PW-07] 바꾸기 전의 로그인 실패는 잠금 계산에서 빠진다")
+    @DisplayName("바꾸기 전의 로그인 실패는 잠금 계산에서 빠진다")
     void failuresBeforeChangeAreNotCounted() {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         Cookie session = login(member);

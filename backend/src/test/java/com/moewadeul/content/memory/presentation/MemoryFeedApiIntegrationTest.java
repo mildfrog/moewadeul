@@ -57,7 +57,7 @@ class MemoryFeedApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-33][MM-08] 공개 피드는 공개 기록만 새것부터 주고, 정확한 좌표 없이 대략 좌표만 준다")
+    @DisplayName("공개 피드는 공개 기록만 새것부터 주고, 정확한 좌표 없이 대략 좌표만 준다")
     void feedHasOnlyPublicMemoriesNewestFirstWithApproximateCoordinates() {
         // given
         Member author = memberFixture.saveWithPassword(VALID_PASSWORD);
@@ -93,7 +93,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-08] 피드는 작성자가 봐도 자기 기록에 정확한 좌표를 주지 않는다")
+    @DisplayName("피드는 작성자가 봐도 자기 기록에 정확한 좌표를 주지 않는다")
     void feedHidesExactCoordinatesFromAuthorToo() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -109,7 +109,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 피드는 size만큼 끊어 주고 다음 쪽이 있으면 hasNext와 nextCursor를 주며, 마지막 쪽은 false와 null이다")
+    @DisplayName("피드는 size만큼 끊어 주고 다음 쪽이 있으면 hasNext와 nextCursor를 주며, 마지막 쪽은 false와 null이다")
     void feedPagesWithCursor() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -136,7 +136,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] nextCursor를 따라 끝까지 읽으면 공개 기록을 중복과 누락 없이 새것부터 모두 받고, 비공개·검토 대기·숨김 기록은 나오지 않는다")
+    @DisplayName("nextCursor를 따라 끝까지 읽으면 공개 기록을 중복과 누락 없이 새것부터 모두 받고, 비공개·검토 대기·숨김 기록은 나오지 않는다")
     void feedFollowingCursorsReadsEveryPublicMemoryOnce() throws Exception {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -171,7 +171,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 페이지 사이에 새 기록이 올라와도 다음 쪽은 이미 읽은 기록을 다시 주거나 건너뛰지 않고, 새 기록은 처음부터 다시 읽을 때 맨 앞에 나온다")
+    @DisplayName("페이지 사이에 새 기록이 올라와도 다음 쪽은 이미 읽은 기록을 다시 주거나 건너뛰지 않고, 새 기록은 처음부터 다시 읽을 때 맨 앞에 나온다")
     void newMemoryBetweenPagesDoesNotShiftNextPage() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -196,7 +196,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 가장 오래된 기록의 id나 그보다 작은 cursor는 빈 목록과 hasNext=false를 주고, 아주 큰 cursor는 첫 페이지와 같다")
+    @DisplayName("가장 오래된 기록의 id나 그보다 작은 cursor는 빈 목록과 hasNext=false를 주고, 아주 큰 cursor는 첫 페이지와 같다")
     void cursorBeyondOldestMemoryGivesEmptyLastPage() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -221,7 +221,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽을 준다")
+    @DisplayName("옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽을 준다")
     void feedIgnoresLegacyPageParameter() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -236,7 +236,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 피드의 size가 50을 넘거나 0이면 400 INVALID_INPUT이다")
+    @DisplayName("피드의 size가 50을 넘거나 0이면 400 INVALID_INPUT이다")
     void feedRejectsInvalidSize() {
         MvcTestResult tooBig = mvc.get().uri("/api/memories/feed?size=51").exchange();
         MvcTestResult zero = mvc.get().uri("/api/memories/feed?size=0").exchange();
@@ -247,7 +247,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 피드의 cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
+    @DisplayName("피드의 cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
     void feedRejectsBadCursor() {
         MvcTestResult zero = mvc.get().uri("/api/memories/feed?cursor=0").exchange();
         MvcTestResult negative = mvc.get().uri("/api/memories/feed?cursor=-1").exchange();
@@ -260,7 +260,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-09] 피드의 likedByMe는 로그인한 사람에게만 있고, 비회원에게는 필드가 없다")
+    @DisplayName("피드의 likedByMe는 로그인한 사람에게만 있고, 비회원에게는 필드가 없다")
     void feedLikedByMeOnlyForLoggedInViewer() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -285,7 +285,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-08] 회원의 추억지도는 공개 기록만 방문일이 늦은 순서로 대략 좌표와 함께 준다")
+    @DisplayName("회원의 추억지도는 공개 기록만 방문일이 늦은 순서로 대략 좌표와 함께 준다")
     void memberMemoriesHavePublicOnlyWithApproximateCoordinates() {
         // given
         Member author = memberFixture.saveWithPassword(VALID_PASSWORD);
@@ -322,7 +322,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 없는 회원이나 탈퇴한 회원의 추억지도는 404이고, 공개 기록이 없는 회원은 빈 배열이다")
+    @DisplayName("없는 회원이나 탈퇴한 회원의 추억지도는 404이고, 공개 기록이 없는 회원은 빈 배열이다")
     void memberMemoriesNotFoundForMissingOrWithdrawnMember() {
         // given
         Member withdrawn = memberFixture.saveWithPassword(VALID_PASSWORD);
@@ -344,7 +344,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-07][MM-08] 상세는 작성자에게 정확한 좌표만, 작성자가 아닌 사람과 비회원에게 대략 좌표만 준다")
+    @DisplayName("상세는 작성자에게 정확한 좌표만, 작성자가 아닌 사람과 비회원에게 대략 좌표만 준다")
     void detailShowsExactToAuthorAndApproximateToOthers() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -373,7 +373,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-09] 상세의 likeCount는 모두에게, likedByMe는 로그인한 사람에게만 주고 수정 응답에도 같은 필드가 있다")
+    @DisplayName("상세의 likeCount는 모두에게, likedByMe는 로그인한 사람에게만 주고 수정 응답에도 같은 필드가 있다")
     void detailHasLikeCountAndLikedByMe() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -405,7 +405,7 @@ class MemoryFeedApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33] 연결한 장소가 숨겨지면 피드와 회원의 추억지도에서 spot을 뺀다")
+    @DisplayName("연결한 장소가 숨겨지면 피드와 회원의 추억지도에서 spot을 뺀다")
     void hiddenSpotIsOmitted() {
         // given
         Member author = memberFixture.saveWithPassword(VALID_PASSWORD);

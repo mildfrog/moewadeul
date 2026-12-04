@@ -43,7 +43,7 @@ class SpotReviewIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-05][F-10] 회원별 평균 평점을 낼 때 MySQL은 (spot_id, member_id, rating) 인덱스만 읽고 후기 행을 다시 읽지 않는다")
+    @DisplayName("회원별 평균 평점을 낼 때 MySQL은 (spot_id, member_id, rating) 인덱스만 읽고 후기 행을 다시 읽지 않는다")
     void ratingPerMemberReadsOnlySpotMemberRatingIndex() {
         // given
         long spotId = saveSpot();

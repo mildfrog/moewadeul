@@ -69,7 +69,7 @@ class SpotMapQueryServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-03] 영역 안의 장소만 찾고, 저장한 위도·경도를 그대로 돌려준다")
+    @DisplayName("영역 안의 장소만 찾고, 저장한 위도·경도를 그대로 돌려준다")
     void findsOnlySpotsInsideAreaWithSameLatitudeAndLongitude() {
         // given
         long seorakId = insertSpot("CAMPSITE", "설악 야영장", SEORAK);
@@ -93,7 +93,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 영역 경계선 위의 장소도 찾고, 경계선 바로 밖의 장소는 뺀다")
+    @DisplayName("영역 경계선 위의 장소도 찾고, 경계선 바로 밖의 장소는 뺀다")
     void includesSpotsOnAreaEdgeAndExcludesSpotsJustOutside() {
         // given
         long southEdgeId = insertSpot("CAMPSITE", "남쪽 경계 야영장", new Coordinate(37.5, 128.75));
@@ -112,7 +112,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 숨김, 검토 대기, 삭제 상태의 장소는 지도에 나오지 않는다")
+    @DisplayName("숨김, 검토 대기, 삭제 상태의 장소는 지도에 나오지 않는다")
     void excludesSpotsThatAreNotActive() {
         // given
         long activeId = insertSpot("CAMPSITE", "ACTIVE", false, SEORAK);
@@ -128,7 +128,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 유형을 지정하면 그 유형의 장소만 찾고, 지정하지 않으면 모든 유형을 찾는다")
+    @DisplayName("유형을 지정하면 그 유형의 장소만 찾고, 지정하지 않으면 모든 유형을 찾는다")
     void filtersByTypesOnlyWhenTypesAreGiven() {
         // given
         long campsiteId = insertSpot("CAMPSITE", "야영장", SEORAK);
@@ -146,7 +146,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 공원 경계 경고가 붙은 장소는 경고 표시와 함께 나오고, 경고 제외를 켜면 빠진다")
+    @DisplayName("공원 경계 경고가 붙은 장소는 경고 표시와 함께 나오고, 경고 제외를 켜면 빠진다")
     void reportsParkWarningAndExcludesWarnedSpotsOnRequest() {
         // given
         long warnedId = insertSpot("BAKJI", "ACTIVE", true, SEORAK);
@@ -164,7 +164,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 물·화장실 필터는 해당 시설이 있는 박지만 남기고, 야영장과 휴양림은 시설과 상관없이 남긴다")
+    @DisplayName("물·화장실 필터는 해당 시설이 있는 박지만 남기고, 야영장과 휴양림은 시설과 상관없이 남긴다")
     void facilityFiltersApplyOnlyToBakji() {
         // given
         long reporterId =
@@ -196,7 +196,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 휴장 여부는 한국 날짜로 계산하고, 휴장 중인 장소도 지도에서 숨기지 않는다")
+    @DisplayName("휴장 여부는 한국 날짜로 계산하고, 휴장 중인 장소도 지도에서 숨기지 않는다")
     void computesClosedNowWithKoreanDateAndKeepsClosedSpots() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -233,7 +233,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 휴장 제외를 켜면 휴장 판정이 참인 장소만 빠지고, 빠진 장소는 휴장 표시가 붙던 장소와 같다")
+    @DisplayName("휴장 제외를 켜면 휴장 판정이 참인 장소만 빠지고, 빠진 장소는 휴장 표시가 붙던 장소와 같다")
     void hideClosedExcludesExactlySpotsMarkedClosed() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -280,7 +280,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 휴장 제외를 켜면 묶음 개수에서도 휴장 장소를 뺀다")
+    @DisplayName("휴장 제외를 켜면 묶음 개수에서도 휴장 장소를 뺀다")
     void hideClosedAlsoAppliesToClusterCounts() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -302,7 +302,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지를 지정하면 그 입지가 하나라도 맞는 야영장만 찾고, 지정하지 않으면 모두 찾는다")
+    @DisplayName("입지를 지정하면 그 입지가 하나라도 맞는 야영장만 찾고, 지정하지 않으면 모두 찾는다")
     void filtersBySettingsOnlyWhenSettingsAreGiven() {
         // given
         long valleyId = insertCampsiteWithSettings("계곡 야영장", SEORAK, "VALLEY");
@@ -328,7 +328,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지 필터로 500개를 넘으면 입지가 맞는 장소만 직접 세어 묶고, 휴장 제외도 함께 적용한다")
+    @DisplayName("입지 필터로 500개를 넘으면 입지가 맞는 장소만 직접 세어 묶고, 휴장 제외도 함께 적용한다")
     void settingFilterClustersCountOnlyMatchingSpotsAndApplyHideClosed() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -360,7 +360,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03][F-31] 시설 필터와 휴장 제외를 함께 켜면 마커에는 두 조건을 모두 통과한 장소만 나온다")
+    @DisplayName("시설 필터와 휴장 제외를 함께 켜면 마커에는 두 조건을 모두 통과한 장소만 나온다")
     void facilityFilterAndHideClosedTogetherKeepOnlyMarkersPassingBoth() {
         // given
         long reporterId =
@@ -379,7 +379,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03][F-31] 묶음 개수에도 시설 필터와 휴장 제외를 각각, 또 함께 적용한다")
+    @DisplayName("묶음 개수에도 시설 필터와 휴장 제외를 각각, 또 함께 적용한다")
     void clusterCountsApplyFacilityFilterAndHideClosedSeparatelyAndTogether() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -413,7 +413,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 영역 안 장소가 500개면 모두 마커로 주고 묶음은 비운다")
+    @DisplayName("영역 안 장소가 500개면 모두 마커로 주고 묶음은 비운다")
     void returnsAllMarkersWhenSpotCountIsAtLimit() {
         // given
         insertCampsites(spreadInBulkArea(SpotMapQueryService.MAX_ITEMS));
@@ -428,7 +428,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 영역 안 장소가 500개를 넘으면 마커를 비우고 400칸 이하의 묶음으로 모든 장소를 센다")
+    @DisplayName("영역 안 장소가 500개를 넘으면 마커를 비우고 400칸 이하의 묶음으로 모든 장소를 센다")
     void returnsClustersWhenSpotCountExceedsLimit() {
         // given
         int spotCount = SpotMapQueryService.MAX_ITEMS + 1;
@@ -449,7 +449,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 묶음은 고정 격자 칸 하나에 들어간 장소의 평균 좌표와 수를 남쪽 행부터, 같은 행에서는 서쪽 칸부터 준다")
+    @DisplayName("묶음은 고정 격자 칸 하나에 들어간 장소의 평균 좌표와 수를 남쪽 행부터, 같은 행에서는 서쪽 칸부터 준다")
     void clustersByFixedGridCellInRowOrderWithAverageOfSpots() {
         // given
         List<Coordinate> coordinates = new ArrayList<>();
@@ -471,7 +471,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 지도를 조금 옮겨도 두 영역에 모두 중심이 든 격자 칸의 묶음은 위치와 개수가 그대로다")
+    @DisplayName("지도를 조금 옮겨도 두 영역에 모두 중심이 든 격자 칸의 묶음은 위치와 개수가 그대로다")
     void clusterOfCellInsideBothAreasStaysSameWhenAreaIsPanned() {
         // given
         Area panned = new Area(36.01, 127.01, 37.01, 128.01);
@@ -490,7 +490,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 격자 칸이 가장 큰 격자로도 400개를 넘는 아주 넓은 영역은 화면을 20칸씩 나눠 묶는다")
+    @DisplayName("격자 칸이 가장 큰 격자로도 400개를 넘는 아주 넓은 영역은 화면을 20칸씩 나눠 묶는다")
     void wideAreaFallsBackToTwentyByTwentyViewCells() {
         // given
         Area wide = new Area(30.0, 120.0, 40.0, 130.0);
@@ -514,7 +514,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 고정 격자 묶음에서 휴장 제외를 켜면 그 칸의 묶음 개수와 평균 좌표에서 휴장 장소가 빠진다")
+    @DisplayName("고정 격자 묶음에서 휴장 제외를 켜면 그 칸의 묶음 개수와 평균 좌표에서 휴장 장소가 빠진다")
     void hideClosedSubtractsClosedSpotsFromFixedGridCluster() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -539,7 +539,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 고정 격자 묶음에 유형 필터를 적용하면 조합별 표에서 그 유형의 장소만 센다")
+    @DisplayName("고정 격자 묶음에 유형 필터를 적용하면 조합별 표에서 그 유형의 장소만 센다")
     void typeFilterAppliesToFixedGridClusters() {
         // given
         insertCampsites(Collections.nCopies(SpotMapQueryService.MAX_ITEMS + 1, new Coordinate(36.2, 127.2)));
@@ -561,7 +561,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 묶음은 격자 칸 중심으로 세서, 가장자리 격자 칸의 장소는 영역 밖이어도 들어오고 영역 안이어도 빠질 수 있다")
+    @DisplayName("묶음은 격자 칸 중심으로 세서, 가장자리 격자 칸의 장소는 영역 밖이어도 들어오고 영역 안이어도 빠질 수 있다")
     void clustersCountGridCellsByCenterAtAreaEdges() {
         // given
         Area shifted = new Area(36.10, 127.02, 37.07, 128.02);
@@ -584,7 +584,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 영역 안 장소가 500개를 넘는지는 격자와 상관없이 정확히 판단한다")
+    @DisplayName("영역 안 장소가 500개를 넘는지는 격자와 상관없이 정확히 판단한다")
     void decidesMarkersOrClustersByExactCountInArea() {
         // given
         Area shifted = new Area(36.005, 127.005, 37.005, 128.005);
@@ -600,7 +600,7 @@ class SpotMapQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 거친 격자로 세어 상한을 못 넘는다고 나와도, 실제로 500개를 넘으면 마커를 읽어 판단해 묶음을 준다")
+    @DisplayName("거친 격자로 세어 상한을 못 넘는다고 나와도, 실제로 500개를 넘으면 마커를 읽어 판단해 묶음을 준다")
     void returnsClustersByMarkerFallbackWhenCoarseCountUnderCounts() {
         // given
         Area shifted = new Area(36.0125, 127.0, 37.0125, 128.0);

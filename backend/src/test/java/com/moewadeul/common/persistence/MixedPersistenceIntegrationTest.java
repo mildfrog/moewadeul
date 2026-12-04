@@ -38,7 +38,7 @@ class MixedPersistenceIntegrationTest {
     private DomainProbeMapper mapper;
 
     @Test
-    @DisplayName("[ADR-009] 한 트랜잭션에서 JPA와 MyBatis로 쓴 내용은 커밋 뒤 함께 보인다")
+    @DisplayName("한 트랜잭션에서 JPA와 MyBatis로 쓴 내용은 커밋 뒤 함께 보인다")
     void jpaAndMyBatisWritesInOneTransactionAreVisibleAfterCommit() {
         // given
         String jpaDomain = "commit-jpa.example.com";
@@ -56,7 +56,7 @@ class MixedPersistenceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-009] 한 트랜잭션에서 JPA와 MyBatis로 쓴 뒤 예외로 롤백하면 둘 다 취소된다")
+    @DisplayName("한 트랜잭션에서 JPA와 MyBatis로 쓴 뒤 예외로 롤백하면 둘 다 취소된다")
     void jpaAndMyBatisWritesInOneTransactionAreBothRolledBackOnException() {
         // given
         String jpaDomain = "rollback-jpa.example.com";
@@ -79,7 +79,7 @@ class MixedPersistenceIntegrationTest {
     // 같은 쿼리를 두 번 실행한다. mybatis.configuration.local-cache-scope가 statement가 아니면
     // flush한 뒤에도 첫 결과(빈 값)가 재사용돼 테스트가 실패한다.
     @Test
-    @DisplayName("[ADR-009] JPA 변경은 flush하기 전에는 MyBatis 조회에 보이지 않고 flush하면 보인다")
+    @DisplayName("JPA 변경은 flush하기 전에는 MyBatis 조회에 보이지 않고 flush하면 보인다")
     void jpaChangeIsInvisibleToMyBatisUntilFlush() {
         // given
         String domain = "flush.example.com";

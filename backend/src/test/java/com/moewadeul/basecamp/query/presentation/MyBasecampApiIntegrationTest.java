@@ -58,7 +58,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 이메일 인증 전의 회원도 내 베이스캠프를 조회하고, 리더·멤버·신청자 관계를 myRelation으로 구분해 받는다")
+    @DisplayName("이메일 인증 전의 회원도 내 베이스캠프를 조회하고, 리더·멤버·신청자 관계를 myRelation으로 구분해 받는다")
     void returnsAllThreeRelations() {
         // given
         long led = fixture.insertBasecamp(me, spotId, "RECRUITING", START.plusDays(2));
@@ -85,7 +85,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 항목에는 제목·장소 요약·일정·정원·상태가 담기고 headcount는 캠프 리더를 포함한 ACTIVE 멤버 수다")
+    @DisplayName("항목에는 제목·장소 요약·일정·정원·상태가 담기고 headcount는 캠프 리더를 포함한 ACTIVE 멤버 수다")
     void itemShapeAndHeadcount() {
         // given
         long basecampId = fixture.insertBasecamp(me, spotId, "RECRUITING", START);
@@ -110,7 +110,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] relation을 보내면 그 관계의 베이스캠프만 준다")
+    @DisplayName("relation을 보내면 그 관계의 베이스캠프만 준다")
     void filtersByRelation() {
         // given
         long led = fixture.insertBasecamp(me, spotId, "RECRUITING", START);
@@ -140,7 +140,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] status를 보내면 그 상태의 베이스캠프만 준다")
+    @DisplayName("status를 보내면 그 상태의 베이스캠프만 준다")
     void filtersByStatus() {
         // given
         fixture.insertBasecamp(me, spotId, "RECRUITING", START);
@@ -169,7 +169,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 탈퇴·강퇴된 멤버 행과 거절·취소·만료된 신청 행은 목록에 없다")
+    @DisplayName("탈퇴·강퇴된 멤버 행과 거절·취소·만료된 신청 행은 목록에 없다")
     void excludesEndedRelations() {
         // given
         long left = fixture.insertBasecamp(other, spotId, "RECRUITING", START);
@@ -189,7 +189,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 다른 회원의 베이스캠프와 신청은 목록에 없다")
+    @DisplayName("다른 회원의 베이스캠프와 신청은 목록에 없다")
     void excludesOthersBasecamps() {
         // given
         long mine = fixture.insertBasecamp(me, spotId, "RECRUITING", START);
@@ -206,7 +206,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 장소가 숨겨져도 내 기록이라서 목록에 나온다")
+    @DisplayName("장소가 숨겨져도 내 기록이라서 목록에 나온다")
     void includesBasecampOfHiddenSpot() {
         // given
         long hiddenSpot = fixture.insertSpot("숨겨진 평지", 37.3, 127.3);
@@ -222,7 +222,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 출발일이 늦은 순서로 정렬하고, 출발일이 같으면 베이스캠프 ID가 큰 순서다")
+    @DisplayName("출발일이 늦은 순서로 정렬하고, 출발일이 같으면 베이스캠프 ID가 큰 순서다")
     void sortsByStartDateDescThenIdDesc() {
         // given
         long early = fixture.insertBasecamp(me, spotId, "RECRUITING", START);
@@ -241,7 +241,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] size보다 한 건 더 있으면 hasNext가 true이고, 다음 페이지에서 나머지를 받는다")
+    @DisplayName("size보다 한 건 더 있으면 hasNext가 true이고, 다음 페이지에서 나머지를 받는다")
     void pagesWithHasNext() {
         // given
         for (int day = 0; day < 3; day++) {
@@ -264,7 +264,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 허용 값이 아닌 relation은 fieldErrors와 함께 400 INVALID_INPUT이다")
+    @DisplayName("허용 값이 아닌 relation은 fieldErrors와 함께 400 INVALID_INPUT이다")
     void invalidRelationIsRejected() {
         // when
         MvcTestResult result =
@@ -277,7 +277,7 @@ class MyBasecampApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않고 조회하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 조회하면 401 AUTHENTICATION_REQUIRED이다")
     void anonymousIsUnauthorized() {
         // when
         MvcTestResult result = mvc.get().uri(MINE).exchange();

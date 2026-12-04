@@ -43,7 +43,7 @@ class MemberControllerTest {
     private MemberSignupService memberSignupService;
 
     @Test
-    @DisplayName("[F-01] 올바른 요청이면 201과 memberId, UNVERIFIED 상태를 응답하고 서비스에 요청 값을 넘긴다")
+    @DisplayName("올바른 요청이면 201과 memberId, UNVERIFIED 상태를 응답하고 서비스에 요청 값을 넘긴다")
     void signUpReturnsCreated() {
         when(memberSignupService.signUp(any())).thenReturn(new SignupResult(12L, MemberStatus.UNVERIFIED));
 
@@ -57,7 +57,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] 이메일이 중복이면 409와 오류 코드를 응답한다")
+    @DisplayName("이메일이 중복이면 409와 오류 코드를 응답한다")
     void duplicatedEmailReturnsConflict() {
         when(memberSignupService.signUp(any()))
                 .thenThrow(new BusinessException(MemberErrorCode.MEMBER_EMAIL_DUPLICATED));
@@ -69,7 +69,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 중복이면 409를 응답한다")
+    @DisplayName("닉네임이 중복이면 409를 응답한다")
     void duplicatedNicknameReturnsConflict() {
         when(memberSignupService.signUp(any()))
                 .thenThrow(new BusinessException(MemberErrorCode.MEMBER_NICKNAME_DUPLICATED));
@@ -81,7 +81,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-04] 일회용 이메일이면 400을 응답한다")
+    @DisplayName("일회용 이메일이면 400을 응답한다")
     void disposableEmailReturnsBadRequest() {
         when(memberSignupService.signUp(any()))
                 .thenThrow(new BusinessException(MemberErrorCode.MEMBER_DISPOSABLE_EMAIL));
@@ -93,7 +93,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 비밀번호 정책 위반이면 400을 응답한다")
+    @DisplayName("비밀번호 정책 위반이면 400을 응답한다")
     void passwordPolicyViolationReturnsBadRequest() {
         when(memberSignupService.signUp(any()))
                 .thenThrow(new BusinessException(MemberErrorCode.MEMBER_PASSWORD_POLICY));
@@ -105,7 +105,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 이메일 형식이 틀리면 email 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("이메일 형식이 틀리면 email 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
     void invalidEmailFormatReturnsFieldError() {
         MvcTestResult result = post("not-an-email", VALID_PASSWORD, "hiker");
 
@@ -113,7 +113,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 이메일이 254자를 넘으면 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("이메일이 254자를 넘으면 400을 응답하고 서비스를 부르지 않는다")
     void tooLongEmailReturnsFieldError() {
         String email = "a".repeat(250) + "@example.com";
 
@@ -123,7 +123,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 1자면 nickname 필드 오류로 400을 응답한다")
+    @DisplayName("닉네임이 1자면 nickname 필드 오류로 400을 응답한다")
     void tooShortNicknameReturnsFieldError() {
         MvcTestResult result = post("hiker@example.com", VALID_PASSWORD, "a");
 
@@ -131,7 +131,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 21자면 nickname 필드 오류로 400을 응답한다")
+    @DisplayName("닉네임이 21자면 nickname 필드 오류로 400을 응답한다")
     void tooLongNicknameReturnsFieldError() {
         MvcTestResult result = post("hiker@example.com", VALID_PASSWORD, "a".repeat(21));
 
@@ -140,7 +140,7 @@ class MemberControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   "})
-    @DisplayName("[F-01] 닉네임이 비었거나 공백뿐이면 nickname 필드 오류를 하나만 응답한다")
+    @DisplayName("닉네임이 비었거나 공백뿐이면 nickname 필드 오류를 하나만 응답한다")
     void blankNicknameReportsSingleFieldError(String nickname) {
         MvcTestResult result = post("hiker@example.com", VALID_PASSWORD, nickname);
 
@@ -165,7 +165,7 @@ class MemberControllerTest {
                 "hi\u200Bker",
                 "👨\u200D👩"
             })
-    @DisplayName("[F-01] 닉네임에 앞뒤·연속 공백이나 보이지 않는 문자가 있으면 nickname 필드 오류로 400을 응답한다")
+    @DisplayName("닉네임에 앞뒤·연속 공백이나 보이지 않는 문자가 있으면 nickname 필드 오류로 400을 응답한다")
     void nicknameWithMisplacedSpacesOrHiddenCharactersReturnsFieldError(String nickname) {
         MvcTestResult result = post("hiker@example.com", VALID_PASSWORD, nickname);
 
@@ -173,7 +173,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임 길이는 실제 글자 수로 센다: 이모지 20개는 받고 21개는 거부한다")
+    @DisplayName("닉네임 길이는 실제 글자 수로 센다: 이모지 20개는 받고 21개는 거부한다")
     void nicknameLengthCountsCodePoints() {
         when(memberSignupService.signUp(any())).thenReturn(new SignupResult(12L, MemberStatus.UNVERIFIED));
 
@@ -192,7 +192,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 이모지 1글자면 최소 길이에 못 미쳐 거부한다")
+    @DisplayName("닉네임이 이모지 1글자면 최소 길이에 못 미쳐 거부한다")
     void singleEmojiNicknameIsTooShort() {
         MvcTestResult result = post("hiker@example.com", VALID_PASSWORD, "😀");
 
@@ -201,7 +201,7 @@ class MemberControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"hiker@localhost", "hiker@[127.0.0.1]"})
-    @DisplayName("[F-01][EV-06] 도메인에 점이 없거나 IP 주소인 이메일이면 email 필드 오류로 400을 응답한다")
+    @DisplayName("도메인에 점이 없거나 IP 주소인 이메일이면 email 필드 오류로 400을 응답한다")
     void emailWithoutMailableDomainReturnsFieldError(String email) {
         MvcTestResult result = post(email, VALID_PASSWORD, "hiker");
 
@@ -211,7 +211,7 @@ class MemberControllerTest {
     @ParameterizedTest
     @ValueSource(
             strings = {"ｖictim@example.com", "hiker@ｅxample.com", "hik\u200Ber@example.com", "hik\u00ADer@example.com"})
-    @DisplayName("[F-01][EV-06] 전각 문자나 보이지 않는 문자가 든 이메일이면 email 필드 오류 하나로 400을 응답한다")
+    @DisplayName("전각 문자나 보이지 않는 문자가 든 이메일이면 email 필드 오류 하나로 400을 응답한다")
     void nonAsciiEmailReturnsSingleFieldError(String email) {
         MvcTestResult result = post(email, VALID_PASSWORD, "hiker");
 
@@ -226,7 +226,7 @@ class MemberControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"not-an-email", "hiker@", "hiker@localhost", "hiker@[127.0.0.1]"})
-    @DisplayName("[F-01] 이메일이 틀려도 email 필드 오류는 하나만 응답한다")
+    @DisplayName("이메일이 틀려도 email 필드 오류는 하나만 응답한다")
     void invalidEmailReportsSingleFieldError(String email) {
         MvcTestResult result = post(email, VALID_PASSWORD, "hiker");
 
@@ -239,7 +239,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 비밀번호가 없으면 password 필드 오류로 400을 응답한다")
+    @DisplayName("비밀번호가 없으면 password 필드 오류로 400을 응답한다")
     void missingPasswordReturnsFieldError() {
         MvcTestResult result = mvc.post()
                 .uri("/api/members")
@@ -253,7 +253,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 비밀번호 확인이 없으면 passwordConfirm 필드 오류로 400을 응답한다")
+    @DisplayName("비밀번호 확인이 없으면 passwordConfirm 필드 오류로 400을 응답한다")
     void missingPasswordConfirmReturnsFieldError() {
         MvcTestResult result = mvc.post()
                 .uri("/api/members")
@@ -267,7 +267,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 비밀번호 확인이 비밀번호와 다르면 passwordConfirm 필드 오류 하나로 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("비밀번호 확인이 비밀번호와 다르면 passwordConfirm 필드 오류 하나로 400을 응답하고 서비스를 부르지 않는다")
     void mismatchedPasswordConfirmReturnsSingleFieldError() {
         MvcTestResult result = mvc.post()
                 .uri("/api/members")
@@ -284,7 +284,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-08] 만 14세 확인이 없으면 ageConfirmed 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("만 14세 확인이 없으면 ageConfirmed 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
     void missingAgeConfirmedReturnsFieldError() {
         MvcTestResult result = postBody(
                 "{\"email\":\"hiker@example.com\",\"password\":\"%s\",\"passwordConfirm\":\"%s\",\"nickname\":\"hiker\"}"
@@ -299,7 +299,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 만 14세 확인이 false면 ageConfirmed 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("만 14세 확인이 false면 ageConfirmed 필드 오류로 400을 응답하고 서비스를 부르지 않는다")
     void falseAgeConfirmedReturnsFieldError() {
         MvcTestResult result = postBody(
                 "{\"email\":\"hiker@example.com\",\"password\":\"%s\",\"passwordConfirm\":\"%s\",\"nickname\":\"hiker\",\"ageConfirmed\":false}"
@@ -309,7 +309,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @DisplayName("[F-01] 요청 객체의 문자열 표현에는 이메일과 비밀번호가 없다")
+    @DisplayName("요청 객체의 문자열 표현에는 이메일과 비밀번호가 없다")
     void requestToStringHidesSecrets() {
         SignupRequest request =
                 new SignupRequest("hiker@example.com", VALID_PASSWORD, "Confirm-value-9?", "hiker", true);

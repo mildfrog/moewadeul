@@ -62,7 +62,7 @@ class AdminCommunityControllerTest {
     private CommunityModerationService moderationService;
 
     @Test
-    @DisplayName("[F-29][CM-08] 로그인하지 않으면 401, 관리자가 아닌 회원이 커뮤니티 검토 API를 부르면 403 ACCESS_DENIED이다")
+    @DisplayName("로그인하지 않으면 401, 관리자가 아닌 회원이 커뮤니티 검토 API를 부르면 403 ACCESS_DENIED이다")
     void requireAdmin() {
         MvcTestResult anonymous = mvc.get().uri(BASE + "/posts").exchange();
         MvcTestResult userPosts =
@@ -81,7 +81,7 @@ class AdminCommunityControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 글 검토 목록은 작성자, 사유별 신고 수, 최근 신고를 담아 응답하고 status를 생략하면 서비스에 null을 넘긴다")
+    @DisplayName("글 검토 목록은 작성자, 사유별 신고 수, 최근 신고를 담아 응답하고 status를 생략하면 서비스에 null을 넘긴다")
     void postListReturnsSummaries() {
         // given
         var summary = new AdminCommunityPostSummary(
@@ -120,7 +120,7 @@ class AdminCommunityControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 댓글 검토 목록은 글 ID와 작성자를 담아 응답하고 지운 댓글의 content는 null이다")
+    @DisplayName("댓글 검토 목록은 글 ID와 작성자를 담아 응답하고 지운 댓글의 content는 null이다")
     void commentListReturnsSummaries() {
         // given
         var summary = new AdminCommunityCommentSummary(
@@ -158,7 +158,7 @@ class AdminCommunityControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이고, 알 수 없는 status는 서비스가 400으로 거부한다")
+    @DisplayName("목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이고, 알 수 없는 status는 서비스가 400으로 거부한다")
     void listRejectsInvalidParameters() {
         for (String path : List.of(BASE + "/posts", BASE + "/comments")) {
             for (String[] param : new String[][] {{"size", "51"}, {"size", "0"}, {"page", "-1"}}) {
@@ -187,7 +187,7 @@ class AdminCommunityControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 글과 댓글 숨김·복구는 로그인한 관리자 ID로 서비스를 부르고 대상 ID와 상태를 응답한다")
+    @DisplayName("글과 댓글 숨김·복구는 로그인한 관리자 ID로 서비스를 부르고 대상 ID와 상태를 응답한다")
     void hideAndRestoreReturnStatus() {
         // given
         when(moderationService.hidePost(9L, ADMIN_ID)).thenReturn(new ModerationResult(9L, "HIDDEN"));
@@ -210,7 +210,7 @@ class AdminCommunityControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 서비스가 던진 NOT_FOUND는 404로, COMMUNITY_INVALID_STATE는 409로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND는 404로, COMMUNITY_INVALID_STATE는 409로 응답한다")
     void hideAndRestoreMapErrors() {
         // given
         when(moderationService.hidePost(eq(1L), anyLong())).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));

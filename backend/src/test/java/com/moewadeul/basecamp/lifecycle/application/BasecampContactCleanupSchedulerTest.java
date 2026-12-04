@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class BasecampContactCleanupSchedulerTest {
 
     @Test
-    @DisplayName("[NFR-09][PV-13] 연락 수단 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("연락 수단 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsCleanupFailure() {
         SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
         BasecampContactCleanupService service = mock(BasecampContactCleanupService.class);

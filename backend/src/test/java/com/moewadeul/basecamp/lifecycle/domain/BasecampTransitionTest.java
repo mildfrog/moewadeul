@@ -45,7 +45,7 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[02-1 6.2] 상태 전이")
+    @DisplayName("상태 전이")
     class StateTransitions {
 
         @Test
@@ -83,7 +83,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-08] 정원이 가득 찬 마감은 재개할 수 없다")
+        @DisplayName("정원이 가득 찬 마감은 재개할 수 없다")
         void reopenWhileFullFails() {
             Basecamp basecamp = aBasecamp().autoClosed();
 
@@ -106,7 +106,7 @@ class BasecampTransitionTest {
         @EnumSource(
                 value = BasecampStatus.class,
                 names = {"RECRUITING", "CLOSED"})
-        @DisplayName("[BC-12] 모집 중과 마감에서 인원이 2명 이상이면 확정한다")
+        @DisplayName("모집 중과 마감에서 인원이 2명 이상이면 확정한다")
         void confirmWithEnoughMembers(BasecampStatus state) {
             Basecamp basecamp = aBasecamp().inState(state);
 
@@ -118,7 +118,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-12] 확정하면 BASECAMP_CONFIRMED 이벤트를 남기고, 알릴 대상은 캠프 리더를 포함한 활동 중인 멤버다")
+        @DisplayName("확정하면 BASECAMP_CONFIRMED 이벤트를 남기고, 알릴 대상은 캠프 리더를 포함한 활동 중인 멤버다")
         void confirmRaisesConfirmedEvent() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -174,7 +174,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-12] 인원이 캠프 리더 1명뿐이면 확정할 수 없다")
+        @DisplayName("인원이 캠프 리더 1명뿐이면 확정할 수 없다")
         void confirmWithLeaderOnlyFails() {
             Basecamp basecamp = aBasecamp().openOnly();
 
@@ -183,7 +183,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-12] 멤버가 탈퇴해 1명이 되면 확정할 수 없다")
+        @DisplayName("멤버가 탈퇴해 1명이 되면 확정할 수 없다")
         void confirmAfterMemberLeftFails() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
             basecamp.leave(MEMBER_ID, LATER);
@@ -238,7 +238,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-20] 확정된 베이스캠프는 출발일 전날 23:59:59(한국 시간)까지 캠프 리더가 취소할 수 있다")
+        @DisplayName("확정된 베이스캠프는 출발일 전날 23:59:59(한국 시간)까지 캠프 리더가 취소할 수 있다")
         void cancelOnDayBeforeDeparture() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.CONFIRMED);
             Instant lastMoment = BasecampBuilder.DEFAULT_START_DATE
@@ -255,7 +255,7 @@ class BasecampTransitionTest {
         @EnumSource(
                 value = BasecampStatus.class,
                 names = {"RECRUITING", "CLOSED", "CONFIRMED"})
-        @DisplayName("[BC-20] 출발일 0시(한국 시간)부터는 캠프 리더가 취소할 수 없다")
+        @DisplayName("출발일 0시(한국 시간)부터는 캠프 리더가 취소할 수 없다")
         void cancelFromDepartureDateFails(BasecampStatus state) {
             Basecamp basecamp = aBasecamp().inState(state);
             Instant departure = BasecampBuilder.DEFAULT_START_DATE
@@ -267,7 +267,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-08] 승인해서 정원이 차면 마감이 되고 마감 이유는 AUTO_FULL이다")
+        @DisplayName("승인해서 정원이 차면 마감이 되고 마감 이유는 AUTO_FULL이다")
         void approveToFullClosesAutomatically() {
             Basecamp basecamp = aBasecamp().capacity(3).openOnly();
             BasecampBuilder.join(basecamp, MEMBER_ID);
@@ -318,7 +318,7 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[BC-10] 출발 전날 자동 처리")
+    @DisplayName("출발 전날 자동 처리")
     class DayBeforeDeparture {
 
         @Test
@@ -334,7 +334,7 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[BC-10] 자동 전이")
+    @DisplayName("자동 전이")
     class AutoTransition {
 
         private final Instant dayBefore = BasecampBuilder.DEFAULT_START_DATE
@@ -469,7 +469,7 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[BC-11] 자동 마감 뒤 빈자리가 생기면 모집 재개")
+    @DisplayName("자동 마감 뒤 빈자리가 생기면 모집 재개")
     class AutoReopen {
 
         @Test
@@ -564,14 +564,14 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[BC-20][BC-22] 탈퇴와 강퇴")
+    @DisplayName("탈퇴와 강퇴")
     class LeaveAndKick {
 
         @ParameterizedTest
         @EnumSource(
                 value = BasecampStatus.class,
                 names = {"RECRUITING", "CLOSED", "CONFIRMED"})
-        @DisplayName("[BC-20] 캠프 리더는 탈퇴할 수 없다")
+        @DisplayName("캠프 리더는 탈퇴할 수 없다")
         void leaderCannotLeave(BasecampStatus state) {
             Basecamp basecamp = aBasecamp().inState(state);
 
@@ -580,7 +580,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-20] 캠프 리더는 강퇴할 수 없다")
+        @DisplayName("캠프 리더는 강퇴할 수 없다")
         void leaderCannotBeKicked() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -615,7 +615,7 @@ class BasecampTransitionTest {
 
         @ParameterizedTest
         @EnumSource(KickReason.class)
-        @DisplayName("[BC-22] 강퇴하면 멤버가 KICKED가 되고 사유와 시각이 남는다")
+        @DisplayName("강퇴하면 멤버가 KICKED가 되고 사유와 시각이 남는다")
         void kickRecordsReason(KickReason reason) {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -629,7 +629,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-22] 강퇴 사유가 null이면 거부하고 멤버는 그대로다")
+        @DisplayName("강퇴 사유가 null이면 거부하고 멤버는 그대로다")
         void kickRequiresReason() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -639,7 +639,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-22] 확정된 뒤에는 강퇴할 수 없다")
+        @DisplayName("확정된 뒤에는 강퇴할 수 없다")
         void kickAfterConfirmFails() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.CONFIRMED);
 
@@ -647,7 +647,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-07][BC-22] 강퇴된 회원은 다시 신청할 수 없다")
+        @DisplayName("강퇴된 회원은 다시 신청할 수 없다")
         void kickedCannotReapply() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
             basecamp.kick(MEMBER_ID, KickReason.NO_CONTACT, LATER);
@@ -657,7 +657,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-07] 탈퇴한 회원은 다시 신청할 수 없다")
+        @DisplayName("탈퇴한 회원은 다시 신청할 수 없다")
         void leftCannotReapply() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
             basecamp.leave(MEMBER_ID, LATER);
@@ -668,7 +668,7 @@ class BasecampTransitionTest {
     }
 
     @Nested
-    @DisplayName("[BC-06][BC-07] 합류 신청과 결정")
+    @DisplayName("합류 신청과 결정")
     class Applications {
 
         @Test
@@ -702,7 +702,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-07] 거절된 회원은 다시 신청할 수 없다")
+        @DisplayName("거절된 회원은 다시 신청할 수 없다")
         void rejectedCannotReapply() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
             basecamp.reject(applicationIdOf(APPLICANT_ID), LATER);
@@ -712,7 +712,7 @@ class BasecampTransitionTest {
         }
 
         @Test
-        @DisplayName("[BC-07] 스스로 취소한 회원은 같은 신청 행이 대기로 되돌아가며 다시 신청하고, 신청 시각은 다시 신청한 시각이 된다")
+        @DisplayName("스스로 취소한 회원은 같은 신청 행이 대기로 되돌아가며 다시 신청하고, 신청 시각은 다시 신청한 시각이 된다")
         void canceledReusesSameRow() {
             Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
             BasecampApplication original = applicationOf(basecamp, APPLICANT_ID);

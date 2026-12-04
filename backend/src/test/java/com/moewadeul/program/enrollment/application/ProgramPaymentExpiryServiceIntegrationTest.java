@@ -50,7 +50,7 @@ class ProgramPaymentExpiryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 결제 기한이 지난 결제 대기 신청은 만료되고, 사유와 시각이 남고, 자리가 돌아가며, 만료 이벤트가 1건 생긴다")
+    @DisplayName("결제 기한이 지난 결제 대기 신청은 만료되고, 사유와 시각이 남고, 자리가 돌아가며, 만료 이벤트가 1건 생긴다")
     void expiresDuePendingApplication() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -86,7 +86,7 @@ class ProgramPaymentExpiryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 결제 기한 정각인 신청도 만료되고, 한 번 더 실행해도 이벤트는 늘지 않는다")
+    @DisplayName("결제 기한 정각인 신청도 만료되고, 한 번 더 실행해도 이벤트는 늘지 않는다")
     void expiresExactlyAtDueAndIsIdempotent() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -105,7 +105,7 @@ class ProgramPaymentExpiryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 기한 전인 결제 대기, 확정, 취소 신청은 건드리지 않는다")
+    @DisplayName("기한 전인 결제 대기, 확정, 취소 신청은 건드리지 않는다")
     void leavesOtherApplicationsUntouched() {
         // given
         long programId = fixture.saveProgram(5, false);
@@ -129,7 +129,7 @@ class ProgramPaymentExpiryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 신청 후 결제 기한이 지나 만료되면 같은 회원이 다시 신청할 수 있다")
+    @DisplayName("신청 후 결제 기한이 지나 만료되면 같은 회원이 다시 신청할 수 있다")
     void memberCanApplyAgainAfterExpiry() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -149,7 +149,7 @@ class ProgramPaymentExpiryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 만료된 신청을 결제하면 PROGRAM_PAYMENT_EXPIRED이고 결제 행은 생기지 않는다")
+    @DisplayName("만료된 신청을 결제하면 PROGRAM_PAYMENT_EXPIRED이고 결제 행은 생기지 않는다")
     void payingExpiredApplicationFails() {
         // given
         long programId = fixture.saveProgram(1, false);

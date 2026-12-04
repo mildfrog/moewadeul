@@ -69,7 +69,7 @@ class AlertRuleMetricNamesIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 경보 규칙의 expr에 적힌 앱 지표 이름은 모두 /actuator/prometheus 응답에 실제로 나온다")
+    @DisplayName("경보 규칙의 expr에 적힌 앱 지표 이름은 모두 /actuator/prometheus 응답에 실제로 나온다")
     void everyAppMetricNamedInAlertRulesIsScraped() throws Exception {
         List<String> scrape = scrapeLines();
 
@@ -90,7 +90,7 @@ class AlertRuleMetricNamesIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 앱 밖에서 올라오는 것으로 허용한 지표는 생산자 스크립트가 실제로 내보낸다")
+    @DisplayName("앱 밖에서 올라오는 것으로 허용한 지표는 생산자 스크립트가 실제로 내보낸다")
     void externallyProducedMetricsAreEmittedByTheirProducer() throws Exception {
         Set<String> expected = appMetricNamesInExprs();
 
@@ -101,7 +101,7 @@ class AlertRuleMetricNamesIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 작업 실패 지표는 job 태그를 달고 나오고, 경보는 수집기가 바꿔 붙이는 exported_job으로 묶는다")
+    @DisplayName("작업 실패 지표는 job 태그를 달고 나오고, 경보는 수집기가 바꿔 붙이는 exported_job으로 묶는다")
     void scheduledJobFailuresCarryJobLabel() throws Exception {
         List<String> failures = scrapeLines().stream()
                 .filter(line -> line.startsWith("moewadeul_scheduled_job_failures_total{"))
@@ -117,7 +117,7 @@ class AlertRuleMetricNamesIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 아웃박스 지표는 mail과 default 줄마다 lane 태그를 달고 나오고, 아웃박스 경보는 줄별로 울리도록 lane으로 묶는다")
+    @DisplayName("아웃박스 지표는 mail과 default 줄마다 lane 태그를 달고 나오고, 아웃박스 경보는 줄별로 울리도록 lane으로 묶는다")
     void outboxMetricsAndAlertsAreSplitByLane() throws Exception {
         Set<String> lanes = new TreeSet<>();
         for (String line : scrapeLines()) {
@@ -136,7 +136,7 @@ class AlertRuleMetricNamesIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 관리 포트를 따로 열어도 요청 포트의 Tomcat 스레드 지표가 경보가 거르는 http-nio-<요청 포트> name 라벨로 나온다")
+    @DisplayName("관리 포트를 따로 열어도 요청 포트의 Tomcat 스레드 지표가 경보가 거르는 http-nio-<요청 포트> name 라벨로 나온다")
     void requestConnectorThreadsCarryPortName() throws Exception {
         Set<String> connectors = new TreeSet<>();
         for (String line : scrapeLines()) {

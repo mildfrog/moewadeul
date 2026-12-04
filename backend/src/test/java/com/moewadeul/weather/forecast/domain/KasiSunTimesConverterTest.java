@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class KasiSunTimesConverterTest {
 
     @Test
-    @DisplayName("[F-09] 원천의 HHmm 문자열을 한국 시각의 LocalTime으로 바꾼다")
+    @DisplayName("원천의 HHmm 문자열을 한국 시각의 LocalTime으로 바꾼다")
     void convertsHhmmToLocalTime() {
         // given
         KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630", "1811", "1838");
@@ -28,7 +28,7 @@ class KasiSunTimesConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 값 앞뒤 공백은 떼고 해석한다")
+    @DisplayName("값 앞뒤 공백은 떼고 해석한다")
     void stripsSurroundingSpaces() {
         // given
         KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630  ", " 1811", "1838  ");
@@ -43,7 +43,7 @@ class KasiSunTimesConverterTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"----", "", "630", "2460", "1260", "abcd", "06300"})
-    @DisplayName("[F-09] 네 자리 시각이 아니거나 범위를 벗어난 값은 천문연 오류로 거부한다")
+    @DisplayName("네 자리 시각이 아니거나 범위를 벗어난 값은 천문연 오류로 거부한다")
     void rejectsInvalidTime(String value) {
         // given
         KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", value, "1811", "1838");
@@ -53,7 +53,7 @@ class KasiSunTimesConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 값이 없으면(null) 천문연 오류로 거부한다")
+    @DisplayName("값이 없으면(null) 천문연 오류로 거부한다")
     void rejectsNullTime() {
         // given
         KasiRiseSetRecord item = new KasiRiseSetRecord("20261004", "0630", null, "1838");
@@ -63,7 +63,7 @@ class KasiSunTimesConverterTest {
     }
 
     @Test
-    @DisplayName("[F-09] 날짜가 yyyyMMdd가 아니면 천문연 오류로 거부한다")
+    @DisplayName("날짜가 yyyyMMdd가 아니면 천문연 오류로 거부한다")
     void rejectsInvalidDate() {
         // given
         KasiRiseSetRecord item = new KasiRiseSetRecord("2026-10-04", "0630", "1811", "1838");

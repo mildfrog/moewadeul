@@ -109,7 +109,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 가입한 지 7일이 1초 지난 미인증 회원을 삭제하고 인증 코드 행도 함께 사라진다")
+    @DisplayName("가입한 지 7일이 1초 지난 미인증 회원을 삭제하고 인증 코드 행도 함께 사라진다")
     void deletesUnverifiedMemberOlderThanSevenDaysWithVerificationRows() {
         Member expired = saveMember(sevenDaysAgo().minus(ONE_SECOND));
         insertVerification(expired.getId());
@@ -124,7 +124,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 알림 설정 행이 있는 만료된 미인증 회원도 같은 묶음의 다른 미인증 회원과 함께 지워진다")
+    @DisplayName("알림 설정 행이 있는 만료된 미인증 회원도 같은 묶음의 다른 미인증 회원과 함께 지워진다")
     void deletesExpiredUnverifiedMemberWithNotificationSettings() {
         Member withSetting = saveMember(sevenDaysAgo().minus(ONE_SECOND));
         Member withoutSetting = saveMember(sevenDaysAgo().minus(ONE_SECOND));
@@ -141,7 +141,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 정확히 7일 된 미인증 회원은 남기고, 7일이 되기 1초 전인 회원도 남긴다")
+    @DisplayName("정확히 7일 된 미인증 회원은 남기고, 7일이 되기 1초 전인 회원도 남긴다")
     void keepsUnverifiedMembersNotOlderThanSevenDays() {
         Member exactlySevenDays = saveMember(sevenDaysAgo());
         Member justUnderSevenDays = saveMember(sevenDaysAgo().plus(ONE_SECOND));
@@ -159,7 +159,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 시계가 움직여 7일을 넘기면 그때부터 삭제 대상이 된다")
+    @DisplayName("시계가 움직여 7일을 넘기면 그때부터 삭제 대상이 된다")
     void memberBecomesDeletableWhenClockPassesSevenDays() {
         Member member = saveMember(clock.instant());
 
@@ -178,7 +178,7 @@ class UnverifiedMemberCleanupIntegrationTest {
             value = MemberStatus.class,
             mode = EnumSource.Mode.EXCLUDE,
             names = {"UNVERIFIED"})
-    @DisplayName("[F-01][EV-05] 가입한 지 오래됐어도 미인증이 아닌 회원은 삭제하지 않는다")
+    @DisplayName("가입한 지 오래됐어도 미인증이 아닌 회원은 삭제하지 않는다")
     void keepsOldMembersThatAreNotUnverified(MemberStatus status) {
         Member old = saveMember(sevenDaysAgo().minus(Duration.ofDays(30)));
         jdbc.update("UPDATE member SET status = ? WHERE id = ?", status.name(), old.getId());
@@ -191,7 +191,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 삭제하는 회원의 세션은 SPRING_SESSION에서 사라지고 남는 회원의 세션은 그대로다")
+    @DisplayName("삭제하는 회원의 세션은 SPRING_SESSION에서 사라지고 남는 회원의 세션은 그대로다")
     void deletesSessionsOfDeletedMembersOnly() {
         String expiredEmail = TestSequence.email();
         String recentEmail = TestSequence.email();
@@ -211,7 +211,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 삭제 대상을 고른 뒤 지우기 전에 로그인해 생긴 세션도 회원과 함께 사라진다")
+    @DisplayName("삭제 대상을 고른 뒤 지우기 전에 로그인해 생긴 세션도 회원과 함께 사라진다")
     void deletesSessionCreatedBetweenSelectionAndDeletion() {
         String email = TestSequence.email();
         Member expired = saveMember(email, sevenDaysAgo().minus(ONE_SECOND));
@@ -229,7 +229,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 세션 삭제가 한 번 실패해도 회원 삭제는 끝나고, outbox 처리기가 세션을 마저 지운다")
+    @DisplayName("세션 삭제가 한 번 실패해도 회원 삭제는 끝나고, outbox 처리기가 세션을 마저 지운다")
     void outboxFinishesSessionDeletionWhenFirstAttemptFails() {
         String email = TestSequence.email();
         Member expired = saveMember(email, sevenDaysAgo().minus(ONE_SECOND));
@@ -252,7 +252,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 삭제한 회원의 접속 기록은 남고 member_id만 NULL이 된다")
+    @DisplayName("삭제한 회원의 접속 기록은 남고 member_id만 NULL이 된다")
     void keepsLoginHistoryWithNullMemberId() {
         String email = TestSequence.email();
         Member expired = saveMember(email, sevenDaysAgo().minus(ONE_SECOND));
@@ -267,7 +267,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 삭제 대상을 조회한 뒤 인증을 마친 회원은 조건부 삭제가 건너뛰어 지워지지 않는다")
+    @DisplayName("삭제 대상을 조회한 뒤 인증을 마친 회원은 조건부 삭제가 건너뛰어 지워지지 않는다")
     void doesNotDeleteMemberVerifiedAfterSelection() {
         Member verifiedMeanwhile = saveMember(sevenDaysAgo().minus(ONE_SECOND));
         Member stillUnverified = saveMember(sevenDaysAgo().minus(ONE_SECOND));
@@ -289,7 +289,7 @@ class UnverifiedMemberCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-05] 한 번에 지우는 상한보다 대상이 많아도 모두 삭제하고 지운 수를 돌려준다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 삭제하고 지운 수를 돌려준다")
     void deletesAllExpiredMembersBeyondBatchSize() {
         int total = UnverifiedMemberCleanupService.BATCH_SIZE * 2 + 1;
         insertExpiredMembers(total);

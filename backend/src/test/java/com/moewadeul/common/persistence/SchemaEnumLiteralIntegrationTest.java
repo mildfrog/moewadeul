@@ -47,7 +47,7 @@ class SchemaEnumLiteralIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[NFR-09] 생성 컬럼과 트리거가 상태 열과 비교하는 문자열은 모두 소유 enum의 상수다")
+    @DisplayName("생성 컬럼과 트리거가 상태 열과 비교하는 문자열은 모두 소유 enum의 상수다")
     void generatedColumnAndTriggerLiteralsAreEnumConstants() {
         List<String> problems = new ArrayList<>();
         Set<ComparedExpression> usedKeys = new HashSet<>();

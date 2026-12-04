@@ -23,7 +23,7 @@ class ThrottledSessionRepositoryTest {
     }
 
     @Test
-    @DisplayName("[F-02] 저장된 마지막 접근 시각에서 60초가 안 지났으면 접근 시각을 바꾸지 않는다")
+    @DisplayName("저장된 마지막 접근 시각에서 60초가 안 지났으면 접근 시각을 바꾸지 않는다")
     void lastAccessWithinIntervalIsIgnored() {
         // given
         ThrottledSession<MapSession> session = repository.createSession();
@@ -37,7 +37,7 @@ class ThrottledSessionRepositoryTest {
     }
 
     @Test
-    @DisplayName("[F-02] 저장된 마지막 접근 시각에서 60초가 지났으면 접근 시각을 바꾼다")
+    @DisplayName("저장된 마지막 접근 시각에서 60초가 지났으면 접근 시각을 바꾼다")
     void lastAccessAfterIntervalIsWritten() {
         // given
         ThrottledSession<MapSession> session = repository.createSession();
@@ -51,7 +51,7 @@ class ThrottledSessionRepositoryTest {
     }
 
     @Test
-    @DisplayName("[F-02] 한 요청 안에서 지운 세션은 다시 찾아도 없다")
+    @DisplayName("한 요청 안에서 지운 세션은 다시 찾아도 없다")
     void deletedSessionIsNotServedFromMemo() {
         // given
         String id = savedSessionId();
@@ -66,7 +66,7 @@ class ThrottledSessionRepositoryTest {
     }
 
     @Test
-    @DisplayName("[F-02] 한 요청 안에서 세션 ID를 바꾸면 옛 ID로 다시 찾아도 없다")
+    @DisplayName("한 요청 안에서 세션 ID를 바꾸면 옛 ID로 다시 찾아도 없다")
     void renamedSessionIsNotServedUnderOldId() {
         // given
         String oldId = savedSessionId();
@@ -82,7 +82,7 @@ class ThrottledSessionRepositoryTest {
     }
 
     @Test
-    @DisplayName("[F-02] 한 요청 안에서 같은 세션을 다시 찾으면 처음 읽은 세션을 돌려준다")
+    @DisplayName("한 요청 안에서 같은 세션을 다시 찾으면 처음 읽은 세션을 돌려준다")
     void sameSessionIsReadOncePerRequest() {
         // given
         String id = savedSessionId();

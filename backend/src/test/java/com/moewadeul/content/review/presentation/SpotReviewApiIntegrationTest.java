@@ -54,7 +54,7 @@ class SpotReviewApiIntegrationTest {
     private TestImageStorage storage;
 
     @Test
-    @DisplayName("[F-10] 후기 목록은 page×size가 10,000을 넘으면 400 INVALID_INPUT이고, 마지막 허용 쪽은 200이다")
+    @DisplayName("후기 목록은 page×size가 10,000을 넘으면 400 INVALID_INPUT이고, 마지막 허용 쪽은 200이다")
     void listRejectsPageBeyondDepthLimit() {
         // given
         long spotId = saveSpot();
@@ -75,7 +75,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 인증 회원이 CSRF 토큰과 함께 후기를 쓰면 201이고, 비로그인 사용자의 목록과 상세에 그 후기가 보인다")
+    @DisplayName("인증 회원이 CSRF 토큰과 함께 후기를 쓰면 201이고, 비로그인 사용자의 목록과 상세에 그 후기가 보인다")
     void writeThenListAndDetailAsAnonymous() {
         // given
         long spotId = saveSpot();
@@ -119,7 +119,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 응답에는 작성자의 이메일이 없다")
+    @DisplayName("응답에는 작성자의 이메일이 없다")
     void responsesDoNotExposeEmail() throws Exception {
         // given
         long spotId = saveSpot();
@@ -139,7 +139,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 같은 방문일로 다시 쓰면 409 SPOT_REVIEW_DUPLICATED, 미래 방문일은 400 INVALID_INPUT이다")
+    @DisplayName("같은 방문일로 다시 쓰면 409 SPOT_REVIEW_DUPLICATED, 미래 방문일은 400 INVALID_INPUT이다")
     void duplicatedAndFutureDateErrors() {
         // given
         long spotId = saveSpot();
@@ -162,7 +162,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 작성자는 PATCH로 고친 항목을 받고 DELETE로 지우며, 다른 회원은 403 ACCESS_DENIED를 받는다")
+    @DisplayName("작성자는 PATCH로 고친 항목을 받고 DELETE로 지우며, 다른 회원은 403 ACCESS_DENIED를 받는다")
     void patchAndDeleteByAuthorAndOthers() {
         // given
         long spotId = saveSpot();
@@ -195,7 +195,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 썸네일 크기를 보내면 응답에 JPEG 썸네일 업로드 URL이 더 들어 있고, 보내지 않으면 thumbnailUpload가 없다")
+    @DisplayName("썸네일 크기를 보내면 응답에 JPEG 썸네일 업로드 URL이 더 들어 있고, 보내지 않으면 thumbnailUpload가 없다")
     void issueUploadUrlWithThumbnail() {
         // given
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -240,7 +240,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01][RI-02] 인증 회원이 업로드 URL을 받아 올린 이미지를 붙여 후기를 쓰면, 후기 목록 항목의 images에 조회 URL이 담긴다")
+    @DisplayName("인증 회원이 업로드 URL을 받아 올린 이미지를 붙여 후기를 쓰면, 후기 목록 항목의 images에 조회 URL이 담긴다")
     void uploadAndAttachImageThroughApi() {
         // given
         long spotId = saveSpot();
@@ -283,7 +283,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 로그인하지 않으면 쓰기는 401이고, 이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이며, 목록은 로그인 없이 읽는다")
+    @DisplayName("로그인하지 않으면 쓰기는 401이고, 이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이며, 목록은 로그인 없이 읽는다")
     void authorizationLevels() {
         // given
         long spotId = saveSpot();
@@ -310,7 +310,7 @@ class SpotReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 숨긴 장소의 후기 목록과 작성은 404 NOT_FOUND다")
+    @DisplayName("숨긴 장소의 후기 목록과 작성은 404 NOT_FOUND다")
     void hiddenSpotIsNotFound() {
         // given
         long spotId = saveSpot();

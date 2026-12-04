@@ -25,7 +25,7 @@ class BakjiDetailTest {
             new BakjiContent("바람이 약한 평지", true, false, BakjiSignalLevel.WEAK, BakjiGroundType.GRASS);
 
     @Test
-    @DisplayName("[F-07] 박지 상세를 만들면 제보자와 입력한 내용, 생성·수정 시각을 그대로 담는다")
+    @DisplayName("박지 상세를 만들면 제보자와 입력한 내용, 생성·수정 시각을 그대로 담는다")
     void ofKeepsReporterAndContent() {
         // when
         BakjiDetail detail = BakjiDetail.of(savedBakji(), REPORTER_ID, CONTENT, NOW);
@@ -42,7 +42,7 @@ class BakjiDetailTest {
     }
 
     @Test
-    @DisplayName("[F-07] 제보자가 아니면 requireReportedBy가 ACCESS_DENIED다")
+    @DisplayName("제보자가 아니면 requireReportedBy가 ACCESS_DENIED다")
     void requireReportedByRejectsOthers() {
         // given
         BakjiDetail detail = BakjiDetail.of(savedBakji(), REPORTER_ID, CONTENT, NOW);
@@ -56,7 +56,7 @@ class BakjiDetailTest {
     }
 
     @Test
-    @DisplayName("[F-07] 설명, 시설, 통신 상태, 바닥 유형을 고치면 값과 수정 시각이 바뀌고, 설명·통신 상태·바닥 유형은 null로 지울 수 있다")
+    @DisplayName("설명, 시설, 통신 상태, 바닥 유형을 고치면 값과 수정 시각이 바뀌고, 설명·통신 상태·바닥 유형은 null로 지울 수 있다")
     void changesFieldsAndClearsOptionalOnes() {
         // given
         BakjiDetail detail = BakjiDetail.of(savedBakji(), REPORTER_ID, CONTENT, NOW);
@@ -79,7 +79,7 @@ class BakjiDetailTest {
     }
 
     @Test
-    @DisplayName("[F-07] 설명이 2,000자를 넘으면 만들 때도 고칠 때도 거부한다")
+    @DisplayName("설명이 2,000자를 넘으면 만들 때도 고칠 때도 거부한다")
     void rejectsDescriptionOverLimit() {
         // given
         String tooLong = "가".repeat(2001);
@@ -94,7 +94,7 @@ class BakjiDetailTest {
     }
 
     @Test
-    @DisplayName("[F-07] 저장하지 않은 장소에는 박지 상세를 붙일 수 없다")
+    @DisplayName("저장하지 않은 장소에는 박지 상세를 붙일 수 없다")
     void rejectsUnsavedSpot() {
         // given
         Spot unsaved = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);

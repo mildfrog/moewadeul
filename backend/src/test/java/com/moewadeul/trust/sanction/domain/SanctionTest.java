@@ -18,7 +18,7 @@ class SanctionTest {
     private static final Instant NOW = Instant.parse("2026-10-05T03:00:00Z");
 
     @Test
-    @DisplayName("[SN-05] 임시 정지는 시작 시각부터 72시간이고, 단계와 만든 관리자 없이 적용 중 상태로 만들어진다")
+    @DisplayName("임시 정지는 시작 시각부터 72시간이고, 단계와 만든 관리자 없이 적용 중 상태로 만들어진다")
     void temporarySuspensionLastsSeventyTwoHours() {
         Sanction sanction = Sanction.temporary(11L, 5L, NOW);
 
@@ -40,7 +40,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 경고는 끝나는 시각 없이 1단계로 만들어지고 신고와 관리자를 기록한다")
+    @DisplayName("경고는 끝나는 시각 없이 1단계로 만들어지고 신고와 관리자를 기록한다")
     void warningHasNoEnd() {
         Sanction sanction = Sanction.confirm(11L, 5L, SanctionType.WARNING, 1, "욕설", NOW, 99L);
 
@@ -55,7 +55,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 7일 정지는 시작 시각에서 7일, 30일 정지는 30일 뒤에 끝난다")
+    @DisplayName("7일 정지는 시작 시각에서 7일, 30일 정지는 30일 뒤에 끝난다")
     void suspensionEndsAfterItsPeriod() {
         Sanction seven = Sanction.confirm(11L, null, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
         Sanction thirty = Sanction.confirm(11L, null, SanctionType.SUSPEND_30D, 3, "반복 위반", NOW, 99L);
@@ -66,7 +66,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 영구 정지는 4단계이고 끝나는 시각이 없다")
+    @DisplayName("영구 정지는 4단계이고 끝나는 시각이 없다")
     void permanentHasNoEnd() {
         Sanction sanction = Sanction.confirm(11L, null, SanctionType.PERMANENT, 4, "심각한 위반", NOW, 99L);
 
@@ -90,7 +90,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 조기 종료로 해제하면 ENDED_EARLY가 되고 해제한 관리자와 시각을 남긴다")
+    @DisplayName("조기 종료로 해제하면 ENDED_EARLY가 되고 해제한 관리자와 시각을 남긴다")
     void endEarlyRecordsAdminAndTime() {
         Sanction sanction = Sanction.confirm(11L, null, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
         Instant later = NOW.plusSeconds(3600);
@@ -104,7 +104,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 처분 취소로 해제하면 REVOKED가 되고 해제한 관리자와 시각을 남긴다")
+    @DisplayName("처분 취소로 해제하면 REVOKED가 되고 해제한 관리자와 시각을 남긴다")
     void revokeRecordsAdminAndTime() {
         Sanction sanction = Sanction.confirm(11L, null, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
         Instant later = NOW.plusSeconds(3600);
@@ -118,7 +118,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 이미 해제됐거나 기간이 끝난 제재는 해제하지 못한다")
+    @DisplayName("이미 해제됐거나 기간이 끝난 제재는 해제하지 못한다")
     void cannotLiftInactiveSanction() {
         Sanction endedEarly = Sanction.confirm(11L, null, SanctionType.WARNING, 1, "욕설", NOW, 99L);
         endedEarly.lift(98L, SanctionLiftReason.END_EARLY, NOW);
@@ -139,7 +139,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 기각한 신고의 임시 정지는 적용 중이든 이미 만료됐든 조기 종료됐든 REVOKED가 되고 기각한 관리자와 시각을 남긴다")
+    @DisplayName("기각한 신고의 임시 정지는 적용 중이든 이미 만료됐든 조기 종료됐든 REVOKED가 되고 기각한 관리자와 시각을 남긴다")
     void liftForDismissedReportRevokesActiveExpiredAndEndedEarlyTemporary() {
         Sanction active = Sanction.temporary(11L, 5L, NOW);
         Sanction expired = Sanction.temporary(11L, 6L, NOW);
@@ -160,7 +160,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 이미 취소된 임시 정지와 임시 정지가 아닌 제재는 기각으로 해제하지 못한다")
+    @DisplayName("이미 취소된 임시 정지와 임시 정지가 아닌 제재는 기각으로 해제하지 못한다")
     void liftForDismissedReportRejectsRevokedOrConfirmedSanction() {
         Sanction lifted = Sanction.temporary(11L, 5L, NOW);
         lifted.liftForDismissedReport(98L, NOW);
@@ -178,7 +178,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 해제 시각이 null이면 거부한다")
+    @DisplayName("해제 시각이 null이면 거부한다")
     void liftRejectsNullTime() {
         Sanction sanction = Sanction.temporary(11L, 5L, NOW);
 
@@ -187,7 +187,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 해제 사유가 null이면 거부하고 제재는 그대로 적용 중이다")
+    @DisplayName("해제 사유가 null이면 거부하고 제재는 그대로 적용 중이다")
     void liftRejectsNullReason() {
         Sanction sanction = Sanction.confirm(11L, null, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
 
@@ -196,7 +196,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10][TR-01][PV-05] 임시 정지는 어떤 상태여도 제재 이력이 아니다")
+    @DisplayName("임시 정지는 어떤 상태여도 제재 이력이 아니다")
     void temporarySuspensionNeverCountsAsHistory() {
         for (SanctionStatus status : SanctionStatus.values()) {
             assertThat(sanctionOf(SanctionType.TEMPORARY_72H, status).countsAsHistory())
@@ -206,7 +206,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10][TR-01][PV-05] 확정 제재는 적용 중이든 만료됐든 조기 종료됐든 이력이고, 처분 취소됐을 때만 이력이 아니다")
+    @DisplayName("확정 제재는 적용 중이든 만료됐든 조기 종료됐든 이력이고, 처분 취소됐을 때만 이력이 아니다")
     void confirmedSanctionCountsAsHistoryUnlessRevoked() {
         for (SanctionType type : SanctionType.values()) {
             if (type == SanctionType.TEMPORARY_72H) {
@@ -221,7 +221,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[PV-05] 탈퇴 CI 보관은 임시 정지를 포함한 모든 제재를 세고, 처분 취소된 제재만 세지 않는다")
+    @DisplayName("탈퇴 CI 보관은 임시 정지를 포함한 모든 제재를 세고, 처분 취소된 제재만 세지 않는다")
     void everySanctionCountsForCiRetentionUnlessRevoked() {
         for (SanctionType type : SanctionType.values()) {
             for (SanctionStatus status : SanctionStatus.values()) {
@@ -233,7 +233,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 정지를 확정하면 정지 확정, 제재 확정 이벤트를 이 순서로 남기고 끝나는 시각을 싣는다. 누가 정리할지는 고르지 않는다")
+    @DisplayName("정지를 확정하면 정지 확정, 제재 확정 이벤트를 이 순서로 남기고 끝나는 시각을 싣는다. 누가 정리할지는 고르지 않는다")
     void confirmingSuspensionRaisesSuspensionThenConfirmed() {
         Sanction sanction = Sanction.confirm(11L, 5L, SanctionType.SUSPEND_7D, 2, "반복 위반", NOW, 99L);
         ReflectionTestUtils.setField(sanction, "id", 77L);
@@ -248,7 +248,7 @@ class SanctionTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 경고를 확정하면 제재 확정 이벤트만 남긴다")
+    @DisplayName("경고를 확정하면 제재 확정 이벤트만 남긴다")
     void confirmingWarningRaisesOnlyConfirmed() {
         Sanction sanction = Sanction.confirm(11L, 5L, SanctionType.WARNING, 1, "욕설", NOW, 99L);
         ReflectionTestUtils.setField(sanction, "id", 78L);

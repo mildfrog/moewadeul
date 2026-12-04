@@ -100,7 +100,7 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-29][CM-08] 작성자가 글을 고치는 사이 관리자가 글을 숨기면, 글은 HIDDEN으로 남는다")
+    @DisplayName("작성자가 글을 고치는 사이 관리자가 글을 숨기면, 글은 HIDDEN으로 남는다")
     void postReviseDuringHideKeepsHidden() throws Exception {
         long postId = savePost();
         long adminId = memberFixture.save().getId();
@@ -117,7 +117,7 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-29][CM-07] 작성자가 글을 고치는 사이 다섯 번째 신고가 들어오면, 글은 검토 대기로 남는다")
+    @DisplayName("작성자가 글을 고치는 사이 다섯 번째 신고가 들어오면, 글은 검토 대기로 남는다")
     void postReviseDuringFifthReportKeepsPendingReview() throws Exception {
         long postId = savePost();
         for (int i = 0; i < 4; i++) {
@@ -140,7 +140,7 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-29][CM-08] 작성자가 댓글을 고치는 사이 관리자가 댓글을 숨기면, 댓글은 HIDDEN으로 남는다")
+    @DisplayName("작성자가 댓글을 고치는 사이 관리자가 댓글을 숨기면, 댓글은 HIDDEN으로 남는다")
     void commentReviseDuringHideKeepsHidden() throws Exception {
         long commentId = saveComment(savePost());
         long adminId = memberFixture.save().getId();
@@ -155,7 +155,7 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-29][CM-07] 작성자가 댓글을 고치는 사이 다섯 번째 신고가 들어오면, 댓글은 검토 대기로 남는다")
+    @DisplayName("작성자가 댓글을 고치는 사이 다섯 번째 신고가 들어오면, 댓글은 검토 대기로 남는다")
     void commentReviseDuringFifthReportKeepsPendingReview() throws Exception {
         long commentId = saveComment(savePost());
         for (int i = 0; i < 4; i++) {
@@ -178,7 +178,7 @@ class CommunityAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-29][CM-06] 같은 글의 이미지를 5장씩 바꾸는 수정 두 건이 겹쳐도, 글에는 나중에 끝난 수정의 5장만 붙는다")
+    @DisplayName("같은 글의 이미지를 5장씩 바꾸는 수정 두 건이 겹쳐도, 글에는 나중에 끝난 수정의 5장만 붙는다")
     void concurrentImageReplacesKeepPostCap() throws Exception {
         long postId = savePost();
         List<Long> first = uploadedImages(5);

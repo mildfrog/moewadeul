@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class WeatherGridTest {
 
     @Test
-    @DisplayName("[F-09] 서울시청 좌표를 바꾸면 실제 기상청 단기예보 호출에 쓴 격자 (60, 127)이 나온다")
+    @DisplayName("서울시청 좌표를 바꾸면 실제 기상청 단기예보 호출에 쓴 격자 (60, 127)이 나온다")
     void convertsSeoulCityHallToGridUsedInRealForecastCall() {
         // given
         GeoPoint seoulCityHall = new GeoPoint(37.5665, 126.9780);
@@ -40,7 +40,7 @@ class WeatherGridTest {
         "강원특별자치도 고성군 현내면(Y 최대), 38.4916444444444, 128.429844444444, 84, 147",
         "인천광역시 옹진군 대청면(X 최소), 37.8256, 124.7141, 21, 132",
     })
-    @DisplayName("[F-09] 기상청 예시 좌표를 5km 격자로 바꾸면 기상청이 제공한 격자 값과 같다")
+    @DisplayName("기상청 예시 좌표를 5km 격자로 바꾸면 기상청이 제공한 격자 값과 같다")
     void convertsKmaExampleCoordinatesToKmaGrid(
             String region, double latitude, double longitude, int expectedNx, int expectedNy) {
         // given
@@ -55,7 +55,7 @@ class WeatherGridTest {
 
     @ParameterizedTest(name = "nx={0}, ny={1}")
     @CsvSource({"1, 1", "149, 1", "1, 253", "149, 253"})
-    @DisplayName("[F-09] 기상청 격자 범위의 네 모서리 번호는 거부하지 않고 그대로 격자 좌표가 된다")
+    @DisplayName("기상청 격자 범위의 네 모서리 번호는 거부하지 않고 그대로 격자 좌표가 된다")
     void keepsGridNumbersAtTheFourCornersOfKmaGrid(int nx, int ny) {
         // when
         WeatherGrid grid = new WeatherGrid(nx, ny);
@@ -66,7 +66,7 @@ class WeatherGridTest {
 
     @ParameterizedTest(name = "nx={0}, ny={1}")
     @CsvSource({"0, 127", "150, 127", "-1, 127", "60, 0", "60, 254", "60, -1"})
-    @DisplayName("[F-09] 기상청 격자 범위에서 한 칸이라도 벗어난 번호는 격자 좌표로 만들 수 없다")
+    @DisplayName("기상청 격자 범위에서 한 칸이라도 벗어난 번호는 격자 좌표로 만들 수 없다")
     void rejectsGridNumbersOutsideKmaRange(int nx, int ny) {
         // when & then
         assertThatThrownBy(() -> new WeatherGrid(nx, ny))
@@ -82,7 +82,7 @@ class WeatherGridTest {
         "북극점, 90, 0",
         "남극점, -90, 126",
     })
-    @DisplayName("[F-09] 기상청 격자 밖 좌표를 격자로 바꾸려 하면 거부한다")
+    @DisplayName("기상청 격자 밖 좌표를 격자로 바꾸려 하면 거부한다")
     void rejectsCoordinatesOutsideKmaGrid(String place, double latitude, double longitude) {
         // given
         GeoPoint point = new GeoPoint(latitude, longitude);
@@ -96,7 +96,7 @@ class WeatherGridTest {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource({"서울시청, 37.5665, 126.978", "부산시청, 35.1796, 129.0756", "제주시청, 33.4996, 126.5312"})
-    @DisplayName("[F-09] 기상청 격자 안 좌표는 covers가 true를 돌려준다")
+    @DisplayName("기상청 격자 안 좌표는 covers가 true를 돌려준다")
     void coversCoordinatesInsideKmaGrid(String place, double latitude, double longitude) {
         // when & then
         assertThat(WeatherGrid.covers(new GeoPoint(latitude, longitude)))
@@ -112,7 +112,7 @@ class WeatherGridTest {
         "북극점, 90, 0",
         "남극점, -90, 126",
     })
-    @DisplayName("[F-09] 기상청 격자 밖 좌표는 예외 없이 covers가 false를 돌려준다")
+    @DisplayName("기상청 격자 밖 좌표는 예외 없이 covers가 false를 돌려준다")
     void doesNotCoverCoordinatesOutsideKmaGrid(String place, double latitude, double longitude) {
         // when & then
         assertThat(WeatherGrid.covers(new GeoPoint(latitude, longitude)))

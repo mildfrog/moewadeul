@@ -19,7 +19,7 @@ class CommunityViewCountBufferTest {
     private static final long POST_ID = 7L;
 
     @Test
-    @DisplayName("[CM-11] 더한 조회 수를 글별로 꺼내고, 꺼낸 뒤에는 비어 있다")
+    @DisplayName("더한 조회 수를 글별로 꺼내고, 꺼낸 뒤에는 비어 있다")
     void drainReturnsViewsPerPostAndEmptiesBuffer() {
         CommunityViewCountBuffer buffer = new CommunityViewCountBuffer();
 
@@ -33,7 +33,7 @@ class CommunityViewCountBufferTest {
     }
 
     @Test
-    @DisplayName("[CM-11] 여러 스레드가 같은 글에 조회를 더하는 동안 계속 꺼내도, 꺼낸 수의 합은 더한 수와 같다")
+    @DisplayName("여러 스레드가 같은 글에 조회를 더하는 동안 계속 꺼내도, 꺼낸 수의 합은 더한 수와 같다")
     void drainingWhileAddingLosesNoViews() throws Exception {
         CommunityViewCountBuffer buffer = new CommunityViewCountBuffer();
         int threads = 8;

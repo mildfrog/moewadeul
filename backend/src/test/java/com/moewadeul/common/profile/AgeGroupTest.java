@@ -23,7 +23,7 @@ class AgeGroupTest {
         "60, SIXTIES_PLUS",
         "100, SIXTIES_PLUS"
     })
-    @DisplayName("[NFR-11] 연 나이 19~29는 20대이고 10년 단위로 올라가며 60세부터는 60대 이상이다")
+    @DisplayName("연 나이 19~29는 20대이고 10년 단위로 올라가며 60세부터는 60대 이상이다")
     void groupsByAge(int age, AgeGroup expected) {
         assertThat(AgeGroup.ofAge(age)).isEqualTo(expected);
     }

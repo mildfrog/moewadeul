@@ -61,7 +61,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청 응답이 정상이면 단기·중기 예보를 채우고 출처를 기상청으로 표시한다")
+    @DisplayName("기상청 응답이 정상이면 단기·중기 예보를 채우고 출처를 기상청으로 표시한다")
     void returnsShortAndMidTermForecast() {
         // given
         stubAllSuccess();
@@ -88,7 +88,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 단기예보가 500이면 예외 없이 빈 값을 돌려주고 중기예보는 부르지 않으며 대체 응답 지표를 올린다")
+    @DisplayName("단기예보가 500이면 예외 없이 빈 값을 돌려주고 중기예보는 부르지 않으며 대체 응답 지표를 올린다")
     void returnsEmptyWithoutCallingMidTermWhenShortTermFails() {
         // given
         stub(VILAGE_FCST_PATH, serverError());
@@ -107,7 +107,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청 응답이 응답 대기 시간보다 늦어도 예외 없이 빈 값을 돌려준다")
+    @DisplayName("기상청 응답이 응답 대기 시간보다 늦어도 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenKmaIsSlow() {
         // given
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")).withFixedDelay(2_000));
@@ -125,7 +125,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청이 잘못된 형식으로 응답해도 예외 없이 빈 값을 돌려준다")
+    @DisplayName("기상청이 잘못된 형식으로 응답해도 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenResponseIsMalformed() {
         // given
         stub(VILAGE_FCST_PATH, okJson("{\"response\": {"));
@@ -140,7 +140,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 응답의 값이 숫자가 아니어도 예외 없이 빈 값을 돌려준다")
+    @DisplayName("응답의 값이 숫자가 아니어도 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenValueIsNotNumber() {
         // given
         stub(VILAGE_FCST_PATH, okJson("""
@@ -160,7 +160,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 중기 육상예보가 실패하면 기온예보를 부르지 않고 빈 값을 돌려준다")
+    @DisplayName("중기 육상예보가 실패하면 기온예보를 부르지 않고 빈 값을 돌려준다")
     void returnsEmptyWhenMidLandFails() {
         // given
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")));
@@ -176,7 +176,7 @@ class WeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 중기 기온예보가 실패해도 예외 없이 빈 값을 돌려준다")
+    @DisplayName("중기 기온예보가 실패해도 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenMidTaFails() {
         // given
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")));

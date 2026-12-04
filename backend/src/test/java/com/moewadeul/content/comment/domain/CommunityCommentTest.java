@@ -23,7 +23,7 @@ class CommunityCommentTest {
     private static final Instant LATER = NOW.plusSeconds(3600);
 
     @Test
-    @DisplayName("[F-29][CM-04] 댓글을 만들면 ACTIVE 상태로 값을 담고 작성·수정 시각은 만든 시각이다")
+    @DisplayName("댓글을 만들면 ACTIVE 상태로 값을 담고 작성·수정 시각은 만든 시각이다")
     void writeKeepsValuesAsActive() {
         // when
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "좋은 글이에요", NOW);
@@ -40,7 +40,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 부모 댓글 ID가 있으면 답글이고, 없으면 최상위 댓글이다")
+    @DisplayName("부모 댓글 ID가 있으면 답글이고, 없으면 최상위 댓글이다")
     void isReplyDependsOnParentId() {
         // when
         CommunityComment top = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -53,7 +53,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 최상위 댓글에 답하면 그 댓글이 부모이고 답한 대상은 따로 남기지 않는다")
+    @DisplayName("최상위 댓글에 답하면 그 댓글이 부모이고 답한 대상은 따로 남기지 않는다")
     void replyToTopLevelUsesItAsParent() {
         // given
         CommunityComment top = saved(CommunityComment.write(3L, 7L, null, "댓글", NOW), 11L);
@@ -70,7 +70,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 답글에 답하면 깊이를 늘리지 않고 그 답글의 부모를 부모로 쓰며, 답한 답글을 대상으로 남긴다")
+    @DisplayName("답글에 답하면 깊이를 늘리지 않고 그 답글의 부모를 부모로 쓰며, 답한 답글을 대상으로 남긴다")
     void replyToReplyKeepsOneLevel() {
         // given
         CommunityComment reply = saved(CommunityComment.write(3L, 7L, 11L, "답글", NOW), 12L);
@@ -86,7 +86,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29] 답글을 만들 때도 내용이 공백뿐이거나 1000자를 넘으면 거부한다")
+    @DisplayName("답글을 만들 때도 내용이 공백뿐이거나 1000자를 넘으면 거부한다")
     void replyToRejectsInvalidContent() {
         // given
         CommunityComment top = saved(CommunityComment.write(3L, 7L, null, "댓글", NOW), 11L);
@@ -99,7 +99,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29] 댓글 내용 1000자는 받고 1001자는 거부한다")
+    @DisplayName("댓글 내용 1000자는 받고 1001자는 거부한다")
     void contentLengthBoundary() {
         // when
         CommunityComment atLimit = CommunityComment.write(3L, 7L, null, "가".repeat(1000), NOW);
@@ -112,7 +112,7 @@ class CommunityCommentTest {
 
     @ParameterizedTest(name = "[{0}]")
     @ValueSource(strings = {"", " ", "   \n\t"})
-    @DisplayName("[F-29] 내용이 비었거나 공백뿐이면 댓글을 만들지도 고치지도 못한다")
+    @DisplayName("내용이 비었거나 공백뿐이면 댓글을 만들지도 고치지도 못한다")
     void blankContentIsRejected(String content) {
         // given
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -125,7 +125,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29] 내용이 null이거나 시각이 null이면 거부한다")
+    @DisplayName("내용이 null이거나 시각이 null이면 거부한다")
     void nullArgumentsAreRejected() {
         // then
         assertThatThrownBy(() -> CommunityComment.write(3L, 7L, null, null, NOW))
@@ -135,7 +135,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29] 댓글을 고치면 내용과 수정 시각만 바뀐다")
+    @DisplayName("댓글을 고치면 내용과 수정 시각만 바뀐다")
     void reviseChangesContentAndUpdatedAt() {
         // given
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -151,7 +151,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 댓글을 지우면 DELETED가 되고 내용이 null로 지워진다")
+    @DisplayName("댓글을 지우면 DELETED가 되고 내용이 null로 지워진다")
     void deleteClearsContent() {
         // given
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -167,7 +167,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 이미 지운 댓글을 다시 지워도 수정 시각이 바뀌지 않는다")
+    @DisplayName("이미 지운 댓글을 다시 지워도 수정 시각이 바뀌지 않는다")
     void deleteTwiceKeepsFirstDeletionTime() {
         // given
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -184,7 +184,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"HIDDEN", "PENDING_REVIEW"})
-    @DisplayName("[F-29][CM-03] 숨겼거나 검토 대기인 댓글은 지울 수 없고 COMMUNITY_INVALID_STATE이며 상태와 내용은 그대로다")
+    @DisplayName("숨겼거나 검토 대기인 댓글은 지울 수 없고 COMMUNITY_INVALID_STATE이며 상태와 내용은 그대로다")
     void deleteRejectsHiddenOrPendingReview(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);
@@ -200,7 +200,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29] 작성자가 아니면 requireWrittenBy가 ACCESS_DENIED이고, 글 ID를 비교한다")
+    @DisplayName("작성자가 아니면 requireWrittenBy가 ACCESS_DENIED이고, 글 ID를 비교한다")
     void requireWrittenByAndBelongsTo() {
         // given
         CommunityComment comment = CommunityComment.write(3L, 7L, null, "댓글", NOW);
@@ -227,7 +227,7 @@ class CommunityCommentTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 검토 전 신고가 4건이면 ACTIVE 댓글은 그대로이고, 5건이 되면 검토 대기로 바뀌며 수정 시각이 바뀐다")
+    @DisplayName("검토 전 신고가 4건이면 ACTIVE 댓글은 그대로이고, 5건이 되면 검토 대기로 바뀌며 수정 시각이 바뀐다")
     void receiveReportMovesToPendingReviewAtFive() {
         // given
         CommunityComment comment = commentIn(CommunityCommentStatus.ACTIVE);
@@ -252,7 +252,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"PENDING_REVIEW", "HIDDEN", "DELETED"})
-    @DisplayName("[F-29][CM-07] ACTIVE가 아닌 댓글의 검토 전 신고가 5건이 되면 IllegalStateException을 던진다")
+    @DisplayName("ACTIVE가 아닌 댓글의 검토 전 신고가 5건이 되면 IllegalStateException을 던진다")
     void receiveReportRejectsNonActive(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);
@@ -265,7 +265,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"ACTIVE", "PENDING_REVIEW"})
-    @DisplayName("[F-29][CM-08] ACTIVE나 검토 대기 댓글을 숨기면 HIDDEN이 되고 수정 시각이 바뀐다")
+    @DisplayName("ACTIVE나 검토 대기 댓글을 숨기면 HIDDEN이 되고 수정 시각이 바뀐다")
     void hideFromActiveOrPending(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);
@@ -282,7 +282,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"HIDDEN", "DELETED"})
-    @DisplayName("[F-29][CM-08] 이미 숨겼거나 작성자가 지운 댓글을 숨기면 COMMUNITY_INVALID_STATE로 거부한다")
+    @DisplayName("이미 숨겼거나 작성자가 지운 댓글을 숨기면 COMMUNITY_INVALID_STATE로 거부한다")
     void hideRejectsHiddenOrDeleted(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);
@@ -298,7 +298,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"PENDING_REVIEW", "HIDDEN"})
-    @DisplayName("[F-29][CM-08] 검토 대기나 숨긴 댓글을 복구하면 ACTIVE가 되고 수정 시각이 바뀐다")
+    @DisplayName("검토 대기나 숨긴 댓글을 복구하면 ACTIVE가 되고 수정 시각이 바뀐다")
     void restoreFromPendingOrHidden(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);
@@ -315,7 +315,7 @@ class CommunityCommentTest {
     @EnumSource(
             value = CommunityCommentStatus.class,
             names = {"ACTIVE", "DELETED"})
-    @DisplayName("[F-29][CM-08] 이미 ACTIVE이거나 작성자가 지운 댓글을 복구하면 COMMUNITY_INVALID_STATE로 거부한다")
+    @DisplayName("이미 ACTIVE이거나 작성자가 지운 댓글을 복구하면 COMMUNITY_INVALID_STATE로 거부한다")
     void restoreRejectsActiveOrDeleted(CommunityCommentStatus status) {
         // given
         CommunityComment comment = commentIn(status);

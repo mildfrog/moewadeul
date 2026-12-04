@@ -19,7 +19,7 @@ class NormalizedPublicSpotCommandTest {
     private static final int CAMPING_EMOJI_CODE_POINT = 0x1F3D5;
 
     @Test
-    @DisplayName("[F-06] 문자열 앞뒤 공백을 지우고 빈 문자열은 null로 바꾼다")
+    @DisplayName("문자열 앞뒤 공백을 지우고 빈 문자열은 null로 바꾼다")
     void stripsTextAndTurnsBlankIntoNull() {
         // given
         PublicSpotCommand command = new PublicSpotCommand(
@@ -51,7 +51,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 열 크기보다 긴 이름·주소·분류·전화번호는 열 크기에 맞춰 자른다")
+    @DisplayName("열 크기보다 긴 이름·주소·분류·전화번호는 열 크기에 맞춰 자른다")
     void truncatesTextLongerThanColumn() {
         // given
         PublicSpotCommand command = new PublicSpotCommand(
@@ -81,7 +81,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이모지가 든 이름은 Java 문자 수가 아니라 MySQL과 같이 코드 포인트 수로 잘라 이모지를 반으로 쪼개지 않는다")
+    @DisplayName("이모지가 든 이름은 Java 문자 수가 아니라 MySQL과 같이 코드 포인트 수로 잘라 이모지를 반으로 쪼개지 않는다")
     void truncatesByCodePointsSoSurrogatePairsStayWhole() {
         // given: 이모지 하나는 Java char 두 개지만 MySQL은 한 글자로 센다.
         String camping = Character.toString(CAMPING_EMOJI_CODE_POINT);
@@ -112,7 +112,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 열 크기보다 긴 홈페이지 주소는 자르지 않고 버린다")
+    @DisplayName("열 크기보다 긴 홈페이지 주소는 자르지 않고 버린다")
     void dropsHomepageLongerThanColumn() {
         // given
         String homepage = "https://example.com/" + "a".repeat(NormalizedPublicSpotCommand.MAX_HOMEPAGE_LENGTH);
@@ -140,7 +140,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 시설 정보에서 값이 빈 항목을 빼고, 남은 항목이 없으면 null로 둔다")
+    @DisplayName("시설 정보에서 값이 빈 항목을 빼고, 남은 항목이 없으면 null로 둔다")
     void dropsBlankFacilityValuesAndTurnsEmptyFacilitiesIntoNull() {
         // given
         Map<String, String> facilities = new LinkedHashMap<>();
@@ -188,7 +188,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 외부 ID나 이름이 비어 있으면 저장할 수 없는 값으로 거부한다")
+    @DisplayName("외부 ID나 이름이 비어 있으면 저장할 수 없는 값으로 거부한다")
     void rejectsBlankExternalIdOrName() {
         // given
         PublicSpotCommand blankExternalId = new PublicSpotCommand(
@@ -230,7 +230,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 외부 ID가 열 크기보다 길면 자르지 않고 거부한다")
+    @DisplayName("외부 ID가 열 크기보다 길면 자르지 않고 거부한다")
     void rejectsExternalIdLongerThanColumn() {
         // given
         String externalId = "1".repeat(NormalizedPublicSpotCommand.MAX_EXTERNAL_ID_LENGTH + 1);
@@ -256,7 +256,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기상청 격자 밖 좌표는 저장할 수 없는 값으로 거부한다")
+    @DisplayName("기상청 격자 밖 좌표는 저장할 수 없는 값으로 거부한다")
     void rejectsCoordinateOutsideWeatherGrid() {
         // given
         PublicSpotCommand command = new PublicSpotCommand(
@@ -268,7 +268,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] MySQL이 경도를 읽을 때 생기는 부동소수 오차 안의 좌표는 바뀌지 않은 좌표로 본다")
+    @DisplayName("MySQL이 경도를 읽을 때 생기는 부동소수 오차 안의 좌표는 바뀌지 않은 좌표로 본다")
     void treatsCoordinateWithinFloatingPointErrorAsUnchanged() {
         // given: 실제 MySQL에서 127.7298을 저장하고 ST_Longitude로 읽으면 127.72979999999998이 나왔다.
         NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(new PublicSpotCommand(
@@ -283,7 +283,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 위도나 경도가 허용 오차보다 많이 다르면 바뀐 좌표로 본다")
+    @DisplayName("위도나 경도가 허용 오차보다 많이 다르면 바뀐 좌표로 본다")
     void treatsCoordinateBeyondToleranceAsChanged() {
         // given
         NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(new PublicSpotCommand(
@@ -301,7 +301,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태와 휴장 기간을 명령에서 그대로 가져오고, 휴장 시작일이 종료일보다 늦어도 거부하지 않는다")
+    @DisplayName("운영 상태와 휴장 기간을 명령에서 그대로 가져오고, 휴장 시작일이 종료일보다 늦어도 거부하지 않는다")
     void keepsOperatingStatusAndClosedDatesAsGiven() {
         // given
         PublicSpotCommand command = campsiteCommand(
@@ -320,7 +320,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태와 휴장 기간이 저장된 값과 같으면 상세가 바뀌지 않은 것으로 본다")
+    @DisplayName("운영 상태와 휴장 기간이 저장된 값과 같으면 상세가 바뀌지 않은 것으로 본다")
     void sameOperatingStatusAndClosedDatesAreNotDifferent() {
         // given
         NormalizedPublicSpotCommand spot = NormalizedPublicSpotCommand.from(campsiteCommand(
@@ -343,7 +343,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태나 휴장 기간이 저장된 값과 다르면, 한쪽이 null인 경우를 포함해 상세가 바뀐 것으로 본다")
+    @DisplayName("운영 상태나 휴장 기간이 저장된 값과 다르면, 한쪽이 null인 경우를 포함해 상세가 바뀐 것으로 본다")
     void differentOperatingStatusOrClosedDatesAreDifferent() {
         // given
         LocalDate from = LocalDate.parse("2026-11-16");
@@ -374,7 +374,7 @@ class NormalizedPublicSpotCommandTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기준일만 저장된 값과 다르면, 한쪽이 null인 경우를 포함해 상세가 바뀐 것으로 본다")
+    @DisplayName("기준일만 저장된 값과 다르면, 한쪽이 null인 경우를 포함해 상세가 바뀐 것으로 본다")
     void differentSourceDateIsDifferent() {
         // given
         LocalDate sourceDate = LocalDate.parse("2026-03-25");

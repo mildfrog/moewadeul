@@ -43,7 +43,7 @@ class NotificationMailSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 알림 메일 발송이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("알림 메일 발송이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsSendFailure() {
         SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
         NotificationMailer mailer = mock(NotificationMailer.class);

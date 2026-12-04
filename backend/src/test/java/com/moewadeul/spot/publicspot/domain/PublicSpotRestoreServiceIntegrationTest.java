@@ -42,7 +42,7 @@ class PublicSpotRestoreServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천 삭제로 숨긴 장소가 다시 오면 ACTIVE로 되돌리고 삭제 표시를 지우며 갱신 한 건으로 센다")
+    @DisplayName("원천 삭제로 숨긴 장소가 다시 오면 ACTIVE로 되돌리고 삭제 표시를 지우며 갱신 한 건으로 센다")
     void upsertRestoresSpotHiddenBySourceRemoval() {
         // given
         PublicSpotCommand command = seoulCampsite("100", "솔숲 야영장");
@@ -66,7 +66,7 @@ class PublicSpotRestoreServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 되돌리는 장소의 값도 바뀌었으면 그 장소를 갱신 한 건으로만 세고 새 값도 저장한다")
+    @DisplayName("되돌리는 장소의 값도 바뀌었으면 그 장소를 갱신 한 건으로만 세고 새 값도 저장한다")
     void restoredSpotWithChangedFieldsIsCountedOnce() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -94,7 +94,7 @@ class PublicSpotRestoreServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 삭제 표시가 있지만 관리자가 이미 ACTIVE로 되돌린 장소는 삭제 표시만 지운다")
+    @DisplayName("삭제 표시가 있지만 관리자가 이미 ACTIVE로 되돌린 장소는 삭제 표시만 지운다")
     void upsertOnlyClearsMarkerWhenSpotIsAlreadyActive() {
         // given
         PublicSpotCommand command = seoulCampsite("100", "솔숲 야영장");
@@ -117,7 +117,7 @@ class PublicSpotRestoreServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 숨긴 장소(삭제 표시 없음)는 같은 데이터로 다시 적재해도 HIDDEN으로 남고 바뀌지 않은 것으로 센다")
+    @DisplayName("관리자가 숨긴 장소(삭제 표시 없음)는 같은 데이터로 다시 적재해도 HIDDEN으로 남고 바뀌지 않은 것으로 센다")
     void upsertKeepsAdminHiddenSpotHidden() {
         // given
         PublicSpotCommand command = seoulCampsite("100", "솔숲 야영장");

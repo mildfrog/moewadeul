@@ -38,7 +38,7 @@ class ProgramVacancyAlertIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-20][PG-07] 알림 대상 잠금 읽기는 행사별 알림이 여럿 쌓여 있어도 (program_id, member_id) 유니크 인덱스로 그 행사의 행만 찾는다")
+    @DisplayName("알림 대상 잠금 읽기는 행사별 알림이 여럿 쌓여 있어도 (program_id, member_id) 유니크 인덱스로 그 행사의 행만 찾는다")
     void lockAlertTargetsUsesProgramMemberUniqueIndex() {
         // given
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);

@@ -40,7 +40,7 @@ class OutboxClaimIndexIntegrationTest {
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
-    @DisplayName("[NFR-04] 발행기가 줄의 PENDING 행을 집는 쿼리는 (status, lane, id) 인덱스를 id 순서로 읽어 정렬하지 않는다")
+    @DisplayName("발행기가 줄의 PENDING 행을 집는 쿼리는 (status, lane, id) 인덱스를 id 순서로 읽어 정렬하지 않는다")
     void claimUsesStatusLaneIdIndexWithoutFilesort() {
         // given
         List<NewOutboxEvent> rows = new ArrayList<>();

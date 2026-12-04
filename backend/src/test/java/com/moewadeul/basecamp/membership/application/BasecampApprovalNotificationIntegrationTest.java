@@ -65,7 +65,7 @@ class BasecampApprovalNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][F-13] 캠프 리더가 승인하고 이벤트를 발행하면 신청자의 알림함에 합류 승인 알림이 생기고 캠프 리더에게는 생기지 않는다")
+    @DisplayName("캠프 리더가 승인하고 이벤트를 발행하면 신청자의 알림함에 합류 승인 알림이 생기고 캠프 리더에게는 생기지 않는다")
     void approvalNotifiesApplicantAfterPublish() {
         // given
         fixture.insertApplicationRow(basecampId, applicant, "PENDING");

@@ -45,8 +45,7 @@ class SanctionHistoryConditionIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[SN-10][TR-01][PV-05] 제재 종류와 상태의 모든 조합에서 다음 단계와 신뢰 회원 판정 쿼리는 countsAsHistory(), 탈퇴 CI 보관 쿼리는 countsForCiRetention()과 같다")
+    @DisplayName("제재 종류와 상태의 모든 조합에서 다음 단계와 신뢰 회원 판정 쿼리는 countsAsHistory(), 탈퇴 CI 보관 쿼리는 countsForCiRetention()과 같다")
     void queriesFollowSanctionConditions() {
         for (SanctionType type : SanctionType.values()) {
             for (SanctionStatus status : SanctionStatus.values()) {

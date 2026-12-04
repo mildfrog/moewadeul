@@ -40,7 +40,7 @@ class MemberSignupApiIntegrationTest {
     private DisposableEmailDomainRepository disposableRepository;
 
     @Test
-    @DisplayName("[F-01] 가입하면 201을 응답하고 UNVERIFIED 회원이 소문자 이메일과 BCrypt 해시로 저장된다")
+    @DisplayName("가입하면 201을 응답하고 UNVERIFIED 회원이 소문자 이메일과 BCrypt 해시로 저장된다")
     void signUpPersistsUnverifiedMember() {
         String email = "Mixed." + TestSequence.next() + "@Example.COM";
 
@@ -57,7 +57,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] 대소문자만 다른 같은 이메일로 다시 가입하면 409를 응답한다")
+    @DisplayName("대소문자만 다른 같은 이메일로 다시 가입하면 409를 응답한다")
     void duplicatedEmailIgnoringCaseReturnsConflict() {
         String email = "dup." + TestSequence.next() + "@example.com";
         post(email, VALID_PASSWORD, TestSequence.nickname());
@@ -69,7 +69,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-04] 일회용 이메일 도메인으로는 가입할 수 없다")
+    @DisplayName("일회용 이메일 도메인으로는 가입할 수 없다")
     void disposableEmailReturnsBadRequest() {
         disposableRepository.save(DisposableEmailDomain.of(
                 "mailinator.com", DisposableEmailDomainSource.PUBLIC, MutableClock.DEFAULT_INSTANT));
@@ -81,7 +81,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 약한 비밀번호면 400을 응답한다")
+    @DisplayName("약한 비밀번호면 400을 응답한다")
     void weakPasswordReturnsBadRequest() {
         MvcTestResult result = post(TestSequence.email(), "weak", TestSequence.nickname());
 
@@ -90,7 +90,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-08] 만 14세 확인 없이 가입하면 400 ageConfirmed 오류를 응답하고 회원을 만들지 않는다")
+    @DisplayName("만 14세 확인 없이 가입하면 400 ageConfirmed 오류를 응답하고 회원을 만들지 않는다")
     void signUpWithoutAgeConfirmedIsRejected() {
         String email = TestSequence.email();
 
@@ -109,7 +109,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 중복이면 409를 응답한다")
+    @DisplayName("닉네임이 중복이면 409를 응답한다")
     void duplicatedNicknameReturnsConflict() {
         String nickname = TestSequence.nickname();
         post(TestSequence.email(), VALID_PASSWORD, nickname);
@@ -121,7 +121,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 성공 응답에는 이메일·비밀번호·해시가 없다")
+    @DisplayName("성공 응답에는 이메일·비밀번호·해시가 없다")
     void successResponseHasNoSensitiveFields() {
         MvcTestResult result = post(TestSequence.email(), VALID_PASSWORD, TestSequence.nickname());
 
@@ -132,7 +132,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 잘못된 입력의 오류 응답에는 traceId가 있다")
+    @DisplayName("잘못된 입력의 오류 응답에는 traceId가 있다")
     void invalidInputResponseHasTraceId() {
         MvcTestResult result = post("not-an-email", VALID_PASSWORD, TestSequence.nickname());
 
@@ -142,7 +142,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] ASCII가 아닌 글자가 든 이메일로 가입하면 400 INVALID_INPUT이고 fieldErrors에 email이 있으며 회원이 만들어지지 않는다")
+    @DisplayName("ASCII가 아닌 글자가 든 이메일로 가입하면 400 INVALID_INPUT이고 fieldErrors에 email이 있으며 회원이 만들어지지 않는다")
     void nonAsciiEmailReturnsBadRequest() {
         MvcTestResult fullWidth =
                 post("ｖictim" + TestSequence.next() + "@example.com", VALID_PASSWORD, TestSequence.nickname());
@@ -164,7 +164,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 가입이 20건 있으면 21번째는 429 SIGNUP_LIMITED이고 Retry-After가 있다")
+    @DisplayName("같은 IP에서 가입이 20건 있으면 21번째는 429 SIGNUP_LIMITED이고 Retry-After가 있다")
     void twentyFirstSignupFromSameIpIsLimited() {
         for (int signedUp = 0; signedUp < 20; signedUp++) {
             assertThat(post(TestSequence.email(), VALID_PASSWORD, TestSequence.nickname()))
@@ -181,7 +181,7 @@ class MemberSignupApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 이미 쓰인 이메일로 가입을 20번 시도하면 21번째 같은 요청은 409가 아니라 429 SIGNUP_LIMITED다")
+    @DisplayName("같은 IP에서 이미 쓰인 이메일로 가입을 20번 시도하면 21번째 같은 요청은 409가 아니라 429 SIGNUP_LIMITED다")
     void twentyFirstDuplicateEmailSignupFromSameIpIsLimited() {
         String taken = TestSequence.email();
         assertThat(post(taken, VALID_PASSWORD, TestSequence.nickname())).hasStatus(HttpStatus.CREATED);

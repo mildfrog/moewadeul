@@ -53,7 +53,7 @@ class SpotDetailParkWarningIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 경계 행이 있는 경고 박지는 공원 이름, 출처, 기준일, 참고용 고지, 안내를 채운다")
+    @DisplayName("경계 행이 있는 경고 박지는 공원 이름, 출처, 기준일, 참고용 고지, 안내를 채운다")
     void fillsParkWarningWithAreaForWarnedBakji() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("설악산 국립공원"));
@@ -74,7 +74,7 @@ class SpotDetailParkWarningIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 경계 행이 없는 경고 박지는 공원 이름, 출처, 기준일만 비우고 고지와 안내는 채운다")
+    @DisplayName("경계 행이 없는 경고 박지는 공원 이름, 출처, 기준일만 비우고 고지와 안내는 채운다")
     void fillsNoticeAndGuideForWarnedBakjiWithoutArea() {
         // given
         long spotId = insertWarnedBakji(null);
@@ -94,7 +94,7 @@ class SpotDetailParkWarningIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 경고가 아닌 장소는 warned만 false이고 나머지 경고 필드는 null이다")
+    @DisplayName("경고가 아닌 장소는 warned만 false이고 나머지 경고 필드는 null이다")
     void leavesOtherParkWarningFieldsNullWhenNotWarned() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));

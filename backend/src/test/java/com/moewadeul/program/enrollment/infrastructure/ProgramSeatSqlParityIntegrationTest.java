@@ -58,7 +58,7 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] 좌석 점유 수는 도메인 저장소·MyBatis 집계·남은 자리 조회가 모두 ProgramApplication.isSeatHolderAt과 같다")
+    @DisplayName("좌석 점유 수는 도메인 저장소·MyBatis 집계·남은 자리 조회가 모두 ProgramApplication.isSeatHolderAt과 같다")
     void everySeatCountAgreesWithDomainRule() {
         // given
         SeatCase program = insertEveryStatusAndPaymentDue();
@@ -76,7 +76,7 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] insertIfSeatAvailable은 정원이 도메인이 센 점유 수와 같으면 0, 하나 더 크면 1을 돌려준다")
+    @DisplayName("insertIfSeatAvailable은 정원이 도메인이 센 점유 수와 같으면 0, 하나 더 크면 1을 돌려준다")
     void insertIfSeatAvailableAgreesWithDomainRule() {
         // given
         SeatCase program = insertEveryStatusAndPaymentDue();
@@ -94,7 +94,7 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] 같은 트랜잭션에서 취소한 신청은 바로 이어 센 좌석 점유 수에서 빠진다")
+    @DisplayName("같은 트랜잭션에서 취소한 신청은 바로 이어 센 좌석 점유 수에서 빠진다")
     void countSeesCancellationInSameTransactionWithoutPriorQuery() {
         // given
         long programId = fixture.saveProgram(2, false);

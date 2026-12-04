@@ -42,7 +42,7 @@ class AiSearchEvalTest {
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     @Test
-    @DisplayName("[F-27] 평가 문장 30개를 실제 OpenAI로 해석해 정확도를 출력한다")
+    @DisplayName("평가 문장 30개를 실제 OpenAI로 해석해 정확도를 출력한다")
     void evaluate() throws IOException {
         String apiKey = System.getenv("OPENAI_API_KEY");
         Assumptions.assumeTrue(apiKey != null && !apiKey.isBlank(), "OPENAI_API_KEY가 없어서 평가를 건너뛴다");

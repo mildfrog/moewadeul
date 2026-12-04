@@ -52,7 +52,7 @@ class AuditLogControllerTest {
     private AuditLogQueryService auditLogQueryService;
 
     @Test
-    @DisplayName("[F-21] 감사 로그 조회는 필터를 서비스에 넘기고 detail을 JSON 객체로 응답한다")
+    @DisplayName("감사 로그 조회는 필터를 서비스에 넘기고 detail을 JSON 객체로 응답한다")
     void auditLogsReturnDetailAsObject() {
         AuditLogView view = new AuditLogView(
                 1L,
@@ -92,7 +92,7 @@ class AuditLogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 감사 로그 조회의 시각 형식이 틀리거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("감사 로그 조회의 시각 형식이 틀리거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
     void auditLogsRejectInvalidParameters() {
         for (String[] param : new String[][] {{"from", "어제"}, {"to", "2026-13-40"}, {"size", "51"}, {"size", "0"}}) {
             MvcTestResult result = mvc.get()

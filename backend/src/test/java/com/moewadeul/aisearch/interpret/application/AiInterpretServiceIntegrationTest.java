@@ -71,7 +71,7 @@ class AiInterpretServiceIntegrationTest {
     private JsonMapper jsonMapper;
 
     @Test
-    @DisplayName("[F-27][AI-01] 성공하면 읽어 낸 조건을 돌려주고, 사용 행에 요청 1건과 토큰 수를 남기며, 문장은 앞뒤 공백을 뺀 채 OpenAI에 보낸다")
+    @DisplayName("성공하면 읽어 낸 조건을 돌려주고, 사용 행에 요청 1건과 토큰 수를 남기며, 문장은 앞뒤 공백을 뺀 채 OpenAI에 보낸다")
     void successRecordsRequestAndTokens() {
         // given
         long memberId = memberFixture.save().getId();
@@ -94,7 +94,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-05] OpenAI가 500을 응답하면 503 AI_SEARCH_UNAVAILABLE이고, 요청은 1건 세고 토큰은 더하지 않는다")
+    @DisplayName("OpenAI가 500을 응답하면 503 AI_SEARCH_UNAVAILABLE이고, 요청은 1건 세고 토큰은 더하지 않는다")
     void openAiFailureCountsRequestButNoTokens() {
         // given
         long memberId = memberFixture.save().getId();
@@ -110,7 +110,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-05] 응답은 왔지만 내용이 스키마에 맞지 않으면 503이고, 쓴 토큰은 더한다")
+    @DisplayName("응답은 왔지만 내용이 스키마에 맞지 않으면 503이고, 쓴 토큰은 더한다")
     void schemaMismatchAddsTokens() {
         // given
         long memberId = memberFixture.save().getId();
@@ -128,8 +128,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-27][AI-03] 21번째 요청은 429 AI_SEARCH_LIMITED이고 OpenAI를 부르지 않으며, Retry-After는 다음 날 0시(한국 시간)까지 남은 시간이다")
+    @DisplayName("21번째 요청은 429 AI_SEARCH_LIMITED이고 OpenAI를 부르지 않으며, Retry-After는 다음 날 0시(한국 시간)까지 남은 시간이다")
     void twentyFirstRequestIsLimited() {
         // given
         long memberId = memberFixture.save().getId();
@@ -150,7 +149,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-03] 한국 날짜가 바뀌면 횟수를 다시 센다")
+    @DisplayName("한국 날짜가 바뀌면 횟수를 다시 센다")
     void limitResetsOnNextKoreanDay() {
         // given
         long memberId = memberFixture.save().getId();
@@ -170,7 +169,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-03] 한도는 회원마다 따로 센다")
+    @DisplayName("한도는 회원마다 따로 센다")
     void limitIsPerMember() {
         // given
         long first = memberFixture.save().getId();
@@ -189,7 +188,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-04] 오늘 서비스 전체 비용이 1달러에 닿았으면 503이고 OpenAI를 부르지 않으며, 그 요청은 회원의 하루 횟수에서 빼지 않는다")
+    @DisplayName("오늘 서비스 전체 비용이 1달러에 닿았으면 503이고 OpenAI를 부르지 않으며, 그 요청은 회원의 하루 횟수에서 빼지 않는다")
     void budgetExceededBlocksOpenAiCall() {
         // given
         long other = memberFixture.save().getId();
@@ -210,7 +209,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-04] 어제 쓴 토큰은 오늘 비용 한도에 들어가지 않는다")
+    @DisplayName("어제 쓴 토큰은 오늘 비용 한도에 들어가지 않는다")
     void yesterdayTokensDoNotCountTowardToday() {
         // given
         long other = memberFixture.save().getId();
@@ -227,7 +226,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-03] 같은 회원이 30개 스레드로 동시에 요청해도 20건만 성공하고 10건은 AI_SEARCH_LIMITED다")
+    @DisplayName("같은 회원이 30개 스레드로 동시에 요청해도 20건만 성공하고 10건은 AI_SEARCH_LIMITED다")
     void concurrentRequestsRespectDailyLimit() throws Exception {
         // given
         long memberId = memberFixture.save().getId();
@@ -264,7 +263,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-06] 성공하든 실패하든 문장은 로그와 DB에 남지 않는다")
+    @DisplayName("성공하든 실패하든 문장은 로그와 DB에 남지 않는다")
     void sentenceIsNeverLoggedOrStored(CapturedOutput output) {
         // given
         long memberId = memberFixture.save().getId();
@@ -292,7 +291,7 @@ class AiInterpretServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-08] 결과를 지표에 나눠 세고, 반영하지 못한 조건이 있으면 unparsed 지표를 올린다")
+    @DisplayName("결과를 지표에 나눠 세고, 반영하지 못한 조건이 있으면 unparsed 지표를 올린다")
     void recordsOutcomeAndUnparsedMetrics() {
         // given
         long memberId = memberFixture.save().getId();

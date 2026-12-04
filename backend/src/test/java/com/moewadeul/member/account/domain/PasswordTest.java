@@ -26,56 +26,56 @@ class PasswordTest {
 
     @ParameterizedTest
     @ValueSource(ints = {10, 64})
-    @DisplayName("[F-01][PW-01] 길이가 10~64자이면 허용한다")
+    @DisplayName("길이가 10~64자이면 허용한다")
     void accepts_lengthWithinRange(int length) {
         assertThatCode(() -> Password.of(ofLength(length))).doesNotThrowAnyException();
     }
 
     @ParameterizedTest
     @ValueSource(ints = {9, 65})
-    @DisplayName("[F-01][PW-01] 길이가 범위를 벗어나면 거부한다")
+    @DisplayName("길이가 범위를 벗어나면 거부한다")
     void rejects_lengthOutOfRange(int length) {
         assertPolicyViolation(ofLength(length));
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 영문이 없으면 거부한다")
+    @DisplayName("영문이 없으면 거부한다")
     void rejects_withoutLetter() {
         assertPolicyViolation("1234567890!");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 숫자가 없으면 거부한다")
+    @DisplayName("숫자가 없으면 거부한다")
     void rejects_withoutDigit() {
         assertPolicyViolation("abcdefghij!");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 특수문자가 없으면 거부한다")
+    @DisplayName("특수문자가 없으면 거부한다")
     void rejects_withoutSpecial() {
         assertPolicyViolation("abcdefghij1");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 공백이 들어 있으면 거부한다")
+    @DisplayName("공백이 들어 있으면 거부한다")
     void rejects_space() {
         assertPolicyViolation("abcde fghi1!");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 탭이 들어 있으면 거부한다")
+    @DisplayName("탭이 들어 있으면 거부한다")
     void rejects_tab() {
         assertPolicyViolation("abcde\tfghi1!");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 한글이 들어 있으면 거부한다")
+    @DisplayName("한글이 들어 있으면 거부한다")
     void rejects_korean() {
         assertPolicyViolation("abcdefghi1!가");
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 전각 특수문자는 특수문자로 인정하지 않고 거부한다")
+    @DisplayName("전각 특수문자는 특수문자로 인정하지 않고 거부한다")
     void rejects_fullWidthSpecial() {
         assertPolicyViolation("abcdefghi1！");
     }
@@ -94,20 +94,20 @@ class PasswordTest {
                 "abcdefghi1~",
                 "abcdefghi1\\"
             })
-    @DisplayName("[F-01][PW-01] ASCII 특수문자는 허용한다")
+    @DisplayName("ASCII 특수문자는 허용한다")
     void accepts_asciiSpecials(String raw) {
         assertThatCode(() -> Password.of(raw)).doesNotThrowAnyException();
     }
 
     @ParameterizedTest
     @NullSource
-    @DisplayName("[F-01][PW-01] null이면 거부한다")
+    @DisplayName("null이면 거부한다")
     void rejects_null(String raw) {
         assertPolicyViolation(raw);
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] toString은 원문을 노출하지 않는다")
+    @DisplayName("toString은 원문을 노출하지 않는다")
     void toString_hidesValue() {
         String raw = "secret-Pass1!";
 

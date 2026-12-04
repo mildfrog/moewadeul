@@ -74,7 +74,7 @@ class BakjiCommandServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-07][SF-06] 박지를 제보하면 ACTIVE 박지와 제보자, 입력한 내용이 저장되고 경고 없는 안내 문구와 관할 기관 확인 안내를 돌려준다")
+    @DisplayName("박지를 제보하면 ACTIVE 박지와 제보자, 입력한 내용이 저장되고 경고 없는 안내 문구와 관할 기관 확인 안내를 돌려준다")
     void reportSavesBakjiWithReporter() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -104,8 +104,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-07][SF-06] 공원 경계 안 좌표로 제보하면 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 야영 금지 안내를 돌려주고 확인 안내는 빼며 판정 결과를 저장한다")
+    @DisplayName("공원 경계 안 좌표로 제보하면 경고, 공원 이름, 경계 데이터 출처·기준일, 참고용 고지, 야영 금지 안내를 돌려주고 확인 안내는 빼며 판정 결과를 저장한다")
     void reportInsideBoundaryWarnsWithAreaName() {
         // given
         String areaName = TestSequence.unique("설악산");
@@ -133,7 +132,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 제보하면 50m 안의 ACTIVE 박지만 가까운 순서로 중복 후보에 담고, 51m 박지와 숨긴 박지, 야영장, 자기 자신은 뺀다")
+    @DisplayName("제보하면 50m 안의 ACTIVE 박지만 가까운 순서로 중복 후보에 담고, 51m 박지와 숨긴 박지, 야영장, 자기 자신은 뺀다")
     void reportListsDuplicateCandidatesWithinFiftyMeters() {
         // given
         double baseLat = 37.6;
@@ -164,7 +163,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 중복 후보는 최대 10개이고, 같은 거리의 박지는 장소 ID 순서로 준다")
+    @DisplayName("중복 후보는 최대 10개이고, 같은 거리의 박지는 장소 ID 순서로 준다")
     void reportLimitsDuplicateCandidatesToTen() {
         // given
         double baseLat = 37.6;
@@ -187,7 +186,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 기상청 격자 밖 좌표나 허용하지 않는 값으로 제보하면 INVALID_INPUT으로 거부하고 아무것도 저장하지 않는다")
+    @DisplayName("기상청 격자 밖 좌표나 허용하지 않는 값으로 제보하면 INVALID_INPUT으로 거부하고 아무것도 저장하지 않는다")
     void reportRejectsInvalidInput() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -211,7 +210,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 허용하지 않는 바닥 유형과 통신 상태의 오류 메시지는 올바른 조사로 허용 값을 알려 준다")
+    @DisplayName("허용하지 않는 바닥 유형과 통신 상태의 오류 메시지는 올바른 조사로 허용 값을 알려 준다")
     void invalidEnumMessagesUseCorrectParticles() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -226,7 +225,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 제보자가 수정하면 보낸 필드만 바뀌고, null로 보낸 설명·통신 상태·바닥 유형은 지워지며, 안 보낸 필드는 그대로다")
+    @DisplayName("제보자가 수정하면 보낸 필드만 바뀌고, null로 보낸 설명·통신 상태·바닥 유형은 지워지며, 안 보낸 필드는 그대로다")
     void reporterUpdatesOnlySentFields() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -261,7 +260,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 다른 회원이 수정하거나 삭제하면 ACCESS_DENIED로 거부하고 박지는 그대로다")
+    @DisplayName("다른 회원이 수정하거나 삭제하면 ACCESS_DENIED로 거부하고 박지는 그대로다")
     void otherMemberCannotUpdateOrDelete() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -286,7 +285,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 좌표를 경계 안에서 밖으로 옮기면 경고가 꺼지고 경계 ID가 비며, 같은 좌표를 다시 보내면 판정 시각이 그대로다")
+    @DisplayName("좌표를 경계 안에서 밖으로 옮기면 경고가 꺼지고 경계 ID가 비며, 같은 좌표를 다시 보내면 판정 시각이 그대로다")
     void movingCoordinateRejudgesBoundaryOnlyWhenChanged() {
         // given
         protectedAreaFixture.insert(aProtectedArea().longLatBoundary(PARK_SQUARE));
@@ -333,7 +332,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 수정하면 중복 후보를 수정한 뒤의 좌표로 계산한다")
+    @DisplayName("수정하면 중복 후보를 수정한 뒤의 좌표로 계산한다")
     void updateComputesDuplicatesAtNewLocation() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -358,7 +357,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 값이 규칙을 어기는 수정 요청은 INVALID_INPUT으로 거부하고 박지는 그대로다")
+    @DisplayName("값이 규칙을 어기는 수정 요청은 INVALID_INPUT으로 거부하고 박지는 그대로다")
     void updateRejectsInvalidInput() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -401,7 +400,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 제보자가 삭제하면 상태가 DELETED가 되어 장소 상세가 404가 되고, 다시 수정하거나 삭제해도 NOT_FOUND다")
+    @DisplayName("제보자가 삭제하면 상태가 DELETED가 되어 장소 상세가 404가 되고, 다시 수정하거나 삭제해도 NOT_FOUND다")
     void deleteHidesBakji() {
         // given
         long reporterId = memberFixture.save().getId();
@@ -424,7 +423,7 @@ class BakjiCommandServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 없는 장소, 공공데이터 장소, ACTIVE가 아닌 박지는 NOT_FOUND이고, 다른 회원의 비ACTIVE 박지도 403이 아니라 404다")
+    @DisplayName("없는 장소, 공공데이터 장소, ACTIVE가 아닌 박지는 NOT_FOUND이고, 다른 회원의 비ACTIVE 박지도 403이 아니라 404다")
     void updateAndDeleteOfNonActiveBakjiAreNotFound() {
         // given
         long reporterId = memberFixture.save().getId();

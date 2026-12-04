@@ -85,7 +85,7 @@ class BasecampMembershipControllerTest {
     private BasecampMembershipService basecampMembershipService;
 
     @Test
-    @DisplayName("[F-13][BC-06] 합류를 신청하면 201과 applicationId·status를 응답하고, 경로의 베이스캠프 ID와 로그인한 회원 ID, 메시지를 서비스에 넘긴다")
+    @DisplayName("합류를 신청하면 201과 applicationId·status를 응답하고, 경로의 베이스캠프 ID와 로그인한 회원 ID, 메시지를 서비스에 넘긴다")
     void applyReturnsCreated() {
         // given
         when(basecampApplyService.apply(any()))
@@ -101,7 +101,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 요청 본문이 없거나 message가 없어도 201이고, 메시지는 null로 넘긴다")
+    @DisplayName("요청 본문이 없거나 message가 없어도 201이고, 메시지는 null로 넘긴다")
     void applyAcceptsMissingBodyAndMessage() {
         // given
         when(basecampApplyService.apply(any()))
@@ -119,7 +119,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 메시지가 500자이면 받고, 501자이면 message 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("신청 메시지가 500자이면 받고, 501자이면 message 필드 오류로 400 INVALID_INPUT을 응답한다")
     void applyMessageLengthBoundary() {
         // given
         when(basecampApplyService.apply(any()))
@@ -141,7 +141,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않은 사용자가 신청하면 401, 이메일 인증 전의 회원이 신청하면 403 MEMBER_NOT_VERIFIED이고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않은 사용자가 신청하면 401, 이메일 인증 전의 회원이 신청하면 403 MEMBER_NOT_VERIFIED이고 서비스를 부르지 않는다")
     void applyRequiresVerifiedLogin() {
         // when
         MvcTestResult anonymous = mvc.post()
@@ -161,7 +161,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] CSRF 토큰 없이 신청하거나 취소하면 403을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 신청하거나 취소하면 403을 응답하고 서비스를 부르지 않는다")
     void applyAndCancelRequireCsrf() {
         // when
         MvcTestResult apply = mvc.post()
@@ -180,7 +180,7 @@ class BasecampMembershipControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("applyErrors")
-    @DisplayName("[F-13] 신청 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
+    @DisplayName("신청 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
     void applyErrorsAreMapped(BusinessException error, HttpStatus status) {
         // given
         when(basecampApplyService.apply(any())).thenThrow(error);
@@ -210,7 +210,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 신청을 취소하면 204이고, 경로의 베이스캠프 ID와 로그인한 회원 ID를 서비스에 넘긴다")
+    @DisplayName("신청을 취소하면 204이고, 경로의 베이스캠프 ID와 로그인한 회원 ID를 서비스에 넘긴다")
     void cancelApplicationReturnsNoContent() {
         // when
         MvcTestResult result =
@@ -222,7 +222,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않은 사용자가 취소하면 401, 이메일 인증 전의 회원이 취소하면 403 MEMBER_NOT_VERIFIED다")
+    @DisplayName("로그인하지 않은 사용자가 취소하면 401, 이메일 인증 전의 회원이 취소하면 403 MEMBER_NOT_VERIFIED다")
     void cancelRequiresVerifiedLogin() {
         // when
         MvcTestResult anonymous = mvc.delete().uri(MY_APPLICATION).with(csrf()).exchange();
@@ -237,7 +237,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 취소 서비스가 던진 NOT_FOUND와 BASECAMP_INVALID_STATE는 코드와 상태 그대로 응답한다")
+    @DisplayName("취소 서비스가 던진 NOT_FOUND와 BASECAMP_INVALID_STATE는 코드와 상태 그대로 응답한다")
     void cancelErrorsAreMapped() {
         // given
         doThrow(new BusinessException(CommonErrorCode.NOT_FOUND))
@@ -259,7 +259,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 승인하면 200이고 인원과 베이스캠프 상태를 응답하며, 경로의 ID와 로그인한 회원 ID를 서비스에 넘긴다")
+    @DisplayName("승인하면 200이고 인원과 베이스캠프 상태를 응답하며, 경로의 ID와 로그인한 회원 ID를 서비스에 넘긴다")
     void approveReturnsHeadcountAndStatus() {
         // given
         when(basecampApprovalService.approve(77L, 501L, MEMBER_ID))
@@ -275,7 +275,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 거절하면 200이고 applicationId와 REJECTED를 응답한다")
+    @DisplayName("거절하면 200이고 applicationId와 REJECTED를 응답한다")
     void rejectReturnsApplicationStatus() {
         // given
         when(basecampApprovalService.reject(77L, 501L, MEMBER_ID))
@@ -291,7 +291,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않은 사용자가 승인·거절·신청 목록을 부르면 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
+    @DisplayName("로그인하지 않은 사용자가 승인·거절·신청 목록을 부르면 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
     void decisionEndpointsRequireVerifiedLogin() {
         // when
         MvcTestResult approveAnonymous = mvc.post().uri(APPROVE).with(csrf()).exchange();
@@ -313,7 +313,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 승인·거절 서비스가 던진 ACCESS_DENIED, NOT_FOUND, BASECAMP_FULL은 코드와 상태 그대로 응답한다")
+    @DisplayName("승인·거절 서비스가 던진 ACCESS_DENIED, NOT_FOUND, BASECAMP_FULL은 코드와 상태 그대로 응답한다")
     void decisionErrorsAreMapped() {
         // given
         when(basecampApprovalService.approve(77L, 501L, MEMBER_ID))
@@ -340,7 +340,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 목록의 status를 생략하면 PENDING, page는 0, size는 20으로 서비스를 부른다")
+    @DisplayName("신청 목록의 status를 생략하면 PENDING, page는 0, size는 20으로 서비스를 부른다")
     void listApplicationsUsesDefaults() {
         // given
         when(basecampApplicationListService.list(eq(77L), eq(MEMBER_ID), any()))
@@ -360,7 +360,7 @@ class BasecampMembershipControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"status=UNKNOWN", "status=pending", "size=0", "size=51", "page=-1"})
-    @DisplayName("[F-13] 신청 목록의 status가 허용 값이 아니거나 page·size가 범위를 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("신청 목록의 status가 허용 값이 아니거나 page·size가 범위를 벗어나면 400 INVALID_INPUT이다")
     void listApplicationsRejectsInvalidParameters(String query) {
         // when
         MvcTestResult result =
@@ -373,7 +373,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 탈퇴하면 204이고 경로의 베이스캠프 ID와 로그인한 회원 ID를 서비스에 넘긴다")
+    @DisplayName("탈퇴하면 204이고 경로의 베이스캠프 ID와 로그인한 회원 ID를 서비스에 넘긴다")
     void leaveReturnsNoContent() {
         // when
         MvcTestResult result =
@@ -385,7 +385,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 강퇴하면 204이고 경로의 ID, 로그인한 회원 ID, 사유를 서비스에 넘긴다")
+    @DisplayName("강퇴하면 204이고 경로의 ID, 로그인한 회원 ID, 사유를 서비스에 넘긴다")
     void kickReturnsNoContent() {
         // when
         MvcTestResult result = postKick(verified(), "{\"reason\":\"NO_CONTACT\"}");
@@ -396,7 +396,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않은 사용자는 탈퇴·강퇴가 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
+    @DisplayName("로그인하지 않은 사용자는 탈퇴·강퇴가 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
     void membershipEndpointsRequireVerifiedLogin() {
         // when
         MvcTestResult leaveAnonymous = mvc.delete().uri(LEAVE).with(csrf()).exchange();
@@ -421,7 +421,7 @@ class BasecampMembershipControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"{}", "{\"reason\":null}", "{\"reason\":\"UNKNOWN\"}", "{\"reason\":\"other\"}"})
-    @DisplayName("[F-13][BC-22] 강퇴 사유가 없거나 정해진 값이 아니면 400 INVALID_INPUT이고 fieldErrors가 있다")
+    @DisplayName("강퇴 사유가 없거나 정해진 값이 아니면 400 INVALID_INPUT이고 fieldErrors가 있다")
     void kickRejectsMissingOrUnknownReason(String body) {
         // when
         MvcTestResult result = postKick(verified(), body);
@@ -434,7 +434,7 @@ class BasecampMembershipControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 탈퇴·강퇴 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
+    @DisplayName("탈퇴·강퇴 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
     void membershipErrorsAreMapped() {
         // given
         doThrow(new BusinessException(BasecampErrorCode.BASECAMP_LEADER_CANNOT_LEAVE))

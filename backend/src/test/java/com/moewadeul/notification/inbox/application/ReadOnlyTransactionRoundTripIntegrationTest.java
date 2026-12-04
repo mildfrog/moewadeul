@@ -43,7 +43,7 @@ class ReadOnlyTransactionRoundTripIntegrationTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[NFR-01] readOnly 트랜잭션은 MySQL에 읽기 전용 전환 SET 문을 보내지 않는다")
+    @DisplayName("readOnly 트랜잭션은 MySQL에 읽기 전용 전환 SET 문을 보내지 않는다")
     void readOnlyTransactionSkipsSessionReadOnlyStatements() throws Exception {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();
@@ -59,7 +59,7 @@ class ReadOnlyTransactionRoundTripIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-01] SET 문을 보내지 않아도 readOnly 트랜잭션 안의 쓰기는 거절된다")
+    @DisplayName("SET 문을 보내지 않아도 readOnly 트랜잭션 안의 쓰기는 거절된다")
     void readOnlyTransactionStillRejectsWrites() {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

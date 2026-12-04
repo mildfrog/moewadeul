@@ -55,7 +55,7 @@ class CompanionReviewRevealSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 공개 후기 조회·신뢰 기록 집계·태그 집계는 모두 CompanionReviewPolicy.isRevealed가 공개라고 보는 후기만 센다")
+    @DisplayName("공개 후기 조회·신뢰 기록 집계·태그 집계는 모두 CompanionReviewPolicy.isRevealed가 공개라고 보는 후기만 센다")
     void everyRevealQueryAgreesWithPolicy() {
         // given
         long revieweeId = fixture.saveVerifiedMember(TestSequence.nickname());
@@ -83,7 +83,7 @@ class CompanionReviewRevealSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 받은 후기 목록의 reverse_written은 맞후기를 쓴 경우에만 true다")
+    @DisplayName("받은 후기 목록의 reverse_written은 맞후기를 쓴 경우에만 true다")
     void receivedReviewsReportReverseWritten() {
         // given
         long revieweeId = fixture.saveVerifiedMember(TestSequence.nickname());

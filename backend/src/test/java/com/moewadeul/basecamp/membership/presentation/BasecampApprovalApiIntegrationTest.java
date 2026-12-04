@@ -77,7 +77,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 캠프 리더가 승인하면 200과 인원·상태를 응답하고, 신청은 APPROVED가 되며 신청자가 ACTIVE 멤버 행으로 들어간다")
+    @DisplayName("캠프 리더가 승인하면 200과 인원·상태를 응답하고, 신청은 APPROVED가 되며 신청자가 ACTIVE 멤버 행으로 들어간다")
     void approveAddsActiveMember() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -98,7 +98,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 마지막 자리를 승인하면 status가 CLOSED이고 마감 이유는 AUTO_FULL이다")
+    @DisplayName("마지막 자리를 승인하면 status가 CLOSED이고 마감 이유는 AUTO_FULL이다")
     void approveLastSeatClosesAutomatically() {
         // given
         fixture.insertMemberRow(basecampId, fixture.saveMember(), "MEMBER", "ACTIVE");
@@ -117,7 +117,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 캠프 리더가 아닌 회원이 승인하거나 거절하면 403 ACCESS_DENIED이고 신청은 대기로 남는다")
+    @DisplayName("캠프 리더가 아닌 회원이 승인하거나 거절하면 403 ACCESS_DENIED이고 신청은 대기로 남는다")
     void nonLeaderCannotDecide() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -134,7 +134,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 없는 베이스캠프나 다른 베이스캠프의 신청을 승인·거절하면 404 NOT_FOUND다")
+    @DisplayName("없는 베이스캠프나 다른 베이스캠프의 신청을 승인·거절하면 404 NOT_FOUND다")
     void unknownBasecampOrForeignApplicationIsNotFound() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -153,7 +153,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨김·검토 대기·삭제이면 캠프 리더의 승인은 404 NOT_FOUND이고, 신청은 대기로 남으며 멤버와 이벤트가 늘지 않는다")
+    @DisplayName("장소가 숨김·검토 대기·삭제이면 캠프 리더의 승인은 404 NOT_FOUND이고, 신청은 대기로 남으며 멤버와 이벤트가 늘지 않는다")
     void approveOnNonActiveSpotIsNotFound() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -173,7 +173,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨겨져도 캠프 리더가 아닌 회원의 승인은 ACCESS_DENIED가 먼저 걸린다")
+    @DisplayName("장소가 숨겨져도 캠프 리더가 아닌 회원의 승인은 ACCESS_DENIED가 먼저 걸린다")
     void nonLeaderIsDeniedBeforeHiddenSpotCheck() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -187,7 +187,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨겨져도 캠프 리더는 대기 중인 신청을 거절할 수 있다")
+    @DisplayName("장소가 숨겨져도 캠프 리더는 대기 중인 신청을 거절할 수 있다")
     void rejectStillWorksWhenSpotIsHidden() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -202,7 +202,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 대기가 아닌 신청(거절·취소·이미 승인)은 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("대기가 아닌 신청(거절·취소·이미 승인)은 409 BASECAMP_INVALID_STATE다")
     void nonPendingApplicationIsInvalidState() {
         // given
         long rejected = applicationWithStatus("REJECTED");
@@ -221,7 +221,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 마감된 베이스캠프의 신청은 승인·거절할 수 없고 409 BASECAMP_INVALID_STATE이며 신청은 대기로 남는다")
+    @DisplayName("마감된 베이스캠프의 신청은 승인·거절할 수 없고 409 BASECAMP_INVALID_STATE이며 신청은 대기로 남는다")
     void closedBasecampCannotDecide() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -238,7 +238,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 신청한 뒤 합류 조건이 바뀌어 신청자가 충족하지 못하면 403 BASECAMP_CONDITION_NOT_MET이고 신청은 대기로 남는다")
+    @DisplayName("신청한 뒤 합류 조건이 바뀌어 신청자가 충족하지 못하면 403 BASECAMP_CONDITION_NOT_MET이고 신청은 대기로 남는다")
     void conditionIsCheckedAgainAtApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -255,7 +255,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 연령대와 성별 조건도 승인할 때 다시 확인한다")
+    @DisplayName("연령대와 성별 조건도 승인할 때 다시 확인한다")
     void ageGroupAndGenderAreCheckedAgainAtApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -274,7 +274,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 신청자의 신뢰 단계가 기본 단계 1 미만이면 BASECAMP_CONDITION_NOT_MET이다")
+    @DisplayName("신청자의 신뢰 단계가 기본 단계 1 미만이면 BASECAMP_CONDITION_NOT_MET이다")
     void applicantBelowBaseTrustLevelIsConditionNotMet() {
         // given
         Member unverified = fixture.saveMember();
@@ -290,7 +290,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 신청자가 같은 기간에 확정된 다른 베이스캠프의 멤버가 되었으면 409 BASECAMP_DATE_CONFLICT이고 신청은 대기로 남는다")
+    @DisplayName("신청자가 같은 기간에 확정된 다른 베이스캠프의 멤버가 되었으면 409 BASECAMP_DATE_CONFLICT이고 신청은 대기로 남는다")
     void dateConflictIsCheckedAgainAtApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -307,7 +307,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 신청자가 같은 기간에 모집 중인 다른 베이스캠프의 ACTIVE 멤버이면 승인이 409 BASECAMP_DATE_CONFLICT이고 신청은 대기로 남는다")
+    @DisplayName("신청자가 같은 기간에 모집 중인 다른 베이스캠프의 ACTIVE 멤버이면 승인이 409 BASECAMP_DATE_CONFLICT이고 신청은 대기로 남는다")
     void recruitingMembershipOnOverlappingDatesBlocksApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -324,7 +324,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 모집 중이거나 마감인 다른 베이스캠프의 ACTIVE 멤버라도 날짜가 겹치지 않으면 승인된다")
+    @DisplayName("모집 중이거나 마감인 다른 베이스캠프의 ACTIVE 멤버라도 날짜가 겹치지 않으면 승인된다")
     void inProgressMembershipOnOtherDatesAllowsApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -342,7 +342,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 같은 기간의 다른 베이스캠프에서 탈퇴했거나, 그 베이스캠프가 취소·완료되었으면 승인을 막지 않는다")
+    @DisplayName("같은 기간의 다른 베이스캠프에서 탈퇴했거나, 그 베이스캠프가 취소·완료되었으면 승인을 막지 않는다")
     void leftOrFinishedMembershipDoesNotBlockApproval() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -362,7 +362,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 승인하면 BASECAMP_APPROVED 이벤트가 개인정보 없이 기록된다")
+    @DisplayName("승인하면 BASECAMP_APPROVED 이벤트가 개인정보 없이 기록된다")
     void approveRecordsEvent() throws Exception {
         // given
         long applicationId = pendingApplication(applicant);
@@ -375,7 +375,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 거절하면 200과 REJECTED를 응답하고 BASECAMP_REJECTED 이벤트가 개인정보 없이 기록되며 멤버는 늘지 않는다")
+    @DisplayName("거절하면 200과 REJECTED를 응답하고 BASECAMP_REJECTED 이벤트가 개인정보 없이 기록되며 멤버는 늘지 않는다")
     void rejectRecordsEventAndKeepsMembers() throws Exception {
         // given
         long applicationId = pendingApplication(applicant);
@@ -394,7 +394,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 거절된 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
+    @DisplayName("거절된 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
     void rejectedApplicantCannotReapply() {
         // given
         long applicationId = pendingApplication(applicant);
@@ -414,7 +414,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 목록은 status를 생략하면 PENDING만 신청이 오래된 순서로 주고, 신청자 프로필에 이메일과 출생연도가 없다")
+    @DisplayName("신청 목록은 status를 생략하면 PENDING만 신청이 오래된 순서로 주고, 신청자 프로필에 이메일과 출생연도가 없다")
     void listDefaultsToPendingOldestFirst() throws Exception {
         // given
         Member second = fixture.saveMember();
@@ -458,7 +458,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 목록에 status를 지정하면 그 상태의 신청만 준다")
+    @DisplayName("신청 목록에 status를 지정하면 그 상태의 신청만 준다")
     void listFiltersByStatus() throws Exception {
         // given
         pendingApplication(applicant);
@@ -477,7 +477,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 목록은 page와 size로 나누고 다음 페이지가 있으면 hasNext가 true다")
+    @DisplayName("신청 목록은 page와 size로 나누고 다음 페이지가 있으면 hasNext가 true다")
     void listPagesWithHasNext() throws Exception {
         // given
         long firstId = pendingApplication(applicant);
@@ -498,7 +498,7 @@ class BasecampApprovalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 취소했다가 다시 신청한 신청은 그사이 들어온 신청보다 뒤에 오고, appliedAt은 다시 신청한 시각이다")
+    @DisplayName("취소했다가 다시 신청한 신청은 그사이 들어온 신청보다 뒤에 오고, appliedAt은 다시 신청한 시각이다")
     void reappliedApplicationGoesToEndOfQueue() throws Exception {
         // given
         Member later = fixture.saveMember();
@@ -521,7 +521,7 @@ class BasecampApprovalApiIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-13] 신청 목록은 캠프 리더만 볼 수 있다. 다른 회원은 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND, 허용하지 않는 status는 400 INVALID_INPUT이다")
+            "신청 목록은 캠프 리더만 볼 수 있다. 다른 회원은 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND, 허용하지 않는 status는 400 INVALID_INPUT이다")
     void listAuthorizationAndValidation() {
         // given
         pendingApplication(applicant);

@@ -52,7 +52,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 작성할 후기: 내가 ACTIVE인 완료 베이스캠프의 다른 ACTIVE 멤버만 대상이고, 이미 쓴 상대는 빠진다")
+    @DisplayName("작성할 후기: 내가 ACTIVE인 완료 베이스캠프의 다른 ACTIVE 멤버만 대상이고, 이미 쓴 상대는 빠진다")
     void pendingListsUnwrittenActiveMembers() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", NOW.minus(Duration.ofDays(1)));
@@ -83,7 +83,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 작성할 후기: 대상이 남지 않은 베이스캠프, 기한이 지난 베이스캠프, 완료되지 않은 베이스캠프, 내가 ACTIVE가 아닌 베이스캠프는 빠진다")
+    @DisplayName("작성할 후기: 대상이 남지 않은 베이스캠프, 기한이 지난 베이스캠프, 완료되지 않은 베이스캠프, 내가 ACTIVE가 아닌 베이스캠프는 빠진다")
     void pendingExcludesBasecampsWithoutTargetOrWindow() {
         // given
         long me = fixture.saveVerifiedMember("나야나");
@@ -105,7 +105,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 작성할 후기: 기한 정각인 베이스캠프는 포함하고, 마감이 빠른 순서로 정렬한다")
+    @DisplayName("작성할 후기: 기한 정각인 베이스캠프는 포함하고, 마감이 빠른 순서로 정렬한다")
     void pendingIncludesDeadlineInstantAndOrdersByDeadline() {
         // given
         long me = fixture.saveVerifiedMember("나야나");
@@ -124,7 +124,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 작성할 후기: 단계 0 회원은 TRUST_LEVEL_INSUFFICIENT다")
+    @DisplayName("작성할 후기: 단계 0 회원은 TRUST_LEVEL_INSUFFICIENT다")
     void pendingRequiresTrustLevelOne() {
         long unverified = fixture.saveMember("미확인");
 
@@ -135,7 +135,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 받은 후기: 상대만 썼고 기한 안이면 공개 전 항목이고, 내가 그 상대에게 쓰면 바로 공개된다")
+    @DisplayName("받은 후기: 상대만 썼고 기한 안이면 공개 전 항목이고, 내가 그 상대에게 쓰면 바로 공개된다")
     void receivedRevealsAfterIWrite() {
         // given
         BlindPair pair = blindPair(NOW);
@@ -172,7 +172,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 받은 후기: 기한 정각까지는 공개 전이고, 기한이 지나면 내가 쓰지 않아도 공개된다")
+    @DisplayName("받은 후기: 기한 정각까지는 공개 전이고, 기한이 지나면 내가 쓰지 않아도 공개된다")
     void receivedRevealsAfterDeadline() {
         // given
         BlindPair pair = blindPair(NOW);
@@ -192,7 +192,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03] 받은 후기: 숨긴 후기는 공개 조건을 채워도 목록에서 빠지고, 최신순으로 페이지를 나눈다")
+    @DisplayName("받은 후기: 숨긴 후기는 공개 조건을 채워도 목록에서 빠지고, 최신순으로 페이지를 나눈다")
     void receivedExcludesHiddenAndPaginatesNewestFirst() {
         // given
         BlindPair pair = blindPair(NOW.minus(Duration.ofDays(20)));
@@ -224,7 +224,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-06] 회원이 받은 후기: 공개 전 후기와 숨긴 후기는 빠지고, 내용에 작성자가 없다")
+    @DisplayName("회원이 받은 후기: 공개 전 후기와 숨긴 후기는 빠지고, 내용에 작성자가 없다")
     void forMemberFiltersUnrevealedAndHidden() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", NOW);
@@ -255,7 +255,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-06] 회원이 받은 후기: 기한이 지나면 반대 방향 후기가 없어도 보이고, 기한 정각까지는 보이지 않는다")
+    @DisplayName("회원이 받은 후기: 기한이 지나면 반대 방향 후기가 없어도 보이고, 기한 정각까지는 보이지 않는다")
     void forMemberShowsAfterDeadline() {
         // given
         BlindPair pair = blindPair(NOW);
@@ -273,7 +273,7 @@ class CompanionReviewQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-06] 회원이 받은 후기: 없는 회원과 탈퇴한 회원은 NOT_FOUND다")
+    @DisplayName("회원이 받은 후기: 없는 회원과 탈퇴한 회원은 NOT_FOUND다")
     void forMemberOfMissingOrWithdrawnIsNotFound() {
         // given
         long withdrawn = fixture.saveVerifiedMember("탈퇴함");

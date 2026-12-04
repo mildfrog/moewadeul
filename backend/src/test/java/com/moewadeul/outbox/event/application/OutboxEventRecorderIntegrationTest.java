@@ -44,7 +44,7 @@ class OutboxEventRecorderIntegrationTest {
     private Clock clock;
 
     @Test
-    @DisplayName("[NFR-04] 트랜잭션 안에서 기록하면 시도 횟수 0인 PENDING 행이 저장되고 payload를 JSON으로 다시 읽을 수 있다")
+    @DisplayName("트랜잭션 안에서 기록하면 시도 횟수 0인 PENDING 행이 저장되고 payload를 JSON으로 다시 읽을 수 있다")
     void recordInTransaction_savesPendingRowWithReadablePayload() {
         // given & when
         transactionTemplate.executeWithoutResult(
@@ -71,7 +71,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 같은 트랜잭션에서 이벤트 두 개를 기록하면 서로 다른 ID로 기록한 순서대로 저장된다")
+    @DisplayName("같은 트랜잭션에서 이벤트 두 개를 기록하면 서로 다른 ID로 기록한 순서대로 저장된다")
     void recordTwoEvents_assignsDistinctIdsInInsertionOrder() {
         // given & when
         transactionTemplate.executeWithoutResult(status -> {
@@ -87,7 +87,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 활성 트랜잭션 없이 기록하면 IllegalTransactionStateException이 나고 행이 저장되지 않는다")
+    @DisplayName("활성 트랜잭션 없이 기록하면 IllegalTransactionStateException이 나고 행이 저장되지 않는다")
     void recordOutsideTransaction_throwsAndSavesNothing() {
         // given & when & then
         assertThatThrownBy(() -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD))
@@ -96,7 +96,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 원래 작업의 트랜잭션이 롤백되면 기록한 이벤트도 남지 않는다")
+    @DisplayName("원래 작업의 트랜잭션이 롤백되면 기록한 이벤트도 남지 않는다")
     void rollbackOfSurroundingTransaction_leavesNoRow() {
         // given
         Runnable originalWork = () -> {
@@ -113,7 +113,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 구독하는 처리기가 없는 이벤트를 기록하면 IllegalStateException이 나고 원래 작업의 트랜잭션이 되돌아간다")
+    @DisplayName("구독하는 처리기가 없는 이벤트를 기록하면 IllegalStateException이 나고 원래 작업의 트랜잭션이 되돌아간다")
     void eventWithoutSubscription_rollsBackSurroundingTransaction() {
         // given
         Runnable originalWork = () -> {
@@ -131,7 +131,7 @@ class OutboxEventRecorderIntegrationTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
-    @DisplayName("[NFR-04] 이벤트 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("이벤트 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void blankEventType_isRejected(String eventType) {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(eventType, AGGREGATE_TYPE, PAYLOAD))
@@ -142,7 +142,7 @@ class OutboxEventRecorderIntegrationTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
-    @DisplayName("[NFR-04] 집합체 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("집합체 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void blankAggregateType_isRejected(String aggregateType) {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, aggregateType, PAYLOAD))
@@ -151,7 +151,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] payload가 null이면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("payload가 null이면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void nullPayload_isRejected() {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, AGGREGATE_TYPE, null))
@@ -160,7 +160,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] payload를 JSON으로 바꿀 수 없으면 payload 값을 메시지에 싣지 않고 IllegalArgumentException을 던진다")
+    @DisplayName("payload를 JSON으로 바꿀 수 없으면 payload 값을 메시지에 싣지 않고 IllegalArgumentException을 던진다")
     void unserializablePayload_isRejectedWithoutEchoingPayload() {
         // given
         UnserializablePayload payload = new UnserializablePayload();

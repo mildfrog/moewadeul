@@ -63,7 +63,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("applyCases")
-    @DisplayName("[02-1 6.3] 합류 신청은 모집 중에만 할 수 있다")
+    @DisplayName("합류 신청은 모집 중에만 할 수 있다")
     void apply(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -77,7 +77,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("approveRejectCases")
-    @DisplayName("[02-1 6.3] 신청 승인은 모집 중에만 할 수 있다")
+    @DisplayName("신청 승인은 모집 중에만 할 수 있다")
     void approve(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -91,7 +91,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("approveRejectCases")
-    @DisplayName("[02-1 6.3] 신청 거절은 모집 중에만 할 수 있다")
+    @DisplayName("신청 거절은 모집 중에만 할 수 있다")
     void reject(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -105,7 +105,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("cancelApplicationCases")
-    @DisplayName("[02-1 6.3] 신청 취소는 모집 중과 마감에서만 할 수 있다")
+    @DisplayName("신청 취소는 모집 중과 마감에서만 할 수 있다")
     void cancelApplication(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -118,7 +118,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 확정되면 대기 신청이 만료되어 신청 취소 칸은 해당 없음이고, 취소를 시도하면 거부한다")
+    @DisplayName("확정되면 대기 신청이 만료되어 신청 취소 칸은 해당 없음이고, 취소를 시도하면 거부한다")
     void cancelApplicationAfterConfirmIsNotApplicable() {
         Basecamp basecamp = basecampIn(BasecampStatus.RECRUITING);
         basecamp.confirm(NOW);
@@ -129,7 +129,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("leaveCases")
-    @DisplayName("[02-1 6.3] 탈퇴는 모집 중, 마감, 확정에서 할 수 있다")
+    @DisplayName("탈퇴는 모집 중, 마감, 확정에서 할 수 있다")
     void leave(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -143,7 +143,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("kickCases")
-    @DisplayName("[02-1 6.3] 강퇴는 모집 중과 마감에서만 할 수 있다")
+    @DisplayName("강퇴는 모집 중과 마감에서만 할 수 있다")
     void kick(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -157,7 +157,7 @@ class BasecampStateActionTest {
 
     @ParameterizedTest(name = "{0} 상태에서 허용={1}")
     @MethodSource("reviseCases")
-    @DisplayName("[02-1 6.3] 정보 수정은 모집 중과 마감에서만 할 수 있다")
+    @DisplayName("정보 수정은 모집 중과 마감에서만 할 수 있다")
     void revise(BasecampStatus state, boolean allowed) {
         Basecamp basecamp = basecampIn(state);
 
@@ -174,7 +174,7 @@ class BasecampStateActionTest {
     @EnumSource(
             value = BasecampStatus.class,
             names = {"RECRUITING", "CLOSED"})
-    @DisplayName("[02-1 6.3] 정보 수정으로 정원을 줄일 수 없다")
+    @DisplayName("정보 수정으로 정원을 줄일 수 없다")
     void reviseRejectsCapacityReduction(BasecampStatus state) {
         Basecamp basecamp = basecampIn(state);
 
@@ -184,7 +184,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 정보 수정은 출발일, 종료일, 장소를 바꾸지 않는다")
+    @DisplayName("정보 수정은 출발일, 종료일, 장소를 바꾸지 않는다")
     void reviseKeepsDatesAndSpot() {
         Basecamp basecamp = basecampIn(BasecampStatus.RECRUITING);
 
@@ -196,7 +196,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 연락 수단은 모집 중에는 멤버에게 보이지 않고 캠프 리더에게만 보인다")
+    @DisplayName("연락 수단은 모집 중에는 멤버에게 보이지 않고 캠프 리더에게만 보인다")
     void contactVisibleOnlyToLeaderWhileRecruiting() {
         Basecamp basecamp = basecampIn(BasecampStatus.RECRUITING);
 
@@ -205,7 +205,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 연락 수단은 마감 상태에는 멤버에게 보이지 않고 캠프 리더에게만 보인다")
+    @DisplayName("연락 수단은 마감 상태에는 멤버에게 보이지 않고 캠프 리더에게만 보인다")
     void contactVisibleOnlyToLeaderWhileClosed() {
         Basecamp basecamp = basecampIn(BasecampStatus.CLOSED);
 
@@ -214,7 +214,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 연락 수단은 확정되면 멤버와 캠프 리더에게만 보인다")
+    @DisplayName("연락 수단은 확정되면 멤버와 캠프 리더에게만 보인다")
     void contactVisibleToConfirmedMembersOnly() {
         Basecamp basecamp = basecampIn(BasecampStatus.CONFIRMED);
 
@@ -225,7 +225,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 연락 수단은 완료되면 7일까지 멤버에게만 보인다")
+    @DisplayName("연락 수단은 완료되면 7일까지 멤버에게만 보인다")
     void contactVisibleToMembersAfterCompletion() {
         Basecamp basecamp = basecampIn(BasecampStatus.COMPLETED);
 
@@ -236,7 +236,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 연락 수단은 취소되면 아무에게도 보이지 않는다")
+    @DisplayName("연락 수단은 취소되면 아무에게도 보이지 않는다")
     void contactHiddenAfterCancel() {
         Basecamp basecamp = basecampIn(BasecampStatus.CANCELED);
 
@@ -245,7 +245,7 @@ class BasecampStateActionTest {
     }
 
     @Test
-    @DisplayName("[02-1 6.3] 확정 뒤 탈퇴한 멤버에게는 연락 수단이 보이지 않는다")
+    @DisplayName("확정 뒤 탈퇴한 멤버에게는 연락 수단이 보이지 않는다")
     void contactHiddenToLeftMember() {
         Basecamp basecamp = basecampIn(BasecampStatus.CONFIRMED);
         basecamp.leave(MEMBER_ID, LATER);

@@ -54,7 +54,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 인증 회원이 글을 신고하면 201이고 본문이 없으며 신고 행에 사유와 내용이 저장된다")
+    @DisplayName("인증 회원이 글을 신고하면 201이고 본문이 없으며 신고 행에 사유와 내용이 저장된다")
     void reportPostCreatesRow() {
         // given
         Cookie author = session();
@@ -77,7 +77,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 같은 회원이 같은 글을 다시 신고하면 409 COMMUNITY_ALREADY_REPORTED이고 신고 행은 하나다")
+    @DisplayName("같은 회원이 같은 글을 다시 신고하면 409 COMMUNITY_ALREADY_REPORTED이고 신고 행은 하나다")
     void reportingTwiceIsConflict() {
         // given
         Cookie reporter = session();
@@ -94,7 +94,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 작성자가 자기 글을 신고해도 막지 않는다")
+    @DisplayName("작성자가 자기 글을 신고해도 막지 않는다")
     void authorCanReportOwnPost() {
         // given
         Cookie author = session();
@@ -108,7 +108,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 검토 전 신고가 5건이 되면 글이 PENDING_REVIEW가 되어 상세는 404이고 목록에서 빠지며, 그 뒤 신고는 404다")
+    @DisplayName("검토 전 신고가 5건이 되면 글이 PENDING_REVIEW가 되어 상세는 404이고 목록에서 빠지며, 그 뒤 신고는 404다")
     void fifthReportMovesPostToPendingReview() {
         // given
         long postId = fixture.writePost(session(), "신고 글", "본문", null);
@@ -141,7 +141,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 없거나 삭제된 글과 숨긴 글을 신고하면 404 NOT_FOUND다")
+    @DisplayName("없거나 삭제된 글과 숨긴 글을 신고하면 404 NOT_FOUND다")
     void unavailablePostIsNotFound() {
         // given
         Cookie author = session();
@@ -164,7 +164,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 모르는 신고 사유와 reason이 없는 요청은 400 INVALID_INPUT이고 신고 행이 생기지 않는다")
+    @DisplayName("모르는 신고 사유와 reason이 없는 요청은 400 INVALID_INPUT이고 신고 행이 생기지 않는다")
     void invalidReasonIsBadRequest() {
         // given
         Cookie reporter = session();
@@ -184,7 +184,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 이메일 인증을 마치지 않은 회원은 403 MEMBER_NOT_VERIFIED, 로그인하지 않은 사용자는 401이다")
+    @DisplayName("이메일 인증을 마치지 않은 회원은 403 MEMBER_NOT_VERIFIED, 로그인하지 않은 사용자는 401이다")
     void requiresVerifiedMember() {
         // given
         long postId = fixture.writePost(session(), "제목", "본문", null);
@@ -206,7 +206,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 댓글을 5번 신고하면 PENDING_REVIEW가 되고, 보이는 답글이 있는 댓글은 자리만 남고 답글이 없는 댓글은 목록에서 사라진다")
+    @DisplayName("댓글을 5번 신고하면 PENDING_REVIEW가 되고, 보이는 답글이 있는 댓글은 자리만 남고 답글이 없는 댓글은 목록에서 사라진다")
     void fifthReportOnCommentHidesItFromList() {
         // given
         Cookie author = session();
@@ -243,7 +243,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 같은 회원이 같은 댓글을 다시 신고하면 409 COMMUNITY_ALREADY_REPORTED다")
+    @DisplayName("같은 회원이 같은 댓글을 다시 신고하면 409 COMMUNITY_ALREADY_REPORTED다")
     void reportingCommentTwiceIsConflict() {
         // given
         Cookie author = session();
@@ -262,7 +262,7 @@ class CommunityReportApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 달린 글이 ACTIVE가 아니면 댓글 신고는 404 NOT_FOUND이고, 지운 댓글과 없는 댓글도 404다")
+    @DisplayName("달린 글이 ACTIVE가 아니면 댓글 신고는 404 NOT_FOUND이고, 지운 댓글과 없는 댓글도 404다")
     void commentOfHiddenPostIsNotFound() {
         // given
         Cookie author = session();

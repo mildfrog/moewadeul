@@ -23,7 +23,7 @@ class TomcatThreadsAlertRuleTest {
     private static final Pattern TOMCAT_SELECTOR = Pattern.compile("tomcat_threads_[a-z_]+\\{[^}]*}");
 
     @Test
-    @DisplayName("[NFR-09] Tomcat 스레드 경보는 요청 커넥터의 스레드만 세고 관리 포트 커넥터의 스레드는 세지 않는다")
+    @DisplayName("Tomcat 스레드 경보는 요청 커넥터의 스레드만 세고 관리 포트 커넥터의 스레드는 세지 않는다")
     void tomcatThreadSelectorsNameOnlyTheRequestConnector() throws IOException {
         // given
         Properties prod = prodProperties();

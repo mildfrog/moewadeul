@@ -47,7 +47,7 @@ class NotificationMailPickLockIntegrationTest {
     private NotificationRowFixture notificationFixture;
 
     @Test
-    @DisplayName("[F-20][NFR-04] 알림 설정 행이 하나도 없어도, 메일을 집은 트랜잭션은 집은 묶음만 잠가서 다른 트랜잭션이 다음 묶음을 집는다")
+    @DisplayName("알림 설정 행이 하나도 없어도, 메일을 집은 트랜잭션은 집은 묶음만 잠가서 다른 트랜잭션이 다음 묶음을 집는다")
     void pickLocksOnlyPickedBatchEvenWithoutNotificationSettings() throws Exception {
         // given
         seedPendingMails();

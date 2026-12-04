@@ -30,13 +30,13 @@ class NotificationSettingServiceTest {
             new NotificationSettingService(repository, mock(NotificationSettingMemberLockMapper.class));
 
     @Test
-    @DisplayName("[F-20] 요청 길이의 상한은 설정할 수 있는 알림 종류의 수와 같다")
+    @DisplayName("요청 길이의 상한은 설정할 수 있는 알림 종류의 수와 같다")
     void typeCountMatchesConfigurableTypes() {
         assertThat(NotificationSettingService.TYPE_COUNT).isEqualTo(NotificationEventTypes.EMAIL_CONFIGURABLE.size());
     }
 
     @Test
-    @DisplayName("[F-20] 저장한 설정이 없으면 모든 종류를 정해진 순서로 기본값(이메일 받기)으로 돌려준다")
+    @DisplayName("저장한 설정이 없으면 모든 종류를 정해진 순서로 기본값(이메일 받기)으로 돌려준다")
     void listReturnsAllTypesWithDefault() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(List.of());
 
@@ -49,7 +49,7 @@ class NotificationSettingServiceTest {
     }
 
     @Test
-    @DisplayName("[F-20] 저장한 설정은 해당 종류에 덮어쓰고 나머지는 기본값이다")
+    @DisplayName("저장한 설정은 해당 종류에 덮어쓰고 나머지는 기본값이다")
     void listMergesStoredSettings() {
         when(repository.findByMemberId(MEMBER_ID))
                 .thenReturn(List.of(NotificationSetting.of(MEMBER_ID, BasecampEvents.KICKED, false)));
@@ -64,7 +64,7 @@ class NotificationSettingServiceTest {
     }
 
     @Test
-    @DisplayName("[F-20] 설정을 바꾸면 요청에 있는 저장된 설정은 고치고, 없던 종류는 새로 저장하고, 요청에서 빠진 저장된 설정은 지운다")
+    @DisplayName("설정을 바꾸면 요청에 있는 저장된 설정은 고치고, 없던 종류는 새로 저장하고, 요청에서 빠진 저장된 설정은 지운다")
     void replaceUpdatesAddsAndDeletesStoredSettings() {
         NotificationSetting kept = NotificationSetting.of(MEMBER_ID, BasecampEvents.KICKED, false);
         NotificationSetting omitted = NotificationSetting.of(MEMBER_ID, BasecampEvents.APPROVED, false);
@@ -90,7 +90,7 @@ class NotificationSettingServiceTest {
     }
 
     @Test
-    @DisplayName("[F-20] 모르는 알림 종류면 INVALID_INPUT이고 아무것도 지우거나 저장하지 않는다")
+    @DisplayName("모르는 알림 종류면 INVALID_INPUT이고 아무것도 지우거나 저장하지 않는다")
     void replaceRejectsUnknownType() {
         List<NotificationSettingItem> requested = List.of(new NotificationSettingItem("NO_SUCH_TYPE", false));
 
@@ -102,7 +102,7 @@ class NotificationSettingServiceTest {
     }
 
     @Test
-    @DisplayName("[F-20] 같은 알림 종류가 두 번 있으면 INVALID_INPUT이고 아무것도 지우거나 저장하지 않는다")
+    @DisplayName("같은 알림 종류가 두 번 있으면 INVALID_INPUT이고 아무것도 지우거나 저장하지 않는다")
     void replaceRejectsDuplicateType() {
         List<NotificationSettingItem> requested = List.of(
                 new NotificationSettingItem(BasecampEvents.APPLIED, false),

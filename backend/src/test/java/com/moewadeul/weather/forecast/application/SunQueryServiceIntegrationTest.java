@@ -45,7 +45,7 @@ class SunQueryServiceIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연 응답이 정상이면 일출·일몰·시민박명 시각을 한국 시각으로 돌려준다")
+    @DisplayName("천문연 응답이 정상이면 일출·일몰·시민박명 시각을 한국 시각으로 돌려준다")
     void returnsSunTimes() {
         // given
         stub(xml(readFixture("rise-set.xml")));
@@ -59,7 +59,7 @@ class SunQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연이 500이면 예외 없이 빈 값을 돌려주고 대체 응답 지표를 올린다")
+    @DisplayName("천문연이 500이면 예외 없이 빈 값을 돌려주고 대체 응답 지표를 올린다")
     void returnsEmptyWhenKasiFails() {
         // given
         stub(serverError());
@@ -75,7 +75,7 @@ class SunQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연 응답이 응답 대기 시간보다 늦어도 예외 없이 빈 값을 돌려준다")
+    @DisplayName("천문연 응답이 응답 대기 시간보다 늦어도 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenKasiIsSlow() {
         // given
         stub(xml(readFixture("rise-set.xml")).withFixedDelay(2_000));
@@ -92,7 +92,7 @@ class SunQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 시각 값이 ----이면 예외 없이 빈 값을 돌려준다")
+    @DisplayName("시각 값이 ----이면 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenTimeIsMissingValue() {
         // given
         stub(xml(readFixture("rise-set.xml").replace("<sunrise>0630  </sunrise>", "<sunrise>----  </sunrise>")));
@@ -107,7 +107,7 @@ class SunQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 응답에 항목이 없으면 예외 없이 빈 값을 돌려준다")
+    @DisplayName("응답에 항목이 없으면 예외 없이 빈 값을 돌려준다")
     void returnsEmptyWhenItemIsMissing() {
         // given
         stub(xml("""

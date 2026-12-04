@@ -55,7 +55,7 @@ class CommunityCommentPostLockIntegrationTest {
     private MySQLContainer mysql;
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-04] 관리자가 글을 숨기거나 작성자가 글을 지우는 트랜잭션이 끝나기 전에 들어온 댓글 작성은 커밋 뒤 404로 거절되고 댓글 행을 남기지 않는다")
+    @DisplayName("관리자가 글을 숨기거나 작성자가 글을 지우는 트랜잭션이 끝나기 전에 들어온 댓글 작성은 커밋 뒤 404로 거절되고 댓글 행을 남기지 않는다")
     void commentWriteArrivingWhilePostIsGoneIsRejected() throws Exception {
         for (String status : GONE_STATUSES) {
             // given
@@ -77,7 +77,7 @@ class CommunityCommentPostLockIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-04] 글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 수정은 커밋 뒤 404로 거절되고 내용이 바뀌지 않는다")
+    @DisplayName("글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 수정은 커밋 뒤 404로 거절되고 내용이 바뀌지 않는다")
     void commentReviseArrivingWhilePostIsGoneIsRejected() throws Exception {
         for (String status : GONE_STATUSES) {
             // given
@@ -100,7 +100,7 @@ class CommunityCommentPostLockIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-04] 글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 삭제는 커밋 뒤 404로 거절되고 댓글은 ACTIVE로 남는다")
+    @DisplayName("글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 삭제는 커밋 뒤 404로 거절되고 댓글은 ACTIVE로 남는다")
     void commentDeleteArrivingWhilePostIsGoneIsRejected() throws Exception {
         for (String status : GONE_STATUSES) {
             // given
@@ -126,7 +126,7 @@ class CommunityCommentPostLockIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-07] 글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 신고는 커밋 뒤 404로 거절되고 신고 행을 남기지 않는다")
+    @DisplayName("글을 숨기거나 지우는 트랜잭션이 끝나기 전에 들어온 댓글 신고는 커밋 뒤 404로 거절되고 신고 행을 남기지 않는다")
     void commentReportArrivingWhilePostIsGoneIsRejected() throws Exception {
         for (String status : GONE_STATUSES) {
             // given

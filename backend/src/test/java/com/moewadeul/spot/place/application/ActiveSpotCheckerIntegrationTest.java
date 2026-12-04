@@ -34,7 +34,7 @@ class ActiveSpotCheckerIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-12][BC-04] 공원 경계 경고가 붙은 박지이면 true, 경고가 없는 박지이면 false다")
+    @DisplayName("공원 경계 경고가 붙은 박지이면 true, 경고가 없는 박지이면 false다")
     void warningBakjiIsTrueAndCleanBakjiIsFalse() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("북한산"));
@@ -47,7 +47,7 @@ class ActiveSpotCheckerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-04] 야영장은 경고 값이 켜져 있어도 false다")
+    @DisplayName("야영장은 경고 값이 켜져 있어도 false다")
     void campsiteIsNeverWarningBakji() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("북한산"));
@@ -59,7 +59,7 @@ class ActiveSpotCheckerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 없는 장소이거나 ACTIVE가 아닌 장소이면 NOT_FOUND로 거부한다")
+    @DisplayName("없는 장소이거나 ACTIVE가 아닌 장소이면 NOT_FOUND로 거부한다")
     void missingOrHiddenSpotIsNotFound() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("북한산"));

@@ -47,7 +47,7 @@ class IdentityVerificationDisabledIntegrationTest {
     private ObjectProvider<IdentityProvider> identityProvider;
 
     @Test
-    @DisplayName("[F-11] 가짜 공급자를 끄면 앱은 뜨고 본인확인 요청은 503 IDENTITY_UNAVAILABLE이며 기록이 남지 않는다")
+    @DisplayName("가짜 공급자를 끄면 앱은 뜨고 본인확인 요청은 503 IDENTITY_UNAVAILABLE이며 기록이 남지 않는다")
     void disabledProviderAnswersServiceUnavailable() {
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
 

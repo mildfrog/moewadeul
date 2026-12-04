@@ -19,7 +19,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "오늘 + {0}일")
     @ValueSource(ints = {1, 30, 60})
-    @DisplayName("[F-12][BC-03] 출발일이 내일부터 60일 뒤까지이면 통과한다")
+    @DisplayName("출발일이 내일부터 60일 뒤까지이면 통과한다")
     void startDateWithinRangeIsAccepted(int daysFromToday) {
         // given
         LocalDate start = TODAY.plusDays(daysFromToday);
@@ -31,7 +31,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "오늘 + {0}일")
     @ValueSource(ints = {-1, 0, 61})
-    @DisplayName("[F-12][BC-03] 출발일이 오늘이거나 지났거나 61일 뒤이면 BASECAMP_SCHEDULE_INVALID로 거부한다")
+    @DisplayName("출발일이 오늘이거나 지났거나 61일 뒤이면 BASECAMP_SCHEDULE_INVALID로 거부한다")
     void startDateOutOfRangeIsRejected(int daysFromToday) {
         // given
         LocalDate start = TODAY.plusDays(daysFromToday);
@@ -45,7 +45,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "{0}박")
     @ValueSource(ints = {1, 2, 3})
-    @DisplayName("[F-12][BC-03] 1박부터 3박까지는 통과한다")
+    @DisplayName("1박부터 3박까지는 통과한다")
     void nightsWithinRangeAreAccepted(int nights) {
         // given
         LocalDate start = TODAY.plusDays(10);
@@ -58,7 +58,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "{0}박")
     @ValueSource(ints = {-1, 0, 4})
-    @DisplayName("[F-12][BC-03] 종료일이 출발일보다 이르거나 같거나 4박이 넘으면 BASECAMP_SCHEDULE_INVALID로 거부한다")
+    @DisplayName("종료일이 출발일보다 이르거나 같거나 4박이 넘으면 BASECAMP_SCHEDULE_INVALID로 거부한다")
     void nightsOutOfRangeAreRejected(int nights) {
         // given
         LocalDate start = TODAY.plusDays(10);
@@ -71,7 +71,7 @@ class BasecampOpenPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-03] 출발일이나 종료일이 null이면 BASECAMP_SCHEDULE_INVALID로 거부한다")
+    @DisplayName("출발일이나 종료일이 null이면 BASECAMP_SCHEDULE_INVALID로 거부한다")
     void nullDatesAreRejected() {
         // when & then
         assertThatThrownBy(
@@ -86,7 +86,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "열어 둔 {0}개")
     @ValueSource(longs = {0, 1, 2})
-    @DisplayName("[F-12][BC-01] 열어 둔 베이스캠프가 3개 미만이면 더 열 수 있다")
+    @DisplayName("열어 둔 베이스캠프가 3개 미만이면 더 열 수 있다")
     void belowLimitIsAccepted(long openCount) {
         // when & then
         assertThatCode(() -> BasecampOpenPolicy.requireUnderOpenLimit(openCount))
@@ -95,7 +95,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "열어 둔 {0}개")
     @ValueSource(longs = {3, 4})
-    @DisplayName("[F-12][BC-01] 열어 둔 베이스캠프가 3개 이상이면 BASECAMP_OPEN_LIMIT로 거부한다")
+    @DisplayName("열어 둔 베이스캠프가 3개 이상이면 BASECAMP_OPEN_LIMIT로 거부한다")
     void atOrAboveLimitIsRejected(long openCount) {
         // when & then
         assertThatThrownBy(() -> BasecampOpenPolicy.requireUnderOpenLimit(openCount))
@@ -105,7 +105,7 @@ class BasecampOpenPolicyTest {
 
     @ParameterizedTest(name = "{0} ~ {1}")
     @CsvSource({"2026-10-20, 2026-10-22", "2026-10-22, 2026-10-24", "2026-10-18, 2026-10-20", "2026-10-21, 2026-10-21"})
-    @DisplayName("[F-12][BC-06] 진행 중인 베이스캠프와 하루라도 날짜가 겹치면 BASECAMP_DATE_CONFLICT로 거부한다")
+    @DisplayName("진행 중인 베이스캠프와 하루라도 날짜가 겹치면 BASECAMP_DATE_CONFLICT로 거부한다")
     void sharedDateIsRejected(LocalDate start, LocalDate end) {
         // given
         List<BasecampSchedule> inProgress = List.of(new BasecampSchedule(1L, start, end));
@@ -118,7 +118,7 @@ class BasecampOpenPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 진행 중인 베이스캠프가 없거나 날짜가 겹치지 않으면 통과한다")
+    @DisplayName("진행 중인 베이스캠프가 없거나 날짜가 겹치지 않으면 통과한다")
     void separateDatesAreAccepted() {
         // given
         CampingSchedule schedule = new CampingSchedule(LocalDate.of(2026, 10, 20), LocalDate.of(2026, 10, 22));

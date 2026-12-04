@@ -63,7 +63,7 @@ class SanctionExpiryIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 7일이 지나면 정지 제재는 EXPIRED, 회원은 ACTIVE가 되고, 영구 정지와 경고 제재는 그대로다")
+    @DisplayName("7일이 지나면 정지 제재는 EXPIRED, 회원은 ACTIVE가 되고, 영구 정지와 경고 제재는 그대로다")
     void expiresEndedSuspensionAndReleasesMember() {
         long temporary = emailVerifiedMember();
         long permanent = emailVerifiedMember();
@@ -93,7 +93,7 @@ class SanctionExpiryIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 이메일 인증을 마치지 못한 회원은 정지가 풀려도 UNVERIFIED로 돌아간다")
+    @DisplayName("이메일 인증을 마치지 못한 회원은 정지가 풀려도 UNVERIFIED로 돌아간다")
     void unverifiedMemberReturnsToUnverified() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         confirm(member, SanctionType.WARNING);
@@ -106,7 +106,7 @@ class SanctionExpiryIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 정지 기간이 끝난 회원은 만료 작업이 돌기 전에도 로그인에 성공하고, 기간 중에는 MEMBER_SUSPENDED다")
+    @DisplayName("정지 기간이 끝난 회원은 만료 작업이 돌기 전에도 로그인에 성공하고, 기간 중에는 MEMBER_SUSPENDED다")
     void loginReleasesEndedSuspension() {
         long member = emailVerifiedMember();
         confirm(member, SanctionType.WARNING);
@@ -127,7 +127,7 @@ class SanctionExpiryIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 영구 정지 회원은 시간이 지나도 로그인할 수 없다")
+    @DisplayName("영구 정지 회원은 시간이 지나도 로그인할 수 없다")
     void permanentSuspensionNeverEnds() {
         long member = emailVerifiedMember();
         confirm(member, SanctionType.PERMANENT);

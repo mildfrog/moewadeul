@@ -67,7 +67,7 @@ class SpotReviewControllerTest {
     private SpotReviewQueryService spotReviewQueryService;
 
     @Test
-    @DisplayName("[F-10] 로그인하지 않은 사용자도 후기 목록을 조회하면 항목의 모든 필드와 페이지 정보를 받는다")
+    @DisplayName("로그인하지 않은 사용자도 후기 목록을 조회하면 항목의 모든 필드와 페이지 정보를 받는다")
     void anonymousReadsReviewList() {
         // given
         when(spotReviewQueryService.list(SPOT_ID, 0, 20)).thenReturn(new PageSlice<>(List.of(ITEM), 0, 20, true));
@@ -94,7 +94,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 목록의 page와 size를 서비스에 그대로 넘긴다")
+    @DisplayName("목록의 page와 size를 서비스에 그대로 넘긴다")
     void listPassesPageAndSize() {
         // given
         when(spotReviewQueryService.list(SPOT_ID, 2, 50)).thenReturn(new PageSlice<>(List.of(), 2, 50, false));
@@ -109,7 +109,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 목록의 size가 51이거나 page가 음수이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("목록의 size가 51이거나 page가 음수이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void listRejectsOutOfRangePaging() {
         // when
         MvcTestResult tooBig = mvc.get().uri(SPOT_REVIEWS + "?size=51").exchange();
@@ -123,7 +123,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 없거나 ACTIVE가 아닌 장소의 후기 목록은 서비스가 던진 NOT_FOUND를 404로 응답한다")
+    @DisplayName("없거나 ACTIVE가 아닌 장소의 후기 목록은 서비스가 던진 NOT_FOUND를 404로 응답한다")
     void listOfMissingSpotIsNotFound() {
         // given
         when(spotReviewQueryService.list(anyLong(), anyInt(), anyInt()))
@@ -138,7 +138,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 쓰면 201과 reviewId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("후기를 쓰면 201과 reviewId를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void writeReturnsCreatedWithReviewId() {
         // given
         when(spotReviewCommandService.write(eq(MEMBER_ID), eq(SPOT_ID), any())).thenReturn(55L);
@@ -155,7 +155,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 같은 장소·방문일 후기가 이미 있으면 서비스가 던진 SPOT_REVIEW_DUPLICATED를 409로 응답한다")
+    @DisplayName("같은 장소·방문일 후기가 이미 있으면 서비스가 던진 SPOT_REVIEW_DUPLICATED를 409로 응답한다")
     void duplicatedReviewIsConflict() {
         // given
         when(spotReviewCommandService.write(anyLong(), anyLong(), any()))
@@ -180,7 +180,7 @@ class SpotReviewControllerTest {
                 "{\"visitedDate\":\"2026-10-04\",\"rating\":4,\"content\":\"   \"}",
                 "{\"visitedDate\":\"날짜 아님\",\"rating\":4,\"content\":\"좋다\"}"
             })
-    @DisplayName("[F-10] 방문일이 없거나 형식이 틀리거나, 평점이 1~5가 아니거나, 내용이 비면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("방문일이 없거나 형식이 틀리거나, 평점이 1~5가 아니거나, 내용이 비면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void writeRejectsInvalidBody(String body) {
         // when
         MvcTestResult result = post(verified(), SPOT_REVIEWS, body);
@@ -192,7 +192,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기 내용이 2000자이면 받고, 2001자이면 content 필드 오류로 400을 응답한다")
+    @DisplayName("후기 내용이 2000자이면 받고, 2001자이면 content 필드 오류로 400을 응답한다")
     void writeChecksContentLengthBoundary() {
         // given
         when(spotReviewCommandService.write(anyLong(), anyLong(), any())).thenReturn(1L);
@@ -212,7 +212,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 로그인하지 않은 사용자가 쓰면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 쓰면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousWriteIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -229,7 +229,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증 전의 회원이 쓰거나 고치거나 지우면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberCannotWrite() {
         // when
         MvcTestResult write = post(unverified(), SPOT_REVIEWS, VALID_BODY);
@@ -247,7 +247,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 고치면 200과 고친 후기 항목을 응답하고, 평점과 내용을 서비스에 넘긴다")
+    @DisplayName("후기를 고치면 200과 고친 후기 항목을 응답하고, 평점과 내용을 서비스에 넘긴다")
     void updateReturnsRevisedItem() {
         // given
         when(spotReviewCommandService.revise(eq(MEMBER_ID), eq(9L), any())).thenReturn(ITEM);
@@ -273,7 +273,7 @@ class SpotReviewControllerTest {
                 "{\"rating\":6,\"content\":\"좋다\"}",
                 "{\"rating\":4,\"content\":\"\"}"
             })
-    @DisplayName("[F-10] 수정은 평점과 내용을 둘 다 보내야 하고, 값이 규칙을 어기면 400 INVALID_INPUT을 응답한다")
+    @DisplayName("수정은 평점과 내용을 둘 다 보내야 하고, 값이 규칙을 어기면 400 INVALID_INPUT을 응답한다")
     void updateRejectsInvalidBody(String body) {
         // when
         MvcTestResult result = patch(verified(), 9L, body);
@@ -285,7 +285,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 다른 회원의 후기를 고치거나 지우면 서비스가 던진 ACCESS_DENIED를 403으로, 없는 후기이면 NOT_FOUND를 404로 응답한다")
+    @DisplayName("다른 회원의 후기를 고치거나 지우면 서비스가 던진 ACCESS_DENIED를 403으로, 없는 후기이면 NOT_FOUND를 404로 응답한다")
     void updateAndDeletePropagateAuthorizationAndMissing() {
         // given
         when(spotReviewCommandService.revise(anyLong(), eq(9L), any()))
@@ -309,7 +309,7 @@ class SpotReviewControllerTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
+    @DisplayName("후기를 지우면 204를 본문 없이 응답하고, 로그인한 회원의 ID로 서비스를 부른다")
     void deleteReturnsNoContent() {
         // when
         MvcTestResult result = delete(verified(), 9L);

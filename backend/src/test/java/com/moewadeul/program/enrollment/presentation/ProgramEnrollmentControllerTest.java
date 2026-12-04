@@ -67,7 +67,7 @@ class ProgramEnrollmentControllerTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[F-18] 인증 회원이 신청하면 201과 신청 ID, 상태, 결제 기한, 금액을 응답한다")
+    @DisplayName("인증 회원이 신청하면 201과 신청 ID, 상태, 결제 기한, 금액을 응답한다")
     void applyReturnsCreated() {
         when(programApplyService.apply(4L, 9L))
                 .thenReturn(new ProgramApplyResult(70L, ProgramApplicationStatus.PENDING_PAYMENT, AT, 30000));
@@ -82,7 +82,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
     void applyRequiresIdempotencyKey() {
         MvcTestResult result = mvc.post()
                 .uri("/api/programs/9/applications")
@@ -96,7 +96,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 로그인하지 않고 신청하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 신청하면 401 AUTHENTICATION_REQUIRED이다")
     void applyRequiresLogin() {
         MvcTestResult result = mvc.post()
                 .uri("/api/programs/9/applications")
@@ -109,7 +109,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18][TR-03] 이메일 인증 전의 회원이 신청하면 403 MEMBER_NOT_VERIFIED이다")
+    @DisplayName("이메일 인증 전의 회원이 신청하면 403 MEMBER_NOT_VERIFIED이다")
     void applyRejectsUnverifiedMember() {
         LoginMember unverified = new LoginMember(4L, "USER", false);
         RequestPostProcessor principal = authentication(UsernamePasswordAuthenticationToken.authenticated(
@@ -123,7 +123,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] CSRF 토큰 없이 신청하면 403이다")
+    @DisplayName("CSRF 토큰 없이 신청하면 403이다")
     void applyRequiresCsrf() {
         MvcTestResult result = mvc.post()
                 .uri("/api/programs/9/applications")
@@ -136,7 +136,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 사전 확인이 매진으로 거절하면 잠금 경로를 부르지 않고 409이다")
+    @DisplayName("사전 확인이 매진으로 거절하면 잠금 경로를 부르지 않고 409이다")
     void soldOutPrecheckSkipsLockedPath() {
         doThrow(new BusinessException(ProgramErrorCode.PROGRAM_SOLD_OUT))
                 .when(programApplyService)
@@ -148,7 +148,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
+    @DisplayName("서비스가 던진 오류 코드를 상태 코드와 함께 응답한다")
     void applyMapsServiceErrors() {
         when(programApplyService.apply(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(programApplyService.apply(4L, 2L))
@@ -167,7 +167,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-07] 자리가 없어 409이면 응답 메시지로 빈자리 알림 신청을 안내한다")
+    @DisplayName("자리가 없어 409이면 응답 메시지로 빈자리 알림 신청을 안내한다")
     void soldOutMessageGuidesVacancyAlert() {
         when(programApplyService.apply(4L, 3L)).thenThrow(new BusinessException(ProgramErrorCode.PROGRAM_SOLD_OUT));
 
@@ -178,7 +178,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 빈자리 알림을 새로 신청하면 201, 이미 신청한 상태이면 200이고 본문은 없다")
+    @DisplayName("빈자리 알림을 새로 신청하면 201, 이미 신청한 상태이면 200이고 본문은 없다")
     void subscribeVacancyAlertReturnsCreatedOrOk() {
         when(programVacancyAlertService.subscribe(4L, 9L)).thenReturn(true);
         when(programVacancyAlertService.subscribe(4L, 10L)).thenReturn(false);
@@ -193,7 +193,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 빈자리 알림을 해제하면 204이다")
+    @DisplayName("빈자리 알림을 해제하면 204이다")
     void unsubscribeVacancyAlertReturnsNoContent() {
         MvcTestResult result = mvc.delete()
                 .uri("/api/programs/9/vacancy-alerts")
@@ -206,7 +206,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 로그인하지 않고 빈자리 알림을 신청하거나 해제하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 빈자리 알림을 신청하거나 해제하면 401 AUTHENTICATION_REQUIRED이다")
     void vacancyAlertRequiresLogin() {
         MvcTestResult subscribe = vacancyAlertPost(9L).exchange();
         MvcTestResult unsubscribe =
@@ -219,7 +219,7 @@ class ProgramEnrollmentControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 서비스가 던진 NOT_FOUND, PROGRAM_INVALID_STATE, PROGRAM_SEATS_AVAILABLE를 404와 409로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND, PROGRAM_INVALID_STATE, PROGRAM_SEATS_AVAILABLE를 404와 409로 응답한다")
     void subscribeVacancyAlertMapsServiceErrors() {
         when(programVacancyAlertService.subscribe(4L, 1L)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(programVacancyAlertService.subscribe(4L, 2L))

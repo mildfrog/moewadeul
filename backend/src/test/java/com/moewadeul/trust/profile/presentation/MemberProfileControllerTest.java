@@ -49,7 +49,7 @@ class MemberProfileControllerTest {
     private MemberProfileQueryService memberProfileQueryService;
 
     @Test
-    @DisplayName("[NFR-11] 비로그인 요청은 memberId와 nickname만 응답하고 신뢰 정보를 조회하지 않는다")
+    @DisplayName("비로그인 요청은 memberId와 nickname만 응답하고 신뢰 정보를 조회하지 않는다")
     void anonymousSeesOnlyIdAndNickname() {
         when(memberProfileService.find(TARGET_ID))
                 .thenReturn(new MemberProfile(TARGET_ID, "산바람", AgeGroup.THIRTIES, Gender.FEMALE));
@@ -64,7 +64,7 @@ class MemberProfileControllerTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 로그인한 회원은 연령대·성별·신뢰 정보를 보고, 값이 없으면 null로 응답한다")
+    @DisplayName("로그인한 회원은 연령대·성별·신뢰 정보를 보고, 값이 없으면 null로 응답한다")
     void loggedInMemberSeesTrustFields() {
         when(memberProfileQueryService.find(TARGET_ID))
                 .thenReturn(new MemberTrustProfile(

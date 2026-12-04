@@ -74,7 +74,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 가입하면 UNVERIFIED 회원과 PENDING 이벤트가 생기고, 발행하면 메일 1통이 나가며 코드 원값은 DB에 없다")
+    @DisplayName("가입하면 UNVERIFIED 회원과 PENDING 이벤트가 생기고, 발행하면 메일 1통이 나가며 코드 원값은 DB에 없다")
     void signUpSendsCodeByMailAndStoresOnlyHash() {
         // given
         String email = TestSequence.email();
@@ -109,7 +109,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 메일로 받은 코드로 인증하면 회원이 ACTIVE가 된다")
+    @DisplayName("메일로 받은 코드로 인증하면 회원이 ACTIVE가 된다")
     void codeFromMailVerifiesMember() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());
@@ -125,7 +125,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 가입 트랜잭션이 롤백되면 회원도 이벤트도 메일도 남지 않는다")
+    @DisplayName("가입 트랜잭션이 롤백되면 회원도 이벤트도 메일도 남지 않는다")
     void rolledBackSignupLeavesNoEventAndNoMail() {
         // when
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
@@ -143,7 +143,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] 중복 이메일로 가입이 거부되면 두 번째 이벤트는 기록되지 않는다")
+    @DisplayName("중복 이메일로 가입이 거부되면 두 번째 이벤트는 기록되지 않는다")
     void rejectedSignupRecordsNoEvent() {
         // given
         String email = TestSequence.email();
@@ -162,7 +162,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 메일 발송이 실패하면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다시 발송하면 그 코드로 인증된다")
+    @DisplayName("메일 발송이 실패하면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다시 발송하면 그 코드로 인증된다")
     void failedMailIsRetriedAfterRetryDelay() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());
@@ -191,7 +191,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 메일 서버 장애로 같은 발송 요청을 여섯 번 다시 시도해도 코드 행은 하나이고, 메일이 나간 뒤 회원은 60초 뒤 재발송할 수 있다")
+    @DisplayName("메일 서버 장애로 같은 발송 요청을 여섯 번 다시 시도해도 코드 행은 하나이고, 메일이 나간 뒤 회원은 60초 뒤 재발송할 수 있다")
     void retriedSendRequestKeepsOneCodeRowAndLeavesResendAvailable() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());
@@ -216,7 +216,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 이벤트를 처리기가 두 번 처리하면 코드 행은 하나이고 두 메일의 코드가 같아서 먼저 받은 메일의 코드로 인증된다")
+    @DisplayName("같은 이벤트를 처리기가 두 번 처리하면 코드 행은 하나이고 두 메일의 코드가 같아서 먼저 받은 메일의 코드로 인증된다")
     void duplicateDeliveryResendsSameCode() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());
@@ -240,7 +240,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 이미 인증된 회원의 이벤트는 메일을 보내지 않고 코드도 만들지 않고 정상 종료한다")
+    @DisplayName("이미 인증된 회원의 이벤트는 메일을 보내지 않고 코드도 만들지 않고 정상 종료한다")
     void alreadyVerifiedMemberGetsNoMail() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());
@@ -259,7 +259,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 읽을 수 없는 payload면 IllegalArgumentException이고 메시지에 payload를 싣지 않는다")
+    @DisplayName("읽을 수 없는 payload면 IllegalArgumentException이고 메시지에 payload를 싣지 않는다")
     void malformedPayloadIsRejectedWithoutEchoingIt() {
         // given
         String garbage = "garbage-203.0.113.99";
@@ -314,7 +314,7 @@ class EmailVerificationFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 알림 메일이 상한(300통)에 닿아도 인증 코드 메일은 나간다")
+    @DisplayName("알림 메일이 상한(300통)에 닿아도 인증 코드 메일은 나간다")
     void verificationMailIsNotLimitedByNotificationMailCap() {
         // given
         SignedUp signedUp = signUp(TestSequence.email());

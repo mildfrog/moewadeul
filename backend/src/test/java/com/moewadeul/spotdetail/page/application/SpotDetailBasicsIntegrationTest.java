@@ -93,7 +93,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05][SF-06] 박지 상세는 박지 정보, 제보자 닉네임, 확인 수를 채우고 공공데이터 상세는 비우며, 경고 박지라 확인 안내는 없다")
+    @DisplayName("박지 상세는 박지 정보, 제보자 닉네임, 확인 수를 채우고 공공데이터 상세는 비우며, 경고 박지라 확인 안내는 없다")
     void findsBakjiDetail() {
         // given
         long reporterId = memberFixture
@@ -130,7 +130,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05][SF-06] 확인이 없는 박지는 확인 수가 0이고, 경고가 아니라 관할 기관 확인 안내를 담는다")
+    @DisplayName("확인이 없는 박지는 확인 수가 0이고, 경고가 아니라 관할 기관 확인 안내를 담는다")
     void reportsZeroConfirmationsForUnconfirmedBakji() {
         // given
         long reporterId =
@@ -154,7 +154,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 야영장 상세는 원천 시설 항목을 응답 필드 이름으로 옮기고, 원천에 없는 항목은 null로 둔다")
+    @DisplayName("야영장 상세는 원천 시설 항목을 응답 필드 이름으로 옮기고, 원천에 없는 항목은 null로 둔다")
     void findsCampsiteDetailWithMappedFacilities() {
         // given
         long spotId = spotFixture.insert(
@@ -191,7 +191,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 시설 JSON이 빈 객체이면 시설 정보를 null로 준다")
+    @DisplayName("시설 JSON이 빈 객체이면 시설 정보를 null로 준다")
     void returnsNullFacilitiesForEmptyJsonObject() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
@@ -206,7 +206,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 자연휴양림 상세는 시설 정보가 없으면 null로 주고, 원천 기준일을 함께 준다")
+    @DisplayName("자연휴양림 상세는 시설 정보가 없으면 null로 주고, 원천 기준일을 함께 준다")
     void findsForestDetailWithoutFacilities() {
         // given
         long spotId = spotFixture.insert(
@@ -236,7 +236,7 @@ class SpotDetailBasicsIntegrationTest {
 
     @ParameterizedTest
     @CsvSource({"CAMPSITE, HIDDEN", "CAMPSITE, DELETED", "BAKJI, PENDING_REVIEW", "BAKJI, HIDDEN", "BAKJI, DELETED"})
-    @DisplayName("[F-05] 숨김, 삭제, 검토 대기 상태의 장소는 NOT_FOUND로 거부한다")
+    @DisplayName("숨김, 삭제, 검토 대기 상태의 장소는 NOT_FOUND로 거부한다")
     void rejectsSpotsThatAreNotActive(String type, String status) {
         // given
         long spotId = spotFixture.insert(aSpot().type(type).status(status).at(RIDGE_LAT, RIDGE_LNG));
@@ -256,7 +256,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 없는 장소 ID는 NOT_FOUND로 거부한다")
+    @DisplayName("없는 장소 ID는 NOT_FOUND로 거부한다")
     void rejectsUnknownSpot() {
         assertThatThrownBy(() -> spotDetailQueryService.findDetail(Long.MAX_VALUE))
                 .isInstanceOfSatisfying(
@@ -265,7 +265,7 @@ class SpotDetailBasicsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05][NFR-05] 상세는 기상청·천문연을 부르지 않아서, 두 API가 3초씩 늦어도 기다리지 않고 응답한다")
+    @DisplayName("상세는 기상청·천문연을 부르지 않아서, 두 API가 3초씩 늦어도 기다리지 않고 응답한다")
     void returnsDetailWithoutCallingWeatherApis() {
         // given
         long spotId = insertSeoulCampsite();

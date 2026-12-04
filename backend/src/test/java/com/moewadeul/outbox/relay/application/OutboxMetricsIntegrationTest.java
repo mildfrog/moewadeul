@@ -39,7 +39,7 @@ class OutboxMetricsIntegrationTest {
     private OutboxMetrics outboxMetrics;
 
     @Test
-    @DisplayName("[NFR-09] 미발행 이벤트가 없으면 미발행 수, 실패 수, 가장 오래된 미발행 이벤트의 나이가 모두 0이다")
+    @DisplayName("미발행 이벤트가 없으면 미발행 수, 실패 수, 가장 오래된 미발행 이벤트의 나이가 모두 0이다")
     void reportsZeroWhenNothingIsPending() {
         outboxMetrics.refresh();
 
@@ -49,7 +49,7 @@ class OutboxMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 상태별 이벤트 수와 가장 오래된 미발행 이벤트가 기록된 뒤 지난 시간을 지표로 읽는다")
+    @DisplayName("상태별 이벤트 수와 가장 오래된 미발행 이벤트가 기록된 뒤 지난 시간을 지표로 읽는다")
     void reportsBacklogFromDatabase() {
         // given
         transactionTemplate.executeWithoutResult(status -> {
@@ -72,7 +72,7 @@ class OutboxMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 발행을 마친 이벤트는 미발행 수와 나이에 들어가지 않는다")
+    @DisplayName("발행을 마친 이벤트는 미발행 수와 나이에 들어가지 않는다")
     void ignoresPublishedEvents() {
         transactionTemplate.executeWithoutResult(status ->
                 recorder.record(RecordingOutboxEventHandler.EVENT_TYPE, AGGREGATE_TYPE, 1L, Map.of("sequence", 1)));
@@ -85,7 +85,7 @@ class OutboxMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 메일 처리기가 맡은 이벤트는 mail 줄로, 나머지는 default 줄로 나눠 세어 메일 적체와 기본 줄 적체를 구별한다")
+    @DisplayName("메일 처리기가 맡은 이벤트는 mail 줄로, 나머지는 default 줄로 나눠 세어 메일 적체와 기본 줄 적체를 구별한다")
     void splitsBacklogByLane() {
         // given
         transactionTemplate.executeWithoutResult(status -> {

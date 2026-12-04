@@ -34,7 +34,7 @@ class NotificationMailMetricsIntegrationTest {
     private NotificationMailMetrics mailMetrics;
 
     @Test
-    @DisplayName("[NFR-09] 보낼 메일이 없으면 보낼 메일 수, 실패 수, 가장 오래된 보낼 메일의 나이가 모두 0이다")
+    @DisplayName("보낼 메일이 없으면 보낼 메일 수, 실패 수, 가장 오래된 보낼 메일의 나이가 모두 0이다")
     void reportsZeroWhenNothingIsPending() {
         mailMetrics.refresh();
 
@@ -44,7 +44,7 @@ class NotificationMailMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 메일 상태별 알림 수와 가장 오래된 보낼 메일의 알림이 생긴 뒤 지난 시간을 지표로 읽고, 보냈거나 건너뛴 메일은 세지 않는다")
+    @DisplayName("메일 상태별 알림 수와 가장 오래된 보낼 메일의 알림이 생긴 뒤 지난 시간을 지표로 읽고, 보냈거나 건너뛴 메일은 세지 않는다")
     void reportsBacklogFromDatabase() {
         // given
         Member member = memberRepository.saveAndFlush(aMember().build());

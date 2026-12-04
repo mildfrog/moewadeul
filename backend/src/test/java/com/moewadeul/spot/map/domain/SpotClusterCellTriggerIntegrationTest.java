@@ -65,7 +65,7 @@ class SpotClusterCellTriggerIntegrationTest {
     private MySQLContainer mysql;
 
     @Test
-    @DisplayName("[F-03] 장소를 넣으면 트리거가 8단계 격자 칸마다 장소 수와 위도·경도 합을 더한다")
+    @DisplayName("장소를 넣으면 트리거가 8단계 격자 칸마다 장소 수와 위도·경도 합을 더한다")
     void insertAddsSpotToEveryGridLevel() {
         // given & when
         spotFixture.insert(aSpot().type("CAMPSITE").status("ACTIVE").at(37.5665, 126.978));
@@ -85,7 +85,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 숨김·복구, 좌표 이동, 경고·시설 변경, 삭제를 거쳐도 두 집계 표가 장소 테이블과 같다")
+    @DisplayName("숨김·복구, 좌표 이동, 경고·시설 변경, 삭제를 거쳐도 두 집계 표가 장소 테이블과 같다")
     void aggregatesFollowEveryKindOfSpotChange() {
         // given
         long memberId =
@@ -124,7 +124,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 집계 표를 먼저 비운 뒤 장소를 지워도 음수 행이 남지 않는다")
+    @DisplayName("집계 표를 먼저 비운 뒤 장소를 지워도 음수 행이 남지 않는다")
     void deletingSpotsAfterAggregatesAreClearedLeavesNoNegativeRows() {
         // given
         spotFixture.insert(aSpot().type("CAMPSITE").status("ACTIVE").at(37.5665, 126.978));
@@ -142,7 +142,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 음수 좌표와 칸 경계 위·근처의 장소도 서버 격자 공식이 정한 단계·칸에만 센다")
+    @DisplayName("음수 좌표와 칸 경계 위·근처의 장소도 서버 격자 공식이 정한 단계·칸에만 센다")
     void triggersUseSameGridAsServerAtNegativeAndBoundaryCoordinates() {
         // given
         double coarsest = SpotGridCells.cellSize(SpotGridCells.LEVEL_COUNT - 1);
@@ -161,7 +161,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 유형이나 경고만 바뀌면 필터 없는 집계(spot_cluster_total)는 그대로이고 필터 집계(spot_cluster_cell)만 칸 사이를 옮긴다")
+    @DisplayName("유형이나 경고만 바뀌면 필터 없는 집계(spot_cluster_total)는 그대로이고 필터 집계(spot_cluster_cell)만 칸 사이를 옮긴다")
     void typeOrParkWarningOnlyChangeKeepsTotalAndMovesCell() {
         // given
         long spotId =
@@ -192,7 +192,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 다른 트랜잭션이 경고만 바꾸고 커밋하지 않았어도, 같은 칸에 다른 유형의 장소를 넣는 INSERT는 기다리지 않는다")
+    @DisplayName("다른 트랜잭션이 경고만 바꾸고 커밋하지 않았어도, 같은 칸에 다른 유형의 장소를 넣는 INSERT는 기다리지 않는다")
     void insertIsNotBlockedByUncommittedParkWarningOnlyUpdate() throws Exception {
         // given
         long spotId =
@@ -220,7 +220,7 @@ class SpotClusterCellTriggerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 박지 제보 둘이 장소와 상세를 번갈아 넣어도 교착 없이 둘 다 커밋된다")
+    @DisplayName("박지 제보 둘이 장소와 상세를 번갈아 넣어도 교착 없이 둘 다 커밋된다")
     void concurrentBakjiReportsCommitWithoutDeadlock() throws Exception {
         // given
         long reporterId =

@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class JoinConditionTest {
 
     @Test
-    @DisplayName("[BC-05] 조건을 걸지 않으면 모든 값이 비어 있고 동성만도 꺼져 있다")
+    @DisplayName("조건을 걸지 않으면 모든 값이 비어 있고 동성만도 꺼져 있다")
     void noneHasNoCondition() {
         JoinCondition condition = JoinCondition.none();
 
@@ -29,7 +29,7 @@ class JoinConditionTest {
     @EnumSource(
             value = TrustLevel.class,
             names = {"IDENTITY_VERIFIED", "TRUSTED"})
-    @DisplayName("[BC-05] 최소 신뢰 단계는 1 또는 2를 걸 수 있다")
+    @DisplayName("최소 신뢰 단계는 1 또는 2를 걸 수 있다")
     void acceptsTrustLevel(TrustLevel level) {
         assertThat(JoinCondition.none().withMinTrustLevel(level).getMinTrustLevel())
                 .isEqualTo(level);
@@ -39,14 +39,14 @@ class JoinConditionTest {
     @EnumSource(
             value = TrustLevel.class,
             names = {"EMAIL_VERIFIED"})
-    @DisplayName("[BC-05] 최소 신뢰 단계가 1~2가 아니면 거부한다")
+    @DisplayName("최소 신뢰 단계가 1~2가 아니면 거부한다")
     void rejectsTrustLevel(TrustLevel level) {
         assertThatThrownBy(() -> JoinCondition.none().withMinTrustLevel(level))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[BC-05] 연령대 하한과 상한이 같거나 하한이 더 작으면 걸 수 있다")
+    @DisplayName("연령대 하한과 상한이 같거나 하한이 더 작으면 걸 수 있다")
     void acceptsAgeGroupRange() {
         JoinCondition same = JoinCondition.none().withAgeGroupRange(AgeGroup.THIRTIES, AgeGroup.THIRTIES);
         JoinCondition range = JoinCondition.none().withAgeGroupRange(AgeGroup.TWENTIES, AgeGroup.SIXTIES_PLUS);
@@ -58,14 +58,14 @@ class JoinConditionTest {
     }
 
     @Test
-    @DisplayName("[BC-05] 연령대 하한이 상한보다 크면 거부한다")
+    @DisplayName("연령대 하한이 상한보다 크면 거부한다")
     void rejectsInvertedAgeRange() {
         assertThatThrownBy(() -> JoinCondition.none().withAgeGroupRange(AgeGroup.FORTIES, AgeGroup.THIRTIES))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[BC-05] 동성만 받으면 캠프 리더의 성별이 함께 저장된다")
+    @DisplayName("동성만 받으면 캠프 리더의 성별이 함께 저장된다")
     void sameGenderOnlyKeepsGender() {
         JoinCondition condition = JoinCondition.none().withSameGenderOnly(Gender.FEMALE);
 
@@ -74,14 +74,14 @@ class JoinConditionTest {
     }
 
     @Test
-    @DisplayName("[BC-05] 동성만 받는데 성별이 없으면 거부한다")
+    @DisplayName("동성만 받는데 성별이 없으면 거부한다")
     void rejectsSameGenderWithoutGender() {
         assertThatThrownBy(() -> JoinCondition.none().withSameGenderOnly(null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[BC-05] 조건을 더해도 이미 건 다른 조건은 그대로 두고 원래 객체는 바뀌지 않는다")
+    @DisplayName("조건을 더해도 이미 건 다른 조건은 그대로 두고 원래 객체는 바뀌지 않는다")
     void withMethodsKeepOtherConditions() {
         JoinCondition base = JoinCondition.none().withMinTrustLevel(TrustLevel.TRUSTED);
 

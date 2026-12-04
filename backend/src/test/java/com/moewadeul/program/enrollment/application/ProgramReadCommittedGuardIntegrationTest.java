@@ -51,7 +51,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 본인 취소는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 본인 취소는 READ COMMITTED가 아니므로 실패한다")
     void cancelJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -64,7 +64,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 빈자리 알림 신청은 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 빈자리 알림 신청은 READ COMMITTED가 아니므로 실패한다")
     void subscribeJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         fixture.fillSeats(programId, 2);
@@ -78,7 +78,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 제재 정리의 신청 취소는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 제재 정리의 신청 취소는 READ COMMITTED가 아니므로 실패한다")
     void cancelPendingJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -92,7 +92,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 결제 만료는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 결제 만료는 READ COMMITTED가 아니므로 실패한다")
     void expireJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -108,7 +108,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 바깥 트랜잭션이 READ COMMITTED이면 합류해서 불러도 빈자리 알림 신청이 된다")
+    @DisplayName("바깥 트랜잭션이 READ COMMITTED이면 합류해서 불러도 빈자리 알림 신청이 된다")
     void subscribeJoiningReadCommittedTransactionSucceeds() {
         long programId = fixture.saveProgram(2, false);
         fixture.fillSeats(programId, 2);
