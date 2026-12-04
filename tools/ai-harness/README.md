@@ -41,7 +41,7 @@ GitHub 이슈 하나를 Claude Code로 구현해 PR까지 올리는 도구다. �
 |---|---|---|
 | `query-plan-test` | 마이그레이션 변경 | `query_plan_check.py`. 마이그레이션이 인덱스를 만들거나 지우는데 `EXPLAIN`을 쓰는 테스트가 함께 바뀌지 않으면 실패. 워크트리 사본이 아니라 하네스 쪽 스크립트를 돈다 |
 | `backend-unit` | `backend/` 변경 | `./gradlew test --rerun spotlessCheck` |
-| `backend-integration` | `backend/src/main/` 변경 | `./gradlew integrationTest`와 `concurrencyTest`에 각각 `--tests 'com.moewadeul.<바뀐 모듈>.*'`를 준다. 모듈의 Java 코드와 `mapper/<모듈>/` XML로 모듈을 정한다. `api` 패키지가 바뀌면 `EndpointAuthorizationCoverageIntegrationTest`를 더한다. 마이그레이션·설정·`common`이 하나라도 바뀌면 통합 테스트 전체 |
+| `backend-integration` | `backend/src/main/` 변경 | `./gradlew integrationTest`와 `concurrencyTest`에 각각 `--tests 'com.moewadeul.<바뀐 모듈>.*'`를 준다. 모듈의 Java 코드와 `mapper/<모듈>/` XML로 모듈을 정한다. `<모듈>/<기능>/presentation/` 아래가 바뀌면 `EndpointAuthorizationCoverageIntegrationTest`를 더한다. 마이그레이션·설정·`common`이 하나라도 바뀌면 통합 테스트 전체 |
 | `frontend` | `frontend/` 변경 | `npm ci`, `build`, `lint`, `test`, `format:check` |
 | `secret-scan` | 항상 | CI와 같은 digest의 gitleaks, `origin/develop..HEAD` 범위 |
 
