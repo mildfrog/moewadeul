@@ -31,7 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-@ConcurrencyLimit(limitString = "${moewadeul.weather.kma.max-concurrent-calls:20}", policy = ThrottlePolicy.REJECT)
+@ConcurrencyLimit(limitString = "${moewadeul.weather.kma.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
 public class KmaClient {
 
     private static final String API = "kma";

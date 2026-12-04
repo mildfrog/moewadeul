@@ -11,7 +11,7 @@ public record KmaProperties(
         String serviceKey,
         @DefaultValue("1s") Duration connectTimeout,
         @DefaultValue("2s") Duration readTimeout,
-        @DefaultValue("20") int maxConcurrentCalls) {
+        int maxConcurrentCalls) {
 
     private static final String PREFIX = "moewadeul.weather.kma.";
 

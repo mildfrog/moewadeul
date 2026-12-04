@@ -39,7 +39,7 @@ class ArchitectureTest {
 
     @Test
     @DisplayName(
-            "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소는 infrastructure 에 둔다")
+            "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소와 @Repository 는 infrastructure 에 둔다")
     void classesSitInLayerOfTheirRole() {
         ArchitectureRules.layerRolesRule(ROOT_PACKAGE).check(productionClasses);
     }
@@ -88,20 +88,19 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
+    @DisplayName(ArchitectureRules.FEATURE_CYCLES)
     void featuresDoNotDependOnEachOtherInCycles() {
         ArchitectureRules.featureCycleRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName(
-            "계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
+    @DisplayName(ArchitectureRules.LAYER_DEPENDENCIES)
     void layersDependOnlyInDirection() {
         ArchitectureRules.layerDependenciesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("application 계층은 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소를 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }

@@ -148,7 +148,7 @@ describe('박지 수정 화면', () => {
     });
   }
 
-  it('F-07: 지금 박지 정보를 채워서 연다', async () => {
+  it('지금 박지 정보를 채워서 연다', async () => {
     await mount();
 
     expect(input('이름').value).toBe('솔숲 박지');
@@ -159,7 +159,7 @@ describe('박지 수정 화면', () => {
     expect(radio('groundType', '기존 유지')?.checked).toBe(true);
   });
 
-  it('F-07: 바꾼 필드만 보내고, 비운 설명과 모름으로 바꾼 통신 상태는 null로 보낸다', async () => {
+  it('바꾼 필드만 보내고, 비운 설명과 모름으로 바꾼 통신 상태는 null로 보낸다', async () => {
     await mount();
 
     await type(input('이름'), '  소나무 박지 ');
@@ -171,7 +171,7 @@ describe('박지 수정 화면', () => {
     expect(container.textContent).toContain('박지 정보를 수정했어요');
   });
 
-  it('F-07: 위치를 옮기면 위도와 경도를 함께 보낸다', async () => {
+  it('위치를 옮기면 위도와 경도를 함께 보낸다', async () => {
     await mount();
 
     await act(async () =>
@@ -182,7 +182,7 @@ describe('박지 수정 화면', () => {
     expect(patchBodies).toEqual([{ lat: 37.2, lng: 127.654321 }]);
   });
 
-  it('F-07: 바닥은 고를 때만 보낸다', async () => {
+  it('바닥은 고를 때만 보낸다', async () => {
     await mount();
 
     await act(async () => radio('groundType', '모름')?.click());
@@ -191,7 +191,7 @@ describe('박지 수정 화면', () => {
     expect(patchBodies).toEqual([{ groundType: null }]);
   });
 
-  it('F-07: 바꾼 것이 없으면 서버에 보내지 않고 장소 상세로 돌아간다', async () => {
+  it('바꾼 것이 없으면 서버에 보내지 않고 장소 상세로 돌아간다', async () => {
     await mount();
 
     await save();
@@ -200,7 +200,7 @@ describe('박지 수정 화면', () => {
     expect(window.location.pathname).toBe(`/spots/${SPOT_ID}`);
   });
 
-  it('F-07: 다른 회원이 제보한 박지면 폼을 열지 않고 장소 상세로 보낸다', async () => {
+  it('다른 회원이 제보한 박지면 폼을 열지 않고 장소 상세로 보낸다', async () => {
     reporterId = 2;
     await mount();
 

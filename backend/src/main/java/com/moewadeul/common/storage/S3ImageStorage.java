@@ -111,7 +111,7 @@ class S3ImageStorage implements ImageStorage, DisposableBean {
     }
 
     @Override
-    @ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls:10}", policy = ThrottlePolicy.REJECT)
+    @ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
     public Optional<Long> findObjectSize(String key) {
         return metrics.record(API, HEAD_OPERATION, () -> headObject(key));
     }

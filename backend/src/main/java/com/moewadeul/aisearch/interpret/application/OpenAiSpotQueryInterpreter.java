@@ -40,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls:10}", policy = ThrottlePolicy.REJECT)
+@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
 class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
 
     private static final String API = "openai";
