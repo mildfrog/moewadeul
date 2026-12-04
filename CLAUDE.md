@@ -4,12 +4,12 @@
 
 ## 모듈 경계
 
-- 최상위 패키지가 모듈이고, 모듈 안은 기능 패키지와 계층 패키지로 나눈다(`com.moewadeul.<모듈>.<기능>.<계층>`). 계층 패키지는 `presentation`·`application`·`domain`·`infrastructure` 넷이고, 모듈의 클래스는 모두 그중 하나에 둔다. `@Controller`·`@ControllerAdvice`는 presentation, `@Service`는 application, `@Entity`·`@Embeddable`·`@MappedSuperclass`와 애그리거트 저장소는 domain, `@Mapper`와 `@Repository`는 infrastructure에 둔다. 애그리거트 저장소는 Spring Data의 `Repository<엔티티, ID>`를 상속하고 `CrudRepository`·`PagingAndSortingRepository`는 상속하지 않는다. `JpaRepository`·`CrudRepository`·`PagingAndSortingRepository`를 상속하면 메서드가 통째로 열리므로 infrastructure에 두고, application은 그런 저장소를 쓰지 않는다. 계층 의존은 이렇게 제한한다. presentation은 어느 계층도 쓸 수 없고, application은 presentation과 infrastructure만, infrastructure는 application만 쓸 수 있다. domain의 Spring Data 저장소와 `common.storage`·`common.mail`은 presentation이 쓸 수 없다. `common`에는 DB 표를 가진 기능을 두지 않는다. 그런 기능은 모듈로 만든다(예: 감사 로그는 admin, outbox 기록은 outbox, 신고·검토는 moderation).
+- 최상위 패키지가 모듈이고, 모듈 안은 기능 패키지와 계층 패키지로 나눈다(`com.moewadeul.<모듈>.<기능>.<계층>`). 계층 패키지는 `presentation`·`application`·`domain`·`infrastructure` 넷이고, 모듈의 클래스는 모두 그중 하나에 둔다. `@Controller`·`@ControllerAdvice`는 presentation, `@Service`는 application, `@Entity`·`@Embeddable`·`@MappedSuperclass`와 애그리거트 저장소는 domain, `@Mapper`와 `@Repository`는 infrastructure에 둔다. 애그리거트 저장소는 Spring Data의 `Repository<엔티티, ID>`를 상속하고 `CrudRepository`·`PagingAndSortingRepository`는 상속하지 않는다. `JpaRepository`·`CrudRepository`·`PagingAndSortingRepository`를 상속하면 메서드가 통째로 열리므로 infrastructure에 두고, application은 그런 저장소를 쓰지 않는다. 계층 의존은 이렇게 제한한다. presentation은 어느 계층에서도 쓸 수 없고, application은 presentation과 infrastructure에서만, infrastructure는 application에서만 쓸 수 있다. domain의 Spring Data 저장소와 `common.storage`·`common.mail`은 presentation이 쓸 수 없다. `common`에는 DB 표를 가진 기능을 두지 않는다. 그런 기능은 모듈로 만든다(예: 감사 로그는 admin, outbox 기록은 outbox, 신고·검토는 moderation).
 - 기능 패키지(`<모듈>.<기능>`, common 제외)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다.
 - 모듈 경계는 Spring Modulith로 검사한다. 다른 모듈은 그 모듈이 `@NamedInterface(name = "api", propagate = false)`를 붙인 타입으로만 부른다. 중첩 타입도 따로 붙여야 열린다. `@NamedInterface`는 `package-info.java`가 아니라 타입에 단다. 허용된 모듈 의존은 각 모듈 루트의 `package-info.java`에 `@ApplicationModule(allowedDependencies = {...})`로 적는다. OPEN 모듈은 `common` 하나뿐이고, 허용 의존 선언끼리도 순환하지 않는다. 매퍼 SQL은 자기 모듈이 소유한 표에만 쓴다. 다른 모듈의 표를 읽는 것과 외래 키로 가리키는 것도 의존이라, 읽거나 가리키는 모듈이 그 모듈에 의존할 수 있을 때만 한다.
 - 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보를 넣지 않는다.
 - `@Transactional`은 application 계층의 클래스와 메서드에만 둔다.
-- `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌고, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다.
+- `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `cron = "${속성:기본 표현식}"`으로 쓰고 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌며, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다(`now()`·`Clock.system*`·`System.currentTimeMillis()`를 직접 부르지 않는다).
 - 스캔되는 빈은 이름이 겹치지 않게 하고, JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다.
 - 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다.
 - 위 규칙은 모두 CI의 테스트가 검사한다. 모듈 경계는 `ApplicationModules.verify()`와 `ArchitectureTest`, 계층·배치·순환·트랜잭션·스케줄러·시계·빈 이름·관리자 응답은 `ArchitectureTest`(ArchUnit), 표 읽기·쓰기와 외래 키는 `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`, `@Scheduled` cron 시간대와 주기는 `ScheduledJobCronContractTest`, 스레드 몫은 `ExternalWaitThreadBudgetTest`가 본다.
@@ -33,7 +33,7 @@
 - spot 행을 고치는 MyBatis UPDATE는 `version`을 1 올린다(`SpotVersionBumpMapperTest`).
 - MySQL은 외래 키가 자동으로 만든 인덱스를, 같은 열로 시작하는 새 인덱스가 생기면 스스로 지운다. 그 인덱스를 다시 `DROP INDEX`하지 않는다. AI가 이 DROP을 넣어 마이그레이션과 통합 테스트가 실패한 적이 있다(PR #696, `V58__community_comment_post_status_index.sql`).
 - 인덱스나 쿼리를 바꾸면 `EXPLAIN`으로 쓰는 인덱스를 확인하는 통합 테스트를 함께 둔다. 위의 `DROP INDEX` 금지와 이 줄은 검사가 없어 리뷰가 본다.
-- 매퍼의 `${}`는 공용 `<sql>` 조각 안에서 include의 글자 property로만 쓴다. 실행 시점 값으로 채워야 하는 조각은 이유와 함께 `MapperDollarSubstitutionTest.EXEMPTIONS`에 적는다. enum 열과 비교하는 문자열은 그 enum의 상수로만 쓰고, 엔티티 없이 MyBatis로만 쓰는 표의 enum 열은 `MapperEnumLiteralTest.NON_ENTITY_ENUM_COLUMNS`에 적는다. 표 사이 조인은 쉼표 대신 `JOIN`으로 쓴다(`MapperTableAccessTest`).
+- 매퍼의 `${}`는 공용 `<sql>` 조각 안에서 include의 글자 property로만 쓴다. 실행 시점 값으로 채워야 하는 조각은 이유와 함께 `MapperDollarSubstitutionTest.EXEMPTIONS`에 적는다. enum 열과 비교하는 문자열은 매퍼 SQL과 마이그레이션의 생성 컬럼·트리거 모두 그 enum의 상수로만 쓰고(`SchemaEnumLiteralIntegrationTest`), 엔티티 없이 MyBatis로만 쓰는 표의 enum 열은 `MapperEnumLiteralTest.NON_ENTITY_ENUM_COLUMNS`에 적는다. 표 사이 조인은 쉼표 대신 `JOIN`으로 쓴다(`MapperTableAccessTest`).
 
 ## 테스트와 검증
 
@@ -41,7 +41,7 @@
 - `./gradlew integrationTest`는 Testcontainers로 MySQL을 띄우는 통합 테스트를 포크 여러 개로 나눠 돈다. 스레드를 여럿 띄우는 통합 테스트는 `@Tag("concurrency")`를 달고(`TestCodeConventionTest`가 검사한다) `./gradlew concurrencyTest`가 한 JVM에서 순서대로 돈다. 둘 다 Docker가 필요하다.
 - `./gradlew check`가 단위·통합·포맷(Spotless)·커버리지를 모두 돈다. PR은 CI의 `check`가 통과해야 머지된다. 포맷이 어긋나면 `./gradlew spotlessApply`.
 - `aiSearchEval`은 실제 OpenAI API를 불러 비용이 드니 돌리지 않는다.
-- 프론트엔드는 `cd frontend && npm ci && npm run build && npm run lint && npm test && npm run format:check`.
+- 프론트엔드는 `cd frontend && npm ci && npm run build && npm run lint && npm test && npm run format:check`. `features/*`끼리는 순환 import하지 않고, `components`·`lib`·`api`·`map`은 `features`를 import하지 않는다(`src/architecture.test.ts`).
 - 구조 규칙(모듈·기능·계층 배치와 의존)에는 기존 위반을 봐주는 동결 기록이나 예외 표를 두지 않는다. 규칙을 새로 만들면 위반을 먼저 모두 고친다. 개인정보 규칙처럼 이름만으로 판정할 수 없는 필드를 받아 주는 예외는 이유와 함께 표에 적고, 쓰이지 않는 항목이 남으면 실패하게 둔다(예: `ADMIN_RESPONSE_EXEMPTIONS`).
 - 동시성 문제를 고칠 때는 고치기 전에 실패하는 통합 테스트를 먼저 커밋하고, 고친 뒤 통과하는 순서로 쌓는다.
 - 테스트에서 CSRF 토큰은 `TestCsrf.csrf()`로 넣는다. 테스트 코드는 `Class.getInterfaces()`로 빈의 인터페이스를 모두 감싸는 프록시를 만들지 않는다(`TestCodeConventionTest`).

@@ -92,10 +92,9 @@ class ScheduledJobCronContractTest {
         List<Scheduled> found = new java.util.ArrayList<>();
         for (BeanDefinition definition : scanner.findCandidateComponents("com.moewadeul")) {
             for (Method method : Class.forName(definition.getBeanClassName()).getDeclaredMethods()) {
-                Scheduled scheduled = AnnotatedElementUtils.findMergedAnnotation(method, Scheduled.class);
-                if (scheduled != null && !scheduled.cron().isEmpty()) {
-                    found.add(scheduled);
-                }
+                AnnotatedElementUtils.getMergedRepeatableAnnotations(method, Scheduled.class).stream()
+                        .filter(scheduled -> !scheduled.cron().isEmpty())
+                        .forEach(found::add);
             }
         }
         return found;

@@ -76,7 +76,7 @@ public final class ArchitectureRules {
             List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
 
     static final String LAYER_DEPENDENCIES =
-            "presentation 은 어느 계층도 쓸 수 없고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓸 수 있다."
+            "presentation 은 어느 계층에서도 쓸 수 없고, application 은 presentation·infrastructure 에서만, infrastructure 는 application 에서만 쓸 수 있다."
                     + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓸 수 없다";
     static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>, common 제외)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
 
@@ -307,7 +307,11 @@ public final class ArchitectureRules {
                 && TIME_TYPES_WITH_NOW.contains(owner)
                 && call.getTarget().getRawParameterTypes().stream()
                         .noneMatch(type -> type.getName().equals(CLOCK));
-        return implicitNow || (owner.equals(CLOCK) && call.getName().startsWith("system"));
+        boolean systemMillis =
+                owner.equals("java.lang.System") && call.getName().equals("currentTimeMillis");
+        return implicitNow
+                || systemMillis
+                || (owner.equals(CLOCK) && call.getName().startsWith("system"));
     }
 
     /**
@@ -350,7 +354,7 @@ public final class ArchitectureRules {
     private static Set<JavaClass> signatureTypes(JavaMethod method) {
         Set<JavaClass> types = new LinkedHashSet<>(method.getAllInvolvedRawTypes());
         types.addAll(method.getThrowsClause().getTypes());
-        types.removeIf(type -> type.isArray() || type.isPrimitive());
+        types.removeIf(JavaClass::isPrimitive);
         return types;
     }
 
