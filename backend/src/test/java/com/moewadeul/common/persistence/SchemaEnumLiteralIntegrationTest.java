@@ -46,41 +46,48 @@ class SchemaEnumLiteralIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    record SqlSource(String source, String table, String sql) {}
+
     @Test
     @DisplayName("생성 컬럼과 트리거가 상태 열과 비교하는 문자열은 모두 소유 enum의 상수다")
     void generatedColumnAndTriggerLiteralsAreEnumConstants() {
-        List<String> problems = new ArrayList<>();
-        Set<ComparedExpression> usedKeys = new HashSet<>();
-
+        List<SqlSource> sources = new ArrayList<>();
         for (Map<String, Object> column : jdbcTemplate.queryForList("""
                 SELECT TABLE_NAME, COLUMN_NAME, GENERATION_EXPRESSION FROM information_schema.COLUMNS
                 WHERE TABLE_SCHEMA = DATABASE() AND GENERATION_EXPRESSION IS NOT NULL AND GENERATION_EXPRESSION <> ''
                 """)) {
-            scan(
+            sources.add(new SqlSource(
                     "생성 컬럼 %s.%s".formatted(column.get("TABLE_NAME"), column.get("COLUMN_NAME")),
                     (String) column.get("TABLE_NAME"),
-                    (String) column.get("GENERATION_EXPRESSION"),
-                    problems,
-                    usedKeys);
+                    (String) column.get("GENERATION_EXPRESSION")));
         }
         for (Map<String, Object> trigger : jdbcTemplate.queryForList("""
                 SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_STATEMENT FROM information_schema.TRIGGERS
                 WHERE TRIGGER_SCHEMA = DATABASE()
                 """)) {
-            scan(
+            sources.add(new SqlSource(
                     "트리거 %s".formatted(trigger.get("TRIGGER_NAME")),
                     (String) trigger.get("EVENT_OBJECT_TABLE"),
-                    (String) trigger.get("ACTION_STATEMENT"),
-                    problems,
-                    usedKeys);
+                    (String) trigger.get("ACTION_STATEMENT")));
         }
 
-        Set<ComparedExpression> unusedMappings = new HashSet<>(ENUM_BY_COMPARED_EXPRESSION.keySet());
-        unusedMappings.removeAll(usedKeys);
-        assertThat(problems)
-                .as("enum 상수 이름을 바꿨다면 생성 컬럼·트리거도 새 마이그레이션으로 다시 정의해야 한다. 새 비교는 위 표에 등록한다.")
+        assertThat(problems(sources))
+                .as("enum 상수 이름을 바꿨다면 생성 컬럼·트리거도 새 마이그레이션으로 다시 정의해야 한다. 새 비교는 위 표에 등록하고, 쓰이지 않는 항목은 지운다.")
                 .isEmpty();
-        assertThat(unusedMappings).as("스키마에서 더는 쓰이지 않는 대응 항목").isEmpty();
+    }
+
+    static List<String> problems(List<SqlSource> sources) {
+        List<String> problems = new ArrayList<>();
+        Set<ComparedExpression> usedKeys = new HashSet<>();
+        for (SqlSource source : sources) {
+            scan(source.source(), source.table(), source.sql(), problems, usedKeys);
+        }
+        ENUM_BY_COMPARED_EXPRESSION.keySet().stream()
+                .filter(key -> !usedKeys.contains(key))
+                .map(key -> "스키마에서 더는 쓰이지 않는 대응 항목: %s.%s".formatted(key.table(), key.comparedExpression()))
+                .sorted()
+                .forEach(problems::add);
+        return problems;
     }
 
     private static void scan(

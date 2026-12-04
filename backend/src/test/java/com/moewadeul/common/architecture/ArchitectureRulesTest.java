@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -154,7 +155,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나, 필요한 메서드만 선언한 저장소가 domain 밖에, 메서드를 통째로 여는 저장소가 infrastructure 밖에 있으면 위반이다")
+            "컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity·@Embeddable·@MappedSuperclass 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나, 필요한 메서드만 선언한 저장소가 domain 밖에, 메서드를 통째로 여는 저장소가 infrastructure 밖에 있으면 위반이다")
     void layerRolesRuleRejectsClassesInWrongLayer() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_ROLES,
@@ -163,6 +164,8 @@ class ArchitectureRulesTest {
                 "spot.place.domain.SpotAdvice",
                 "spot.place.domain.SpotLookup",
                 "spot.place.application.SpotSnapshot",
+                "spot.place.application.SpotAddress",
+                "spot.place.application.SpotAuditBase",
                 "spot.place.application.SpotMapper",
                 "spot.place.domain.SpotRepositoryImpl",
                 "spot.place.domain.SpotRepository",
@@ -368,6 +371,30 @@ class ArchitectureRulesTest {
         assertThat(ModuleDependencies.open(modules)).containsExactly("common");
         assertThat(ModuleDependencies.cycle(Map.of("a", Set.of("b"), "b", Set.of("a"))))
                 .hasValueSatisfying(cycle -> assertThat(cycle).contains("a").contains("b"));
+    }
+
+    @Test
+    @DisplayName(
+            "package-info 에 단 @NamedInterface, 이름이 api 가 아닌 것, propagate 를 끄지 않은 것을 찾고 api·propagate = false 는 통과시킨다")
+    void looseNamedInterfacesAreFound() {
+        String root = "archfixture.namedinterface";
+        assertThat(ArchitectureRules.looseNamedInterfaces(new ClassFileImporter().importPackages(root)))
+                .containsExactly(root + ".SpotInternal", root + ".SpotPropagating", root + ".package-info");
+    }
+
+    @Test
+    @DisplayName("조건부 빈과 이름을 직접 준 빈, 매퍼까지 같은 빈 이름이면 겹친다고 본다")
+    void duplicateBeanNamesAreFound() {
+        String root = "archfixture.beanname";
+        assertThat(ArchitectureRules.duplicateBeanNames(new ClassFileImporter().importPackages(root)))
+                .containsExactly(
+                        Map.entry("spotLookup", List.of(root + ".first.SpotLookup", root + ".second.SpotLookup")),
+                        Map.entry(
+                                "spotReader",
+                                List.of(
+                                        root + ".first.SpotReader",
+                                        root + ".second.SpotReader",
+                                        root + ".second.SpotWriter")));
     }
 
     private static void assertOnlyRuleFails(Rule failing, String subRoot, String... expectedFixtures) {

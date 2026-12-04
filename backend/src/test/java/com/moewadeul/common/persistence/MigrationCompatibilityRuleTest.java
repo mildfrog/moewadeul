@@ -78,7 +78,7 @@ class MigrationCompatibilityRuleTest {
     }
 
     @Test
-    @DisplayName("기본값 없는 NOT NULL 추가, 이름 변경, 표 삭제를 위반으로 잡는다")
+    @DisplayName("기본값 없는 NOT NULL 컬럼 추가, 기존 컬럼을 NOT NULL로 변경, 컬럼·표 이름 변경, 컬럼·표 삭제를 위반으로 잡는다")
     void detectsEachBreakingShape() {
         assertThat(breakingChanges("ALTER TABLE sample ADD COLUMN a INT NOT NULL;"))
                 .containsExactly("기본값 없는 NOT NULL 컬럼 추가");

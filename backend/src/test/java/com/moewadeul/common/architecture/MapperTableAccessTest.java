@@ -132,6 +132,15 @@ class MapperTableAccessTest {
     }
 
     @Test
+    @DisplayName("소유 목록에 없는 표는 읽기든 쓰기든 실패한다")
+    void unknownTablesAreRejected() throws Exception {
+        assertThat(scan(FIXTURE_ROOT.resolve("unknown-table"), FIXTURE_ALLOWED).violations())
+                .containsExactlyInAnyOrder(
+                        "trip/TripProbeMapper.xml#readUnknown: 알 수 없는 테이블 -> ghost_trip",
+                        "trip/TripProbeMapper.xml#writeUnknown: 알 수 없는 테이블 -> ghost_log");
+    }
+
+    @Test
     @DisplayName("INSERT IGNORE INTO와 REPLACE INTO도 쓰기로 판정한다")
     void insertVariantsAreWrites() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("insert-variants"), FIXTURE_ALLOWED)

@@ -2,30 +2,18 @@ package com.moewadeul.common.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.AnnotatedGenericBeanDefinition;
-import org.springframework.beans.factory.support.SimpleBeanDefinitionRegistry;
-import org.springframework.context.annotation.AnnotationBeanNameGenerator;
-import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.modulith.NamedInterface;
 
 class ArchitectureTest {
 
     private static final String ROOT_PACKAGE = "com.moewadeul";
 
     private static final ImportOption PRODUCTION = new ImportOption.DoNotIncludeTests();
-
-    private static final AnnotationBeanNameGenerator BEAN_NAMES = AnnotationBeanNameGenerator.INSTANCE;
-    private static final SimpleBeanDefinitionRegistry BEAN_REGISTRY = new SimpleBeanDefinitionRegistry();
 
     private static JavaClasses productionClasses;
 
@@ -35,14 +23,14 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+    @DisplayName("모듈(common 제외)의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
     void classesSitInLayerPackages() {
         ArchitectureRules.layerPackagesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
     @DisplayName(
-            "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소와 @Repository 는 infrastructure 에 둔다")
+            "모듈(common 제외)에서 @Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소와 @Repository 는 infrastructure 에 둔다")
     void classesSitInLayerOfTheirRole() {
         ArchitectureRules.layerRolesRule(ROOT_PACKAGE).check(productionClasses);
     }
@@ -57,23 +45,7 @@ class ArchitectureTest {
     @DisplayName(
             "@NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
     void namedInterfacesOpenOnlyAnnotatedTypes() {
-        List<String> loose = productionClasses.stream()
-                .filter(javaClass -> !javaClass.isAnnotation() && javaClass.isMetaAnnotatedWith(NamedInterface.class))
-                .filter(javaClass -> {
-                    if (javaClass.getSimpleName().equals("package-info")) {
-                        return true;
-                    }
-                    NamedInterface named =
-                            AnnotatedElementUtils.findMergedAnnotation(javaClass.reflect(), NamedInterface.class);
-                    return named == null
-                            || named.propagate()
-                            || !List.of(named.name()).equals(List.of("api"));
-                })
-                .map(JavaClass::getName)
-                .sorted()
-                .toList();
-
-        assertThat(loose)
+        assertThat(ArchitectureRules.looseNamedInterfaces(productionClasses))
                 .as("package-info 에 달렸거나, api 가 아니거나, propagate = true 인 @NamedInterface")
                 .isEmpty();
     }
@@ -148,32 +120,11 @@ class ArchitectureTest {
                 .check(productionClasses);
     }
 
-    // 조건부 빈은 테스트 프로필에서 꺼져 있어 컨텍스트가 이름 충돌을 보지 못한다. 그래서 조건과 상관없이 이름만 비교한다.
     @Test
     @DisplayName("스캔되는 빈은 조건과 상관없이 빈 이름이 겹치지 않는다")
     void scannedBeanNamesAreUnique() {
-        Map<String, List<String>> classesByBeanName = productionClasses.stream()
-                .filter(ArchitectureTest::isScannedBean)
-                .collect(Collectors.groupingBy(
-                        ArchitectureTest::beanName, Collectors.mapping(JavaClass::getName, Collectors.toList())));
-
-        assertThat(classesByBeanName)
-                .allSatisfy((name, classes) ->
-                        assertThat(classes).as("빈 이름 %s", name).hasSize(1));
-    }
-
-    private static boolean isScannedBean(JavaClass javaClass) {
-        if (javaClass.isAnnotation()) {
-            return false;
-        }
-        if (javaClass.isInterface()) {
-            return javaClass.isMetaAnnotatedWith("org.apache.ibatis.annotations.Mapper")
-                    || javaClass.isAssignableTo("org.springframework.data.repository.Repository");
-        }
-        return javaClass.isMetaAnnotatedWith("org.springframework.stereotype.Component");
-    }
-
-    private static String beanName(JavaClass javaClass) {
-        return BEAN_NAMES.generateBeanName(new AnnotatedGenericBeanDefinition(javaClass.reflect()), BEAN_REGISTRY);
+        assertThat(ArchitectureRules.duplicateBeanNames(productionClasses))
+                .as("이름이 겹치는 빈")
+                .isEmpty();
     }
 }

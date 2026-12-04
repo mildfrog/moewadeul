@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.trip.infra.TripProbeMapper">
+    <select id="readUnknown">
+        SELECT id FROM ghost_trip WHERE id = #{id}
+    </select>
+    <insert id="writeUnknown">
+        INSERT INTO ghost_log (id) VALUES (#{id})
+    </insert>
+    <select id="readOwn">
+        SELECT id FROM solo_trip WHERE id = #{id}
+    </select>
+</mapper>

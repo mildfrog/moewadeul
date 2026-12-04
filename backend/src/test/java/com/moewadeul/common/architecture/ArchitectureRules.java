@@ -12,6 +12,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -23,10 +24,18 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.AnnotatedGenericBeanDefinition;
+import org.springframework.beans.factory.support.SimpleBeanDefinitionRegistry;
+import org.springframework.context.annotation.AnnotationBeanNameGenerator;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.modulith.NamedInterface;
 
 public final class ArchitectureRules {
 
@@ -88,7 +97,55 @@ public final class ArchitectureRules {
                     + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓸 수 없다";
     static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>, common 제외)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
 
+    private static final SimpleBeanDefinitionRegistry BEAN_REGISTRY = new SimpleBeanDefinitionRegistry();
+
     private ArchitectureRules() {}
+
+    static List<String> looseNamedInterfaces(JavaClasses classes) {
+        return classes.stream()
+                .filter(javaClass -> !javaClass.isAnnotation() && javaClass.isMetaAnnotatedWith(NamedInterface.class))
+                .filter(javaClass -> {
+                    if (javaClass.getSimpleName().equals(PACKAGE_INFO)) {
+                        return true;
+                    }
+                    NamedInterface named =
+                            AnnotatedElementUtils.findMergedAnnotation(javaClass.reflect(), NamedInterface.class);
+                    return named == null
+                            || named.propagate()
+                            || !List.of(named.name()).equals(List.of("api"));
+                })
+                .map(JavaClass::getName)
+                .sorted()
+                .toList();
+    }
+
+    // 조건부 빈은 테스트 프로필에서 꺼져 있어 컨텍스트가 이름 충돌을 보지 못한다. 그래서 조건과 상관없이 이름만 비교한다.
+    static Map<String, List<String>> duplicateBeanNames(JavaClasses classes) {
+        Map<String, List<String>> classesByBeanName = classes.stream()
+                .filter(ArchitectureRules::isScannedBean)
+                .sorted(Comparator.comparing(JavaClass::getName))
+                .collect(Collectors.groupingBy(
+                        ArchitectureRules::beanName,
+                        TreeMap::new,
+                        Collectors.mapping(JavaClass::getName, Collectors.toList())));
+        classesByBeanName.values().removeIf(names -> names.size() < 2);
+        return classesByBeanName;
+    }
+
+    private static boolean isScannedBean(JavaClass javaClass) {
+        if (javaClass.isAnnotation()) {
+            return false;
+        }
+        if (javaClass.isInterface()) {
+            return javaClass.isMetaAnnotatedWith(MYBATIS_MAPPER) || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY);
+        }
+        return javaClass.isMetaAnnotatedWith("org.springframework.stereotype.Component");
+    }
+
+    private static String beanName(JavaClass javaClass) {
+        return AnnotationBeanNameGenerator.INSTANCE.generateBeanName(
+                new AnnotatedGenericBeanDefinition(javaClass.reflect()), BEAN_REGISTRY);
+    }
 
     public static ArchRule layerPackagesRule(String rootPackage) {
         return classes()
@@ -99,7 +156,8 @@ public final class ArchitectureRules {
                 .resideInAnyPackage(LAYER_NAMES.stream()
                         .map(layer -> layerPackage(rootPackage, layer))
                         .toArray(String[]::new))
-                .as("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+                .as(
+                        "모듈(common 제외)의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
                 .allowEmptyShould(true);
     }
 
@@ -123,7 +181,7 @@ public final class ArchitectureRules {
                         metaAnnotatedWithAny(MYBATIS_MAPPER, "org.springframework.stereotype.Repository")))
                 .and(inLayer(rootPackage, INFRASTRUCTURE, OPENS_ALL_METHODS))
                 .as(
-                        "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와"
+                        "모듈(common 제외)에서 @Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와"
                                 + " 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를"
                                 + " 상속한 저장소와 @Repository 는 infrastructure 에 둔다");
     }
@@ -152,7 +210,7 @@ public final class ArchitectureRules {
                 .whereLayer("Application")
                 .mayOnlyBeAccessedByLayers("Presentation", "Infrastructure")
                 .whereLayer("Repository")
-                .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure")
+                .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure", "ExternalAdapter")
                 .whereLayer("Infrastructure")
                 .mayOnlyBeAccessedByLayers("Application")
                 .whereLayer("ExternalAdapter")
