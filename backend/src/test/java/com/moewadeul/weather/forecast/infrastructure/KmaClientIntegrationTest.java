@@ -52,6 +52,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.resilience.InvocationRejectedException;
 import tools.jackson.databind.json.JsonMapper;
 
 @Tag("concurrency")
@@ -346,14 +347,13 @@ class KmaClientIntegrationTest {
     @DisplayName("[F-09][NFR-05] 압축된 응답을 읽는 도중 응답 대기 시간이 지나도, 모든 요청이 정상 응답이나 다시 보낼 수 있는 예외로 끝난다")
     void everyRequestEndsWithRetryableFailureWhenReadTimeoutHitsDuringCompressedBody() throws Exception {
         // given
-        KmaProperties unlimitedProperties = new KmaProperties(
+        KmaProperties nearTimeoutProperties = new KmaProperties(
                 kmaProperties.baseUrl(),
                 kmaProperties.serviceKey(),
                 kmaProperties.connectTimeout(),
-                NEAR_TIMEOUT_READ_TIMEOUT,
-                CONCURRENT_REQUESTS);
+                NEAR_TIMEOUT_READ_TIMEOUT);
         KmaClient unlimited = new KmaClient(
-                unlimitedProperties, new ExternalApiProperties(10, Duration.ZERO), jsonMapper, metrics, clock);
+                nearTimeoutProperties, new ExternalApiProperties(Duration.ZERO), jsonMapper, metrics, clock);
         List<String> unexpected = new CopyOnWriteArrayList<>();
         ExecutorService executor = Executors.newFixedThreadPool(CONCURRENT_REQUESTS);
 
@@ -435,7 +435,7 @@ class KmaClientIntegrationTest {
 
     @Test
     @DisplayName(
-            "[NFR-05] 기상청이 느릴 때 동시 호출 20건은 모두 기상청을 부르고, 그 20건이 진행 중일 때 온 추가 호출은 기다리지 않고 기상청을 부르지 않은 채 다시 보낼 수 없는 예외로 끝난다")
+            "[NFR-05] 기상청이 느릴 때 동시 호출 20건은 모두 기상청을 부르고, 그 20건이 진행 중일 때 온 추가 호출은 기다리지 않고 기상청을 부르지 않은 채 동시 호출 한도 초과로 거부된다")
     void rejectsCallsBeyondConcurrentLimitWithoutCallingKma() throws Exception {
         // given
         int limit = 20;
@@ -474,8 +474,10 @@ class KmaClientIntegrationTest {
         try {
             client.getMidTa("11B10101", TM_FC);
             return "OK";
+        } catch (InvocationRejectedException e) {
+            return "REJECTED";
         } catch (KmaApiException e) {
-            return e.isRetryable() ? "RETRYABLE" : "REJECTED";
+            return e.isRetryable() ? "RETRYABLE" : "FAILED";
         }
     }
 
@@ -570,7 +572,7 @@ class KmaClientIntegrationTest {
 
     private KmaClient clientWithCooldown() {
         return new KmaClient(
-                kmaProperties, new ExternalApiProperties(10, Duration.ofSeconds(30)), jsonMapper, metrics, clock);
+                kmaProperties, new ExternalApiProperties(Duration.ofSeconds(30)), jsonMapper, metrics, clock);
     }
 
     private double skippedCount() {

@@ -269,7 +269,7 @@ class KasiClientIntegrationTest {
     void restsAfterOutage() {
         // given
         KasiClient resting =
-                new KasiClient(kasiProperties, new ExternalApiProperties(10, Duration.ofSeconds(30)), metrics, clock);
+                new KasiClient(kasiProperties, new ExternalApiProperties(Duration.ofSeconds(30)), metrics, clock);
         stub(serverError());
 
         // when

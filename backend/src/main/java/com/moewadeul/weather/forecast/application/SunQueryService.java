@@ -13,6 +13,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.modulith.NamedInterface;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -55,6 +56,9 @@ public class SunQueryService {
                 return fallback("천문연이 출몰시각 항목을 주지 않았다");
             }
             return Optional.of(KasiSunTimesConverter.toSunTimes(item.get()));
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(API);
+            return fallback(e.getMessage());
         } catch (KasiApiException e) {
             return fallback(e.getMessage());
         }

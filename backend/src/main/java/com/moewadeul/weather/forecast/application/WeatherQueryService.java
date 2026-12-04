@@ -22,6 +22,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.modulith.NamedInterface;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -46,15 +47,22 @@ public class WeatherQueryService {
         OutsideTransaction.require("기상청 응답을 기다리는 동안 DB 커넥션을 쥐면 안 된다.");
         try {
             return Optional.of(fetchForecast(nx, ny, lat, lng));
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(API);
+            return fallback(e);
         } catch (KmaApiException e) {
-            log.warn("기상청 날씨를 받지 못해 날씨 없이 응답한다. reason={}", e.getMessage());
-            metrics.recordFallback(API);
-            return Optional.empty();
+            return fallback(e);
         } catch (WeatherCacheBusyException e) {
             log.warn("기상청 응답을 기다리는 자리가 없어 날씨 없이 응답한다. reason={}", e.getMessage());
             cacheMetrics.recordCacheBusy(API);
             return Optional.empty();
         }
+    }
+
+    private Optional<WeatherForecast> fallback(RuntimeException e) {
+        log.warn("기상청 날씨를 받지 못해 날씨 없이 응답한다. reason={}", e.getMessage());
+        metrics.recordFallback(API);
+        return Optional.empty();
     }
 
     private WeatherForecast fetchForecast(int nx, int ny, double lat, double lng) {

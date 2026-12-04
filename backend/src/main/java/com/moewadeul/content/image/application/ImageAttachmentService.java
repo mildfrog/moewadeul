@@ -1,6 +1,9 @@
 package com.moewadeul.content.image.application;
 
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.image.domain.AttachableImage;
@@ -17,23 +20,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 public abstract class ImageAttachmentService<T extends AttachableImage> {
 
     public static final String FIELD = "imageIds";
+    private static final String STORAGE_API = "s3";
 
     private final ImageKind kind;
     private final AttachableImageRepository<T> imageRepository;
     private final ImageStorage imageStorage;
+    private final ExternalApiMetrics metrics;
     private final Clock clock;
 
     protected ImageAttachmentService(
-            ImageKind kind, AttachableImageRepository<T> imageRepository, ImageStorage imageStorage, Clock clock) {
+            ImageKind kind,
+            AttachableImageRepository<T> imageRepository,
+            ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
+            Clock clock) {
         this.kind = kind;
         this.imageRepository = imageRepository;
         this.imageStorage = imageStorage;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -114,10 +125,17 @@ public abstract class ImageAttachmentService<T extends AttachableImage> {
     }
 
     private boolean isUploaded(String objectKey, long sizeBytes) {
-        return imageStorage
-                .findObjectSize(objectKey)
-                .filter(size -> size == sizeBytes)
-                .isPresent();
+        try {
+            return imageStorage
+                    .findObjectSize(objectKey)
+                    .filter(size -> size == sizeBytes)
+                    .isPresent();
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(STORAGE_API);
+            BusinessException unavailable = new BusinessException(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE);
+            unavailable.initCause(e);
+            throw unavailable;
+        }
     }
 
     private Map<Long, T> lock(Collection<Long> ids) {

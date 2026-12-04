@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 class WeatherQueryServiceTest {
@@ -105,6 +106,40 @@ class WeatherQueryServiceTest {
             release.countDown();
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    @DisplayName("[F-09][NFR-05] 기상청 동시 호출 한도에 닿아 거부되면 날씨 없이 응답하고, 거부한 수와 날씨 없이 응답한 수를 지표에 남긴다")
+    void returnsEmptyWhenConcurrencyLimitRejects() {
+        // given
+        MeterRegistry meterRegistry = new SimpleMeterRegistry();
+        WeatherQueryService limited = new WeatherQueryService(
+                kmaClient,
+                new WeatherCaches(meterRegistry),
+                null,
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry),
+                Clock.systemUTC());
+        when(kmaClient.getVilageFcst(any(), anyInt(), anyInt()))
+                .thenThrow(new InvocationRejectedException("Concurrency limit reached", kmaClient));
+
+        // when
+        Optional<WeatherForecast> forecast = limited.forecast(60, 127, 37.5, 127.0);
+
+        // then
+        assertThat(forecast).isEmpty();
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.rejected")
+                        .tag("api", "kma")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.fallbacks")
+                        .tag("api", "kma")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
     }
 
     @Test

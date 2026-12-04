@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.external.ExternalCallLimit;
 import com.moewadeul.common.storage.ImageStorage.PresignedUpload;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
@@ -32,6 +31,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.resilience.InvocationRejectedException;
+import org.springframework.resilience.annotation.ConcurrencyLimitBeanPostProcessor;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.exception.ApiCallTimeoutException;
@@ -72,9 +75,7 @@ class S3ImageStorageTest {
                 Duration.ofMinutes(30),
                 Duration.ofSeconds(2),
                 Duration.ofSeconds(5));
-        ExternalApiMetrics metrics = new ExternalApiMetrics(registry);
-        storage = new S3ImageStorage(
-                properties, mock(S3Client.class), presigner, new ExternalCallLimit("s3", 10, metrics), metrics);
+        storage = new S3ImageStorage(properties, mock(S3Client.class), presigner, new ExternalApiMetrics(registry));
     }
 
     @AfterEach
@@ -141,7 +142,7 @@ class S3ImageStorageTest {
         S3Client s3Client = mock(S3Client.class);
         when(s3Client.headObject(any(HeadObjectRequest.class)))
                 .thenThrow(ApiCallTimeoutException.builder().message("timeout").build());
-        S3ImageStorage timingOut = storageWith(s3Client, 10);
+        S3ImageStorage timingOut = storageWith(s3Client);
 
         // when & then
         assertThatThrownBy(() -> timingOut.findObjectSize(KEY))
@@ -160,7 +161,7 @@ class S3ImageStorageTest {
                 .thenReturn(HeadObjectResponse.builder().contentLength(7L).build());
 
         // when
-        Optional<Long> size = storageWith(s3Client, 10).findObjectSize(KEY);
+        Optional<Long> size = storageWith(s3Client).findObjectSize(KEY);
 
         // then
         assertThat(size).contains(7L);
@@ -176,7 +177,7 @@ class S3ImageStorageTest {
                 .thenThrow(NoSuchKeyException.builder().message("missing").build());
 
         // when & then
-        assertThat(storageWith(s3Client, 10).findObjectSize(KEY)).isEmpty();
+        assertThat(storageWith(s3Client).findObjectSize(KEY)).isEmpty();
         assertThat(headCalls("success")).isEqualTo(1);
     }
 
@@ -192,7 +193,7 @@ class S3ImageStorageTest {
                         .build());
 
         // when & then
-        assertThatThrownBy(() -> storageWith(s3Client, 10).findObjectSize(KEY))
+        assertThatThrownBy(() -> storageWith(s3Client).findObjectSize(KEY))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE));
@@ -208,11 +209,11 @@ class S3ImageStorageTest {
                         S3Exception.builder().statusCode(403).message("denied").build());
 
         // when & then
-        assertThatThrownBy(() -> storageWith(s3Client, 10).findObjectSize(KEY)).isInstanceOf(S3Exception.class);
+        assertThatThrownBy(() -> storageWith(s3Client).findObjectSize(KEY)).isInstanceOf(S3Exception.class);
     }
 
     @Test
-    @DisplayName("[NFR-05] 동시에 확인하는 수가 한도에 닿으면 S3를 부르지 않고 503 IMAGE_STORAGE_UNAVAILABLE로 끝낸다")
+    @DisplayName("[NFR-05] 동시에 확인하는 수가 한도에 닿으면 S3를 부르지 않고 동시 호출 한도 초과로 거부한다")
     void findObjectSizeRejectsWhenLimitReached() throws Exception {
         // given
         CountDownLatch entered = new CountDownLatch(1);
@@ -223,17 +224,14 @@ class S3ImageStorageTest {
             release.await(10, TimeUnit.SECONDS);
             return HeadObjectResponse.builder().contentLength(7L).build();
         });
-        S3ImageStorage limited = storageWith(s3Client, 1);
+        ImageStorage limited = withConcurrencyLimit(storageWith(s3Client), 1);
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
             Future<Optional<Long>> holding = executor.submit(() -> limited.findObjectSize(KEY));
             assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 
             // when & then
-            assertThatThrownBy(() -> limited.findObjectSize(KEY))
-                    .isInstanceOfSatisfying(
-                            BusinessException.class,
-                            e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE));
+            assertThatThrownBy(() -> limited.findObjectSize(KEY)).isInstanceOf(InvocationRejectedException.class);
             verify(s3Client, times(1)).headObject(any(HeadObjectRequest.class));
             release.countDown();
             assertThat(holding.get(5, TimeUnit.SECONDS)).contains(7L);
@@ -251,8 +249,7 @@ class S3ImageStorageTest {
         S3Client s3Client = mock(S3Client.class);
 
         // when & then
-        assertThat(storageWith(s3Client, 10).deleteReturningFailedKeys(List.of()))
-                .isEmpty();
+        assertThat(storageWith(s3Client).deleteReturningFailedKeys(List.of())).isEmpty();
         verifyNoInteractions(s3Client);
     }
 
@@ -268,7 +265,7 @@ class S3ImageStorageTest {
                 .toList();
 
         // when
-        Set<String> failed = storageWith(s3Client, 10).deleteReturningFailedKeys(keys);
+        Set<String> failed = storageWith(s3Client).deleteReturningFailedKeys(keys);
 
         // then
         ArgumentCaptor<DeleteObjectsRequest> requests = ArgumentCaptor.forClass(DeleteObjectsRequest.class);
@@ -298,7 +295,7 @@ class S3ImageStorageTest {
                         .build());
 
         // when & then
-        assertThat(storageWith(s3Client, 10).deleteReturningFailedKeys(List.of("a", "b", "c")))
+        assertThat(storageWith(s3Client).deleteReturningFailedKeys(List.of("a", "b", "c")))
                 .containsExactly("b");
     }
 
@@ -313,14 +310,14 @@ class S3ImageStorageTest {
         List<String> keys = IntStream.range(0, 1_200).mapToObj(i -> "k" + i).toList();
 
         // when
-        Set<String> failed = storageWith(s3Client, 10).deleteReturningFailedKeys(keys);
+        Set<String> failed = storageWith(s3Client).deleteReturningFailedKeys(keys);
 
         // then
         assertThat(failed).containsExactlyInAnyOrderElementsOf(keys.subList(0, 1_000));
         verify(s3Client, times(2)).deleteObjects(any(DeleteObjectsRequest.class));
     }
 
-    private S3ImageStorage storageWith(S3Client s3Client, int maxConcurrentCalls) {
+    private S3ImageStorage storageWith(S3Client s3Client) {
         ImageStorageProperties properties = new ImageStorageProperties(
                 "s3",
                 BUCKET,
@@ -330,9 +327,18 @@ class S3ImageStorageTest {
                 Duration.ofMinutes(30),
                 Duration.ofSeconds(2),
                 Duration.ofSeconds(5));
-        ExternalApiMetrics metrics = new ExternalApiMetrics(registry);
-        return new S3ImageStorage(
-                properties, s3Client, presigner, new ExternalCallLimit("s3", maxConcurrentCalls, metrics), metrics);
+        return new S3ImageStorage(properties, s3Client, presigner, new ExternalApiMetrics(registry));
+    }
+
+    private static ImageStorage withConcurrencyLimit(S3ImageStorage target, int maxConcurrentCalls) {
+        StandardEnvironment environment = new StandardEnvironment();
+        environment
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        "test", Map.of("moewadeul.external-api.max-concurrent-calls", maxConcurrentCalls)));
+        ConcurrencyLimitBeanPostProcessor processor = new ConcurrencyLimitBeanPostProcessor();
+        processor.setEmbeddedValueResolver(environment::resolveRequiredPlaceholders);
+        return (ImageStorage) processor.postProcessAfterInitialization(target, "s3ImageStorage");
     }
 
     private long headCalls(String outcome) {

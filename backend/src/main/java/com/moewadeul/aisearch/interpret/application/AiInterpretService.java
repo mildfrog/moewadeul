@@ -8,12 +8,14 @@ import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpretationException;
 import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpreter;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.RateLimitedException;
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.time.KoreaTime;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -22,11 +24,13 @@ public class AiInterpretService {
 
     private static final String REQUESTS_METRIC = "moewadeul.aisearch.requests";
     private static final String UNPARSED_METRIC = "moewadeul.aisearch.unparsed";
+    private static final String API = "openai";
 
     private final SpotQueryInterpreter interpreter;
     private final AiSearchUsageRecorder usageRecorder;
     private final AiSearchProperties properties;
     private final MeterRegistry meterRegistry;
+    private final ExternalApiMetrics externalApiMetrics;
     private final Clock clock;
 
     public SpotQueryConditions interpret(long memberId, String query) {
@@ -64,6 +68,10 @@ public class AiInterpretService {
             result = interpreter.interpret(query);
         } catch (SpotQueryInterpretationException e) {
             e.usage().ifPresent(usage -> usageRecorder.addTokens(memberId, today, usage));
+            countRequest("failed");
+            throw unavailable(e);
+        } catch (InvocationRejectedException e) {
+            externalApiMetrics.recordRejected(API);
             countRequest("failed");
             throw unavailable(e);
         }

@@ -10,8 +10,7 @@ public record KmaProperties(
         @DefaultValue("https://apis.data.go.kr/1360000") String baseUrl,
         String serviceKey,
         @DefaultValue("1s") Duration connectTimeout,
-        @DefaultValue("2s") Duration readTimeout,
-        @DefaultValue("20") int maxConcurrentCalls) {
+        @DefaultValue("2s") Duration readTimeout) {
 
     private static final String PREFIX = "moewadeul.weather.kma.";
 
@@ -22,9 +21,6 @@ public record KmaProperties(
         serviceKey = Objects.requireNonNullElse(serviceKey, "");
         requirePositive(connectTimeout, "connectTimeout");
         requirePositive(readTimeout, "readTimeout");
-        if (maxConcurrentCalls < 1) {
-            throw new IllegalArgumentException(PREFIX + "maxConcurrentCalls must be positive");
-        }
     }
 
     private static void requirePositive(Duration value, String name) {
@@ -36,6 +32,6 @@ public record KmaProperties(
     @Override
     public String toString() {
         return "KmaProperties[baseUrl=" + baseUrl + ", serviceKey=****, connectTimeout=" + connectTimeout
-                + ", readTimeout=" + readTimeout + ", maxConcurrentCalls=" + maxConcurrentCalls + "]";
+                + ", readTimeout=" + readTimeout + "]";
     }
 }

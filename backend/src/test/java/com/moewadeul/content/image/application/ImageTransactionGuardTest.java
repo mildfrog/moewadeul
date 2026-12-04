@@ -23,7 +23,8 @@ class ImageTransactionGuardTest {
     @Test
     @DisplayName("첨부 사전 확인을 트랜잭션 안에서 부르면 저장소에 묻기 전에 거부한다")
     void precheckRejectsTransaction() {
-        ImageAttachmentService<AttachableImage> attachments = new ImageAttachmentService<>(KIND, null, null, null) {};
+        ImageAttachmentService<AttachableImage> attachments =
+                new ImageAttachmentService<>(KIND, null, null, null, null) {};
         TransactionSynchronizationManager.setActualTransactionActive(true);
 
         assertThatThrownBy(() -> attachments.precheck(1L, null, List.of(3L)))
