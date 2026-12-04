@@ -2,7 +2,6 @@ package com.moewadeul.weather.forecast.infrastructure;
 
 import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.external.ExternalApiProperties;
-import com.moewadeul.common.external.ExternalCallLimit;
 import com.moewadeul.common.external.ExternalFailureCooldown;
 import com.moewadeul.common.external.PublicDataHttp;
 import com.moewadeul.common.external.PublicDataHttp.RawResponse;
@@ -23,6 +22,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.ConcurrencyLimit.ThrottlePolicy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.w3c.dom.Element;
@@ -33,6 +34,7 @@ import org.xml.sax.SAXException;
 
 @Slf4j
 @Component
+@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls:10}", policy = ThrottlePolicy.REJECT)
 public class KasiClient {
 
     private static final String API = "kasi";
@@ -48,7 +50,6 @@ public class KasiClient {
     private final RestClient restClient;
     private final String serviceKey;
     private final ExternalApiMetrics metrics;
-    private final ExternalCallLimit callLimit;
     private final ExternalFailureCooldown failureCooldown;
 
     public KasiClient(
@@ -60,7 +61,6 @@ public class KasiClient {
                 properties.baseUrl(), properties.connectTimeout(), properties.readTimeout());
         this.serviceKey = properties.serviceKey();
         this.metrics = metrics;
-        this.callLimit = new ExternalCallLimit(API, externalApiProperties.maxConcurrentCalls(), metrics);
         this.failureCooldown = new ExternalFailureCooldown(API, externalApiProperties, clock, metrics);
     }
 
@@ -75,14 +75,12 @@ public class KasiClient {
     }
 
     private <T> T fetch(Map<String, Object> variables, Function<Element, T> parser) {
-        return callLimit.call(
-                () -> failureCooldown.call(
-                        () -> PublicDataHttp.retryOnce(
-                                () -> fetchOnce(variables, parser),
-                                e -> log.warn("천문연 API 호출이 실패해서 한 번 다시 보낸다. reason={}", e.getMessage())),
-                        PublicDataHttp::isOutage,
-                        () -> new KasiApiException(describe("최근 호출이 재시도까지 실패해서 쉬는 중이라 호출하지 않았다"))),
-                () -> new KasiApiException(describe("동시 호출 수가 한도에 닿아 호출하지 않았다")));
+        return failureCooldown.call(
+                () -> PublicDataHttp.retryOnce(
+                        () -> fetchOnce(variables, parser),
+                        e -> log.warn("천문연 API 호출이 실패해서 한 번 다시 보낸다. reason={}", e.getMessage())),
+                PublicDataHttp::isOutage,
+                () -> new KasiApiException(describe("최근 호출이 재시도까지 실패해서 쉬는 중이라 호출하지 않았다")));
     }
 
     private <T> T fetchOnce(Map<String, Object> variables, Function<Element, T> parser) {

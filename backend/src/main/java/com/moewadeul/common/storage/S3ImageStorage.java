@@ -5,8 +5,6 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.external.ExternalApiProperties;
-import com.moewadeul.common.external.ExternalCallLimit;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.HashSet;
@@ -22,6 +20,8 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.ConcurrencyLimit.ThrottlePolicy;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.regions.Region;
@@ -44,7 +44,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
         prefix = "moewadeul.image-storage",
         name = "storage",
         havingValue = ImageStorageProperties.STORAGE_S3)
-public class S3ImageStorage implements ImageStorage, DisposableBean {
+class S3ImageStorage implements ImageStorage, DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(S3ImageStorage.class);
     private static final int MAX_ATTEMPTS = 2;
@@ -58,33 +58,19 @@ public class S3ImageStorage implements ImageStorage, DisposableBean {
     private final ImageStorageProperties properties;
     private final S3Client s3Client;
     private final S3Presigner presigner;
-    private final ExternalCallLimit headLimit;
     private final ExternalApiMetrics metrics;
     private final Cache<String, String> viewUrls;
 
     @Autowired
-    public S3ImageStorage(
-            ImageStorageProperties properties,
-            ExternalApiProperties externalApiProperties,
-            ExternalApiMetrics metrics) {
-        this(
-                properties,
-                buildClient(properties),
-                buildPresigner(properties),
-                new ExternalCallLimit(API, externalApiProperties.maxConcurrentCalls(), metrics),
-                metrics);
+    S3ImageStorage(ImageStorageProperties properties, ExternalApiMetrics metrics) {
+        this(properties, buildClient(properties), buildPresigner(properties), metrics);
     }
 
     S3ImageStorage(
-            ImageStorageProperties properties,
-            S3Client s3Client,
-            S3Presigner presigner,
-            ExternalCallLimit headLimit,
-            ExternalApiMetrics metrics) {
+            ImageStorageProperties properties, S3Client s3Client, S3Presigner presigner, ExternalApiMetrics metrics) {
         this.properties = properties;
         this.s3Client = s3Client;
         this.presigner = presigner;
-        this.headLimit = headLimit;
         this.metrics = metrics;
         this.viewUrls = Caffeine.newBuilder()
                 .expireAfterWrite(properties.viewUrlSigningInterval())
@@ -125,9 +111,9 @@ public class S3ImageStorage implements ImageStorage, DisposableBean {
     }
 
     @Override
+    @ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls:10}", policy = ThrottlePolicy.REJECT)
     public Optional<Long> findObjectSize(String key) {
-        return headLimit.call(
-                () -> metrics.record(API, HEAD_OPERATION, () -> headObject(key)), S3ImageStorage::unavailable);
+        return metrics.record(API, HEAD_OPERATION, () -> headObject(key));
     }
 
     private Optional<Long> headObject(String key) {
@@ -150,13 +136,9 @@ public class S3ImageStorage implements ImageStorage, DisposableBean {
     }
 
     private static BusinessException unavailable(Throwable cause) {
-        BusinessException unavailable = unavailable();
+        BusinessException unavailable = new BusinessException(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE);
         unavailable.initCause(cause);
         return unavailable;
-    }
-
-    private static BusinessException unavailable() {
-        return new BusinessException(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE);
     }
 
     @Override

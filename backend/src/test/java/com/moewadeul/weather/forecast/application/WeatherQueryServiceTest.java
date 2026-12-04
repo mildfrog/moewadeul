@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 class WeatherQueryServiceTest {
@@ -105,6 +106,101 @@ class WeatherQueryServiceTest {
             release.countDown();
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    @DisplayName("[F-09][NFR-05] 같은 예보를 기다리던 요청들이 한도 거부를 함께 받으면 거부는 한 번만 세고 날씨 없이 응답한 수는 요청마다 센다")
+    void countsRejectionOnceWhenWaitersShareIt() throws Exception {
+        // given
+        MeterRegistry meterRegistry = new SimpleMeterRegistry();
+        WeatherQueryService limited = new WeatherQueryService(
+                kmaClient,
+                new WeatherCaches(meterRegistry),
+                null,
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry),
+                Clock.systemUTC());
+        int waiterCount = 3;
+        CountDownLatch loading = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(kmaClient.getVilageFcst(any(), anyInt(), anyInt())).thenAnswer(invocation -> {
+            loading.countDown();
+            release.await(5, TimeUnit.SECONDS);
+            throw new InvocationRejectedException("Concurrency limit reached", kmaClient);
+        });
+        ExecutorService executor = Executors.newFixedThreadPool(waiterCount + 1);
+        try {
+            List<Future<Optional<WeatherForecast>>> requests = new ArrayList<>();
+            requests.add(executor.submit(() -> limited.forecast(60, 127, 37.5, 127.0)));
+            assertThat(loading.await(5, TimeUnit.SECONDS)).isTrue();
+            List<Thread> waiters = new CopyOnWriteArrayList<>();
+            for (int i = 0; i < waiterCount; i++) {
+                requests.add(executor.submit(() -> {
+                    waiters.add(Thread.currentThread());
+                    return limited.forecast(60, 127, 37.5, 127.0);
+                }));
+            }
+            await().atMost(Duration.ofSeconds(5))
+                    .until(() -> waiters.size() == waiterCount
+                            && waiters.stream().allMatch(thread -> thread.getState() == Thread.State.WAITING));
+
+            // when
+            release.countDown();
+
+            // then
+            for (Future<Optional<WeatherForecast>> request : requests) {
+                assertThat(request.get(5, TimeUnit.SECONDS)).isEmpty();
+            }
+            assertThat(meterRegistry
+                            .get("moewadeul.external.api.rejected")
+                            .tag("api", "kma")
+                            .counter()
+                            .count())
+                    .isEqualTo(1.0);
+            assertThat(meterRegistry
+                            .get("moewadeul.external.api.fallbacks")
+                            .tag("api", "kma")
+                            .counter()
+                            .count())
+                    .isEqualTo(waiterCount + 1.0);
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("[F-09][NFR-05] 기상청 동시 호출 한도에 닿아 거부되면 날씨 없이 응답하고, 거부한 수와 날씨 없이 응답한 수를 지표에 남긴다")
+    void returnsEmptyWhenConcurrencyLimitRejects() {
+        // given
+        MeterRegistry meterRegistry = new SimpleMeterRegistry();
+        WeatherQueryService limited = new WeatherQueryService(
+                kmaClient,
+                new WeatherCaches(meterRegistry),
+                null,
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry),
+                Clock.systemUTC());
+        when(kmaClient.getVilageFcst(any(), anyInt(), anyInt()))
+                .thenThrow(new InvocationRejectedException("Concurrency limit reached", kmaClient));
+
+        // when
+        Optional<WeatherForecast> forecast = limited.forecast(60, 127, 37.5, 127.0);
+
+        // then
+        assertThat(forecast).isEmpty();
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.rejected")
+                        .tag("api", "kma")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.fallbacks")
+                        .tag("api", "kma")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
     }
 
     @Test

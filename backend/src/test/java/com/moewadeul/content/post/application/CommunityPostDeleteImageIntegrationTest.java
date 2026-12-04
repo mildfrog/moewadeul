@@ -2,6 +2,7 @@ package com.moewadeul.content.post.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.IllegalTransactionStateException;
 
 @IntegrationTest
 class CommunityPostDeleteImageIntegrationTest {
@@ -39,6 +41,9 @@ class CommunityPostDeleteImageIntegrationTest {
 
     @Autowired
     private CommunityImageCleanupService cleanupService;
+
+    @Autowired
+    private CommunityImageAttachments attachments;
 
     @Autowired
     private TestImageStorage storage;
@@ -74,6 +79,19 @@ class CommunityPostDeleteImageIntegrationTest {
         clock.advance(AttachableImage.UNATTACHED_RETENTION.plus(Duration.ofSeconds(1)));
         cleanupService.deleteExpiredObjectsThenRows();
         assertThat(unattachedImageIds()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("[F-29][CM-06] 이미지 목록 교체를 트랜잭션 밖에서 부르면 거부하고 이미지를 글에 붙이지 않는다")
+    void replaceOutsideTransactionIsRejected() {
+        // given
+        List<Long> imageIds = uploadedImages(1);
+        long postId = postCommandService.write(authorId, new CommunityPostWriteCommand("제목", "본문", null, List.of()));
+
+        // when & then
+        assertThatThrownBy(() -> attachments.replace(authorId, postId, imageIds))
+                .isInstanceOf(IllegalTransactionStateException.class);
+        assertThat(attachedImageIds(postId)).isEmpty();
     }
 
     @Test

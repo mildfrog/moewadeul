@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.mysql.MySQLContainer;
@@ -75,8 +76,7 @@ class ProgramApplicationLockerIntegrationTest {
 
         assertThatThrownBy(
                         () -> new TransactionTemplate(transactionManager).execute(status -> locker.lock(applicationId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
     }
 
     @Test

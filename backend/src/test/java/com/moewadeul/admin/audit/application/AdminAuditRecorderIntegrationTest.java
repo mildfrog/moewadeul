@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
@@ -77,11 +78,11 @@ class AdminAuditRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 트랜잭션 없이 기록하면 IllegalStateException을 던지고 아무것도 저장하지 않는다")
+    @DisplayName("[F-21] 트랜잭션 없이 기록하면 IllegalTransactionStateException을 던지고 아무것도 저장하지 않는다")
     void recordWithoutTransactionIsRejected() {
         assertThatThrownBy(() -> recorder.record(
                         adminId, AdminAuditAction.REPORT_ACTION, AdminAuditTargetType.MEMBER_REPORT, 1L, Map.of()))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(IllegalTransactionStateException.class);
 
         assertThat(count()).isZero();
     }

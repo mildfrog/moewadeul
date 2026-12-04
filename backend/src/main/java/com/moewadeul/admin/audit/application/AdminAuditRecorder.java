@@ -4,12 +4,13 @@ import com.moewadeul.admin.audit.domain.AdminAuditAction;
 import com.moewadeul.admin.audit.domain.AdminAuditLog;
 import com.moewadeul.admin.audit.domain.AdminAuditLogRepository;
 import com.moewadeul.admin.audit.domain.AdminAuditTargetType;
-import com.moewadeul.common.transaction.InsideTransaction;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -22,9 +23,9 @@ public class AdminAuditRecorder {
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void record(
             long adminId, AdminAuditAction action, AdminAuditTargetType targetType, long targetId, Object detail) {
-        InsideTransaction.require("감사 로그는 관리자 조치와 같은 트랜잭션에서 기록해야 한다.");
         String detailJson = detail == null ? null : toJson(detail);
         adminAuditLogRepository.save(
                 AdminAuditLog.record(adminId, action, targetType, targetId, detailJson, Instant.now(clock)));

@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -86,11 +87,11 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 활성 트랜잭션 없이 기록하면 IllegalStateException이 나고 행이 저장되지 않는다")
+    @DisplayName("[NFR-04] 활성 트랜잭션 없이 기록하면 IllegalTransactionStateException이 나고 행이 저장되지 않는다")
     void recordOutsideTransaction_throwsAndSavesNothing() {
         // given & when & then
         assertThatThrownBy(() -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(count()).isZero();
     }
 

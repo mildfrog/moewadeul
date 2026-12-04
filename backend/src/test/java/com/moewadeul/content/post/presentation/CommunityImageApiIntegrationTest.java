@@ -12,6 +12,8 @@ import com.moewadeul.content.post.application.CommunityApiFixture;
 import com.moewadeul.content.post.domain.CommunityImage;
 import com.moewadeul.member.account.domain.Member;
 import com.moewadeul.member.verification.application.EmailVerificationFixture;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.List;
@@ -59,6 +61,9 @@ class CommunityImageApiIntegrationTest {
 
     @Autowired
     private TestImageStorage storage;
+
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     private CommunityApiFixture fixture;
     private Member author;
@@ -308,6 +313,32 @@ class CommunityImageApiIntegrationTest {
         assertImageIdsRejected(missing, UNUSABLE);
         assertImageIdsRejected(different, UNUSABLE);
         assertThat(fixture.postCount()).isZero();
+    }
+
+    @Test
+    @DisplayName("[F-29][NFR-05] 저장소 확인이 동시 호출 한도에 닿으면 503 IMAGE_STORAGE_UNAVAILABLE이고, 거부한 수를 지표에 남기고 글도 저장하지 않는다")
+    void storageCheckRejectedAtConcurrencyLimit() {
+        // given
+        long uploaded = uploadedImage(session, SIZE);
+        double rejectedBefore = s3Rejected();
+        storage.rejectSizeChecks();
+
+        // when
+        MvcTestResult result = writePost(session, List.of(uploaded));
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("IMAGE_STORAGE_UNAVAILABLE");
+        assertThat(s3Rejected() - rejectedBefore).isEqualTo(1.0);
+        assertThat(fixture.postCount()).isZero();
+    }
+
+    private double s3Rejected() {
+        Counter counter = meterRegistry
+                .find("moewadeul.external.api.rejected")
+                .tag("api", "s3")
+                .counter();
+        return counter == null ? 0 : counter.count();
     }
 
     @Test

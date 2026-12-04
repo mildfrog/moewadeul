@@ -22,6 +22,7 @@ public record KmaProperties(
         serviceKey = Objects.requireNonNullElse(serviceKey, "");
         requirePositive(connectTimeout, "connectTimeout");
         requirePositive(readTimeout, "readTimeout");
+        // @ConcurrencyLimit이 같은 키를 읽는다. 0이나 음수면 모든 호출을 막거나 한도를 없애므로 기동할 때 막는다.
         if (maxConcurrentCalls < 1) {
             throw new IllegalArgumentException(PREFIX + "maxConcurrentCalls must be positive");
         }

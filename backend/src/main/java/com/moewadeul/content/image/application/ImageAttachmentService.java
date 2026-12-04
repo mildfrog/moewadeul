@@ -1,9 +1,15 @@
-package com.moewadeul.content.image.domain;
+package com.moewadeul.content.image.application;
 
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
-import com.moewadeul.common.transaction.InsideTransaction;
 import com.moewadeul.common.transaction.OutsideTransaction;
+import com.moewadeul.content.image.domain.AttachableImage;
+import com.moewadeul.content.image.domain.AttachableImageRepository;
+import com.moewadeul.content.image.domain.ImageKind;
+import com.moewadeul.content.image.domain.ImageMessages;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -14,21 +20,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.springframework.resilience.InvocationRejectedException;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
-public abstract class ImageAttachments<T extends AttachableImage> {
+public abstract class ImageAttachmentService<T extends AttachableImage> {
 
     public static final String FIELD = "imageIds";
+    private static final String STORAGE_API = "s3";
 
     private final ImageKind kind;
     private final AttachableImageRepository<T> imageRepository;
     private final ImageStorage imageStorage;
+    private final ExternalApiMetrics metrics;
     private final Clock clock;
 
-    protected ImageAttachments(
-            ImageKind kind, AttachableImageRepository<T> imageRepository, ImageStorage imageStorage, Clock clock) {
+    protected ImageAttachmentService(
+            ImageKind kind,
+            AttachableImageRepository<T> imageRepository,
+            ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
+            Clock clock) {
         this.kind = kind;
         this.imageRepository = imageRepository;
         this.imageStorage = imageStorage;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -48,8 +64,8 @@ public abstract class ImageAttachments<T extends AttachableImage> {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public boolean replace(long memberId, long parentId, List<Long> imageIds) {
-        InsideTransaction.require("이미지 행을 잠근 채 대상과 같은 트랜잭션에서 붙여야 한다.");
         List<Long> currentIds = imageRepository.findIdsByParentId(parentId);
         if (currentIds.isEmpty() && imageIds.isEmpty()) {
             return false;
@@ -109,10 +125,17 @@ public abstract class ImageAttachments<T extends AttachableImage> {
     }
 
     private boolean isUploaded(String objectKey, long sizeBytes) {
-        return imageStorage
-                .findObjectSize(objectKey)
-                .filter(size -> size == sizeBytes)
-                .isPresent();
+        try {
+            return imageStorage
+                    .findObjectSize(objectKey)
+                    .filter(size -> size == sizeBytes)
+                    .isPresent();
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(STORAGE_API);
+            BusinessException unavailable = new BusinessException(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE);
+            unavailable.initCause(e);
+            throw unavailable;
+        }
     }
 
     private Map<Long, T> lock(Collection<Long> ids) {

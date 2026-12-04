@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 class SunQueryServiceTest {
@@ -124,6 +125,38 @@ class SunQueryServiceTest {
         verify(kasiClient).getRiseSet(eq(date), eq(37.5), eq(127.0));
         verify(kasiClient).getRiseSet(eq(date), eq(37.6), eq(127.0));
         verifyNoMoreInteractions(kasiClient);
+    }
+
+    @Test
+    @DisplayName("[F-09][NFR-05] 천문연 동시 호출 한도에 닿아 거부되면 출몰시각 없이 응답하고, 거부한 수와 출몰시각 없이 응답한 수를 지표에 남긴다")
+    void returnsEmptyWhenConcurrencyLimitRejects() {
+        // given
+        MeterRegistry meterRegistry = new SimpleMeterRegistry();
+        SunQueryService limited = new SunQueryService(
+                kasiClient,
+                new WeatherCaches(meterRegistry),
+                new ExternalApiMetrics(meterRegistry),
+                new WeatherCacheMetrics(meterRegistry));
+        when(kasiClient.getRiseSet(any(), anyDouble(), anyDouble()))
+                .thenThrow(new InvocationRejectedException("Concurrency limit reached", kasiClient));
+
+        // when
+        Optional<SunTimes> sunTimes = limited.sunTimes(37.5, 127.0, LocalDate.of(2026, 10, 5));
+
+        // then
+        assertThat(sunTimes).isEmpty();
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.rejected")
+                        .tag("api", "kasi")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
+        assertThat(meterRegistry
+                        .get("moewadeul.external.api.fallbacks")
+                        .tag("api", "kasi")
+                        .counter()
+                        .count())
+                .isEqualTo(1.0);
     }
 
     @Test
