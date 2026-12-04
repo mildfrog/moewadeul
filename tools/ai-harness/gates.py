@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 GITLEAKS_IMAGE = "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
 MODULE_PATH = re.compile(r"^backend/src/main/java/com/moewadeul/([^/]+)/(.*)$")
 MAPPER_PATH = re.compile(r"^backend/src/main/resources/mapper/([^/]+)/")
+PRESENTATION_PATH = re.compile(r"^[^/]+/presentation/")
 COMMON_MODULE = "common"
 # 구현하던 Claude가 같은 워크트리에서 테스트를 돌렸으면 Gradle이 UP-TO-DATE로 건너뛴다. 검증받는 쪽이 만든 결과를 믿지 않으려고 다시 돈다.
 # 스레드를 여럿 띄우는 통합 테스트는 concurrencyTest에 따로 있다. --tests와 --rerun은 바로 앞 태스크에만 붙어서 태스크마다 넘긴다.
@@ -106,7 +107,7 @@ def integration_command(ctx: GateContext) -> list[str]:
         if module is None or module == COMMON_MODULE:
             return full
         modules.add(module)
-        api_changed = api_changed or bool(java and java.group(2).startswith("api/"))
+        api_changed = api_changed or bool(java and PRESENTATION_PATH.match(java.group(2)))
     filters: list[str] = []
     for module in sorted(modules):
         filters += ["--tests", f"com.moewadeul.{module}.*"]

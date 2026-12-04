@@ -58,7 +58,7 @@ class TestCodeConventionTest {
         noClasses()
                 .should()
                 .callMethod(Class.class, "getInterfaces")
-                .because("package-private JpaRepository까지 감싸면 프록시의 method.invoke가 IllegalAccessException으로 실패하는데,"
+                .because("package-private 저장소 인터페이스까지 감싸면 프록시의 method.invoke가 IllegalAccessException으로 실패하는데,"
                         + " 바이트코드 검사로는 드러나지 않고 동시성 테스트를 돌려야 보인다")
                 .check(testClasses);
     }

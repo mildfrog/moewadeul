@@ -96,8 +96,8 @@ backend/src/main/java/com/moewadeul
 └── <모듈>/<기능>            # 예: program/enrollment, spot/place
     ├── presentation        # 컨트롤러, *Request·*Response
     ├── application         # @Service, *Command·*Result, 트랜잭션 경계
-    ├── domain              # @Entity, 저장소 포트(*Repository)
-    └── infrastructure      # *JpaRepository, MyBatis @Mapper·*Row, 외부 API 클라이언트
+    ├── domain              # @Entity, 저장소(Spring Data Repository를 상속한 *Repository)
+    └── infrastructure      # MyBatis @Mapper·*Row, 외부 API 클라이언트, 손으로 쓴 저장소 구현
 ```
 
 ## 🚀 로컬 실행
