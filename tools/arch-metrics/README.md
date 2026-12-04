@@ -1,6 +1,6 @@
 # arch-metrics
 
-구조를 바꾸는 이슈(#1106~#1116)가 전후를 같은 숫자로 비교하도록, 2026-11-30 진단에 쓴 측정 도구를 저장소에 남긴다. 도구는 모두 읽기만 하고, 백엔드 소스와 Gradle 빌드는 건드리지 않는다. Python은 표준 라이브러리만 쓴다.
+구조를 바꾸는 이슈(#1106~#1116)가 전후를 같은 숫자로 비교하도록, 2026-11-30 진단에 쓴 측정 도구를 저장소에 남긴다. `c_layout_move.py`와 `make_package_private.py`를 빼면 도구는 읽기만 하고, 백엔드 소스와 Gradle 빌드는 건드리지 않는다. Python은 표준 라이브러리만 쓴다.
 
 ## 도구
 
@@ -10,6 +10,7 @@
 | `cochange.py` | git 이력에서 모듈이 함께 바뀐 횟수와 조건부 비율 |
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
 | `PackageOnly.java` | 자기 패키지 안에서만 참조되는 public 최상위 클래스 |
+| `make_package_private.py` | `PackageOnly.java`가 낸 FREE 줄을 받아 그 클래스의 최상위 `public`을 지운다. 소스를 바꾼다 |
 | `public_count.py` | 패키지 아래 최상위 클래스 수와 그중 public 수 |
 | `c_layout_move.py` | 모듈을 기능 패키지 배치(C)로 옮긴다. 읽기만 하는 다른 도구와 달리 소스를 바꾼다 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |

@@ -9,7 +9,7 @@
 - 모듈 경계는 Spring Modulith로 검사한다. 다른 모듈은 그 모듈이 `@NamedInterface(name = "api", propagate = false)`를 붙인 타입으로만 부른다. 중첩 타입도 따로 붙여야 열린다. `@NamedInterface`는 `package-info.java`가 아니라 타입에 단다. 허용된 모듈 의존은 각 모듈 루트의 `package-info.java`에 `@ApplicationModule(allowedDependencies = {...})`로 적는다. OPEN 모듈은 `common` 하나뿐이고, 허용 의존 선언끼리도 순환하지 않는다. 매퍼 SQL은 자기 모듈이 소유한 표에만 쓴다. 다른 모듈의 표를 읽는 것과 외래 키로 가리키는 것도 의존이라, 읽거나 가리키는 모듈이 그 모듈에 의존할 수 있을 때만 한다.
 - 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보를 넣지 않는다.
 - `@Transactional`은 application 계층의 클래스와 메서드에만 둔다.
-- `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `cron = "${속성:기본 표현식}"`으로 쓰고 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌며, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다(`now()`·`Clock.system*`·`System.currentTimeMillis()`를 직접 부르지 않는다).
+- `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `cron = "${속성:기본 표현식}"`으로 쓰고 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌며, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다(`ClockConfig` 밖에서는 `now()`·`Clock.system*`·`System.currentTimeMillis()`를 직접 부르지 않는다).
 - 스캔되는 빈은 이름이 겹치지 않게 하고, JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다.
 - 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드와 날씨 캐시 대기 수(`WeatherCaches.MAX_WAITERS`)를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다. 행 잠금 쓰기 허가 수(`moewadeul.row-lock-writes.max-concurrent-writes`)를 바꾸면 운영 커넥션 풀에 읽기 몫 4개가 남게 `spring.datasource.hikari.maximum-pool-size`를 맞춘다.
 - 위 규칙은 모두 CI의 테스트가 검사한다. 모듈 경계는 `ApplicationModules.verify()`와 `ArchitectureTest`, 계층·배치·순환·트랜잭션·스케줄러·시계·빈 이름·프록시 시그니처·관리자 응답은 `ArchitectureTest`(ArchUnit), 표 읽기·쓰기와 외래 키는 `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`, `@Scheduled` cron의 형식·시간대·주기·목록은 `ScheduledJobCronContractTest`, 스레드 몫은 `ExternalWaitThreadBudgetTest`, 커넥션 몫은 `RowLockWriteConnectionBudgetTest`가 본다.
@@ -23,12 +23,12 @@
 
 - 새 API 경로는 `backend/src/test/java/com/moewadeul/common/security/AuthorizationMatrix.java`에 접근 등급과 함께 넣는다. 빠지면 `EndpointAuthorizationCoverageIntegrationTest`가 실패한다.
 - 비밀값은 코드·설정·테스트·로그에 넣지 않는다. 설정은 환경 변수로 받고 예시는 `backend/.env.example`에 이름만 적는다. CI의 `secret-scan`(gitleaks)이 전체 이력을 검사한다.
-- 개인정보(연계정보, 이메일, 전화번호)는 로그에 남기지 않는다.
+- 개인정보(연계정보, 이메일, 전화번호)는 로그에 남기지 않는다. 로그 호출에 넘기는 값은 `LogPersonalDataTest`가 검사한다.
 
 ## DB
 
 - 스키마 변경은 `backend/src/main/resources/db/migration/`에 새 Flyway 파일로만 한다. 이미 있는 마이그레이션은 고치지 않는다. 번호는 가장 큰 번호 다음이다. 둘은 테스트가 아니라 운영 기동 때 Flyway가 막는다(기본값 `validate-on-migrate` 켜짐, `out-of-order` 꺼짐).
-- 직전 릴리스 앱과 함께 돌 수 없는 변경(기본값 없는 NOT NULL 추가, 컬럼·표 이름 변경이나 삭제)은 두 릴리스로 나누고, 마지막 마이그레이션에 `-- contract: 이유`를 적는다(`backend/MIGRATIONS.md`, `MigrationCompatibilityRuleTest`).
+- 직전 릴리스 앱과 함께 돌 수 없는 변경(기본값 없는 NOT NULL 컬럼 추가, 기존 컬럼을 NOT NULL로 변경, 컬럼·표 이름 변경이나 삭제)은 두 릴리스로 나누고, 마지막 마이그레이션에 `-- contract: 이유`를 적는다(`backend/MIGRATIONS.md`, `MigrationCompatibilityRuleTest`).
 - 새 표를 만들면 `MapperTableAccessTest.TABLE_OWNERS`에 소유 모듈을 적는다. 빠지면 `ForeignKeyDirectionIntegrationTest`가 실패한다.
 - spot 행을 고치는 MyBatis UPDATE는 `version`을 1 올린다(`SpotVersionBumpMapperTest`).
 - MySQL은 외래 키가 자동으로 만든 인덱스를, 같은 열로 시작하는 새 인덱스가 생기면 스스로 지운다. 그 인덱스를 다시 `DROP INDEX`하지 않는다. AI가 이 DROP을 넣어 마이그레이션과 통합 테스트가 실패한 적이 있다(PR #696, `V58__community_comment_post_status_index.sql`).

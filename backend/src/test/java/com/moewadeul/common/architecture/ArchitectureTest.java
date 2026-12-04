@@ -58,14 +58,16 @@ class ArchitectureTest {
             "@NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
     void namedInterfacesOpenOnlyAnnotatedTypes() {
         List<String> loose = productionClasses.stream()
-                .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
+                .filter(javaClass -> !javaClass.isAnnotation() && javaClass.isMetaAnnotatedWith(NamedInterface.class))
                 .filter(javaClass -> {
                     if (javaClass.getSimpleName().equals("package-info")) {
                         return true;
                     }
                     NamedInterface named =
                             AnnotatedElementUtils.findMergedAnnotation(javaClass.reflect(), NamedInterface.class);
-                    return named.propagate() || !List.of(named.name()).equals(List.of("api"));
+                    return named == null
+                            || named.propagate()
+                            || !List.of(named.name()).equals(List.of("api"));
                 })
                 .map(JavaClass::getName)
                 .sorted()
@@ -161,11 +163,14 @@ class ArchitectureTest {
     }
 
     private static boolean isScannedBean(JavaClass javaClass) {
+        if (javaClass.isAnnotation()) {
+            return false;
+        }
         if (javaClass.isInterface()) {
-            return javaClass.isAnnotatedWith("org.apache.ibatis.annotations.Mapper")
+            return javaClass.isMetaAnnotatedWith("org.apache.ibatis.annotations.Mapper")
                     || javaClass.isAssignableTo("org.springframework.data.repository.Repository");
         }
-        return !javaClass.isAnnotation() && javaClass.isMetaAnnotatedWith("org.springframework.stereotype.Component");
+        return javaClass.isMetaAnnotatedWith("org.springframework.stereotype.Component");
     }
 
     private static String beanName(JavaClass javaClass) {
