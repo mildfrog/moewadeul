@@ -11,8 +11,8 @@
 - `@Transactional`은 application 계층의 클래스와 메서드에만 둔다.
 - `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `cron = "${속성:기본 표현식}"`으로 쓰고 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌며, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다(`now()`·`Clock.system*`·`System.currentTimeMillis()`를 직접 부르지 않는다).
 - 스캔되는 빈은 이름이 겹치지 않게 하고, JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다.
-- 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다.
-- 위 규칙은 모두 CI의 테스트가 검사한다. 모듈 경계는 `ApplicationModules.verify()`와 `ArchitectureTest`, 계층·배치·순환·트랜잭션·스케줄러·시계·빈 이름·프록시 시그니처·관리자 응답은 `ArchitectureTest`(ArchUnit), 표 읽기·쓰기와 외래 키는 `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`, `@Scheduled` cron의 형식·시간대·주기·목록은 `ScheduledJobCronContractTest`, 스레드 몫은 `ExternalWaitThreadBudgetTest`가 본다.
+- 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다. 행 잠금 쓰기 허가 수(`moewadeul.row-lock-writes.max-concurrent-writes`)를 바꾸면 운영 커넥션 풀에 읽기 몫 4개가 남게 `spring.datasource.hikari.maximum-pool-size`를 맞춘다.
+- 위 규칙은 모두 CI의 테스트가 검사한다. 모듈 경계는 `ApplicationModules.verify()`와 `ArchitectureTest`, 계층·배치·순환·트랜잭션·스케줄러·시계·빈 이름·프록시 시그니처·관리자 응답은 `ArchitectureTest`(ArchUnit), 표 읽기·쓰기와 외래 키는 `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`, `@Scheduled` cron의 형식·시간대·주기·목록은 `ScheduledJobCronContractTest`, 스레드 몫은 `ExternalWaitThreadBudgetTest`, 커넥션 몫은 `RowLockWriteConnectionBudgetTest`가 본다.
 - 고치는 방법(검사 없음)
   - 두 기능이 서로를 쓰게 되면 공통 부분을 아래 기능으로 내리거나, 둘을 함께 쓰는 일을 위 기능으로 올린다(예: program은 catalog ← enrollment ← query ← management). 아래 기능이 위 기능의 판단을 받아야 하면 아래 기능의 domain에 인터페이스를 두고 위 기능이 구현한다(예: trust.companion의 `TrustLevelGate`를 trust.profile의 `TrustSummaryService`가 구현).
   - 선언에 없는 모듈 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다. 선언 대상은 `"member :: api"`처럼 api를 지정하고, api 타입이 없어 표 읽기나 외래 키로만 의존하는 모듈은 이름만, `common`은 `"common"`으로 적는다.

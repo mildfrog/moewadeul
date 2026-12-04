@@ -105,7 +105,7 @@ class ArchitectureTest {
 
     @Test
     @DisplayName("application 계층은 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소를 쓰지 않는다")
-    void applicationDoesNotUseJpaRepositoryDirectly() {
+    void applicationDoesNotUseRepositoriesOpeningAllMethods() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
 

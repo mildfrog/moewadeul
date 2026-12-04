@@ -98,6 +98,8 @@ class MapperEnumLiteralTest {
     private static Map<String, Map<String, Class<? extends Enum<?>>>> enumColumnsByTable;
     private static Set<String> entityTables;
 
+    private static final String UNLISTED_TABLE = "엔티티도 enum 열 목록도 없는 표(Flyway로만 만든 표)";
+
     private record Scope(Map<String, Set<String>> tablesByAlias, Set<String> tables) {}
 
     private record Resolution(Class<? extends Enum<?>> enumType, String reason) {
@@ -167,7 +169,7 @@ class MapperEnumLiteralTest {
     }
 
     @Test
-    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수다")
+    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수이고, 엔티티 없는 표는 enum 열 목록에 올라 있다")
     void mapperLiteralsAreConstantsOfTheOwningEnum() throws Exception {
         Report report = scanMappers();
 
@@ -175,6 +177,9 @@ class MapperEnumLiteralTest {
 
         assertThat(report.mismatches)
                 .as("매퍼 XML 리터럴이 enum 상수와 다르다. enum 상수 이름을 바꿨다면 매퍼 SQL도 함께 고쳐야 한다.")
+                .isEmpty();
+        assertThat(report.unclassifiedByReason.getOrDefault(UNLISTED_TABLE, List.of()))
+                .as("엔티티 없이 MyBatis로만 쓰는 표의 열과 리터럴을 비교한다. NON_ENTITY_ENUM_COLUMNS에 그 표의 enum 열을 적는다(enum 열이 없으면 빈 목록)")
                 .isEmpty();
     }
 
@@ -358,7 +363,7 @@ class MapperEnumLiteralTest {
             Map<String, Class<? extends Enum<?>>> columns =
                     entityTables.contains(table) ? enumColumnsByTable.get(table) : NON_ENTITY_ENUM_COLUMNS.get(table);
             if (columns == null) {
-                return Resolution.unresolved("엔티티도 enum 열 목록도 없는 표(Flyway로만 만든 표)");
+                return Resolution.unresolved(UNLISTED_TABLE);
             }
             Class<? extends Enum<?>> enumType = columns.get(column);
             if (enumType != null) {

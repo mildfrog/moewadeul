@@ -1,6 +1,5 @@
 package com.moewadeul.common.architecture;
 
-import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaGenericArrayType;
@@ -23,7 +22,9 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpEntity;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * 관리자 응답이 회원의 이메일·연락 수단을 담지 않는지 본다. 응답 타입에서 필드를 알 수 없으면 통과시키지 않고 위반으로 센다.
@@ -31,7 +32,6 @@ import org.springframework.http.HttpEntity;
  */
 final class AdminResponseRules {
 
-    private static final String REQUEST_MAPPING = "org.springframework.web.bind.annotation.RequestMapping";
     private static final String ADMIN_API_PREFIX = "/api/admin";
     private static final Set<String> PERSONAL_CONTACT_NAME_TOKENS =
             Set.of("email", "emails", "phone", "phones", "contact", "contacts", "ci", "cis");
@@ -65,15 +65,12 @@ final class AdminResponseRules {
 
         @Override
         public void check(JavaClass controller, ConditionEvents events) {
-            List<String> classPaths = requestPaths(controller.tryGetAnnotationOfType(REQUEST_MAPPING));
+            List<String> classPaths = requestPaths(
+                    AnnotatedElementUtils.findMergedAnnotation(controller.reflect(), RequestMapping.class));
             for (JavaMethod method : controller.getMethods()) {
-                List<String> methodPaths = method.getAnnotations().stream()
-                        .filter(annotation -> annotation.getRawType().getName().equals(REQUEST_MAPPING)
-                                || annotation.getRawType().isMetaAnnotatedWith(REQUEST_MAPPING))
-                        .findFirst()
-                        .map(annotation -> requestPaths(Optional.of(annotation)))
-                        .orElse(null);
-                if (methodPaths != null && isAdminPath(classPaths, methodPaths)) {
+                RequestMapping mapping =
+                        AnnotatedElementUtils.findMergedAnnotation(method.reflect(), RequestMapping.class);
+                if (mapping != null && isAdminPath(classPaths, requestPaths(mapping))) {
                     new Walk(method, events).type(method.getReturnType(), method, Set.of());
                 }
             }
@@ -204,14 +201,8 @@ final class AdminResponseRules {
                 || javaClass.getPackageName().equals("java.time");
     }
 
-    private static List<String> requestPaths(Optional<? extends JavaAnnotation<?>> mapping) {
-        List<String> paths = mapping.stream()
-                .flatMap(annotation -> Stream.of("value", "path").map(annotation::get))
-                .flatMap(Optional::stream)
-                .flatMap(value -> value instanceof Object[] array ? Stream.of(array) : Stream.of(value))
-                .map(String::valueOf)
-                .toList();
-        return paths.isEmpty() ? List.of("") : paths;
+    private static List<String> requestPaths(RequestMapping mapping) {
+        return mapping == null || mapping.path().length == 0 ? List.of("") : List.of(mapping.path());
     }
 
     private static boolean isAdminPath(List<String> classPaths, List<String> methodPaths) {
