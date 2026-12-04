@@ -11,7 +11,7 @@
 - `@Transactional`은 application 계층의 클래스와 메서드에만 둔다.
 - `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. `@Scheduled` cron 작업은 `cron = "${속성:기본 표현식}"`으로 쓰고 `zone = KoreaTime.ZONE_ID`로 한국 시간에 돌며, 새로 만들면 `ScheduledJobCronContractTest`의 목록에 넣는다. 자주 도는 작업은 표현식을, 나머지는 하루 주기를 지킨다. 현재 시각은 주입한 `Clock`으로만 얻는다(`now()`·`Clock.system*`·`System.currentTimeMillis()`를 직접 부르지 않는다).
 - 스캔되는 빈은 이름이 겹치지 않게 하고, JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다.
-- 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다. 행 잠금 쓰기 허가 수(`moewadeul.row-lock-writes.max-concurrent-writes`)를 바꾸면 운영 커넥션 풀에 읽기 몫 4개가 남게 `spring.datasource.hikari.maximum-pool-size`를 맞춘다.
+- 외부 API에 `@ConcurrencyLimit`를 달거나 한도를 바꾸면, 그 대기 스레드와 날씨 캐시 대기 수(`WeatherCaches.MAX_WAITERS`)를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청 몫(10개)이 남게 `application-prod.yml`의 `server.tomcat.threads.max`를 맞춘다. 행 잠금 쓰기 허가 수(`moewadeul.row-lock-writes.max-concurrent-writes`)를 바꾸면 운영 커넥션 풀에 읽기 몫 4개가 남게 `spring.datasource.hikari.maximum-pool-size`를 맞춘다.
 - 위 규칙은 모두 CI의 테스트가 검사한다. 모듈 경계는 `ApplicationModules.verify()`와 `ArchitectureTest`, 계층·배치·순환·트랜잭션·스케줄러·시계·빈 이름·프록시 시그니처·관리자 응답은 `ArchitectureTest`(ArchUnit), 표 읽기·쓰기와 외래 키는 `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`, `@Scheduled` cron의 형식·시간대·주기·목록은 `ScheduledJobCronContractTest`, 스레드 몫은 `ExternalWaitThreadBudgetTest`, 커넥션 몫은 `RowLockWriteConnectionBudgetTest`가 본다.
 - 고치는 방법(검사 없음)
   - 두 기능이 서로를 쓰게 되면 공통 부분을 아래 기능으로 내리거나, 둘을 함께 쓰는 일을 위 기능으로 올린다(예: program은 catalog ← enrollment ← query ← management). 아래 기능이 위 기능의 판단을 받아야 하면 아래 기능의 domain에 인터페이스를 두고 위 기능이 구현한다(예: trust.companion의 `TrustLevelGate`를 trust.profile의 `TrustSummaryService`가 구현).
@@ -33,7 +33,7 @@
 - spot 행을 고치는 MyBatis UPDATE는 `version`을 1 올린다(`SpotVersionBumpMapperTest`).
 - MySQL은 외래 키가 자동으로 만든 인덱스를, 같은 열로 시작하는 새 인덱스가 생기면 스스로 지운다. 그 인덱스를 다시 `DROP INDEX`하지 않는다. AI가 이 DROP을 넣어 마이그레이션과 통합 테스트가 실패한 적이 있다(PR #696, `V58__community_comment_post_status_index.sql`).
 - 인덱스나 쿼리를 바꾸면 `EXPLAIN`으로 쓰는 인덱스를 확인하는 통합 테스트를 함께 둔다. 위의 `DROP INDEX` 금지와 이 줄은 검사가 없어 리뷰가 본다.
-- 매퍼의 `${}`는 공용 `<sql>` 조각 안에서 include의 글자 property로만 쓴다. 실행 시점 값으로 채워야 하는 조각은 이유와 함께 `MapperDollarSubstitutionTest.EXEMPTIONS`에 적는다. enum 열과 비교하는 문자열은 매퍼 SQL과 마이그레이션의 생성 컬럼·트리거 모두 그 enum의 상수로만 쓰고(생성 컬럼·트리거의 새 비교는 `SchemaEnumLiteralIntegrationTest.ENUM_BY_COMPARED_EXPRESSION`에 적는다), 엔티티 없이 MyBatis로만 쓰는 표의 enum 열은 `MapperEnumLiteralTest.NON_ENTITY_ENUM_COLUMNS`에 적는다. 표 사이 조인은 쉼표 대신 `JOIN`으로 쓴다(`MapperTableAccessTest`).
+- 매퍼의 `${}`는 공용 `<sql>` 조각 안에서 include의 글자 property로만 쓴다. 실행 시점 값으로 채워야 하는 조각은 이유와 함께 `MapperDollarSubstitutionTest.EXEMPTIONS`에 적는다. enum 열과 비교하는 문자열은 매퍼 SQL과 마이그레이션의 생성 컬럼·트리거 모두 그 enum의 상수로만 쓰고(생성 컬럼·트리거의 새 비교는 `SchemaEnumLiteralIntegrationTest.ENUM_BY_COMPARED_EXPRESSION`에 적는다), 엔티티 없이 MyBatis로만 쓰는 표의 열을 문자열과 비교하면 그 표와 enum 열을 `MapperEnumLiteralTest.NON_ENTITY_ENUM_COLUMNS`에 적는다. 표 사이 조인은 쉼표 대신 `JOIN`으로 쓴다(`MapperTableAccessTest`).
 
 ## 테스트와 검증
 

@@ -24,7 +24,7 @@ class ExternalWaitThreadBudgetTest {
     private static final int DB_ONLY_REQUEST_THREADS = 10;
 
     @Test
-    @DisplayName("동시 호출 한도를 둔 외부 API의 대기 스레드를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청의 몫이 남는다")
+    @DisplayName("동시 호출 한도를 둔 외부 API의 대기 스레드와 날씨 캐시 대기 수를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청의 몫이 남는다")
     void externalWaitsLeaveRoomForDbOnlyRequests() throws IOException {
         PropertyResolver prod = prodProperties();
         List<ConcurrencyLimit> limits = new ClassFileImporter()

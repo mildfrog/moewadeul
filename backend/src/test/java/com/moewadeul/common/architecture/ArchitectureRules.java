@@ -1,5 +1,7 @@
 package com.moewadeul.common.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.INTERFACES;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -20,6 +22,7 @@ import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -69,11 +72,16 @@ public final class ArchitectureRules {
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String ENTITY = "jakarta.persistence.Entity";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
-    private static final List<String> SPRING_DATA_OPEN_REPOSITORIES = List.of(
-            "org.springframework.data.repository.CrudRepository",
-            "org.springframework.data.repository.PagingAndSortingRepository");
-    private static final List<String> TRANSACTIONAL_TYPES =
-            List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
+    private static final DescribedPredicate<JavaClass> OPENS_ALL_METHODS = INTERFACES
+            .and(assignableTo("org.springframework.data.repository.CrudRepository")
+                    .or(assignableTo("org.springframework.data.repository.PagingAndSortingRepository")))
+            .as("open all repository methods");
+    private static final DescribedPredicate<JavaClass> AGGREGATE_REPOSITORY = INTERFACES
+            .and(assignableTo(SPRING_DATA_REPOSITORY))
+            .and(DescribedPredicate.not(OPENS_ALL_METHODS))
+            .as("are aggregate repositories");
+    private static final DescribedPredicate<CanBeAnnotated> TRANSACTIONAL = metaAnnotatedWithAny(
+            "org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
 
     static final String LAYER_DEPENDENCIES =
             "presentation 은 어느 계층에서도 쓸 수 없고, application 은 presentation·infrastructure 에서만, infrastructure 는 application 에서만 쓸 수 있다."
@@ -99,28 +107,21 @@ public final class ArchitectureRules {
         return CompositeArchRule.of(inLayer(
                         rootPackage,
                         PRESENTATION,
-                        annotatedWithAny(
+                        metaAnnotatedWithAny(
                                 "org.springframework.stereotype.Controller",
                                 "org.springframework.web.bind.annotation.ControllerAdvice")))
-                .and(inLayer(rootPackage, APPLICATION, annotatedWithAny("org.springframework.stereotype.Service")))
+                .and(inLayer(rootPackage, APPLICATION, metaAnnotatedWithAny("org.springframework.stereotype.Service")))
                 .and(inLayer(
                         rootPackage,
                         DOMAIN,
-                        annotatedWithAny(
+                        metaAnnotatedWithAny(
                                 ENTITY, "jakarta.persistence.Embeddable", "jakarta.persistence.MappedSuperclass")))
-                .and(inLayer(
-                        rootPackage,
-                        DOMAIN,
-                        DescribedPredicate.describe(
-                                "are aggregate repositories", ArchitectureRules::isAggregateRepository)))
+                .and(inLayer(rootPackage, DOMAIN, AGGREGATE_REPOSITORY))
                 .and(inLayer(
                         rootPackage,
                         INFRASTRUCTURE,
-                        annotatedWithAny(MYBATIS_MAPPER, "org.springframework.stereotype.Repository")))
-                .and(inLayer(
-                        rootPackage,
-                        INFRASTRUCTURE,
-                        DescribedPredicate.describe("open all repository methods", ArchitectureRules::opensAllMethods)))
+                        metaAnnotatedWithAny(MYBATIS_MAPPER, "org.springframework.stereotype.Repository")))
+                .and(inLayer(rootPackage, INFRASTRUCTURE, OPENS_ALL_METHODS))
                 .as(
                         "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와"
                                 + " 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를"
@@ -129,9 +130,7 @@ public final class ArchitectureRules {
 
     public static ArchRule layerDependenciesRule(String rootPackage) {
         DescribedPredicate<JavaClass> inDomain = resideInAPackage(layerPackage(rootPackage, DOMAIN) + "..");
-        DescribedPredicate<JavaClass> repository = DescribedPredicate.and(
-                inDomain,
-                DescribedPredicate.describe("are Spring Data repositories", ArchitectureRules::isAggregateRepository));
+        DescribedPredicate<JavaClass> repository = DescribedPredicate.and(inDomain, AGGREGATE_REPOSITORY);
         return layeredArchitecture()
                 .consideringOnlyDependenciesInLayers()
                 .layer("Presentation")
@@ -157,7 +156,7 @@ public final class ArchitectureRules {
                 .whereLayer("Infrastructure")
                 .mayOnlyBeAccessedByLayers("Application")
                 .whereLayer("ExternalAdapter")
-                .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure")
+                .mayOnlyBeAccessedByLayers("Application", "Repository", "Domain", "Infrastructure")
                 .as(LAYER_DEPENDENCIES)
                 .allowEmptyShould(true);
     }
@@ -178,21 +177,18 @@ public final class ArchitectureRules {
                 .that()
                 .resideInAPackage(layerPackage(rootPackage, APPLICATION))
                 .should()
-                .dependOnClassesThat(
-                        DescribedPredicate.describe("open all repository methods", ArchitectureRules::opensAllMethods))
+                .dependOnClassesThat(OPENS_ALL_METHODS)
                 .as("application 계층은 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소를 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule transactionalPlacementRule(String rootPackage) {
-        DescribedPredicate<CanBeAnnotated> transactional =
-                DescribedPredicate.describe("are @Transactional", ArchitectureRules::isTransactional);
         String application = layerPackage(rootPackage, APPLICATION);
         String common = rootPackage + "." + COMMON + "..";
         return CompositeArchRule.of(classes()
                         .that()
                         .resideInAPackage(rootPackage + "..")
-                        .and(transactional)
+                        .and(TRANSACTIONAL)
                         .should()
                         .resideInAPackage(application)
                         .andShould()
@@ -201,7 +197,7 @@ public final class ArchitectureRules {
                         .that()
                         .areDeclaredInClassesThat()
                         .resideInAPackage(rootPackage + "..")
-                        .and(transactional)
+                        .and(TRANSACTIONAL)
                         .should()
                         .beDeclaredInClassesThat()
                         .resideInAPackage(application)
@@ -337,8 +333,7 @@ public final class ArchitectureRules {
     private static boolean isPublicProxiedInterface(JavaClass javaClass) {
         return javaClass.isInterface()
                 && isAccessibleEverywhere(javaClass)
-                && (hasAnyAnnotation(javaClass, List.of(MYBATIS_MAPPER))
-                        || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY));
+                && (javaClass.isMetaAnnotatedWith(MYBATIS_MAPPER) || javaClass.isAssignableTo(SPRING_DATA_REPOSITORY));
     }
 
     private static Set<JavaMethod> proxiedMethods(JavaClass proxied, String rootPackage) {
@@ -369,14 +364,6 @@ public final class ArchitectureRules {
         }
     }
 
-    private static boolean opensAllMethods(JavaClass type) {
-        return type.isInterface() && SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
-    }
-
-    private static boolean isTransactional(CanBeAnnotated element) {
-        return TRANSACTIONAL_TYPES.stream().anyMatch(type -> element.isMetaAnnotatedWith(type));
-    }
-
     private static GivenClassesConjunction inRoot(String rootPackage) {
         return classes().that().resideInAPackage(rootPackage + "..");
     }
@@ -389,7 +376,7 @@ public final class ArchitectureRules {
         return resideInAPackage(rootPackage + ".*..").and(resideOutsideOfPackage(rootPackage + "." + COMMON + ".."));
     }
 
-    private static ArchRule inLayer(String rootPackage, String layer, DescribedPredicate<JavaClass> role) {
+    private static ArchRule inLayer(String rootPackage, String layer, DescribedPredicate<? super JavaClass> role) {
         return classes()
                 .that(inModules(rootPackage))
                 .and(role)
@@ -398,17 +385,11 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    private static DescribedPredicate<JavaClass> annotatedWithAny(String... annotations) {
-        return DescribedPredicate.describe(
-                "are annotated with " + String.join(", ", annotations),
-                javaClass -> hasAnyAnnotation(javaClass, List.of(annotations)));
-    }
-
-    private static boolean isAggregateRepository(JavaClass type) {
-        return type.isInterface() && type.isAssignableTo(SPRING_DATA_REPOSITORY) && !opensAllMethods(type);
-    }
-
-    private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
-        return annotations.stream().anyMatch(type::isMetaAnnotatedWith);
+    private static DescribedPredicate<CanBeAnnotated> metaAnnotatedWithAny(String... annotations) {
+        return Arrays.stream(annotations)
+                .map(CanBeAnnotated.Predicates::metaAnnotatedWith)
+                .reduce((left, right) -> left.or(right))
+                .orElseThrow()
+                .as("are annotated with " + String.join(", ", annotations));
     }
 }
