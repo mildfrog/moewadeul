@@ -268,7 +268,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "[ADR-009] *Service·@Service 가 *JpaRepository나 CrudRepository를 상속한 Spring Data 리포지토리를 쓰면 R9 위반이고, domain 저장소는 쓸 수 있다")
+            "[ADR-009] *Service·@Service 가 *JpaRepository나 CrudRepository·PagingAndSortingRepository를 상속한 Spring Data 리포지토리를 쓰면 R9 위반이고, domain 저장소는 쓸 수 있다")
     void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLICATION_JPA_REPOSITORY,
