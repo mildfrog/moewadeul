@@ -62,7 +62,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("/api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 email·phone·contact·ci 이름 필드를 찾는다")
+    @DisplayName("/api/admin 응답에서 중첩 record와 컬렉션 안까지 따라가 개인 연락 정보 이름의 필드를 찾는다")
     void adminResponseRuleRejectsPersonalContactFields() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
@@ -344,9 +344,13 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName("common 에 @Entity·@Mapper·Spring Data 저장소가 있으면 위반이다")
-    void commonOwnsNoTablesRuleRejectsEntities() {
+    void commonOwnsNoTablesRuleRejectsTableTypes() {
         assertOnlyRuleFailsInLayeredLayout(
-                Rule.COMMON_NO_TABLES, "violation.table.common", "common.storage.StoredFile");
+                Rule.COMMON_NO_TABLES,
+                "violation.table.common",
+                "common.storage.StoredFile",
+                "common.storage.StoredFileMapper",
+                "common.storage.StoredFileRepository");
     }
 
     @Test

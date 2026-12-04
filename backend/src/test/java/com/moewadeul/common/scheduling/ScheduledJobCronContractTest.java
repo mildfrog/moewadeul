@@ -35,7 +35,8 @@ class ScheduledJobCronContractTest {
             LocalDateTime.of(2026, 11, 5, 23, 59, 59).atZone(ZoneId.of(KoreaTime.ZONE_ID));
 
     @Test
-    @DisplayName("@Scheduled 크론 작업은 모두 기본 표현식이 유효하고 한국 시간으로 돌며, 자주 도는 작업은 정해 둔 표현식을, 하루 한 번 도는 작업은 주기를 지킨다")
+    @DisplayName(
+            "@Scheduled 크론 작업은 ${속성:기본 표현식} 형식에 정해 둔 목록과 같고, 기본 표현식이 유효하고 한국 시간으로 돌며, 자주 도는 작업은 정해 둔 표현식을, 하루 한 번 도는 작업은 주기를 지킨다")
     void cronJobsRunAtExpectedKoreanTimeAndInterval() throws ClassNotFoundException {
         Map<String, String> schedules = new TreeMap<>();
         for (Scheduled scheduled : scheduledCronMethods()) {
