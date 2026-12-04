@@ -101,9 +101,12 @@ moewadeul:
     send-timeout: ${MAIL_SEND_TIMEOUT:20s}
   web:
     base-url: ${WEB_BASE_URL:http://localhost:5173}
+  external-api:
+    max-concurrent-calls: 10
   weather:
     kma:
       service-key: ${PUBLICDATA_SERVICE_KEY:}
+      max-concurrent-calls: 20
     kasi:
       service-key: ${PUBLICDATA_SERVICE_KEY:}
   aisearch:

@@ -87,14 +87,14 @@ describe('박지 상세의 수정·삭제', () => {
     });
   }
 
-  it('F-07: 제보한 회원에게만 수정과 삭제가 보인다', async () => {
+  it('제보한 회원에게만 수정과 삭제가 보인다', async () => {
     await mount();
 
     expect(editLink()?.getAttribute('href')).toBe(`/bakjis/${SPOT_ID}/edit`);
     expect(button('삭제')).toBeDefined();
   });
 
-  it('F-07: 다른 회원에게는 수정과 삭제가 보이지 않는다', async () => {
+  it('다른 회원에게는 수정과 삭제가 보이지 않는다', async () => {
     currentMemberId = 2;
     await mount();
 
@@ -102,7 +102,7 @@ describe('박지 상세의 수정·삭제', () => {
     expect(button('삭제')).toBeUndefined();
   });
 
-  it('F-07: 로그인하지 않으면 수정과 삭제가 보이지 않는다', async () => {
+  it('로그인하지 않으면 수정과 삭제가 보이지 않는다', async () => {
     currentMemberId = null;
     await mount();
 
@@ -110,7 +110,7 @@ describe('박지 상세의 수정·삭제', () => {
     expect(button('삭제')).toBeUndefined();
   });
 
-  it('F-07: 삭제를 확인하면 DELETE를 보내고 지도로 돌아간다', async () => {
+  it('삭제를 확인하면 DELETE를 보내고 지도로 돌아간다', async () => {
     await mount();
 
     await act(async () => button('삭제')?.click());
@@ -125,7 +125,7 @@ describe('박지 상세의 수정·삭제', () => {
     expect(window.location.pathname).toBe('/map');
   });
 
-  it('F-07: 삭제 확인에서 취소하면 DELETE를 보내지 않는다', async () => {
+  it('삭제 확인에서 취소하면 DELETE를 보내지 않는다', async () => {
     await mount();
 
     await act(async () => button('삭제')?.click());

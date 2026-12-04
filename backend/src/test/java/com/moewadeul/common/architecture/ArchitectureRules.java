@@ -3,11 +3,12 @@ package com.moewadeul.common.architecture;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -21,7 +22,6 @@ import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
-import com.tngtech.archunit.lang.ConditionEvent;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
@@ -30,7 +30,6 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public final class ArchitectureRules {
@@ -80,9 +79,13 @@ public final class ArchitectureRules {
     private static final List<String> SPRING_DATA_OPEN_REPOSITORIES = List.of(
             "org.springframework.data.repository.CrudRepository",
             "org.springframework.data.repository.PagingAndSortingRepository");
-    private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
     private static final List<String> TRANSACTIONAL_TYPES =
             List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
+
+    static final String LAYER_DEPENDENCIES =
+            "presentation 은 어느 계층도 쓰지 않고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓴다."
+                    + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓰지 않는다";
+    static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
 
     private ArchitectureRules() {}
 
@@ -128,7 +131,7 @@ public final class ArchitectureRules {
                 .as(
                         "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와"
                                 + " 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를"
-                                + " 상속한 저장소는 infrastructure 에 둔다");
+                                + " 상속한 저장소와 @Repository 는 infrastructure 에 둔다");
     }
 
     public static ArchRule layerDependenciesRule(String rootPackage) {
@@ -162,8 +165,7 @@ public final class ArchitectureRules {
                 .mayOnlyBeAccessedByLayers("Application")
                 .whereLayer("ExternalAdapter")
                 .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure")
-                .as(
-                        "계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
+                .as(LAYER_DEPENDENCIES)
                 .allowEmptyShould(true);
     }
 
@@ -174,37 +176,51 @@ public final class ArchitectureRules {
                         "are module features", slice -> !slice.getDescription().startsWith(COMMON + ".")))
                 .should()
                 .beFreeOfCycles()
+                .as(FEATURE_CYCLES)
                 .allowEmptyShould(true);
     }
 
     public static ArchRule applicationJpaRepositoryRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(noDependency(scope, "keep application away from JpaRepository", (source, dep) -> {
-                    if (!APPLICATION.equals(source.layer())) {
-                        return Optional.empty();
-                    }
-                    JavaClass target = dep.getTargetClass();
-                    if (target.getSimpleName().endsWith(JPA_REPOSITORY_SUFFIX) || opensAllMethods(target)) {
-                        return Optional.of("application 은(는) CRUD 전체를 여는 *JpaRepository 를 쓸 수 없다(domain 저장소를 쓴다)");
-                    }
-                    return Optional.empty();
-                }))
-                .as("application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
+        return noClasses()
+                .that()
+                .resideInAPackage(layerPackage(rootPackage, APPLICATION))
+                .should()
+                .dependOnClassesThat(
+                        DescribedPredicate.describe("open all repository methods", ArchitectureRules::opensAllMethods))
+                .as("application 계층은 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소를 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule transactionalPlacementRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(transactionalOnlyInApplication(scope))
+        DescribedPredicate<CanBeAnnotated> transactional =
+                DescribedPredicate.describe("are @Transactional", ArchitectureRules::isTransactional);
+        String application = layerPackage(rootPackage, APPLICATION);
+        String common = rootPackage + "." + COMMON + "..";
+        return CompositeArchRule.of(classes()
+                        .that()
+                        .resideInAPackage(rootPackage + "..")
+                        .and(transactional)
+                        .should()
+                        .resideInAPackage(application)
+                        .andShould()
+                        .resideOutsideOfPackage(common))
+                .and(codeUnits()
+                        .that()
+                        .areDeclaredInClassesThat()
+                        .resideInAPackage(rootPackage + "..")
+                        .and(transactional)
+                        .should()
+                        .beDeclaredInClassesThat()
+                        .resideInAPackage(application)
+                        .andShould()
+                        .beDeclaredInClassesThat()
+                        .resideOutsideOfPackage(common))
                 .as("@Transactional 은 application 계층에만 둔다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule proxiedInterfaceSignatureRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
+        return inRoot(rootPackage)
                 .and(DescribedPredicate.describe(
                         "are public interfaces that MyBatis or Spring Data implements with a JDK proxy",
                         ArchitectureRules::isPublicProxiedInterface))
@@ -214,43 +230,28 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule scheduledJobsRunThroughRunnerRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
+        return inRoot(rootPackage)
                 .should(scheduledWorkUsesJobRunner())
                 .as("@Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule commonOwnsNoTablesRule(String rootPackage) {
-        return commonClasses(rootPackage)
-                .should(new ArchCondition<>("not own a table") {
-                    @Override
-                    public void check(JavaClass item, ConditionEvents events) {
-                        if (hasAnyAnnotation(item, List.of(ENTITY, MYBATIS_MAPPER))
-                                || item.isAssignableTo(SPRING_DATA_REPOSITORY)) {
-                            events.add(SimpleConditionEvent.violated(
-                                    item, item.getName() + " 는 common 에서 표를 다룬다. 표를 가진 기능은 모듈로 만든다"));
-                        }
-                    }
-                })
+        return noClasses()
+                .that()
+                .resideInAPackage(rootPackage + "." + COMMON + "..")
+                .should()
+                .beAnnotatedWith(ENTITY)
+                .orShould()
+                .beAnnotatedWith(MYBATIS_MAPPER)
+                .orShould()
+                .beAssignableTo(SPRING_DATA_REPOSITORY)
                 .as("common 은 DB 표를 갖지 않는다")
                 .allowEmptyShould(true);
     }
 
-    private static GivenClassesConjunction commonClasses(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .and(DescribedPredicate.describe(
-                        "are in common",
-                        javaClass -> !javaClass.getSimpleName().equals(PACKAGE_INFO)
-                                && scope.locate(javaClass)
-                                        .filter(l -> COMMON.equals(l.module()))
-                                        .isPresent()));
-    }
-
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
+        return inRoot(rootPackage)
                 .and(DescribedPredicate.describe(
                         "are not ClockConfig",
                         javaClass -> !javaClass.getName().equals(rootPackage + "." + CLOCK_CONFIG)))
@@ -264,29 +265,11 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage, Map<String, String> exemptions) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
+        return inRoot(rootPackage)
                 .should(AdminResponseRules.exposeNoPersonalContact(
-                        javaClass -> scope.locate(javaClass).isPresent(), exemptions))
+                        javaClass -> javaClass.getPackageName().startsWith(rootPackage + "."), exemptions))
                 .as("관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
                 .allowEmptyShould(true);
-    }
-
-    private static ArchCondition<JavaClass> noDependency(Scope scope, String description, DependencyJudge judge) {
-        return new ArchCondition<>(description) {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                Optional<Location> source = scope.locate(item);
-                if (source.isEmpty()) {
-                    return;
-                }
-                for (Dependency dependency : item.getDirectDependenciesFromSelf()) {
-                    judge.violation(source.get(), dependency)
-                            .ifPresent(reason -> events.add(SimpleConditionEvent.violated(
-                                    dependency, reason + ": " + dependency.getDescription())));
-                }
-            }
-        };
     }
 
     private static ArchCondition<JavaClass> scheduledWorkUsesJobRunner() {
@@ -434,39 +417,13 @@ public final class ArchitectureRules {
         return type.isInterface() && SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
     }
 
-    private static ArchCondition<JavaClass> transactionalOnlyInApplication(Scope scope) {
-        return new ArchCondition<>("use @Transactional only in application") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                boolean inApplication =
-                        scope.locate(item).map(Location::isApplication).orElse(true);
-                if (inApplication) {
-                    return;
-                }
-                if (isTransactional(item)) {
-                    events.add(violation(item, item.getName()));
-                }
-                item.getCodeUnits().stream()
-                        .filter(ArchitectureRules::isTransactional)
-                        .forEach(unit -> events.add(violation(item, unit.getFullName())));
-            }
-
-            private ConditionEvent violation(JavaClass item, String where) {
-                return SimpleConditionEvent.violated(
-                        item, "application 계층 밖에서 @Transactional 을 쓴다: " + where + " (" + item.getName() + ")");
-            }
-        };
-    }
-
     private static boolean isTransactional(CanBeAnnotated element) {
         return TRANSACTIONAL_TYPES.stream()
                 .anyMatch(type -> element.isAnnotatedWith(type) || element.isMetaAnnotatedWith(type));
     }
 
-    @FunctionalInterface
-    private interface DependencyJudge {
-
-        Optional<String> violation(Location source, Dependency dependency);
+    private static GivenClassesConjunction inRoot(String rootPackage) {
+        return classes().that().resideInAPackage(rootPackage + "..");
     }
 
     private static String layerPackage(String rootPackage, String layer) {
@@ -499,35 +456,5 @@ public final class ArchitectureRules {
     private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
         return annotations.stream()
                 .anyMatch(annotation -> type.isAnnotatedWith(annotation) || type.isMetaAnnotatedWith(annotation));
-    }
-
-    /** common 은 계층 패키지가 없어 계층을 비워 두고, @Transactional 은 어느 쪽에서도 application 의 것만 인정한다. */
-    private record Location(String module, String layer) {
-
-        boolean isApplication() {
-            return !COMMON.equals(module) && APPLICATION.equals(layer);
-        }
-    }
-
-    private record Scope(String rootPackage) {
-
-        Optional<Location> locate(JavaClass javaClass) {
-            String prefix = rootPackage + ".";
-            String packageName = javaClass.getPackageName();
-            if (!packageName.startsWith(prefix)) {
-                return Optional.empty();
-            }
-            String[] segments = packageName.substring(prefix.length()).split("\\.");
-            String module = segments[0];
-            String layer = !COMMON.equals(module) && segments.length == 3 ? segments[2] : "";
-            return Optional.of(new Location(module, layer));
-        }
-
-        GivenClassesConjunction moduleClasses() {
-            return classes()
-                    .that(DescribedPredicate.describe(
-                            "are located in a module under " + rootPackage,
-                            javaClass -> locate(javaClass).isPresent()));
-        }
     }
 }

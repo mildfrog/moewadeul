@@ -34,7 +34,7 @@ import org.xml.sax.SAXException;
 
 @Slf4j
 @Component
-@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls:10}", policy = ThrottlePolicy.REJECT)
+@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
 public class KasiClient {
 
     private static final String API = "kasi";

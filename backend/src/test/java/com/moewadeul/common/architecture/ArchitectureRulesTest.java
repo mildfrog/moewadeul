@@ -66,12 +66,12 @@ class ArchitectureRulesTest {
     void adminResponseRuleRejectsPersonalContactFields() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
-                "violation.nfr11.leak",
+                "violation.admin.leak",
                 "admin.console.domain.ContactBlock.phoneNumber",
                 "admin.console.domain.AdminSanctionController$SanctionDetail.memberCI",
                 "admin.console.presentation.AdminJoinedController$LedgerRow.contact",
                 "admin.console.domain.AdminSanctionController$ArrayRow.phone");
-        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.leak"))
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.admin.leak"))
                 .hasMessageNotContaining("ProfileResponse");
     }
 
@@ -80,10 +80,10 @@ class ArchitectureRulesTest {
     void adminResponseRuleWalksSubtypes() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
-                "violation.nfr11.sealed",
+                "violation.admin.sealed",
                 "admin.console.presentation.AdminRecipientController$ByMail.email",
                 "admin.console.presentation.AdminRecipientController$Circle.phone");
-        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.sealed"))
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.admin.sealed"))
                 .hasMessageNotContaining("ByName")
                 .hasMessageNotContaining("radius");
     }
@@ -93,7 +93,7 @@ class ArchitectureRulesTest {
     void adminResponseRuleRejectsTypesWithUnknownFields() {
         assertOnlyRuleFails(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
-                "violation.nfr11.opaque",
+                "violation.admin.opaque",
                 "admin.console.presentation.AdminOpaqueController$Envelope.payload",
                 "admin.console.presentation.AdminOpaqueController.map",
                 "admin.console.presentation.AdminOpaqueController.wildcard",
@@ -101,7 +101,7 @@ class ArchitectureRulesTest {
                 "admin.console.presentation.AdminOpaqueController.raw",
                 "admin.console.presentation.AdminOpaqueController$Holder.task",
                 "admin.console.presentation.AdminOpaqueController.open");
-        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.nfr11.opaque"))
+        assertThatThrownBy(() -> Rule.ADMIN_RESPONSE_PERSONAL_CONTACT.check("violation.admin.opaque"))
                 .hasMessageNotContaining("AdminOpaqueController.safe")
                 .hasMessageNotContaining("SafeRow");
     }
@@ -110,9 +110,9 @@ class ArchitectureRulesTest {
     @DisplayName("예외 표에 올린 필드의 알 수 없는 타입은 넘기고, 표에 올리지 않은 것은 계속 위반이다")
     void adminResponseRuleSkipsExemptedFieldsOnly() {
         String payload = FIXTURE_PACKAGE
-                + ".violation.nfr11.opaque.admin.console.presentation.AdminOpaqueController$Envelope.payload";
+                + ".violation.admin.opaque.admin.console.presentation.AdminOpaqueController$Envelope.payload";
         var rule = ArchitectureRules.adminResponsesHidePersonalContactRule(
-                FIXTURE_PACKAGE + ".violation.nfr11.opaque", Map.of(payload, "자유 형식 JSON이라 이름으로 볼 수 없다"));
+                FIXTURE_PACKAGE + ".violation.admin.opaque", Map.of(payload, "자유 형식 JSON이라 이름으로 볼 수 없다"));
         assertThatThrownBy(() -> rule.check(fixtureClasses))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageNotContaining("Envelope.payload")
@@ -130,7 +130,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("클래스를 역할에 맞는 계층 패키지에 두고 계층과 같은 모듈의 기능끼리 한 방향으로 의존하는 구조는 모든 규칙을 통과한다")
+    @DisplayName("클래스를 역할에 맞는 계층 패키지에 두고, 계층 의존 방향을 지키고, 기능끼리 순환하지 않는 구조는 모든 규칙을 통과한다")
     void compliantStructurePassesAllRules() {
         for (Rule rule : Rule.values()) {
             assertThatCode(() -> rule.checkAt(LAYERED_FIXTURE_PACKAGE + "." + COMPLIANT))
@@ -144,10 +144,10 @@ class ArchitectureRulesTest {
     void layerPackagesRuleRejectsClassesOutsideLayerPackages() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_PACKAGES,
-                "violation.r0.placement",
+                "violation.layer.placement",
                 "spot.place.SpotNaming",
                 "spot.place.domain.detail.SpotDetail");
-        assertThatThrownBy(() -> Rule.LAYER_PACKAGES.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.placement"))
+        assertThatThrownBy(() -> Rule.LAYER_PACKAGES.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.layer.placement"))
                 .hasMessageNotContaining("common.web")
                 .hasMessageNotContaining("SpotService");
     }
@@ -158,7 +158,7 @@ class ArchitectureRulesTest {
     void layerRolesRuleRejectsClassesInWrongLayer() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_ROLES,
-                "violation.r0.roles",
+                "violation.layer.roles",
                 "spot.place.domain.SpotController",
                 "spot.place.domain.SpotAdvice",
                 "spot.place.domain.SpotLookup",
@@ -168,14 +168,14 @@ class ArchitectureRulesTest {
                 "spot.place.domain.SpotRepository",
                 "spot.place.domain.SpotPageRepository",
                 "spot.place.infrastructure.SpotStore");
-        assertThatThrownBy(() -> Rule.LAYER_ROLES.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r0.roles"))
+        assertThatThrownBy(() -> Rule.LAYER_ROLES.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.layer.roles"))
                 .hasMessageNotContaining("application.SpotService");
     }
 
     @Test
-    @DisplayName("같은 모듈의 두 기능 패키지가 서로를 쓰면 순환 규칙 위반이다")
+    @DisplayName("두 기능 패키지가 서로를 쓰면 순환 규칙 위반이다")
     void featureCycleRuleRejectsCyclesBetweenFeatures() {
-        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.cycle";
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.cycle.direct";
         assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
         assertThatThrownBy(() -> Rule.FEATURE_CYCLE.checkAt(root))
                 .hasMessageContaining("spot.map")
@@ -185,7 +185,7 @@ class ArchitectureRulesTest {
     @Test
     @DisplayName("세 기능이 한 바퀴로 이어진 간접 순환도 순환 규칙 위반이다")
     void featureCycleRuleRejectsIndirectCycles() {
-        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r16.indirect";
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.cycle.indirect";
         assertOnlyRuleFailsAt(Rule.FEATURE_CYCLE, root);
         assertThatThrownBy(() -> Rule.FEATURE_CYCLE.checkAt(root))
                 .hasMessageContaining("spot.detail")
@@ -194,11 +194,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("domain 이 같은 모듈의 presentation·application·infrastructure 에 의존하면 계층 방향 위반이다")
+    @DisplayName("domain 이 presentation·application·infrastructure 에 의존하면 계층 방향 위반이다")
     void layerDependenciesRuleRejectsDomainDependingOutward() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
-                "violation.r3.outward",
+                "violation.layer.outward",
                 "spot.place.domain.Spot.<init>",
                 "spot.place.application.SpotService",
                 "spot.place.domain.SpotNaming",
@@ -208,11 +208,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("presentation 이 infrastructure 의 *JpaRepository·*Row 나 domain 의 Spring Data 저장소를 쓰면 계층 방향 위반이다")
+    @DisplayName("presentation 이 infrastructure 의 클래스나 domain 의 Spring Data 저장소를 쓰면 계층 방향 위반이다")
     void layerDependenciesRuleRejectsPresentationUsingPersistence() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
-                "violation.r4.persistence",
+                "violation.layer.persistence",
                 "spot.place.presentation.SpotController",
                 "spot.place.infrastructure.SpotJpaRepository",
                 "spot.place.presentation.SpotResponse",
@@ -228,7 +228,7 @@ class ArchitectureRulesTest {
     void layerDependenciesRuleRejectsPresentationUsingStorageAndMail() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_DEPENDENCIES,
-                "violation.r11.adapter",
+                "violation.layer.adapter",
                 "spot.place.presentation.SpotController",
                 "common.storage.ImageStorage",
                 "spot.place.presentation.SpotNoticeResponse",
@@ -236,12 +236,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName(
-            "@Entity·*Client·역할 없는 클래스·컨트롤러의 @Transactional, 그것을 단 메타 애너테이션, application 역할이어도 common 의 @Transactional 은 위반이다")
+    @DisplayName("domain·infrastructure·presentation·common 의 클래스와 메서드에 단 @Transactional 과, 그것을 메타 애너테이션으로 단 것은 위반이다")
     void transactionalPlacementRuleRejectsTransactionalOutsideApplication() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.TRANSACTIONAL_PLACEMENT,
-                "violation.r5.misplaced",
+                "violation.transactional.misplaced",
                 "spot.place.domain.Spot.rename",
                 "spot.place.infrastructure.SpotClient.call",
                 "spot.place.domain.SpotNaming",
@@ -257,7 +256,7 @@ class ArchitectureRulesTest {
     void scheduledJobRuleRejectsSchedulerBypassingRunner() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.SCHEDULED_JOB_RUNNER,
-                "violation.r7.bypass",
+                "violation.scheduling.bypass",
                 "spot.place.application.SpotCleanupScheduler.cleanUp",
                 "spot.place.application.SpotRegisterOnlyScheduler.cleanUp",
                 "spot.place.application.SpotMultiScheduleScheduler.cleanUp",
@@ -267,18 +266,19 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "*Service·@Service 가 *JpaRepository나 CrudRepository·PagingAndSortingRepository를 상속한 Spring Data 리포지토리를 쓰면 위반이고, domain 저장소는 쓸 수 있다")
+            "application 계층이 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소를 쓰면 위반이고, 필요한 메서드만 선언한 domain 저장소는 쓸 수 있다")
     void applicationJpaRepositoryRuleRejectsJpaRepositoryDependency() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.APPLICATION_JPA_REPOSITORY,
-                "violation.r9.jpa",
+                "violation.repository.open",
                 "spot.place.application.SpotService",
                 "spot.place.infrastructure.SpotJpaRepository",
                 "spot.place.application.SpotFinder",
                 "spot.place.infrastructure.SpotStore",
                 "spot.place.application.SpotPager",
                 "spot.place.infrastructure.SpotPageStore");
-        assertThatThrownBy(() -> Rule.APPLICATION_JPA_REPOSITORY.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r9.jpa"))
+        assertThatThrownBy(() ->
+                        Rule.APPLICATION_JPA_REPOSITORY.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.repository.open"))
                 .hasMessageNotContaining("SpotReader");
     }
 
@@ -287,7 +287,7 @@ class ArchitectureRulesTest {
     void noImplicitSystemClockRuleRejectsDirectSystemClockRead() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.NO_IMPLICIT_SYSTEM_CLOCK,
-                "violation.r13.now",
+                "violation.clock.now",
                 "spot.place.application.SpotService",
                 "spot.place.domain.SpotClockFactory");
     }
@@ -296,10 +296,10 @@ class ArchitectureRulesTest {
     @DisplayName(
             "public 매퍼·Spring Data 저장소의 반환·타입 인자·매개변수·상속한 포트 메서드·타입 변수 경계·throws 에 public 이 아닌 타입이 있으면 프록시 시그니처 규칙 위반이다")
     void proxiedInterfaceRuleRejectsNonPublicTypesInPublicProxiedInterfaces() {
-        String root = LAYERED_FIXTURE_PACKAGE + ".violation.r15.proxy";
+        String root = LAYERED_FIXTURE_PACKAGE + ".violation.proxy.signature";
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.PROXIED_INTERFACE_SIGNATURE,
-                "violation.r15.proxy",
+                "violation.proxy.signature",
                 "spot.place.infrastructure.SpotSearchMapper.selectCells(" + root
                         + ".spot.place.infrastructure.SpotAreaRow)",
                 "spot.place.infrastructure.SpotCellRow",
@@ -323,7 +323,7 @@ class ArchitectureRulesTest {
     void adminResponseRuleRejectsPersonalContactFieldsInLayeredModule() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,
-                "violation.nfr11.leak",
+                "violation.admin.leak",
                 "admin.audit.presentation.AuditEntryResponse.email");
     }
 
@@ -342,13 +342,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("common 에 엔티티가 있으면 위반이다")
+    @DisplayName("common 에 @Entity·@Mapper·Spring Data 저장소가 있으면 위반이다")
     void commonOwnsNoTablesRuleRejectsEntities() {
-        assertOnlyRuleFailsInLayeredLayout(Rule.COMMON_NO_TABLES, "violation.b2.table", "common.storage.StoredFile");
+        assertOnlyRuleFailsInLayeredLayout(
+                Rule.COMMON_NO_TABLES, "violation.table.common", "common.storage.StoredFile");
     }
 
     @Test
-    @DisplayName("허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언이 없는 모듈과 선언끼리의 순환을 찾는다")
+    @DisplayName("허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언이 없는 모듈·OPEN 모듈·선언끼리의 순환을 찾는다")
     void moduleDependenciesReadDeclarationsAndFindCycles() {
         ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
 
@@ -357,6 +358,7 @@ class ArchitectureRulesTest {
                 .containsEntry("weather", Set.of())
                 .containsEntry("common", Set.of());
         assertThat(ModuleDependencies.undeclared(modules)).containsExactly("billing");
+        assertThat(ModuleDependencies.open(modules)).containsExactly("common");
         assertThat(ModuleDependencies.cycle(Map.of("a", Set.of("b"), "b", Set.of("a"))))
                 .hasValueSatisfying(cycle -> assertThat(cycle).contains("a").contains("b"));
     }

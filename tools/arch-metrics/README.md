@@ -48,7 +48,7 @@ S=$(find ~/.gradle/caches/modules-2 -name 'slf4j-api-2*.jar' | head -1)
 java -cp "$A:$S" tools/arch-metrics/Deps.java backend/build/classes/java/main
 ```
 
-`SLF4J(W)` 경고 세 줄은 로깅 구현이 없어서 나오며 결과와 무관하다. 의존 수는 클래스 사이 의존 하나를 1로 센다. 순환은 크기 2 이상인 강연결 요소(Tarjan)만 낸다. 모듈 안 계층 순환은 `api`·`application`·`domain`·`infra`를 노드로 본다. 순환이 없으면 `없음`을 찍는다.
+`SLF4J(W)` 경고 세 줄은 로깅 구현이 없어서 나오며 결과와 무관하다. 의존 수는 클래스 사이 의존 하나를 1로 센다. 순환은 크기 2 이상인 강연결 요소(Tarjan)만 낸다. 모듈 안 계층 순환은 `<모듈>.<기능>.<계층>`의 계층(`presentation`·`application`·`domain`·`infrastructure`)을 노드로 본다. 순환이 없으면 `없음`을 찍는다.
 
 ### PackageOnly.java
 
@@ -84,7 +84,7 @@ python3 tools/arch-metrics/public_count.py --rev origin/develop community memory
 python3 tools/arch-metrics/c_layout_move.py tools/arch-metrics/c_layout/<이슈>.map 패키지...
 ```
 
-배치 표(`c_layout/*.map`)가 클래스마다 옮겨 갈 기능 패키지를 정한다. 형식은 파일 머리의 설명에 있다. 넘긴 패키지 아래 운영·테스트 Java 파일이 표나 `keep`에 하나라도 빠지면 아무것도 바꾸지 않고 멈춘다. `git mv`와 package 줄, import, 매퍼 XML의 전체 이름과 위치를 함께 바꾼다. 그 뒤 순서는 `./gradlew spotlessApply`, `PackageOnly.java`와 `make_package_private.py`로 package-private 전환, 다른 모듈이 쓰는 클래스에 `@NamedInterface(name = "api", propagate = false)`다.
+배치 표(`c_layout/*.map`)가 클래스마다 옮겨 갈 기능 패키지를 정한다. 형식은 파일 머리의 설명에 있다. 넘긴 패키지 아래 운영·테스트 Java 파일이 표나 `keep`에 하나라도 빠지면 아무것도 바꾸지 않고 멈춘다. `git mv`와 package 줄, import, 매퍼 XML의 전체 이름과 위치를 함께 바꾼다. 그 뒤 `./gradlew spotlessApply`를 돌리고, 다른 모듈이 쓰는 클래스에 `@NamedInterface(name = "api", propagate = false)`를 단다. #1110 때는 `PackageOnly.java`와 `make_package_private.py`로 package-private 전환도 했지만, 그 공개 범위 규칙은 2026-12-04(PR #1187)에 지웠다.
 
 `c_layout/1110-content.map`은 #1110의 이동이다. `e553a5509e~1`에서 아래 명령을 돌리면 #1139가 쓴 일회용 스크립트와 같은 결과(스테이징한 `git diff -M`이 바이트 단위로 같다)가 나온다.
 
