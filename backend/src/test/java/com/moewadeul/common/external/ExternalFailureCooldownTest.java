@@ -25,7 +25,7 @@ class ExternalFailureCooldownTest {
     private final MeterRegistry meterRegistry = new SimpleMeterRegistry();
     private final MutableClock clock = MutableClock.atDefaultInstant();
     private final ExternalFailureCooldown cooldown = new ExternalFailureCooldown(
-            "kma", new ExternalApiProperties(COOLDOWN), clock, new ExternalApiMetrics(meterRegistry));
+            "kma", new ExternalApiProperties(10, COOLDOWN), clock, new ExternalApiMetrics(meterRegistry));
     private final AtomicInteger calls = new AtomicInteger();
 
     @Test
@@ -163,7 +163,7 @@ class ExternalFailureCooldownTest {
     void neverRestsWhenCooldownIsZero() {
         // given
         ExternalFailureCooldown disabled = new ExternalFailureCooldown(
-                "kma", new ExternalApiProperties(Duration.ZERO), clock, new ExternalApiMetrics(meterRegistry));
+                "kma", new ExternalApiProperties(10, Duration.ZERO), clock, new ExternalApiMetrics(meterRegistry));
 
         // when
         for (int i = 0; i < 3; i++) {

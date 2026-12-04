@@ -351,9 +351,10 @@ class KmaClientIntegrationTest {
                 kmaProperties.baseUrl(),
                 kmaProperties.serviceKey(),
                 kmaProperties.connectTimeout(),
-                NEAR_TIMEOUT_READ_TIMEOUT);
+                NEAR_TIMEOUT_READ_TIMEOUT,
+                kmaProperties.maxConcurrentCalls());
         KmaClient unlimited = new KmaClient(
-                nearTimeoutProperties, new ExternalApiProperties(Duration.ZERO), jsonMapper, metrics, clock);
+                nearTimeoutProperties, new ExternalApiProperties(10, Duration.ZERO), jsonMapper, metrics, clock);
         List<String> unexpected = new CopyOnWriteArrayList<>();
         ExecutorService executor = Executors.newFixedThreadPool(CONCURRENT_REQUESTS);
 
@@ -572,7 +573,7 @@ class KmaClientIntegrationTest {
 
     private KmaClient clientWithCooldown() {
         return new KmaClient(
-                kmaProperties, new ExternalApiProperties(Duration.ofSeconds(30)), jsonMapper, metrics, clock);
+                kmaProperties, new ExternalApiProperties(10, Duration.ofSeconds(30)), jsonMapper, metrics, clock);
     }
 
     private double skippedCount() {
