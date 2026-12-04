@@ -53,10 +53,7 @@ final class ModuleDependencies {
 
     static List<String> open(ApplicationModules modules) {
         return modules.stream()
-                .filter(module -> module.getBasePackage()
-                        .getAnnotation(ApplicationModule.class)
-                        .map(annotation -> annotation.type() == ApplicationModule.Type.OPEN)
-                        .orElse(false))
+                .filter(org.springframework.modulith.core.ApplicationModule::isOpen)
                 .map(module -> module.getIdentifier().toString())
                 .sorted()
                 .toList();

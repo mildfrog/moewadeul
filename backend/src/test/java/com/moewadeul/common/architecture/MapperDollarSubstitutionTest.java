@@ -31,7 +31,7 @@ class MapperDollarSubstitutionTest {
 
     private static final Pattern DOLLAR = Pattern.compile("\\$\\{([^}]*)}");
 
-    // property 없이 실행 시점 값으로 채우는 ${}다. 여기 적힌 조각과 이름만 규칙 2에서 뺀다.
+    // property 없이 실행 시점 값으로 채우는 ${}다. 여기 적힌 조각과 이름만 "include의 글자 property로만 쓴다" 규칙에서 뺀다.
     private static final Map<String, Exemption> EXEMPTIONS = Map.ofEntries(entry(
             "com.moewadeul.trust.report.infrastructure.AdminMemberReportMapper.typePriority",
             new Exemption(

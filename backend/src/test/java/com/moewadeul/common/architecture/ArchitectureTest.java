@@ -2,12 +2,10 @@ package com.moewadeul.common.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import java.beans.Introspector;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +14,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.AnnotatedGenericBeanDefinition;
+import org.springframework.beans.factory.support.SimpleBeanDefinitionRegistry;
+import org.springframework.context.annotation.AnnotationBeanNameGenerator;
 import org.springframework.modulith.NamedInterface;
 
 class ArchitectureTest {
@@ -23,6 +24,9 @@ class ArchitectureTest {
     private static final String ROOT_PACKAGE = "com.moewadeul";
 
     private static final ImportOption PRODUCTION = new ImportOption.DoNotIncludeTests();
+
+    private static final AnnotationBeanNameGenerator BEAN_NAMES = AnnotationBeanNameGenerator.INSTANCE;
+    private static final SimpleBeanDefinitionRegistry BEAN_REGISTRY = new SimpleBeanDefinitionRegistry();
 
     private static JavaClasses productionClasses;
 
@@ -166,21 +170,6 @@ class ArchitectureTest {
     }
 
     private static String beanName(JavaClass javaClass) {
-        return javaClass.getAnnotations().stream()
-                .filter(annotation ->
-                        annotation.getRawType().isMetaAnnotatedWith("org.springframework.stereotype.Component")
-                                || annotation.getRawType().getName().equals("org.springframework.stereotype.Component"))
-                .map(ArchitectureTest::explicitName)
-                .filter(name -> !name.isEmpty())
-                .findFirst()
-                .orElseGet(() -> Introspector.decapitalize(javaClass.getSimpleName()));
-    }
-
-    private static String explicitName(JavaAnnotation<?> annotation) {
-        return annotation
-                .get("value")
-                .filter(String.class::isInstance)
-                .map(String.class::cast)
-                .orElse("");
+        return BEAN_NAMES.generateBeanName(new AnnotatedGenericBeanDefinition(javaClass.reflect()), BEAN_REGISTRY);
     }
 }

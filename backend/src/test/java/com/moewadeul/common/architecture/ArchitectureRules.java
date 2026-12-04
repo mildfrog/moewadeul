@@ -10,14 +10,9 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
-import com.tngtech.archunit.core.domain.JavaParameterizedType;
-import com.tngtech.archunit.core.domain.JavaType;
-import com.tngtech.archunit.core.domain.JavaTypeVariable;
-import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -25,8 +20,6 @@ import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -83,9 +76,9 @@ public final class ArchitectureRules {
             List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
 
     static final String LAYER_DEPENDENCIES =
-            "presentation 은 어느 계층도 쓰지 않고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓴다."
-                    + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓰지 않는다";
-    static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
+            "presentation 은 어느 계층도 쓸 수 없고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓸 수 있다."
+                    + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓸 수 없다";
+    static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>, common 제외)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
 
     private ArchitectureRules() {}
 
@@ -251,11 +244,14 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
-        return inRoot(rootPackage)
-                .and(DescribedPredicate.describe(
-                        "are not ClockConfig",
-                        javaClass -> !javaClass.getName().equals(rootPackage + "." + CLOCK_CONFIG)))
-                .should(notReadSystemClock())
+        return noClasses()
+                .that()
+                .resideInAPackage(rootPackage + "..")
+                .and()
+                .doNotHaveFullyQualifiedName(rootPackage + "." + CLOCK_CONFIG)
+                .should()
+                .callMethodWhere(DescribedPredicate.describe(
+                        "read the system clock instead of the injected Clock", ArchitectureRules::readsSystemClock))
                 .as("운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
                 .allowEmptyShould(true);
     }
@@ -305,26 +301,13 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> notReadSystemClock() {
-        return new ArchCondition<>("not read the system clock directly") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                for (JavaMethodCall call : item.getMethodCallsFromSelf()) {
-                    String owner = call.getTargetOwner().getName();
-                    boolean implicitNow = call.getName().equals("now")
-                            && TIME_TYPES_WITH_NOW.contains(owner)
-                            && !call.getTarget().getRawParameterTypes().stream()
-                                    .anyMatch(type -> type.getName().equals(CLOCK));
-                    boolean systemClock = owner.equals(CLOCK) && call.getName().startsWith("system");
-                    if (implicitNow || systemClock) {
-                        events.add(SimpleConditionEvent.violated(
-                                call,
-                                "주입받은 Clock 을 쓰지 않고 시스템 시계를 직접 읽는다(MutableClock 으로 옮길 수 없다): "
-                                        + call.getDescription()));
-                    }
-                }
-            }
-        };
+    private static boolean readsSystemClock(JavaMethodCall call) {
+        String owner = call.getTargetOwner().getName();
+        boolean implicitNow = call.getName().equals("now")
+                && TIME_TYPES_WITH_NOW.contains(owner)
+                && call.getTarget().getRawParameterTypes().stream()
+                        .noneMatch(type -> type.getName().equals(CLOCK));
+        return implicitNow || (owner.equals(CLOCK) && call.getName().startsWith("system"));
     }
 
     /**
@@ -365,41 +348,10 @@ public final class ArchitectureRules {
     }
 
     private static Set<JavaClass> signatureTypes(JavaMethod method) {
-        List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
-        signature.add(method.getReturnType());
-        signature.addAll(method.getThrowsClause().getTypes());
-        Set<JavaClass> types = new LinkedHashSet<>();
-        Set<JavaType> visited = new HashSet<>();
-        signature.forEach(type -> collectSignatureTypes(type, types, visited));
+        Set<JavaClass> types = new LinkedHashSet<>(method.getAllInvolvedRawTypes());
+        types.addAll(method.getThrowsClause().getTypes());
+        types.removeIf(type -> type.isArray() || type.isPrimitive());
         return types;
-    }
-
-    private static void collectSignatureTypes(JavaType type, Set<JavaClass> types, Set<JavaType> visited) {
-        if (!visited.add(type)) {
-            return;
-        }
-        switch (type) {
-            case JavaParameterizedType parameterized -> {
-                collectSignatureTypes(parameterized.toErasure(), types, visited);
-                parameterized
-                        .getActualTypeArguments()
-                        .forEach(argument -> collectSignatureTypes(argument, types, visited));
-            }
-            case JavaWildcardType wildcard -> {
-                wildcard.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-                wildcard.getLowerBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-            }
-            case JavaTypeVariable<?> variable ->
-                variable.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-            case JavaGenericArrayType array -> collectSignatureTypes(array.getComponentType(), types, visited);
-            case JavaClass javaClass -> {
-                JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
-                if (!base.isPrimitive()) {
-                    types.add(base);
-                }
-            }
-            default -> {}
-        }
     }
 
     private static boolean isAccessibleEverywhere(JavaClass javaClass) {
@@ -418,8 +370,7 @@ public final class ArchitectureRules {
     }
 
     private static boolean isTransactional(CanBeAnnotated element) {
-        return TRANSACTIONAL_TYPES.stream()
-                .anyMatch(type -> element.isAnnotatedWith(type) || element.isMetaAnnotatedWith(type));
+        return TRANSACTIONAL_TYPES.stream().anyMatch(type -> element.isMetaAnnotatedWith(type));
     }
 
     private static GivenClassesConjunction inRoot(String rootPackage) {
@@ -454,7 +405,6 @@ public final class ArchitectureRules {
     }
 
     private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
-        return annotations.stream()
-                .anyMatch(annotation -> type.isAnnotatedWith(annotation) || type.isMetaAnnotatedWith(annotation));
+        return annotations.stream().anyMatch(type::isMetaAnnotatedWith);
     }
 }
