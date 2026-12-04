@@ -6,17 +6,16 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.AnnotatedGenericBeanDefinition;
 import org.springframework.beans.factory.support.SimpleBeanDefinitionRegistry;
 import org.springframework.context.annotation.AnnotationBeanNameGenerator;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.modulith.NamedInterface;
 
 class ArchitectureTest {
@@ -61,12 +60,12 @@ class ArchitectureTest {
         List<String> loose = productionClasses.stream()
                 .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
                 .filter(javaClass -> {
-                    NamedInterface named = javaClass.getAnnotationOfType(NamedInterface.class);
-                    List<String> names = Stream.concat(Arrays.stream(named.value()), Arrays.stream(named.name()))
-                            .toList();
-                    return javaClass.getSimpleName().equals("package-info")
-                            || named.propagate()
-                            || !names.equals(List.of("api"));
+                    if (javaClass.getSimpleName().equals("package-info")) {
+                        return true;
+                    }
+                    NamedInterface named =
+                            AnnotatedElementUtils.findMergedAnnotation(javaClass.reflect(), NamedInterface.class);
+                    return named.propagate() || !List.of(named.name()).equals(List.of("api"));
                 })
                 .map(JavaClass::getName)
                 .sorted()

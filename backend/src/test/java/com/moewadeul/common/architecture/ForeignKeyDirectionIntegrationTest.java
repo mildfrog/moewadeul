@@ -34,7 +34,7 @@ class ForeignKeyDirectionIntegrationTest {
     }
 
     @Test
-    @DisplayName("다른 모듈의 표를 가리키는 외래 키는 코드 의존 방향과 같다")
+    @DisplayName("다른 모듈의 표를 가리키는 외래 키는 소유 모듈이 허용 의존으로 선언한 모듈의 표만 가리킨다")
     void foreignKeysFollowModuleDependencies() {
         List<String> foreignKeys = jdbc.query(
                 "SELECT TABLE_NAME, REFERENCED_TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE"
