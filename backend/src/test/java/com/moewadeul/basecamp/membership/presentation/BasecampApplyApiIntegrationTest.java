@@ -71,7 +71,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 본인확인한 회원이 신청하면 201이고 PENDING 신청 행이 저장되며, 캠프 리더에게 알릴 BASECAMP_APPLIED 이벤트가 개인정보 없이 기록된다")
+    @DisplayName("본인확인한 회원이 신청하면 201이고 PENDING 신청 행이 저장되며, 캠프 리더에게 알릴 BASECAMP_APPLIED 이벤트가 개인정보 없이 기록된다")
     void applySavesPendingApplicationAndRecordsEvent() throws Exception {
         // when
         MvcTestResult result = apply(applicantSession, basecampId, MESSAGE);
@@ -105,7 +105,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 메시지 없이 신청해도 201이다")
+    @DisplayName("메시지 없이 신청해도 201이다")
     void applyWithoutMessage() {
         // when
         MvcTestResult result = apply(applicantSession, basecampId, null);
@@ -120,7 +120,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][TR-03] 본인확인하지 않은 회원이 신청하면 403 TRUST_LEVEL_INSUFFICIENT이고 신청 행과 이벤트를 남기지 않는다")
+    @DisplayName("본인확인하지 않은 회원이 신청하면 403 TRUST_LEVEL_INSUFFICIENT이고 신청 행과 이벤트를 남기지 않는다")
     void notIdentityVerifiedMemberIsForbidden() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember());
@@ -134,7 +134,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][SF-03] 본인확인한 미성년이 신청하면 403 TRUST_LEVEL_INSUFFICIENT이고 신청 행과 이벤트를 남기지 않는다")
+    @DisplayName("본인확인한 미성년이 신청하면 403 TRUST_LEVEL_INSUFFICIENT이고 신청 행과 이벤트를 남기지 않는다")
     void identityVerifiedMinorIsForbidden() {
         // given
         Cookie session = fixture.identityVerifiedMinorSession(fixture.saveMember());
@@ -148,7 +148,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 최소 신뢰 단계 2 조건이면 단계 1인 회원은 403 BASECAMP_CONDITION_NOT_MET이다")
+    @DisplayName("최소 신뢰 단계 2 조건이면 단계 1인 회원은 403 BASECAMP_CONDITION_NOT_MET이다")
     void minTrustLevelTwoRejectsLevelOne() {
         // given
         jdbc.update("UPDATE basecamp SET min_trust_level = 2 WHERE id = ?", basecampId);
@@ -162,7 +162,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 연령대 조건 밖인 본인확인 연령대는 403 BASECAMP_CONDITION_NOT_MET이고, 범위 안이면 신청된다")
+    @DisplayName("연령대 조건 밖인 본인확인 연령대는 403 BASECAMP_CONDITION_NOT_MET이고, 범위 안이면 신청된다")
     void ageGroupConditionIsChecked() {
         // given
         jdbc.update("UPDATE basecamp SET age_group_min = 30, age_group_max = 40 WHERE id = ?", basecampId);
@@ -178,7 +178,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-05] 동성만 받는 조건이면 본인확인한 성별이 다른 회원은 403 BASECAMP_CONDITION_NOT_MET이고, 같으면 신청된다")
+    @DisplayName("동성만 받는 조건이면 본인확인한 성별이 다른 회원은 403 BASECAMP_CONDITION_NOT_MET이고, 같으면 신청된다")
     void sameGenderConditionIsChecked() {
         // given
         jdbc.update("UPDATE basecamp SET same_gender_only = TRUE, required_gender = 'FEMALE' WHERE id = ?", basecampId);
@@ -194,7 +194,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 같은 기간에 확정된 다른 베이스캠프의 멤버이면 409 BASECAMP_DATE_CONFLICT다")
+    @DisplayName("같은 기간에 확정된 다른 베이스캠프의 멤버이면 409 BASECAMP_DATE_CONFLICT다")
     void overlappingConfirmedBasecampIsDateConflict() {
         // given
         Member otherLeader = fixture.saveMember();
@@ -210,7 +210,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 같은 기간에 모집 중이거나 마감인 다른 베이스캠프의 ACTIVE 멤버여도 409 BASECAMP_DATE_CONFLICT다")
+    @DisplayName("같은 기간에 모집 중이거나 마감인 다른 베이스캠프의 ACTIVE 멤버여도 409 BASECAMP_DATE_CONFLICT다")
     void overlappingRecruitingOrClosedBasecampIsDateConflict() {
         // given
         long recruitingId = fixture.insertBasecamp(fixture.saveMember(), spotId, "RECRUITING", START_DATE.plusDays(1));
@@ -231,7 +231,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 확정된 베이스캠프의 종료일과 출발일이 하루만 겹쳐도 BASECAMP_DATE_CONFLICT이고, 하루 떨어지면 신청된다")
+    @DisplayName("확정된 베이스캠프의 종료일과 출발일이 하루만 겹쳐도 BASECAMP_DATE_CONFLICT이고, 하루 떨어지면 신청된다")
     void oneDayOverlapIsConflictButAdjacentDayIsNot() {
         // given
         Member otherLeader = fixture.saveMember();
@@ -258,7 +258,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 거절된 신청 이력이나 탈퇴·강퇴된 멤버 행이 있으면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
+    @DisplayName("거절된 신청 이력이나 탈퇴·강퇴된 멤버 행이 있으면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
     void rejectedLeftOrKickedMemberCannotReapply() {
         // given
         Member rejected = fixture.saveMember();
@@ -283,7 +283,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 이미 대기 중인 회원과 캠프 리더 본인은 409 BASECAMP_ALREADY_APPLIED다")
+    @DisplayName("이미 대기 중인 회원과 캠프 리더 본인은 409 BASECAMP_ALREADY_APPLIED다")
     void pendingApplicantAndLeaderAreAlreadyApplied() {
         // given
         Cookie leaderSession = fixture.identityVerifiedSession(leader, "FEMALE");
@@ -300,7 +300,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 모집 중이 아닌 베이스캠프(마감)에는 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("모집 중이 아닌 베이스캠프(마감)에는 409 BASECAMP_INVALID_STATE다")
     void closedBasecampRejectsApplication() {
         // given
         jdbc.update("UPDATE basecamp SET status = 'CLOSED', closed_reason = 'LEADER' WHERE id = ?", basecampId);
@@ -314,7 +314,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 대기 신청이 20건이면 409 BASECAMP_PENDING_LIMIT이고, 19건이면 신청된다")
+    @DisplayName("대기 신청이 20건이면 409 BASECAMP_PENDING_LIMIT이고, 19건이면 신청된다")
     void pendingLimitIsTwenty() {
         // given
         for (int i = 0; i < 19; i++) {
@@ -334,7 +334,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 없는 베이스캠프에 신청하면 404 NOT_FOUND다")
+    @DisplayName("없는 베이스캠프에 신청하면 404 NOT_FOUND다")
     void unknownBasecampIsNotFound() {
         // when
         MvcTestResult result = apply(applicantSession, basecampId + 1000, MESSAGE);
@@ -344,7 +344,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨김·검토 대기·삭제인 베이스캠프에 신청하면 404 NOT_FOUND이고 신청 행과 이벤트를 남기지 않는다")
+    @DisplayName("장소가 숨김·검토 대기·삭제인 베이스캠프에 신청하면 404 NOT_FOUND이고 신청 행과 이벤트를 남기지 않는다")
     void applyToBasecampOnNonActiveSpotIsNotFound() {
         for (String spotStatus : new String[] {"HIDDEN", "PENDING_REVIEW", "DELETED"}) {
             // given
@@ -362,7 +362,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨겨진 베이스캠프에는 본인확인하지 않은 회원도 TRUST_LEVEL_INSUFFICIENT보다 먼저 404 NOT_FOUND를 받는다")
+    @DisplayName("장소가 숨겨진 베이스캠프에는 본인확인하지 않은 회원도 TRUST_LEVEL_INSUFFICIENT보다 먼저 404 NOT_FOUND를 받는다")
     void hiddenSpotIsCheckedBeforeTrustLevel() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember());
@@ -376,7 +376,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-09] 장소가 숨겨진 뒤에도 신청자는 대기 중인 신청을 취소할 수 있다")
+    @DisplayName("장소가 숨겨진 뒤에도 신청자는 대기 중인 신청을 취소할 수 있다")
     void pendingApplicationCanBeCanceledAfterSpotIsHidden() {
         // given
         long applicationId = applicationIdOf(apply(applicantSession, basecampId, MESSAGE));
@@ -391,7 +391,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청 메시지가 501자이면 400 INVALID_INPUT이고 신청 행과 이벤트를 남기지 않는다")
+    @DisplayName("신청 메시지가 501자이면 400 INVALID_INPUT이고 신청 행과 이벤트를 남기지 않는다")
     void tooLongMessageIsInvalidInput() {
         // when
         MvcTestResult result = apply(applicantSession, basecampId, "가".repeat(501));
@@ -402,7 +402,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][NFR-04] 신청이 거부되면 트랜잭션이 롤백되어 outbox_event 행이 남지 않는다")
+    @DisplayName("신청이 거부되면 트랜잭션이 롤백되어 outbox_event 행이 남지 않는다")
     void rejectedApplicationLeavesNoOutboxEvent() {
         // given
         assertThat(apply(applicantSession, basecampId, MESSAGE)).hasStatus(HttpStatus.CREATED);
@@ -416,7 +416,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 신청을 취소하면 204이고, 다시 신청하면 같은 신청 ID로 PENDING이 되며 이벤트를 새로 기록한다")
+    @DisplayName("신청을 취소하면 204이고, 다시 신청하면 같은 신청 ID로 PENDING이 되며 이벤트를 새로 기록한다")
     void cancelThenApplyAgainReusesApplicationRow() {
         // given
         long applicationId = applicationIdOf(apply(applicantSession, basecampId, MESSAGE));
@@ -437,7 +437,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 마감된 베이스캠프에서도 대기 중인 신청을 취소할 수 있다")
+    @DisplayName("마감된 베이스캠프에서도 대기 중인 신청을 취소할 수 있다")
     void cancelWorksWhileClosed() {
         // given
         long applicationId = applicationIdOf(apply(applicantSession, basecampId, MESSAGE));
@@ -452,7 +452,7 @@ class BasecampApplyApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-06] 신청이 없는 회원이 취소하면 404 NOT_FOUND, 이미 승인된 신청을 취소하면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("신청이 없는 회원이 취소하면 404 NOT_FOUND, 이미 승인된 신청을 취소하면 409 BASECAMP_INVALID_STATE다")
     void cancelWithoutApplicationOrApproved() {
         // given
         Member approved = fixture.saveMember();

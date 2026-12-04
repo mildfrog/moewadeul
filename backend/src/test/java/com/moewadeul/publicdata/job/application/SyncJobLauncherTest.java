@@ -29,7 +29,7 @@ class SyncJobLauncherTest {
     private final ThreadPoolTaskExecutor executor = mock(ThreadPoolTaskExecutor.class);
 
     @Test
-    @DisplayName("[F-06] 모든 작업 종류에 작업이 하나씩 등록되어 있으면 런처가 만들어진다")
+    @DisplayName("모든 작업 종류에 작업이 하나씩 등록되어 있으면 런처가 만들어진다")
     void createsLauncherWhenEveryTypeHasOneJob() {
         // given
         List<SyncJob<?>> jobs = jobsOf(SyncJobType.values());
@@ -40,7 +40,7 @@ class SyncJobLauncherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 작업이 등록되지 않은 작업 종류가 있으면 런처를 만들 때 IllegalStateException이 난다")
+    @DisplayName("작업이 등록되지 않은 작업 종류가 있으면 런처를 만들 때 IllegalStateException이 난다")
     void failsFastWhenTypeHasNoJob() {
         // given
         List<SyncJob<?>> jobs = jobsOf(
@@ -53,7 +53,7 @@ class SyncJobLauncherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 작업 종류의 작업이 둘 이상 등록되어 있으면 런처를 만들 때 IllegalStateException이 난다")
+    @DisplayName("같은 작업 종류의 작업이 둘 이상 등록되어 있으면 런처를 만들 때 IllegalStateException이 난다")
     void failsFastWhenTypeHasDuplicateJobs() {
         // given
         List<SyncJob<?>> jobs = jobsOf(
@@ -71,7 +71,7 @@ class SyncJobLauncherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 실행기가 작업을 거절하면 방금 만든 실행 기록을 실패가 아닌 거절로 끝내고 예외를 그대로 던진다")
+    @DisplayName("실행기가 작업을 거절하면 방금 만든 실행 기록을 실패가 아닌 거절로 끝내고 예외를 그대로 던진다")
     void rejectedSubmitMarksRunRejected() {
         // given
         SyncJobLauncher launcher = new SyncJobLauncher(syncJobRunService, jobsOf(SyncJobType.values()), executor);

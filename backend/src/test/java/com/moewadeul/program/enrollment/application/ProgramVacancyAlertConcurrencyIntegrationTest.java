@@ -11,7 +11,7 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
 import com.moewadeul.program.catalog.domain.ProgramRepository;
 import com.moewadeul.program.enrollment.domain.ExpiryTarget;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;
 import com.moewadeul.program.management.application.ProgramCatalogFixture;
 import java.lang.reflect.InvocationTargetException;
@@ -52,7 +52,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     private ProgramPaymentService paymentService;
 
     @Autowired
-    private ProgramPaymentExpiryApplier expiryApplier;
+    private ProgramPaymentExpiryService expiryService;
 
     @Autowired
     private ProgramCatalogFixture catalog;
@@ -95,9 +95,9 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 알림 신청이 정원이 찼다고 본 뒤 신청자가 취소해 커밋해도, 신청은 통보 없이 남지 않는다")
+    @DisplayName("알림 신청이 정원이 찼다고 본 뒤 신청자가 취소해 커밋해도, 신청은 통보 없이 남지 않는다")
     void cancelCommitsAfterSubscriberSawFullProgram() throws Exception {
-        pauseAfter(Set.of("ProgramApplicationRepository.countSeatHolders"));
+        pauseAfter(Set.of("ProgramSeatHolderRepository.countSeatHolders"));
         Future<Boolean> subscribe = executor.submit(() -> vacancyAlertService.subscribe(subscriberId, programId));
         awaitPaused();
 
@@ -109,7 +109,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 취소가 행사 행을 잠근 채 알림 대상을 정하기 전에 알림 신청이 들어와도, 신청은 통보 없이 남지 않는다")
+    @DisplayName("취소가 행사 행을 잠근 채 알림 대상을 정하기 전에 알림 신청이 들어와도, 신청은 통보 없이 남지 않는다")
     void subscribeDuringCancelIsNotStranded() throws Exception {
         pauseAfter(Set.of("ProgramRepository.findByIdForUpdate"));
         Future<?> cancel = executor.submit(() -> paymentService.cancel(holderId, holderApplicationId));
@@ -124,7 +124,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 취소가 알림 대상을 정한 뒤 들어온 알림 신청은 행사 행 공유 잠금으로 커밋을 기다렸다가 자리가 있다고 거절된다")
+    @DisplayName("취소가 알림 대상을 정한 뒤 들어온 알림 신청은 행사 행 공유 잠금으로 커밋을 기다렸다가 자리가 있다고 거절된다")
     void subscribeAfterAlertTargetsWaitsOnProgramLockUntilCancelCommits() throws Exception {
         pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
         Future<?> cancel = executor.submit(() -> paymentService.cancel(holderId, holderApplicationId));
@@ -143,7 +143,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 알림 대상 잠금 읽기가 기본 키 순서로 훑어도, 행사 행을 기다리던 알림 신청과 교착 상태가 되지 않는다")
+    @DisplayName("알림 대상 잠금 읽기가 기본 키 순서로 훑어도, 행사 행을 기다리던 알림 신청과 교착 상태가 되지 않는다")
     void subscribeWaitingOnProgramDoesNotDeadlockAlertTargetScan() throws Exception {
         fixture.saveVacancyAlerts(programId, fixture.saveEmailVerifiedMembers(20));
         jdbc.execute("ANALYZE TABLE program_vacancy_alert");
@@ -167,7 +167,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 만료로 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
+    @DisplayName("만료로 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
     void expiryAlertLockDoesNotBlockSubscribeOfNeighborProgram() throws Exception {
         long neighborProgramId = saveFullProgramWithAlerts();
         long releasedProgramId = fixture.saveProgram(CAPACITY, false);
@@ -180,7 +180,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
         pauseAfter(Set.of("ProgramVacancyAlertRepository.lockAlertTargets"));
 
         Future<Boolean> expire = executor.submit(
-                () -> expiryApplier.expire(new ExpiryTarget(applicationId, expiringMember, releasedProgramId), now));
+                () -> expiryService.expire(new ExpiryTarget(applicationId, expiringMember, releasedProgramId), now));
         awaitPaused();
 
         Future<Boolean> subscribe =
@@ -191,7 +191,7 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-07] 정원을 늘려 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
+    @DisplayName("정원을 늘려 자리가 난 행사의 알림 대상을 잠근 채 멈춰도, 바로 앞 행사의 알림 신청은 기다리지 않는다")
     void capacityIncreaseAlertLockDoesNotBlockSubscribeOfNeighborProgram() throws Exception {
         long neighborProgramId = saveFullProgramWithAlerts();
         long releasedProgramId = fixture.saveProgram(CAPACITY, false);
@@ -290,8 +290,8 @@ class ProgramVacancyAlertConcurrencyIntegrationTest {
             return new BeanPostProcessor() {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
-                    if (bean instanceof ProgramApplicationRepository) {
-                        return wrap(bean, ProgramApplicationRepository.class);
+                    if (bean instanceof ProgramSeatHolderRepository) {
+                        return wrap(bean, ProgramSeatHolderRepository.class);
                     }
                     if (bean instanceof ProgramRepository) {
                         return wrap(bean, ProgramRepository.class);

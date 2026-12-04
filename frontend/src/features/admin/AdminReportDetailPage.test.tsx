@@ -128,7 +128,7 @@ describe('관리자 신고 상세의 제재 해제', () => {
     await act(async () => button('해제')?.click());
   }
 
-  it('SN-15: 해제 사유를 고르기 전에는 해제할 수 없고, 고르면 사유 설명이 보인다', async () => {
+  it('해제 사유를 고르기 전에는 해제할 수 없고, 고르면 사유 설명이 보인다', async () => {
     await openLiftDialog();
     const submit = button('해제', dialog());
 
@@ -146,7 +146,7 @@ describe('관리자 신고 상세의 제재 해제', () => {
     expect(liftBodies).toEqual([]);
   });
 
-  it('SN-15: 조기 해제를 고르고 해제하면 reason END_EARLY를 보낸다', async () => {
+  it('조기 해제를 고르고 해제하면 reason END_EARLY를 보낸다', async () => {
     await openLiftDialog();
 
     await act(async () => reasonRadio('조기 해제').click());
@@ -155,7 +155,7 @@ describe('관리자 신고 상세의 제재 해제', () => {
     expect(liftBodies).toEqual([{ reason: 'END_EARLY' }]);
   });
 
-  it('SN-15: 제재 취소를 고르고 해제하면 reason REVOKE를 보낸다', async () => {
+  it('제재 취소를 고르고 해제하면 reason REVOKE를 보낸다', async () => {
     await openLiftDialog();
 
     await act(async () => reasonRadio('제재 취소').click());
@@ -164,7 +164,7 @@ describe('관리자 신고 상세의 제재 해제', () => {
     expect(liftBodies).toEqual([{ reason: 'REVOKE' }]);
   });
 
-  it('SN-15: 해제된 제재는 조기 해제와 제재 취소로 구분해 보여 주고 다시 해제할 수 없다', async () => {
+  it('해제된 제재는 조기 해제와 제재 취소로 구분해 보여 주고 다시 해제할 수 없다', async () => {
     history = [
       sanction({ sanctionId: 31, status: 'ENDED_EARLY', liftedAt: '2026-10-05T00:00:00Z' }),
       sanction({ sanctionId: 32, status: 'REVOKED', liftedAt: '2026-10-06T00:00:00Z' }),

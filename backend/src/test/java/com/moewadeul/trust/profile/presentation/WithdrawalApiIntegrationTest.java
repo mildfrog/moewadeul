@@ -99,7 +99,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01][PV-03] 탈퇴하면 204이고 이메일·비밀번호 해시·자기 신고 연령대와 성별이 NULL이 되며 상태는 WITHDRAWN이다")
+    @DisplayName("탈퇴하면 204이고 이메일·비밀번호 해시·자기 신고 연령대와 성별이 NULL이 되며 상태는 WITHDRAWN이다")
     void withdrawalErasesAccountData() {
         Member member = saveActiveMember();
         jdbc.update(
@@ -121,7 +121,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-02] 탈퇴하면 닉네임이 탈퇴회원_{id}로 바뀌고, 기존 닉네임은 다른 회원이 쓸 수 있다")
+    @DisplayName("탈퇴하면 닉네임이 탈퇴회원_{id}로 바뀌고, 기존 닉네임은 다른 회원이 쓸 수 있다")
     void withdrawalAnonymizesNickname() {
         Member member = saveActiveMember();
         String oldNickname = member.getNickname();
@@ -137,7 +137,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-02] 콜레이션이 무시하는 글자를 끼워 탈퇴회원_{id}와 같게 보이는 닉네임이 이미 있어도 탈퇴하면 닉네임이 탈퇴회원_{id}가 된다")
+    @DisplayName("콜레이션이 무시하는 글자를 끼워 탈퇴회원_{id}와 같게 보이는 닉네임이 이미 있어도 탈퇴하면 닉네임이 탈퇴회원_{id}가 된다")
     void withdrawalSucceedsWhenCollationEqualNicknameIsTaken() {
         Member member = saveActiveMember();
         Member squatter = saveActiveMember();
@@ -151,7 +151,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] 탈퇴한 뒤 예전 이메일과 비밀번호로 로그인하면 401 LOGIN_FAILED이고, 같은 이메일로 다시 가입할 수 있다")
+    @DisplayName("탈퇴한 뒤 예전 이메일과 비밀번호로 로그인하면 401 LOGIN_FAILED이고, 같은 이메일로 다시 가입할 수 있다")
     void oldCredentialsFailAndEmailCanBeReused() {
         Member member = saveActiveMember();
         String email = member.getEmail();
@@ -171,7 +171,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-02] 가입이나 닉네임 변경에서 탈퇴회원_숫자 닉네임은 400 INVALID_INPUT이다")
+    @DisplayName("가입이나 닉네임 변경에서 탈퇴회원_숫자 닉네임은 400 INVALID_INPUT이다")
     void reservedNicknameIsRejected() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -196,7 +196,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-04][PV-05] 제재 이력이 없는 회원이 탈퇴하면 출생연도·성별은 NULL이고 CI 해시는 30일 뒤까지 남는다")
+    @DisplayName("제재 이력이 없는 회원이 탈퇴하면 출생연도·성별은 NULL이고 CI 해시는 30일 뒤까지 남는다")
     void identityIsErasedAndCiRetainedForThirtyDays() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -216,7 +216,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-05] 제재 이력이 있으면 조기 종료한 제재도 CI 해시를 365일 뒤까지 남기고, 처분 취소한 제재만 있으면 30일이다")
+    @DisplayName("제재 이력이 있으면 조기 종료한 제재도 CI 해시를 365일 뒤까지 남기고, 처분 취소한 제재만 있으면 30일이다")
     void ciRetentionDependsOnSanctionHistory() {
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());
         Member sanctioned = saveActiveMember();
@@ -245,8 +245,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-16][PV-05][SN-05] 검토 전에 72시간이 지나 만료된 임시 정지만 있어도 CI 해시를 365일 남겨, 31일째 정리 작업이 지우지 않고 같은 사람의 재가입을 막는다")
+    @DisplayName("검토 전에 72시간이 지나 만료된 임시 정지만 있어도 CI 해시를 365일 남겨, 31일째 정리 작업이 지우지 않고 같은 사람의 재가입을 막는다")
     void expiredUnreviewedTemporarySuspensionRetainsCi() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -273,7 +272,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-05] 탈퇴한 뒤에 제재가 확정되면 CI 해시를 탈퇴 시각부터 365일 뒤까지 남겨, 31일째 정리 작업이 지우지 않고 재가입도 막는다")
+    @DisplayName("탈퇴한 뒤에 제재가 확정되면 CI 해시를 탈퇴 시각부터 365일 뒤까지 남겨, 31일째 정리 작업이 지우지 않고 재가입도 막는다")
     void sanctionAfterWithdrawalExtendsCiRetention() {
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());
         Member member = saveActiveMember();
@@ -297,7 +296,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-05] 탈퇴하지 않은 회원에게 제재가 확정돼도 보관 기한은 비어 있다")
+    @DisplayName("탈퇴하지 않은 회원에게 제재가 확정돼도 보관 기한은 비어 있다")
     void sanctionOfActiveMemberLeavesCiRetentionEmpty() {
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());
         Member member = saveActiveMember();
@@ -309,7 +308,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-05][ID-05] CI 해시가 남아 있는 동안 같은 사람이 다른 계정으로 본인확인하면 409 IDENTITY_CI_DUPLICATED이다")
+    @DisplayName("CI 해시가 남아 있는 동안 같은 사람이 다른 계정으로 본인확인하면 409 IDENTITY_CI_DUPLICATED이다")
     void sameIdentityCannotVerifyWhileCiIsRetained() {
         Member first = saveActiveMember();
         String demoKey = "same-person-" + TestSequence.next();
@@ -326,7 +325,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-05][ID-05] CI 보관 기한이 지나 정리 작업이 행을 지우면 같은 사람이 다른 계정으로 본인확인할 수 있다")
+    @DisplayName("CI 보관 기한이 지나 정리 작업이 행을 지우면 같은 사람이 다른 계정으로 본인확인할 수 있다")
     void sameIdentityCanVerifyAfterCiRetentionCleanup() {
         Member first = saveActiveMember();
         String demoKey = "same-person-" + TestSequence.next();
@@ -345,7 +344,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PV-06][PV-07][PV-08][PV-09] 로그인 기록, 신고·제재, 장소 후기, 동행 후기, 박지는 탈퇴해도 그대로 남는다")
+    @DisplayName("로그인 기록, 신고·제재, 장소 후기, 동행 후기, 박지는 탈퇴해도 그대로 남는다")
     void otherRecordsRemain() {
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());
         Member member = saveActiveMember();
@@ -378,7 +377,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 탈퇴한 회원의 닉네임은 장소 후기 목록, 박지 상세, 받은 동행 후기, 베이스캠프 상세에서 탈퇴회원_{id}로 보인다")
+    @DisplayName("탈퇴한 회원의 닉네임은 장소 후기 목록, 박지 상세, 받은 동행 후기, 베이스캠프 상세에서 탈퇴회원_{id}로 보인다")
     void withdrawnNicknameShowsInPublicViews() {
         Member member = saveActiveMember();
         Member reviewee = saveActiveMember();
@@ -425,7 +424,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] 본인확인을 마친 회원이 탈퇴해도 그 회원이 멤버인 베이스캠프 상세는 200이고, 탈퇴 회원의 연령대와 성별은 비어 있다")
+    @DisplayName("본인확인을 마친 회원이 탈퇴해도 그 회원이 멤버인 베이스캠프 상세는 200이고, 탈퇴 회원의 연령대와 성별은 비어 있다")
     void basecampDetailWithWithdrawnVerifiedMemberStillResponds() {
         // given
         Member member = saveActiveMember();
@@ -466,7 +465,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-02] 탈퇴하면 기기가 여러 대여도 그 회원의 세션이 모두 지워져 옛 쿠키는 401이고, 응답이 SESSION 쿠키를 만료시킨다")
+    @DisplayName("탈퇴하면 기기가 여러 대여도 그 회원의 세션이 모두 지워져 옛 쿠키는 401이고, 응답이 SESSION 쿠키를 만료시킨다")
     void allSessionsAreRemoved() {
         Member member = saveActiveMember();
         Member other = saveActiveMember();
@@ -489,7 +488,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-03][PW-08] 비밀번호가 틀리면 401 LOGIN_FAILED이고 회원 정보와 세션은 그대로이며 로그인 실패로 기록한다")
+    @DisplayName("비밀번호가 틀리면 401 LOGIN_FAILED이고 회원 정보와 세션은 그대로이며 로그인 실패로 기록한다")
     void wrongPasswordChangesNothingButIsRecordedAsFailure() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -513,7 +512,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-03][PW-08] 비밀번호를 5번 틀리면 올바른 비밀번호를 보내도 429 LOGIN_LOCKED와 Retry-After를 받고 탈퇴하지 않는다")
+    @DisplayName("비밀번호를 5번 틀리면 올바른 비밀번호를 보내도 429 LOGIN_LOCKED와 Retry-After를 받고 탈퇴하지 않는다")
     void repeatedMismatchLocksWithdrawalAndLogin() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -537,7 +536,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-03][PW-08] 로그인 실패로 잠긴 회원은 올바른 비밀번호로도 탈퇴하지 못하고, 잠금이 풀리면 탈퇴할 수 있다")
+    @DisplayName("로그인 실패로 잠긴 회원은 올바른 비밀번호로도 탈퇴하지 못하고, 잠금이 풀리면 탈퇴할 수 있다")
     void loginLockoutBlocksWithdrawalUntilItExpires() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -554,7 +553,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][TR-03] 이메일 인증 전인 회원도 탈퇴할 수 있다")
+    @DisplayName("이메일 인증 전인 회원도 탈퇴할 수 있다")
     void unverifiedMemberCanWithdraw() {
         Member member = memberRepository.save(aMember()
                 .email(TestSequence.email())
@@ -570,7 +569,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 로그인하지 않았거나 비밀번호가 비었거나 CSRF 토큰이 없으면 탈퇴하지 못한다")
+    @DisplayName("로그인하지 않았거나 비밀번호가 비었거나 CSRF 토큰이 없으면 탈퇴하지 못한다")
     void rejectsInvalidRequests() {
         Member member = saveActiveMember();
         Cookie session = login(member);
@@ -592,7 +591,7 @@ class WithdrawalApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][F-19][F-33][PV-02][PV-10] 탈퇴하면 베이스캠프 정리, 행사 신청 정리, 추억 기록 정리 이벤트가 회원마다 하나씩 기록된다")
+    @DisplayName("탈퇴하면 베이스캠프 정리, 행사 신청 정리, 추억 기록 정리 이벤트가 회원마다 하나씩 기록된다")
     void recordsCleanupEvents() {
         Member member = saveActiveMember();
 

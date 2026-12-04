@@ -19,7 +19,7 @@ class ImageCleanupSchedulerMetricsTest {
     private final ImageCleanupService cleanup = mock(ImageCleanupService.class);
 
     @Test
-    @DisplayName("[NFR-09] 저장소 삭제 실패가 남은 채 정리가 끝나면 작업 실패 수를 1 올린다")
+    @DisplayName("저장소 삭제 실패가 남은 채 정리가 끝나면 작업 실패 수를 1 올린다")
     void countsFailureWhenStorageDeleteFailed() {
         runCleanupReturning(new ImageCleanupService.Result(3, 2));
 
@@ -27,7 +27,7 @@ class ImageCleanupSchedulerMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 저장소 삭제 실패 없이 정리가 끝나면 작업 실패 수는 0으로 남는다")
+    @DisplayName("저장소 삭제 실패 없이 정리가 끝나면 작업 실패 수는 0으로 남는다")
     void leavesFailureCountZeroWhenCleanupSucceeded() {
         runCleanupReturning(new ImageCleanupService.Result(3, 0));
 

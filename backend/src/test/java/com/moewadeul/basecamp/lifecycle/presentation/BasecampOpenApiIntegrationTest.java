@@ -72,7 +72,7 @@ class BasecampOpenApiIntegrationTest {
     private int identitySequence;
 
     @Test
-    @DisplayName("[F-12][BC-01] 본인확인한 회원이 열면 201이고, 모집 중 베이스캠프와 캠프 리더 멤버 행이 저장된다")
+    @DisplayName("본인확인한 회원이 열면 201이고, 모집 중 베이스캠프와 캠프 리더 멤버 행이 저장된다")
     void openSavesRecruitingBasecampWithLeaderMember() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -107,7 +107,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-03] 같은 Idempotency-Key로 베이스캠프를 두 번 열면 하나만 만들고, 두 번째에도 처음 basecampId를 응답한다")
+    @DisplayName("같은 Idempotency-Key로 베이스캠프를 두 번 열면 하나만 만들고, 두 번째에도 처음 basecampId를 응답한다")
     void sameKeyOpensOneBasecamp() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -127,7 +127,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 합류 조건을 걸고 동성만 받으면 required_gender에 캠프 리더의 본인확인 성별이 저장된다")
+    @DisplayName("합류 조건을 걸고 동성만 받으면 required_gender에 캠프 리더의 본인확인 성별이 저장된다")
     void joinConditionIsSavedWithLeaderGender() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -152,7 +152,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][SF-03] 본인확인한 미성년이 열면 403 TRUST_LEVEL_INSUFFICIENT이고 저장하지 않는다")
+    @DisplayName("본인확인한 미성년이 열면 403 TRUST_LEVEL_INSUFFICIENT이고 저장하지 않는다")
     void identityVerifiedMinorIsForbidden() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -169,7 +169,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-01] 본인확인을 하지 않은 회원이 열면 403 TRUST_LEVEL_INSUFFICIENT이고 저장하지 않는다")
+    @DisplayName("본인확인을 하지 않은 회원이 열면 403 TRUST_LEVEL_INSUFFICIENT이고 저장하지 않는다")
     void notIdentityVerifiedMemberIsForbidden() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -185,7 +185,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-04] 공원 경계 경고가 붙은 박지에서는 400 BASECAMP_WARNING_SPOT이고, 경고가 없는 박지와 야영장에서는 열린다")
+    @DisplayName("공원 경계 경고가 붙은 박지에서는 400 BASECAMP_WARNING_SPOT이고, 경고가 없는 박지와 야영장에서는 열린다")
     void warningBakjiIsRejectedButOthersAreAccepted() {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("북한산"));
@@ -209,7 +209,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 없는 장소와 숨긴 장소에서는 404 NOT_FOUND다")
+    @DisplayName("없는 장소와 숨긴 장소에서는 404 NOT_FOUND다")
     void missingAndHiddenSpotsAreNotFound() {
         // given
         long hiddenSpot = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -228,7 +228,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-01] 모집 중 2개와 마감 1개를 열어 둔 회원이 열면 400 BASECAMP_OPEN_LIMIT이다")
+    @DisplayName("모집 중 2개와 마감 1개를 열어 둔 회원이 열면 400 BASECAMP_OPEN_LIMIT이다")
     void recruitingAndClosedCountTowardOpenLimit() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -248,7 +248,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-01] 확정·완료·취소된 베이스캠프는 개수에 세지 않고, 다른 회원이 연 것도 세지 않는다")
+    @DisplayName("확정·완료·취소된 베이스캠프는 개수에 세지 않고, 다른 회원이 연 것도 세지 않는다")
     void finishedAndOthersBasecampsDoNotCount() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -270,8 +270,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-12][BC-06] 같은 기간에 진행 중인 남의 베이스캠프의 ACTIVE 멤버가 열면 409 BASECAMP_DATE_CONFLICT이고, 종료일과 출발일이 하루만 겹쳐도 같다")
+    @DisplayName("같은 기간에 진행 중인 남의 베이스캠프의 ACTIVE 멤버가 열면 409 BASECAMP_DATE_CONFLICT이고, 종료일과 출발일이 하루만 겹쳐도 같다")
     void memberOfOverlappingBasecampCannotOpen() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -291,7 +290,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 기간이 겹치지 않거나, 겹쳐도 끝났거나 이미 나온 베이스캠프뿐이면 열린다")
+    @DisplayName("기간이 겹치지 않거나, 겹쳐도 끝났거나 이미 나온 베이스캠프뿐이면 열린다")
     void nonOverlappingOrInactiveBasecampsDoNotBlockOpen() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -313,7 +312,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 리더가 이미 연 베이스캠프와 기간이 겹치게 또 열면 409 BASECAMP_DATE_CONFLICT이고, 겹치지 않으면 열린다")
+    @DisplayName("리더가 이미 연 베이스캠프와 기간이 겹치게 또 열면 409 BASECAMP_DATE_CONFLICT이고, 겹치지 않으면 열린다")
     void leaderCannotOpenOverlappingOwnBasecamp() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -333,7 +332,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-03][BC-06] 날짜가 틀린 요청은 겹치는 베이스캠프가 있어도 BASECAMP_SCHEDULE_INVALID가 먼저다")
+    @DisplayName("날짜가 틀린 요청은 겹치는 베이스캠프가 있어도 BASECAMP_SCHEDULE_INVALID가 먼저다")
     void invalidScheduleIsReportedBeforeDateConflict() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -349,7 +348,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-02] 정원이 7명이면 400 BASECAMP_CAPACITY_INVALID이다")
+    @DisplayName("정원이 7명이면 400 BASECAMP_CAPACITY_INVALID이다")
     void capacityOutOfRangeIsRejected() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -364,7 +363,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-03] 출발일이 오늘이거나 4박이면 400 BASECAMP_SCHEDULE_INVALID이다")
+    @DisplayName("출발일이 오늘이거나 4박이면 400 BASECAMP_SCHEDULE_INVALID이다")
     void scheduleOutOfRangeIsRejected() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -383,7 +382,7 @@ class BasecampOpenApiIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 3, -1})
-    @DisplayName("[F-12][BC-05] 최소 신뢰 단계가 1·2가 아니면 400 INVALID_INPUT과 허용 값을 알려 준다")
+    @DisplayName("최소 신뢰 단계가 1·2가 아니면 400 INVALID_INPUT과 허용 값을 알려 준다")
     void invalidMinTrustLevelIsRejected(int minTrustLevel) {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));
@@ -404,7 +403,7 @@ class BasecampOpenApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 연령대가 십 단위가 아니거나 하한·상한 중 하나만 보내면 400 INVALID_INPUT이다")
+    @DisplayName("연령대가 십 단위가 아니거나 하한·상한 중 하나만 보내면 400 INVALID_INPUT이다")
     void invalidAgeGroupIsRejected() {
         // given
         long spotId = saveBakji(ParkAreaJudgement.outside(MutableClock.DEFAULT_INSTANT));

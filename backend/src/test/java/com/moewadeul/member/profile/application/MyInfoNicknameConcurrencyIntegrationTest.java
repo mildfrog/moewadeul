@@ -35,7 +35,7 @@ class MyInfoNicknameConcurrencyIntegrationTest {
     MyInfoService myInfoService;
 
     @Autowired
-    MemberRepositoryFixture memberJpaRepository;
+    MemberRepositoryFixture memberRepository;
 
     @RepeatedTest(5)
     @DisplayName("여러 회원이 같은 새 닉네임으로 동시에 바꾸면 1명만 성공하고 나머지는 MEMBER_NICKNAME_DUPLICATED")
@@ -44,7 +44,7 @@ class MyInfoNicknameConcurrencyIntegrationTest {
         String nickname = TestSequence.nickname();
         List<Long> memberIds = new ArrayList<>();
         for (int i = 0; i < THREADS; i++) {
-            memberIds.add(memberJpaRepository.saveAndFlush(aMember().build()).getId());
+            memberIds.add(memberRepository.saveAndFlush(aMember().build()).getId());
         }
 
         // when
@@ -58,7 +58,7 @@ class MyInfoNicknameConcurrencyIntegrationTest {
                                 BusinessException.class,
                                 e -> assertThat(e.getErrorCode())
                                         .isEqualTo(MemberErrorCode.MEMBER_NICKNAME_DUPLICATED)));
-        List<Member> owners = memberJpaRepository.findAllById(memberIds).stream()
+        List<Member> owners = memberRepository.findAllById(memberIds).stream()
                 .filter(member -> member.getNickname().equals(nickname))
                 .toList();
         assertThat(owners).hasSize(1);

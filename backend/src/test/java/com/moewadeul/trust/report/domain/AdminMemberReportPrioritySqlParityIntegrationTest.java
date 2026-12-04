@@ -50,7 +50,7 @@ class AdminMemberReportPrioritySqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SF-02][SN-05] 신고 목록 정렬은 모든 신고 유형에서 ReportType.priority 내림차순, 접수 시각 오름차순, ID 오름차순과 같다")
+    @DisplayName("신고 목록 정렬은 모든 신고 유형에서 ReportType.priority 내림차순, 접수 시각 오름차순, ID 오름차순과 같다")
     void listOrderAgreesWithReportTypePriority() {
         // given
         Map<Long, ReportCase> cases = insertEveryTypeWithMixedCreatedAt();

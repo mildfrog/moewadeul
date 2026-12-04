@@ -144,7 +144,7 @@ def claude(args):
         return
     if task in ("# 작업: 구현", "# 작업: 게이트 실패 수정"):
         existing = subprocess.run(["git", "rev-list", "--count", "HEAD"], capture_output=True, text=True).stdout.strip()
-        git_commit(os.getcwd(), f"backend/src/main/java/com/moewadeul/spot/api/Gen{existing}.java", "class Gen {}\n")
+        git_commit(os.getcwd(), f"backend/src/main/java/com/moewadeul/spot/place/presentation/Gen{existing}.java", "class Gen {}\n")
         result = "커밋했다"
     print(json.dumps({"is_error": False, "result": result}))
 

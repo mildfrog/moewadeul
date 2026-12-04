@@ -18,13 +18,13 @@ class PolledSnapshotTest {
     private final PolledSnapshot<Integer> snapshot = new PolledSnapshot<>(() -> reader.get(), clock);
 
     @Test
-    @DisplayName("[NFR-09] 아직 읽은 적이 없으면 0이 아니라 NaN을 돌려준다")
+    @DisplayName("아직 읽은 적이 없으면 0이 아니라 NaN을 돌려준다")
     void isNaNBeforeFirstRefresh() {
         assertThat(snapshot.read(Integer::doubleValue)).isNaN();
     }
 
     @Test
-    @DisplayName("[NFR-09] 값을 읽는 일은 DB 읽기를 부르지 않고, 읽기는 refresh할 때만 일어난다")
+    @DisplayName("값을 읽는 일은 DB 읽기를 부르지 않고, 읽기는 refresh할 때만 일어난다")
     void readingDoesNotInvokeReader() {
         snapshot.refresh();
 
@@ -37,7 +37,7 @@ class PolledSnapshotTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 읽기에 실패해도 STALE_AFTER 안에서는 마지막 값을 돌려주고, 넘으면 NaN으로 바꾼다")
+    @DisplayName("읽기에 실패해도 STALE_AFTER 안에서는 마지막 값을 돌려주고, 넘으면 NaN으로 바꾼다")
     void staleValueBecomesNaNAfterLimit() {
         snapshot.refresh();
         reader = () -> {
@@ -53,7 +53,7 @@ class PolledSnapshotTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 낡아서 NaN이 된 뒤에도 다음 refresh가 성공하면 다시 값을 돌려준다")
+    @DisplayName("낡아서 NaN이 된 뒤에도 다음 refresh가 성공하면 다시 값을 돌려준다")
     void recoversAfterSuccessfulRefresh() {
         snapshot.refresh();
         clock.advance(PolledSnapshot.STALE_AFTER.plusSeconds(1));

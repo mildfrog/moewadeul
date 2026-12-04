@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class OpenAiPropertiesTest {
 
     @Test
-    @DisplayName("[F-27] 키가 없으면 빈 문자열로 둔다")
+    @DisplayName("키가 없으면 빈 문자열로 둔다")
     void nullKeyBecomesEmpty() {
         OpenAiProperties properties = new OpenAiProperties(
                 "https://example.test/v1", null, "gpt-4.1-mini", Duration.ofSeconds(1), Duration.ofSeconds(5), 300);
@@ -19,7 +19,7 @@ class OpenAiPropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-27] toString에 키가 나오지 않는다")
+    @DisplayName("toString에 키가 나오지 않는다")
     void toStringHidesKey() {
         OpenAiProperties properties = new OpenAiProperties(
                 "https://example.test/v1",
@@ -33,7 +33,7 @@ class OpenAiPropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-27] 주소가 비었거나 시간·토큰 상한이 0 이하이면 만들 수 없다")
+    @DisplayName("주소가 비었거나 시간·토큰 상한이 0 이하이면 만들 수 없다")
     void rejectsInvalidValues() {
         assertThatThrownBy(() -> new OpenAiProperties(
                         " ", "k", "gpt-4.1-mini", Duration.ofSeconds(1), Duration.ofSeconds(5), 300))

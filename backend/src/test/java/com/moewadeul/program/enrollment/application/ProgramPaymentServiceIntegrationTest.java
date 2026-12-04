@@ -53,7 +53,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-04] 결제하면 신청이 확정되고 결제 행과 확정 이벤트가 생기며, 금액은 결제 시점의 참가비이다")
+    @DisplayName("결제하면 신청이 확정되고 결제 행과 확정 이벤트가 생기며, 금액은 결제 시점의 참가비이다")
     void payConfirmsApplication() {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -92,7 +92,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 참가비가 0원인 행사도 결제하면 금액 0원의 결제 행이 생긴다")
+    @DisplayName("참가비가 0원인 행사도 결제하면 금액 0원의 결제 행이 생긴다")
     void freeProgramCreatesZeroPayment() {
         long programId = fixture.saveProgram(3, false);
         jdbc.update("UPDATE program SET fee = 0 WHERE id = ?", programId);
@@ -108,7 +108,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-04] 결제 기한 직전에는 결제할 수 있고, 기한 정각에는 PROGRAM_PAYMENT_EXPIRED이다")
+    @DisplayName("결제 기한 직전에는 결제할 수 있고, 기한 정각에는 PROGRAM_PAYMENT_EXPIRED이다")
     void dueBoundary() {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -129,7 +129,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-04] 행사 시작을 앞당기면 새 시작 시각을 넘는 결제 대기 기한이 시작 시각으로 당겨져, 새 시작 시각부터 결제를 거부한다")
+    @DisplayName("행사 시작을 앞당기면 새 시작 시각을 넘는 결제 대기 기한이 시작 시각으로 당겨져, 새 시작 시각부터 결제를 거부한다")
     void earlierStartCutsPendingPaymentDue() {
         // given
         long programId = fixture.saveProgram(5, false);
@@ -168,7 +168,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 만료된 신청은 PROGRAM_PAYMENT_EXPIRED, 확정·취소된 신청은 PROGRAM_INVALID_STATE로 결제를 거부하고 결제 행을 만들지 않는다")
+    @DisplayName("만료된 신청은 PROGRAM_PAYMENT_EXPIRED, 확정·취소된 신청은 PROGRAM_INVALID_STATE로 결제를 거부하고 결제 행을 만들지 않는다")
     void payRejectedByState() {
         long programId = fixture.saveProgram(5, false);
         long expiredMember = fixture.saveMember();
@@ -191,7 +191,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 없는 신청은 NOT_FOUND, 남의 신청은 ACCESS_DENIED이고 신청은 바뀌지 않는다")
+    @DisplayName("없는 신청은 NOT_FOUND, 남의 신청은 ACCESS_DENIED이고 신청은 바뀌지 않는다")
     void payChecksExistenceThenOwner() {
         long programId = fixture.saveProgram(3, false);
         long owner = fixture.saveMember();
@@ -206,7 +206,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 결제 대기 신청을 취소하면 환불 없이 CANCELED(사유 USER)가 되고, 결제 기한이 지난 뒤에도 취소할 수 있다")
+    @DisplayName("결제 대기 신청을 취소하면 환불 없이 CANCELED(사유 USER)가 되고, 결제 기한이 지난 뒤에도 취소할 수 있다")
     void cancelPendingApplication() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -235,7 +235,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 확정 신청을 환불 기한 정각에 취소하면 결제가 REFUNDED가 되고, 자리가 돌아와 다른 회원이 신청할 수 있다")
+    @DisplayName("확정 신청을 환불 기한 정각에 취소하면 결제가 REFUNDED가 되고, 자리가 돌아와 다른 회원이 신청할 수 있다")
     void cancelConfirmedApplicationRefundsAndFreesSeat() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -270,7 +270,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 확정 신청을 환불 기한 1초 뒤에 취소하면 PROGRAM_CANCEL_NOT_ALLOWED이고 신청과 결제는 그대로이다")
+    @DisplayName("확정 신청을 환불 기한 1초 뒤에 취소하면 PROGRAM_CANCEL_NOT_ALLOWED이고 신청과 결제는 그대로이다")
     void cancelConfirmedAfterRefundDeadlineIsRejected() {
         long programId = fixture.saveProgram(1, false);
         long memberId = fixture.saveMember();
@@ -290,7 +290,7 @@ class ProgramPaymentServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 이미 취소한 신청을 다시 취소하거나 만료된 신청을 취소하면 PROGRAM_INVALID_STATE이다")
+    @DisplayName("이미 취소한 신청을 다시 취소하거나 만료된 신청을 취소하면 PROGRAM_INVALID_STATE이다")
     void cancelRejectsFinishedApplication() {
         long programId = fixture.saveProgram(3, false);
         long memberId = fixture.saveMember();

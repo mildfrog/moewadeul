@@ -55,7 +55,7 @@ class SpotReviewConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-10] 서로 다른 회원 20명이 같은 장소에 동시에 후기를 쓰면 모두 저장되고, 상세의 후기 수와 평균이 저장된 행과 일치한다")
+    @DisplayName("서로 다른 회원 20명이 같은 장소에 동시에 후기를 쓰면 모두 저장되고, 상세의 후기 수와 평균이 저장된 행과 일치한다")
     void concurrentReviewsFromDifferentMembersAreAllCounted() throws Exception {
         // given
         long spotId = saveSpot();
@@ -77,7 +77,7 @@ class SpotReviewConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-10] 같은 회원이 같은 장소에 같은 방문일로 동시에 20번 쓰면 1건만 저장되고 나머지는 SPOT_REVIEW_DUPLICATED다")
+    @DisplayName("같은 회원이 같은 장소에 같은 방문일로 동시에 20번 쓰면 1건만 저장되고 나머지는 SPOT_REVIEW_DUPLICATED다")
     void sameMemberSameVisitedDateIsSavedOnce() throws Exception {
         // given
         long spotId = saveSpot();

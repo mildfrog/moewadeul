@@ -1,9 +1,9 @@
 package com.moewadeul.member.account.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.time.Instant;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public final class LockedMember {
 
     private final Member member;

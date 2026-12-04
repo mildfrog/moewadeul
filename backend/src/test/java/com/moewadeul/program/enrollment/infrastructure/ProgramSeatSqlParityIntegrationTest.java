@@ -6,10 +6,12 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.program.enrollment.application.ProgramApplyFixture;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramApplication;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.SeatClaim;
 import com.moewadeul.program.management.application.ProgramCatalogFixture;
+import jakarta.persistence.EntityManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -28,10 +30,10 @@ class ProgramSeatSqlParityIntegrationTest {
             List.of(Duration.ofSeconds(-1), Duration.ZERO, Duration.ofSeconds(1));
 
     @Autowired
-    private ProgramApplicationRepository applicationRepository;
+    private ProgramSeatHolderRepository seatHolderRepository;
 
     @Autowired
-    private ProgramApplicationJpaRepository applicationJpaRepository;
+    private EntityManager entityManager;
 
     @Autowired
     private ProgramApplicationMapper applicationMapper;
@@ -56,13 +58,13 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] 좌석 점유 수는 도메인 저장소·MyBatis 집계·남은 자리 조회가 모두 ProgramApplication.isSeatHolderAt과 같다")
+    @DisplayName("좌석 점유 수는 도메인 저장소·MyBatis 집계·남은 자리 조회가 모두 ProgramApplication.isSeatHolderAt과 같다")
     void everySeatCountAgreesWithDomainRule() {
         // given
         SeatCase program = insertEveryStatusAndPaymentDue();
 
         // when
-        long domainCount = applicationRepository.countSeatHolders(program.id(), NOW);
+        long domainCount = seatHolderRepository.countSeatHolders(program.id(), NOW);
         long mapperCount = applicationMapper.countSeatHolders(program.id(), NOW);
         int detailTaken = catalog.takenSeatsInDetailQuery(program.id(), NOW);
 
@@ -74,7 +76,7 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] insertIfSeatAvailable은 정원이 도메인이 센 점유 수와 같으면 0, 하나 더 크면 1을 돌려준다")
+    @DisplayName("insertIfSeatAvailable은 정원이 도메인이 센 점유 수와 같으면 0, 하나 더 크면 1을 돌려준다")
     void insertIfSeatAvailableAgreesWithDomainRule() {
         // given
         SeatCase program = insertEveryStatusAndPaymentDue();
@@ -92,7 +94,7 @@ class ProgramSeatSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PG-03] 같은 트랜잭션에서 취소한 신청은 바로 이어 센 좌석 점유 수에서 빠진다")
+    @DisplayName("같은 트랜잭션에서 취소한 신청은 바로 이어 센 좌석 점유 수에서 빠진다")
     void countSeesCancellationInSameTransactionWithoutPriorQuery() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -102,8 +104,8 @@ class ProgramSeatSqlParityIntegrationTest {
 
         // when
         long count = transactionTemplate.execute(status -> {
-            applicationJpaRepository.findById(canceledId).orElseThrow().cancelByMember(NOW, NOW);
-            return applicationRepository.countSeatHolders(programId, NOW);
+            entityManager.find(ProgramApplication.class, canceledId).cancelByMember(NOW, NOW);
+            return seatHolderRepository.countSeatHolders(programId, NOW);
         });
 
         // then
@@ -118,8 +120,12 @@ class ProgramSeatSqlParityIntegrationTest {
                 fixture.saveApplication(programId, fixture.saveMember(), status.name(), NOW.plus(offset));
             }
         }
-        int expected = (int) applicationJpaRepository.findAll().stream()
-                .filter(application -> application.getProgramId() == programId)
+        int expected = (int) entityManager
+                .createQuery(
+                        "SELECT a FROM ProgramApplication a WHERE a.programId = :programId", ProgramApplication.class)
+                .setParameter("programId", programId)
+                .getResultList()
+                .stream()
                 .filter(application -> application.isSeatHolderAt(NOW))
                 .count();
         return new SeatCase(programId, total, expected);

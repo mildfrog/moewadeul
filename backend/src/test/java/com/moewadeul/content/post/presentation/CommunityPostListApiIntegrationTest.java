@@ -57,7 +57,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-09] 목록 항목은 정해진 필드만 담고, 응답 어디에도 작성자의 이메일이 없다")
+    @DisplayName("목록 항목은 정해진 필드만 담고, 응답 어디에도 작성자의 이메일이 없다")
     void listItemHasOnlyDefinedFieldsAndNoEmail() throws Exception {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -91,7 +91,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 목록의 excerpt는 본문 앞 100자이고, 상세의 content는 본문 전체다")
+    @DisplayName("목록의 excerpt는 본문 앞 100자이고, 상세의 content는 본문 전체다")
     void excerptIsFirstHundredCharacters() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -108,7 +108,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] spotId로 거르면 그 장소에 연결한 글만 돌려주고, 거르지 않으면 모든 글을 한 목록으로 돌려준다")
+    @DisplayName("spotId로 거르면 그 장소에 연결한 글만 돌려주고, 거르지 않으면 모든 글을 한 목록으로 돌려준다")
     void filtersBySpot() {
         // given
         long spotA = fixture.insertSpot("A 장소", "ACTIVE");
@@ -141,7 +141,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 최신 글부터 size건씩 주고, 다음 페이지가 있을 때만 hasNext가 true이다")
+    @DisplayName("최신 글부터 size건씩 주고, 다음 페이지가 있을 때만 hasNext가 true이다")
     void pagesNewestFirstWithHasNext() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -175,7 +175,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 페이지 사이에 새 글이 올라와도 다음 페이지는 이미 읽은 글을 다시 주거나 건너뛰지 않고, 새 글은 첫 페이지부터 다시 읽을 때 맨 앞에 나온다")
+    @DisplayName("페이지 사이에 새 글이 올라와도 다음 페이지는 이미 읽은 글을 다시 주거나 건너뛰지 않고, 새 글은 첫 페이지부터 다시 읽을 때 맨 앞에 나온다")
     void newPostBetweenPagesDoesNotShiftNextPage() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -199,8 +199,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-29] 마지막 글의 id나 그보다 작은 cursor를 보내면 빈 목록과 hasNext=false, nextCursor=null을 주고, 아주 큰 cursor는 첫 페이지와 같다")
+    @DisplayName("마지막 글의 id나 그보다 작은 cursor를 보내면 빈 목록과 hasNext=false, nextCursor=null을 주고, 아주 큰 cursor는 첫 페이지와 같다")
     void cursorBeyondOldestPostGivesEmptyLastPage() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -222,7 +221,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
+    @DisplayName("cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
     void listRejectsBadCursor() {
         // when
         MvcTestResult zero = mvc.get().uri(POSTS + "?cursor=0").exchange();
@@ -237,7 +236,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-01] 목록은 전체 글 수와 페이지 수 없이 hasNext만 주고, 마지막 페이지 너머를 요청하면 빈 목록과 hasNext=false를 준다")
+    @DisplayName("목록은 전체 글 수와 페이지 수 없이 hasNext만 주고, 마지막 페이지 너머를 요청하면 빈 목록과 hasNext=false를 준다")
     void listGivesOnlyHasNextAndHandlesPageBeyondLast() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -280,7 +279,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 범위를 벗어난 size는 400 INVALID_INPUT이다")
+    @DisplayName("범위를 벗어난 size는 400 INVALID_INPUT이다")
     void listRejectsBadSize() {
         // when
         MvcTestResult tooBig = mvc.get().uri(POSTS + "?size=51").exchange();
@@ -293,7 +292,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 연결한 장소가 나중에 숨겨지면 글은 그대로 두고 목록과 상세에서 spot 필드만 빠진다")
+    @DisplayName("연결한 장소가 나중에 숨겨지면 글은 그대로 두고 목록과 상세에서 spot 필드만 빠진다")
     void spotFieldDisappearsWhenLinkedSpotIsHiddenLater() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -316,7 +315,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-09][PV-08] 작성자가 탈퇴하면 목록과 상세에 익명 닉네임 탈퇴회원_{id}로 보인다")
+    @DisplayName("작성자가 탈퇴하면 목록과 상세에 익명 닉네임 탈퇴회원_{id}로 보인다")
     void withdrawnAuthorShowsAnonymizedNickname() {
         // given
         Member author = fixture.saveMember("새벽능선");
@@ -340,7 +339,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-12] 인기글 목록에는 좋아요 5개 이상인 글만 나오고, 좋아요가 취소돼 4개가 되면 빠지며, 전체 글 수도 인기글로 센다")
+    @DisplayName("인기글 목록에는 좋아요 5개 이상인 글만 나오고, 좋아요가 취소돼 4개가 되면 빠지며, 전체 글 수도 인기글로 센다")
     void popularListKeepsOnlyPostsWithFiveOrMoreLikes() {
         // given
         Cookie author = fixture.verifiedSession(fixture.saveMember(null));
@@ -379,7 +378,7 @@ class CommunityPostListApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-01][CM-12] 활성이 아닌 글과 숨긴 장소의 글이 섞여도 조건마다 hasNext를 따라 페이지를 끝까지 넘기면 맞는 글이 빠짐없이 최신순으로 나온다")
+    @DisplayName("활성이 아닌 글과 숨긴 장소의 글이 섞여도 조건마다 hasNext를 따라 페이지를 끝까지 넘기면 맞는 글이 빠짐없이 최신순으로 나온다")
     void pagingThroughEveryConditionReturnsEveryMatchNewestFirst() throws Exception {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");

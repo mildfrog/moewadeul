@@ -68,7 +68,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 업로드 URL을 발급하면 기록에 붙지 않은 행을 만들고, 객체 키는 memory/회원 ID/로 시작한다")
+    @DisplayName("업로드 URL을 발급하면 기록에 붙지 않은 행을 만들고, 객체 키는 memory/회원 ID/로 시작한다")
     void issueCreatesUnattachedRow() {
         // when
         ImageUpload upload = uploadService.issue(memberId, command("image/webp", SIZE));
@@ -84,7 +84,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일 크기를 보내면 원본과 같은 UUID에 _thumb.jpg를 붙인 키로 JPEG 썸네일 업로드 URL도 발급한다")
+    @DisplayName("썸네일 크기를 보내면 원본과 같은 UUID에 _thumb.jpg를 붙인 키로 JPEG 썸네일 업로드 URL도 발급한다")
     void issueWithThumbnailCreatesThumbnailKey() {
         // when
         ImageUpload upload = uploadService.issue(memberId, withThumbnail("image/png", SIZE, THUMBNAIL_SIZE));
@@ -103,7 +103,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일 크기가 0이거나 256KB를 넘으면 thumbnailSizeBytes 필드의 INVALID_INPUT으로 거부한다")
+    @DisplayName("썸네일 크기가 0이거나 256KB를 넘으면 thumbnailSizeBytes 필드의 INVALID_INPUT으로 거부한다")
     void issueRejectsThumbnailSize() {
         assertInvalid(
                 () -> uploadService.issue(memberId, withThumbnail("image/png", SIZE, 0)),
@@ -116,7 +116,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일 URL도 발급한 사진은 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
+    @DisplayName("썸네일 URL도 발급한 사진은 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
     void attachRequiresThumbnailWhenIssued() {
         // given
         long missing = issueWithThumbnail();
@@ -138,7 +138,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 허용하지 않는 형식이나 5MB를 넘는 크기는 INVALID_INPUT으로 거부한다")
+    @DisplayName("허용하지 않는 형식이나 5MB를 넘는 크기는 INVALID_INPUT으로 거부한다")
     void issueRejectsTypeAndSize() {
         assertInvalid(
                 () -> uploadService.issue(memberId, command("image/gif", SIZE)), "contentType", "허용하지 않는 사진 형식이에요.");
@@ -150,7 +150,7 @@ class MemoryImageIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-33][MM-05] 23시간 안에 발급해 기록에 붙지 않은 사진이 30장이면 다음 발급은 429 IMAGE_UPLOAD_LIMITED이고 행을 만들지 않으며, 가장 오래된 사진이 23시간을 넘겨 붙일 수 없게 되면 다시 발급한다")
+            "23시간 안에 발급해 기록에 붙지 않은 사진이 30장이면 다음 발급은 429 IMAGE_UPLOAD_LIMITED이고 행을 만들지 않으며, 가장 오래된 사진이 23시간을 넘겨 붙일 수 없게 되면 다시 발급한다")
     void issueLimitsUnattachedUploads() {
         // given
         uploadService.issue(memberId, command("image/jpeg", SIZE));
@@ -175,7 +175,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 기록에 붙인 사진과 다른 회원의 사진은 발급 상한에 세지 않는다")
+    @DisplayName("기록에 붙인 사진과 다른 회원의 사진은 발급 상한에 세지 않는다")
     void issueLimitCountsOnlyOwnUnattachedUploads() {
         // given
         List<Long> attached = uploadedImages(MemoryImage.MAX_PER_MEMORY);
@@ -194,7 +194,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 사진 10장은 붙이고, 11장, 같은 ID 두 번, 저장소에 없는 사진, 다른 기록에 붙은 사진은 imageIds 오류로 거부한다")
+    @DisplayName("사진 10장은 붙이고, 11장, 같은 ID 두 번, 저장소에 없는 사진, 다른 기록에 붙은 사진은 imageIds 오류로 거부한다")
     void attachRules() {
         // given
         List<Long> ten = uploadedImages(10);
@@ -221,7 +221,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 다른 회원의 사진과 빈 사진 ID는 붙일 수 없는 사진으로 거부하고, 수정에서 imageIds를 null로 보내면 빈 배열을 보내라고 안내한다")
+    @DisplayName("다른 회원의 사진과 빈 사진 ID는 붙일 수 없는 사진으로 거부하고, 수정에서 imageIds를 null로 보내면 빈 배열을 보내라고 안내한다")
     void reviseRejectsOthersImagesAndNullIds() {
         // given
         long others = uploaded(memberFixture.save().getId());
@@ -248,7 +248,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 수정에서 imageIds를 보내면 목록을 통째로 바꾸고 빠진 사진은 떨어지며, 보내지 않으면 그대로 둔다")
+    @DisplayName("수정에서 imageIds를 보내면 목록을 통째로 바꾸고 빠진 사진은 떨어지며, 보내지 않으면 그대로 둔다")
     void reviseReplacesOrKeepsImages() {
         // given
         long kept = uploaded(memberId);
@@ -271,7 +271,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 기록을 지우면 사진은 떨어지고, 24시간이 지나면 정리 작업이 행과 저장소 객체를 지운다")
+    @DisplayName("기록을 지우면 사진은 떨어지고, 24시간이 지나면 정리 작업이 행과 저장소 객체를 지운다")
     void deletedMemoryImagesAreCleanedUp() {
         // given
         long image = uploaded(memberId);
@@ -293,7 +293,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 사진을 붙인 기록들을 지워 떨어진 사진이 30장이어도 다음 업로드 URL 발급은 막히지 않는다")
+    @DisplayName("사진을 붙인 기록들을 지워 떨어진 사진이 30장이어도 다음 업로드 URL 발급은 막히지 않는다")
     void detachedImagesDoNotCountTowardUploadLimit() {
         // given
         int perMemory = MemoryImage.KIND.maxPerParent();
@@ -309,7 +309,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 정리 작업은 썸네일이 있는 사진의 원본과 썸네일 객체를 모두 지운다")
+    @DisplayName("정리 작업은 썸네일이 있는 사진의 원본과 썸네일 객체를 모두 지운다")
     void cleanupDeletesOriginalAndThumbnail() {
         // given
         long image = issueWithThumbnail();
@@ -329,7 +329,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 정리 작업은 원본 객체 삭제가 실패해도 썸네일 객체를 지우고, 행을 남겨 다음 정리에서 다시 지우며 실패를 한 번 센다")
+    @DisplayName("정리 작업은 원본 객체 삭제가 실패해도 썸네일 객체를 지우고, 행을 남겨 다음 정리에서 다시 지우며 실패를 한 번 센다")
     void cleanupDeletesThumbnailEvenWhenOriginalDeleteFails() {
         // given
         long image = issueWithThumbnail();
@@ -350,7 +350,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 오래됐어도 기록에 붙은 사진은 정리 작업이 지우지 않는다")
+    @DisplayName("오래됐어도 기록에 붙은 사진은 정리 작업이 지우지 않는다")
     void cleanupKeepsAttachedImages() {
         // given
         long attached = uploaded(memberId);
@@ -369,7 +369,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 저장소 삭제가 계속 실패하는 사진이 한 묶음을 채워도 정리 작업은 건너뛰고 뒤의 사진까지 지운다")
+    @DisplayName("저장소 삭제가 계속 실패하는 사진이 한 묶음을 채워도 정리 작업은 건너뛰고 뒤의 사진까지 지운다")
     void cleanupSkipsPastPersistentlyFailingBatch() {
         // given
         long template = uploaded(memberId);
@@ -393,7 +393,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 붙지 않은 채 정리 작업이 지울 때가 가까운 사진은 새 기록에 붙이지 못한다")
+    @DisplayName("붙지 않은 채 정리 작업이 지울 때가 가까운 사진은 새 기록에 붙이지 못한다")
     void attachRejectsImageNearCleanup() {
         // given
         long image = uploaded(memberId);
@@ -405,7 +405,7 @@ class MemoryImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 이미 붙어 있는 사진은 오래돼도 같은 기록을 고칠 때 그대로 둘 수 있다")
+    @DisplayName("이미 붙어 있는 사진은 오래돼도 같은 기록을 고칠 때 그대로 둘 수 있다")
     void attachedImageStaysOnReviseWhenOld() {
         // given
         long kept = uploaded(memberId);

@@ -54,7 +54,7 @@ class CompanionReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15][TR-01][NFR-07] 본인확인을 하지 않은 단계 0 회원이 작성할 후기 목록을 부르면 403 TRUST_LEVEL_INSUFFICIENT로 응답한다")
+    @DisplayName("본인확인을 하지 않은 단계 0 회원이 작성할 후기 목록을 부르면 403 TRUST_LEVEL_INSUFFICIENT로 응답한다")
     void levelZeroMemberCannotReadPendingReviews() {
         // given
         Cookie session = verifiedSession(fixture.saveMember("단계영"));
@@ -71,7 +71,7 @@ class CompanionReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15][TR-01][NFR-07] 완료된 베이스캠프의 멤버라도 단계 0이면 후기를 쓸 수 없고 403 TRUST_LEVEL_INSUFFICIENT로 응답한다")
+    @DisplayName("완료된 베이스캠프의 멤버라도 단계 0이면 후기를 쓸 수 없고 403 TRUST_LEVEL_INSUFFICIENT로 응답한다")
     void levelZeroMemberCannotWriteReview() {
         // given
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_AT);

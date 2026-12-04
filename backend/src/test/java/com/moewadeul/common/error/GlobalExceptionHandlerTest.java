@@ -290,7 +290,7 @@ class GlobalExceptionHandlerTest {
 
     @ParameterizedTest(name = "{0}ms -> {1}초")
     @CsvSource({"0,1", "1,1", "1000,1", "1001,2", "90000,90"})
-    @DisplayName("[PW-03][EV-03] 요청 과다 예외는 429와 올림한 초 단위 Retry-After 헤더, 일반 오류 본문으로 응답한다")
+    @DisplayName("요청 과다 예외는 429와 올림한 초 단위 Retry-After 헤더, 일반 오류 본문으로 응답한다")
     void rateLimitedExceptionAddsRetryAfterHeader(long retryAfterMillis, String expectedSeconds) {
         MvcTestResult result =
                 mvc.get().uri("/test/rate-limited?millis=" + retryAfterMillis).exchange();

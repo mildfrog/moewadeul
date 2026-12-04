@@ -40,7 +40,7 @@ class OutboxEventCleanupIndexIntegrationTest {
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
-    @DisplayName("[F-01] 발행 완료 이벤트 정리는 (status, published_at) 인덱스로 기한이 지난 행만 읽고 지운다")
+    @DisplayName("발행 완료 이벤트 정리는 (status, published_at) 인덱스로 기한이 지난 행만 읽고 지운다")
     void outboxCleanupUsesStatusPublishedAtIndex() {
         // given
         List<NewOutboxEvent> rows = new ArrayList<>();

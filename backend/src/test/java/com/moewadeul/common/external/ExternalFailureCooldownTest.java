@@ -29,7 +29,7 @@ class ExternalFailureCooldownTest {
     private final AtomicInteger calls = new AtomicInteger();
 
     @Test
-    @DisplayName("[NFR-05] 다시 보내도 응답하지 못한 호출이 있으면, 쉬는 동안의 호출은 외부 API를 부르지 않고 건너뛴 수를 지표에 남긴다")
+    @DisplayName("다시 보내도 응답하지 못한 호출이 있으면, 쉬는 동안의 호출은 외부 API를 부르지 않고 건너뛴 수를 지표에 남긴다")
     void skipsCallsWhileResting() {
         // given
         triggerOutage();
@@ -51,7 +51,7 @@ class ExternalFailureCooldownTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 쉬는 시간이 지나기 직전까지는 계속 건너뛰고, 지나면 외부 API를 다시 부른다")
+    @DisplayName("쉬는 시간이 지나기 직전까지는 계속 건너뛰고, 지나면 외부 API를 다시 부른다")
     void callsAgainOnlyAfterCooldown() {
         // given
         triggerOutage();
@@ -65,7 +65,7 @@ class ExternalFailureCooldownTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 시험 호출이 성공하면 바로 정상으로 돌아오고, 실패하면 다시 쉬는 시간만큼 쉰다")
+    @DisplayName("시험 호출이 성공하면 바로 정상으로 돌아오고, 실패하면 다시 쉬는 시간만큼 쉰다")
     void probeDecidesNextState() {
         // given
         triggerOutage();
@@ -83,7 +83,7 @@ class ExternalFailureCooldownTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 외부 API가 오류 코드로 답한 호출은 API가 살아 있다는 뜻이라서 쉬지 않는다")
+    @DisplayName("외부 API가 오류 코드로 답한 호출은 API가 살아 있다는 뜻이라서 쉬지 않는다")
     void doesNotRestWhenFailureIsNotOutage() {
         // when
         assertThatThrownBy(() -> cooldown.call(
@@ -101,7 +101,7 @@ class ExternalFailureCooldownTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 쉬는 시간이 지났을 때 동시에 들어온 호출 중 하나만 외부 API를 부른다")
+    @DisplayName("쉬는 시간이 지났을 때 동시에 들어온 호출 중 하나만 외부 API를 부른다")
     void onlyOneCallProbesAfterCooldown() throws Exception {
         // given
         triggerOutage();
@@ -159,7 +159,7 @@ class ExternalFailureCooldownTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 쉬는 시간을 0으로 두면 실패가 이어져도 쉬지 않는다")
+    @DisplayName("쉬는 시간을 0으로 두면 실패가 이어져도 쉬지 않는다")
     void neverRestsWhenCooldownIsZero() {
         // given
         ExternalFailureCooldown disabled = new ExternalFailureCooldown(

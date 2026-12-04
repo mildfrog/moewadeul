@@ -13,7 +13,7 @@ class SendWindowTest {
     private static final Instant NOW = MutableClock.DEFAULT_INSTANT;
 
     @Test
-    @DisplayName("[F-01][EV-03] 두 기간을 더하면 횟수는 합치고 가장 오래된 시각은 이른 쪽이다")
+    @DisplayName("두 기간을 더하면 횟수는 합치고 가장 오래된 시각은 이른 쪽이다")
     void plusSumsCountsAndKeepsEarlierOldest() {
         // given
         SendWindow issued = new SendWindow(3, NOW.minus(Duration.ofMinutes(10)));
@@ -25,7 +25,7 @@ class SendWindowTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 한쪽에 발송이 없으면 다른 쪽의 시각을 그대로 쓴다")
+    @DisplayName("한쪽에 발송이 없으면 다른 쪽의 시각을 그대로 쓴다")
     void plusKeepsOtherOldestWhenOneSideIsEmpty() {
         // given
         SendWindow empty = new SendWindow(0, null);

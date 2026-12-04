@@ -63,7 +63,7 @@ class IdempotencyExecutorIntegrationTest {
     private static final Duration CRASH_RECOVERY = Duration.ofMinutes(5);
 
     @Test
-    @DisplayName("[NFR-03] 첫 요청은 실행해 완료로 저장하고, 같은 키로 다시 보내면 action 없이 같은 값을 돌려준다")
+    @DisplayName("첫 요청은 실행해 완료로 저장하고, 같은 키로 다시 보내면 action 없이 같은 값을 돌려준다")
     void replaysStoredResult() {
         long memberId = memberFixture.save().getId();
         AtomicInteger calls = new AtomicInteger();
@@ -87,7 +87,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 같은 키에 본문이 다르면 IDEMPOTENCY_KEY_REUSED")
+    @DisplayName("같은 키에 본문이 다르면 IDEMPOTENCY_KEY_REUSED")
     void differentPayloadWithSameKeyIsRejected() {
         long memberId = memberFixture.save().getId();
         run(memberId, "key-1", OPERATION, Map.of("a", 1), () -> new Result(1, "x"));
@@ -99,7 +99,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 같은 키에 operation이 다르면 IDEMPOTENCY_KEY_REUSED")
+    @DisplayName("같은 키에 operation이 다르면 IDEMPOTENCY_KEY_REUSED")
     void differentOperationWithSameKeyIsRejected() {
         long memberId = memberFixture.save().getId();
         run(memberId, "key-1", OPERATION, null, () -> new Result(1, "x"));
@@ -111,7 +111,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 회원이 다르면 같은 키도 따로 실행한다")
+    @DisplayName("회원이 다르면 같은 키도 따로 실행한다")
     void sameKeyOfDifferentMembersRunsSeparately() {
         long member1 = memberFixture.save().getId();
         long member2 = memberFixture.save().getId();
@@ -125,7 +125,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 응답 없는 선점 행이 있으면 IDEMPOTENCY_IN_PROGRESS이고 action을 부르지 않는다")
+    @DisplayName("응답 없는 선점 행이 있으면 IDEMPOTENCY_IN_PROGRESS이고 action을 부르지 않는다")
     void inProgressRowIsConflict() {
         long memberId = memberFixture.save().getId();
         run(memberId, "key-1", OPERATION, null, () -> new Result(1, "x"));
@@ -143,7 +143,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 서버가 작업 도중 죽어 선점만 남으면, 하루 정리를 기다리지 않고 5분 뒤 같은 키로 다시 보낸 요청이 작업을 한 번 실행하고 그 결과를 재전송에도 돌려준다")
+    @DisplayName("서버가 작업 도중 죽어 선점만 남으면, 하루 정리를 기다리지 않고 5분 뒤 같은 키로 다시 보낸 요청이 작업을 한 번 실행하고 그 결과를 재전송에도 돌려준다")
     void abandonedClaimIsTakenOver() {
         long memberId = memberFixture.save().getId();
         leaveAbandonedClaim(memberId, "key-1", Map.of("a", 1));
@@ -160,7 +160,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 사진 확인이 3분 30초 걸린 요청에 화면이 같은 키로 다시 보내도 넘겨받지 않고 409, 원래 요청이 한 번 커밋한다")
+    @DisplayName("사진 확인이 3분 30초 걸린 요청에 화면이 같은 키로 다시 보내도 넘겨받지 않고 409, 원래 요청이 한 번 커밋한다")
     void retryDoesNotTakeOverSlowestLiveRequest() {
         long memberId = memberFixture.save().getId();
         AtomicInteger calls = new AtomicInteger();
@@ -192,7 +192,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 오래된 선점이어도 본문이 다르면 넘겨받지 않고 IDEMPOTENCY_KEY_REUSED")
+    @DisplayName("오래된 선점이어도 본문이 다르면 넘겨받지 않고 IDEMPOTENCY_KEY_REUSED")
     void abandonedClaimOfDifferentRequestIsNotTakenOver() {
         long memberId = memberFixture.save().getId();
         leaveAbandonedClaim(memberId, "key-1", Map.of("a", 1));
@@ -204,7 +204,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 살아 있지만 느린 요청이 선점을 빼앗기면 그 작업은 롤백되고, 넘겨받은 요청의 결과와 기록은 그대로 남는다")
+    @DisplayName("살아 있지만 느린 요청이 선점을 빼앗기면 그 작업은 롤백되고, 넘겨받은 요청의 결과와 기록은 그대로 남는다")
     void slowRequestThatLostItsClaimRollsBack() {
         long memberId = memberFixture.save().getId();
 
@@ -230,7 +230,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 넘겨받은 요청이 실패해도 그사이 다른 요청이 넘겨받은 선점은 지우지 않는다")
+    @DisplayName("넘겨받은 요청이 실패해도 그사이 다른 요청이 넘겨받은 선점은 지우지 않는다")
     void failedRequestDoesNotReleaseClaimItLost() {
         long memberId = memberFixture.save().getId();
         BusinessException failure = new BusinessException(CommonErrorCode.ACCESS_DENIED);
@@ -245,7 +245,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] action이 BusinessException을 던지면 선점 행을 지우고, 같은 키로 다시 보내면 다시 실행한다")
+    @DisplayName("action이 BusinessException을 던지면 선점 행을 지우고, 같은 키로 다시 보내면 다시 실행한다")
     void failedActionReleasesClaim() {
         long memberId = memberFixture.save().getId();
         BusinessException failure = new BusinessException(CommonErrorCode.ACCESS_DENIED);
@@ -263,7 +263,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 트랜잭션 전 검사는 선점 뒤 한 번만 돌고 같은 키 재전송에서는 돌지 않는다")
+    @DisplayName("트랜잭션 전 검사는 선점 뒤 한 번만 돌고 같은 키 재전송에서는 돌지 않는다")
     void precheckOutsideTransactionRunsOnlyForTheFirstRequest() {
         long memberId = memberFixture.save().getId();
         AtomicInteger checks = new AtomicInteger();
@@ -275,7 +275,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 트랜잭션 전 검사가 실패하면 action 없이 선점 행을 지우고, 같은 키로 다시 보내면 다시 실행한다")
+    @DisplayName("트랜잭션 전 검사가 실패하면 action 없이 선점 행을 지우고, 같은 키로 다시 보내면 다시 실행한다")
     void failedBeforeTransactionStepReleasesClaim() {
         long memberId = memberFixture.save().getId();
         BusinessException failure = new BusinessException(CommonErrorCode.INVALID_INPUT);
@@ -301,7 +301,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 키가 없으면 IDEMPOTENCY_KEY_REQUIRED, 형식이 틀리면 INVALID_INPUT")
+    @DisplayName("키가 없으면 IDEMPOTENCY_KEY_REQUIRED, 형식이 틀리면 INVALID_INPUT")
     void rejectsMissingAndMalformedKey() {
         long memberId = memberFixture.save().getId();
 
@@ -317,7 +317,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 대소문자만 다른 키는 같은 키로 본다")
+    @DisplayName("대소문자만 다른 키는 같은 키로 본다")
     void keysDifferingOnlyByCaseAreTheSame() {
         long memberId = memberFixture.save().getId();
         AtomicInteger calls = new AtomicInteger();
@@ -330,7 +330,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 없는 회원으로 선점하면 외래 키 실패가 그대로 올라오고 IDEMPOTENCY_IN_PROGRESS가 아니다")
+    @DisplayName("없는 회원으로 선점하면 외래 키 실패가 그대로 올라오고 IDEMPOTENCY_IN_PROGRESS가 아니다")
     void foreignKeyFailureIsNotInProgress() {
         long missingMemberId = memberFixture.save().getId() + 1_000;
         AtomicInteger calls = new AtomicInteger();
@@ -345,7 +345,7 @@ class IdempotencyExecutorIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 트랜잭션 안에서 부르면 IllegalStateException")
+    @DisplayName("트랜잭션 안에서 부르면 IllegalStateException")
     void rejectsCallInsideTransaction() {
         long memberId = memberFixture.save().getId();
 

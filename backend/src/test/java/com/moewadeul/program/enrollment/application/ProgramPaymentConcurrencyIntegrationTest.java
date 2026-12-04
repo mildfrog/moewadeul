@@ -59,7 +59,7 @@ class ProgramPaymentConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-19][NFR-03][PG-08] 같은 신청을 다른 멱등성 키로 동시에 결제하면 한 번만 성공하고 나머지는 PROGRAM_INVALID_STATE이며 결제 행은 1건이다")
+    @DisplayName("같은 신청을 다른 멱등성 키로 동시에 결제하면 한 번만 성공하고 나머지는 PROGRAM_INVALID_STATE이며 결제 행은 1건이다")
     void differentKeysPayOnce() throws Exception {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -83,7 +83,7 @@ class ProgramPaymentConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-19][NFR-03][PG-08] 같은 신청을 같은 멱등성 키로 동시에 결제하면 결제 행은 1건이고 나머지는 같은 결과를 받거나 IDEMPOTENCY_IN_PROGRESS이다")
+    @DisplayName("같은 신청을 같은 멱등성 키로 동시에 결제하면 결제 행은 1건이고 나머지는 같은 결과를 받거나 IDEMPOTENCY_IN_PROGRESS이다")
     void sameKeyPaysOnce() throws Exception {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -104,7 +104,7 @@ class ProgramPaymentConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-19] 결제와 관리자 행사 취소가 동시에 일어나면 (결제 후 취소·환불) 또는 (결제 없이 취소) 중 하나로 끝나고 환불 알림 이벤트가 결과와 같다")
+    @DisplayName("결제와 관리자 행사 취소가 동시에 일어나면 (결제 후 취소·환불) 또는 (결제 없이 취소) 중 하나로 끝나고 환불 알림 이벤트가 결과와 같다")
     void payAndProgramCancelEndConsistently() throws Exception {
         // given
         long programId = fixture.saveProgram(3, false);

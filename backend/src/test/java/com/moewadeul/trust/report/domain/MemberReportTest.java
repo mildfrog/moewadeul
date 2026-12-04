@@ -19,7 +19,7 @@ class MemberReportTest {
     private static final Instant NOW = Instant.parse("2026-10-05T03:00:00Z");
 
     @Test
-    @DisplayName("[SN-01] 회원 신고를 만들면 접수 상태이고, 종류는 유형에서 정해지며 후기 ID는 없다")
+    @DisplayName("회원 신고를 만들면 접수 상태이고, 종류는 유형에서 정해지며 후기 ID는 없다")
     void receiveMemberReport() {
         MemberReport report = MemberReport.receive(10L, 11L, 3L, null, ReportType.NO_SHOW, "약속 장소에 오지 않았다", NOW);
 
@@ -35,7 +35,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 성희롱·위협 신고는 긴급 신고로 만들어진다")
+    @DisplayName("성희롱·위협 신고는 긴급 신고로 만들어진다")
     void harassmentReportIsUrgent() {
         MemberReport report = MemberReport.receive(10L, 11L, 3L, null, ReportType.HARASSMENT_OR_THREAT, "위협했다", NOW);
 
@@ -43,7 +43,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 후기 신고는 REVIEW 종류이고 동행 후기 ID를 담는다")
+    @DisplayName("후기 신고는 REVIEW 종류이고 동행 후기 ID를 담는다")
     void receiveReviewReport() {
         MemberReport report = MemberReport.receive(10L, 11L, 3L, 77L, ReportType.INAPPROPRIATE_REVIEW, "허위 후기", NOW);
 
@@ -93,7 +93,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 접수된 신고의 검토를 시작하면 검토 중이 되고 검토한 관리자와 시각을 남긴다")
+    @DisplayName("접수된 신고의 검토를 시작하면 검토 중이 되고 검토한 관리자와 시각을 남긴다")
     void startReviewMovesReceivedToInReview() {
         MemberReport report = receivedReport();
         Instant later = NOW.plusSeconds(60);
@@ -107,7 +107,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 검토 중인 신고를 조치하면 ACTIONED가 되고 처리한 관리자, 처리 시각, 메모를 남긴다")
+    @DisplayName("검토 중인 신고를 조치하면 ACTIONED가 되고 처리한 관리자, 처리 시각, 메모를 남긴다")
     void actionRecordsHandlerAndNote() {
         MemberReport report = inReviewReport();
         Instant later = NOW.plusSeconds(120);
@@ -122,7 +122,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 검토 중인 신고를 기각하면 DISMISSED가 되고, 공백뿐인 메모는 없는 것으로 저장한다")
+    @DisplayName("검토 중인 신고를 기각하면 DISMISSED가 되고, 공백뿐인 메모는 없는 것으로 저장한다")
     void dismissStoresBlankNoteAsNull() {
         MemberReport report = inReviewReport();
 
@@ -134,7 +134,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 접수 상태에서 바로 조치하거나 기각하면 REPORT_INVALID_STATE이다")
+    @DisplayName("접수 상태에서 바로 조치하거나 기각하면 REPORT_INVALID_STATE이다")
     void cannotResolveBeforeReview() {
         MemberReport report = receivedReport();
 
@@ -150,7 +150,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 이미 검토 중이거나 처리된 신고는 다시 검토하거나 처리하지 못한다")
+    @DisplayName("이미 검토 중이거나 처리된 신고는 다시 검토하거나 처리하지 못한다")
     void cannotRepeatTransitions() {
         MemberReport inReview = inReviewReport();
         MemberReport actioned = inReviewReport();
@@ -179,7 +179,7 @@ class MemberReportTest {
     }
 
     @Test
-    @DisplayName("[SN-04][SN-05] 조치하면 ACTIONED, 기각하면 DISMISSED 결과로 MEMBER_REPORT_RESOLVED 이벤트를 남긴다")
+    @DisplayName("조치하면 ACTIONED, 기각하면 DISMISSED 결과로 MEMBER_REPORT_RESOLVED 이벤트를 남긴다")
     void resolveRaisesResolvedEvent() {
         MemberReport actioned = inReviewReport();
         MemberReport dismissed = inReviewReport();

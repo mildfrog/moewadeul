@@ -21,7 +21,7 @@ class CommunityPostTest {
     private static final Instant LATER = NOW.plusSeconds(3600);
 
     @Test
-    @DisplayName("[F-29][CM-02] 글을 만들면 ACTIVE 상태로 값을 담고 작성·수정 시각은 만든 시각이다")
+    @DisplayName("글을 만들면 ACTIVE 상태로 값을 담고 작성·수정 시각은 만든 시각이다")
     void writeKeepsValuesAsActive() {
         // when
         CommunityPost post = CommunityPost.write(7L, "텐트 후기", "가볍다", 101L, NOW);
@@ -38,7 +38,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 장소를 연결하지 않고 글을 쓸 수 있다")
+    @DisplayName("장소를 연결하지 않고 글을 쓸 수 있다")
     void writeWithoutSpot() {
         // when
         CommunityPost post = CommunityPost.write(7L, "안녕", "반가워요", null, NOW);
@@ -48,7 +48,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 제목은 100자까지, 본문은 10000자까지 받고 한 글자만 넘어도 거부한다")
+    @DisplayName("제목은 100자까지, 본문은 10000자까지 받고 한 글자만 넘어도 거부한다")
     void writeChecksLengthBoundaries() {
         // when
         CommunityPost atLimit = CommunityPost.write(7L, "가".repeat(100), "나".repeat(10000), null, NOW);
@@ -64,7 +64,7 @@ class CommunityPostTest {
 
     @ParameterizedTest(name = "[{index}]")
     @ValueSource(strings = {"", "   "})
-    @DisplayName("[F-29][CM-02] 제목이나 본문이 비었거나 공백뿐이면 거부한다")
+    @DisplayName("제목이나 본문이 비었거나 공백뿐이면 거부한다")
     void writeRejectsBlank(String blank) {
         assertThatThrownBy(() -> CommunityPost.write(7L, blank, "본문", null, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -73,14 +73,14 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 시각이 null이면 글을 만들지 않는다")
+    @DisplayName("시각이 null이면 글을 만들지 않는다")
     void writeRejectsNullTime() {
         assertThatThrownBy(() -> CommunityPost.write(7L, "제목", "본문", null, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 고치면 null이 아닌 값만 바뀌고 수정 시각이 갱신되며 작성 시각은 그대로다")
+    @DisplayName("글을 고치면 null이 아닌 값만 바뀌고 수정 시각이 갱신되며 작성 시각은 그대로다")
     void reviseChangesOnlyGivenFields() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", 101L, NOW);
@@ -97,7 +97,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 고칠 값이 하나도 없으면 수정 시각도 바꾸지 않는다")
+    @DisplayName("고칠 값이 하나도 없으면 수정 시각도 바꾸지 않는다")
     void reviseWithNothingKeepsUpdatedAt() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", null, NOW);
@@ -110,7 +110,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 글을 고칠 때도 제목 100자·본문 10000자 제한을 지키고, 어기면 아무것도 바꾸지 않는다")
+    @DisplayName("글을 고칠 때도 제목 100자·본문 10000자 제한을 지키고, 어기면 아무것도 바꾸지 않는다")
     void reviseChecksLengthBoundaries() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", null, NOW);
@@ -129,7 +129,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 장소 연결을 바꾸거나 null로 끊을 수 있다")
+    @DisplayName("장소 연결을 바꾸거나 null로 끊을 수 있다")
     void changeSpotConnectsAndDisconnects() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", 101L, NOW);
@@ -146,7 +146,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 지우면 DELETED가 되어 더는 보이지 않고, 작성자 ID는 그대로 남는다")
+    @DisplayName("글을 지우면 DELETED가 되어 더는 보이지 않고, 작성자 ID는 그대로 남는다")
     void deleteMarksDeleted() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", null, NOW);
@@ -165,7 +165,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"HIDDEN", "PENDING_REVIEW"})
-    @DisplayName("[F-29][CM-03] 숨겼거나 검토 대기인 글은 지울 수 없고 COMMUNITY_INVALID_STATE이며 상태와 수정 시각은 그대로다")
+    @DisplayName("숨겼거나 검토 대기인 글은 지울 수 없고 COMMUNITY_INVALID_STATE이며 상태와 수정 시각은 그대로다")
     void deleteRejectsHiddenOrPendingReview(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);
@@ -180,7 +180,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 이미 지운 글을 다시 지워도 예외 없이 그대로이고 수정 시각이 바뀌지 않는다")
+    @DisplayName("이미 지운 글을 다시 지워도 예외 없이 그대로이고 수정 시각이 바뀌지 않는다")
     void deleteTwiceIsNoOp() {
         // given
         CommunityPost post = postIn(CommunityPostStatus.DELETED);
@@ -194,7 +194,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 작성자가 아니면 requireWrittenBy가 ACCESS_DENIED다")
+    @DisplayName("작성자가 아니면 requireWrittenBy가 ACCESS_DENIED다")
     void requireWrittenByRejectsOthers() {
         // given
         CommunityPost post = CommunityPost.write(7L, "제목", "본문", null, NOW);
@@ -219,7 +219,7 @@ class CommunityPostTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 검토 전 신고가 4건이면 ACTIVE 글은 그대로이고, 5건이 되면 검토 대기로 바뀌며 수정 시각이 바뀐다")
+    @DisplayName("검토 전 신고가 4건이면 ACTIVE 글은 그대로이고, 5건이 되면 검토 대기로 바뀌며 수정 시각이 바뀐다")
     void receiveReportMovesToPendingReviewAtFive() {
         // given
         CommunityPost post = postIn(CommunityPostStatus.ACTIVE);
@@ -244,7 +244,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"PENDING_REVIEW", "HIDDEN", "DELETED"})
-    @DisplayName("[F-29][CM-07] ACTIVE가 아닌 글의 검토 전 신고가 5건이 되면 IllegalStateException을 던진다")
+    @DisplayName("ACTIVE가 아닌 글의 검토 전 신고가 5건이 되면 IllegalStateException을 던진다")
     void receiveReportRejectsNonActive(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);
@@ -257,7 +257,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"ACTIVE", "PENDING_REVIEW"})
-    @DisplayName("[F-29][CM-08] ACTIVE나 검토 대기 글을 숨기면 HIDDEN이 되고 수정 시각이 바뀐다")
+    @DisplayName("ACTIVE나 검토 대기 글을 숨기면 HIDDEN이 되고 수정 시각이 바뀐다")
     void hideFromActiveOrPending(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);
@@ -274,7 +274,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"HIDDEN", "DELETED"})
-    @DisplayName("[F-29][CM-08] 이미 숨겼거나 작성자가 지운 글을 숨기면 COMMUNITY_INVALID_STATE로 거부한다")
+    @DisplayName("이미 숨겼거나 작성자가 지운 글을 숨기면 COMMUNITY_INVALID_STATE로 거부한다")
     void hideRejectsHiddenOrDeleted(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);
@@ -290,7 +290,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"PENDING_REVIEW", "HIDDEN"})
-    @DisplayName("[F-29][CM-08] 검토 대기나 숨긴 글을 복구하면 ACTIVE가 되고 수정 시각이 바뀐다")
+    @DisplayName("검토 대기나 숨긴 글을 복구하면 ACTIVE가 되고 수정 시각이 바뀐다")
     void restoreFromPendingOrHidden(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);
@@ -307,7 +307,7 @@ class CommunityPostTest {
     @EnumSource(
             value = CommunityPostStatus.class,
             names = {"ACTIVE", "DELETED"})
-    @DisplayName("[F-29][CM-08] 이미 ACTIVE이거나 작성자가 지운 글을 복구하면 COMMUNITY_INVALID_STATE로 거부한다")
+    @DisplayName("이미 ACTIVE이거나 작성자가 지운 글을 복구하면 COMMUNITY_INVALID_STATE로 거부한다")
     void restoreRejectsActiveOrDeleted(CommunityPostStatus status) {
         // given
         CommunityPost post = postIn(status);

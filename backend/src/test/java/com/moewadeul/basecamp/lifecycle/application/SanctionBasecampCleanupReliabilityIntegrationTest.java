@@ -52,7 +52,7 @@ class SanctionBasecampCleanupReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-13][NFR-04] 베이스캠프 정리가 실패해도 제재와 회원 정지는 유지되고, 같은 정지 확정의 행사 정리와 알림 행은 각자 끝나며 베이스캠프 행만 재시도된다")
+    @DisplayName("베이스캠프 정리가 실패해도 제재와 회원 정지는 유지되고, 같은 정지 확정의 행사 정리와 알림 행은 각자 끝나며 베이스캠프 행만 재시도된다")
     void followUpFailureKeepsSanctionAndRetriesEvent() {
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
         long adminId = fixture.saveVerifiedMember(TestSequence.nickname());

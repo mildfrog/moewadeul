@@ -19,7 +19,7 @@ class SpotTest {
     private static final long PROTECTED_AREA_ID = 7L;
 
     @Test
-    @DisplayName("[F-07] 공원 경계 안이라는 판정과 함께 박지를 만들면 경고, 경계 ID, 판정 시각을 그대로 담는다")
+    @DisplayName("공원 경계 안이라는 판정과 함께 박지를 만들면 경고, 경계 ID, 판정 시각을 그대로 담는다")
     void bakjiKeepsInsideJudgement() {
         // given
         Instant checkedAt = NOW.minusSeconds(1);
@@ -35,7 +35,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 박지를 만들면 종류는 BAKJI, 상태는 ACTIVE이고 기상청 격자를 좌표로 계산해 채운다")
+    @DisplayName("박지를 만들면 종류는 BAKJI, 상태는 ACTIVE이고 기상청 격자를 좌표로 계산해 채운다")
     void bakjiIsActiveWithWeatherGridFromLocation() {
         // when
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -54,7 +54,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-09] 기상청 격자 밖 좌표로는 박지를 만들 수 없다")
+    @DisplayName("기상청 격자 밖 좌표로는 박지를 만들 수 없다")
     void rejectsBakjiOutsideWeatherGrid() {
         // given
         GeoPoint tokyo = new GeoPoint(35.6762, 139.6503);
@@ -66,7 +66,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 경계가 바뀌어 다시 판정하면 판정 결과만 바꾸고 수정 시각은 그대로 둔다")
+    @DisplayName("경계가 바뀌어 다시 판정하면 판정 결과만 바꾸고 수정 시각은 그대로 둔다")
     void reappliedJudgementReplacesResultWithoutTouchingUpdatedAt() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.inside(PROTECTED_AREA_ID, NOW), NOW);
@@ -83,7 +83,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 박지를 새 좌표로 옮기면 좌표, 기상청 격자, 경계 판정 결과, 수정 시각을 바꾸고 위도·경도 순서를 지킨다")
+    @DisplayName("박지를 새 좌표로 옮기면 좌표, 기상청 격자, 경계 판정 결과, 수정 시각을 바꾸고 위도·경도 순서를 지킨다")
     void moveToReplacesLocationGridJudgementAndUpdatedAt() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -108,7 +108,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 기상청 격자 밖 좌표로 옮기려 하면 거부하고 좌표를 그대로 둔다")
+    @DisplayName("기상청 격자 밖 좌표로 옮기려 하면 거부하고 좌표를 그대로 둔다")
     void moveToRejectsLocationOutsideWeatherGrid() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -122,7 +122,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 박지 이름을 바꾸면 수정 시각도 바뀌고, 빈 이름이나 101자 이름은 거부한다")
+    @DisplayName("박지 이름을 바꾸면 수정 시각도 바뀌고, 빈 이름이나 101자 이름은 거부한다")
     void renameChangesNameAndRejectsInvalidName() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -140,7 +140,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 박지를 삭제하면 상태가 DELETED가 되고 ACTIVE 박지가 아니게 된다")
+    @DisplayName("박지를 삭제하면 상태가 DELETED가 되고 ACTIVE 박지가 아니게 된다")
     void deleteMarksSpotDeleted() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -157,7 +157,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 숨겼거나 검토 대기인 박지는 삭제, 이름 변경, 이동이 SPOT_INVALID_STATE로 거부되고 아무것도 바뀌지 않는다")
+    @DisplayName("숨겼거나 검토 대기인 박지는 삭제, 이름 변경, 이동이 SPOT_INVALID_STATE로 거부되고 아무것도 바뀌지 않는다")
     void editAndDeleteRejectNonActiveSpot() {
         // given
         Spot hidden = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -181,7 +181,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-07] 이미 삭제한 박지는 다시 삭제해도 그대로이지만 이름 변경과 이동은 SPOT_INVALID_STATE로 거부한다")
+    @DisplayName("이미 삭제한 박지는 다시 삭제해도 그대로이지만 이름 변경과 이동은 SPOT_INVALID_STATE로 거부한다")
     void deletedSpotIgnoresDeleteButRejectsEdits() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -199,7 +199,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-08] ACTIVE 박지는 검토 전 신고가 4건이면 그대로이고, 5건이 되면 PENDING_REVIEW가 되어 수정 시각을 갱신하며 ACTIVE 박지가 아니게 된다")
+    @DisplayName("ACTIVE 박지는 검토 전 신고가 4건이면 그대로이고, 5건이 되면 PENDING_REVIEW가 되어 수정 시각을 갱신하며 ACTIVE 박지가 아니게 된다")
     void receiveReportMovesActiveBakjiToPendingReviewAtFive() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -222,7 +222,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-08] ACTIVE가 아닌 박지의 검토 전 신고가 5건이 되면 IllegalStateException을 던지고 상태는 그대로다")
+    @DisplayName("ACTIVE가 아닌 박지의 검토 전 신고가 5건이 되면 IllegalStateException을 던지고 상태는 그대로다")
     void receiveReportRejectsNonActiveSpot() {
         // given
         Spot spot = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -234,7 +234,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-21] ACTIVE나 PENDING_REVIEW 박지를 숨기면 상태가 HIDDEN이 되고 수정 시각을 갱신한다")
+    @DisplayName("ACTIVE나 PENDING_REVIEW 박지를 숨기면 상태가 HIDDEN이 되고 수정 시각을 갱신한다")
     void hideChangesActiveAndPendingReviewToHidden() {
         // given
         Spot active = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -254,7 +254,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-21] 이미 숨겼거나 삭제한 박지를 숨기면 SPOT_INVALID_STATE이고 상태와 수정 시각은 그대로다")
+    @DisplayName("이미 숨겼거나 삭제한 박지를 숨기면 SPOT_INVALID_STATE이고 상태와 수정 시각은 그대로다")
     void hideRejectsHiddenAndDeletedSpot() {
         // given
         Spot hidden = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -275,7 +275,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-21] 검토 대기나 숨긴 박지를 복구하면 상태가 ACTIVE가 되고 수정 시각을 갱신한다")
+    @DisplayName("검토 대기나 숨긴 박지를 복구하면 상태가 ACTIVE가 되고 수정 시각을 갱신한다")
     void restoreChangesPendingReviewAndHiddenToActive() {
         // given
         Spot pending = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);
@@ -296,7 +296,7 @@ class SpotTest {
     }
 
     @Test
-    @DisplayName("[F-21] ACTIVE이거나 삭제한 박지를 복구하면 SPOT_INVALID_STATE이고 상태와 수정 시각은 그대로다")
+    @DisplayName("ACTIVE이거나 삭제한 박지를 복구하면 SPOT_INVALID_STATE이고 상태와 수정 시각은 그대로다")
     void restoreRejectsActiveAndDeletedSpot() {
         // given
         Spot active = Spot.bakji("능선 끝 평지", SEOUL_CITY_HALL, ParkAreaJudgement.outside(NOW), NOW);

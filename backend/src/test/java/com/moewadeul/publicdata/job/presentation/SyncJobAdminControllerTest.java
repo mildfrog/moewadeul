@@ -59,7 +59,7 @@ class SyncJobAdminControllerTest {
     private SyncJobRunQueryService syncJobRunQueryService;
 
     @Test
-    @DisplayName("[F-06] 관리자가 작업 실행을 요청하면 202와 실행 기록 ID를 응답하고 요청한 종류로 작업을 시작한다")
+    @DisplayName("관리자가 작업 실행을 요청하면 202와 실행 기록 ID를 응답하고 요청한 종류로 작업을 시작한다")
     void adminLaunchReturnsAcceptedWithJobRunId() {
         // given
         when(syncJobLauncher.launch(SyncJobType.GOCAMPING, 1L)).thenReturn(7L);
@@ -74,7 +74,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 로그인하지 않고 작업 실행을 요청하면 401 AUTHENTICATION_REQUIRED로 응답한다")
+    @DisplayName("로그인하지 않고 작업 실행을 요청하면 401 AUTHENTICATION_REQUIRED로 응답한다")
     void anonymousLaunchIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -91,7 +91,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 아닌 회원이 작업 실행을 요청하면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("관리자가 아닌 회원이 작업 실행을 요청하면 403 ACCESS_DENIED로 응답한다")
     void userLaunchIsForbidden() {
         // when
         MvcTestResult result = launch(member("USER"), "{\"jobType\":\"GOCAMPING\"}");
@@ -103,7 +103,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 아닌 회원이 실행 기록을 조회하면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("관리자가 아닌 회원이 실행 기록을 조회하면 403 ACCESS_DENIED로 응답한다")
     void userListIsForbidden() {
         // when
         MvcTestResult result = mvc.get().uri(PATH).with(member("USER")).exchange();
@@ -115,7 +115,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자라도 작업 실행 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("관리자라도 작업 실행 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED로 응답한다")
     void launchWithoutCsrfTokenIsForbidden() {
         // when
         MvcTestResult result = mvc.post()
@@ -132,7 +132,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 종류의 작업이 실행 중이면 409 SYNC_JOB_ALREADY_RUNNING으로 응답한다")
+    @DisplayName("같은 종류의 작업이 실행 중이면 409 SYNC_JOB_ALREADY_RUNNING으로 응답한다")
     void alreadyRunningReturnsConflict() {
         // given
         when(syncJobLauncher.launch(SyncJobType.FOREST, 1L))
@@ -148,7 +148,7 @@ class SyncJobAdminControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{\"jobType\":\"UNKNOWN\"}", "{\"jobType\":\"gocamping\"}", "not-json"})
-    @DisplayName("[F-06] 작업 종류를 읽을 수 없으면 400 INVALID_INPUT으로 응답하고 작업을 시작하지 않는다")
+    @DisplayName("작업 종류를 읽을 수 없으면 400 INVALID_INPUT으로 응답하고 작업을 시작하지 않는다")
     void unreadableJobTypeReturnsInvalidInput(String body) {
         // when
         MvcTestResult result = launch(admin(), body);
@@ -160,7 +160,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 작업 종류가 없으면 jobType 필드 오류로 400을 응답하고 작업을 시작하지 않는다")
+    @DisplayName("작업 종류가 없으면 jobType 필드 오류로 400을 응답하고 작업을 시작하지 않는다")
     void missingJobTypeReturnsFieldError() {
         // when
         MvcTestResult result = launch(admin(), "{}");
@@ -177,7 +177,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 실행 기록을 조회하면 목록 형식으로 각 실행의 종류, 상태, 건수, 오류, 시각을 응답한다")
+    @DisplayName("관리자가 실행 기록을 조회하면 목록 형식으로 각 실행의 종류, 상태, 건수, 오류, 시각을 응답한다")
     void listReturnsRunsInPageEnvelope() {
         // given
         SyncJobRunView failed = new SyncJobRunView(
@@ -230,7 +230,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 조회 조건을 주지 않으면 모든 종류를 첫 페이지부터 20개씩 조회한다")
+    @DisplayName("조회 조건을 주지 않으면 모든 종류를 첫 페이지부터 20개씩 조회한다")
     void listUsesDefaultsWithoutParameters() {
         // given
         when(syncJobRunQueryService.findRuns(null, 0, 20)).thenReturn(new PageSlice<>(List.of(), 0, 20, false));
@@ -246,7 +246,7 @@ class SyncJobAdminControllerTest {
     }
 
     @Test
-    @DisplayName("[F-06] 페이지 크기는 50까지 받는다")
+    @DisplayName("페이지 크기는 50까지 받는다")
     void listAcceptsMaximumPageSize() {
         // given
         when(syncJobRunQueryService.findRuns(any(), anyInt(), anyInt()))
@@ -263,7 +263,7 @@ class SyncJobAdminControllerTest {
 
     @ParameterizedTest
     @CsvSource({"page, -1", "size, 0", "size, 51", "jobType, UNKNOWN", "page, abc"})
-    @DisplayName("[F-06] 페이지 번호가 음수이거나 크기가 1~50 밖이거나 종류를 읽을 수 없으면 400 INVALID_INPUT으로 응답한다")
+    @DisplayName("페이지 번호가 음수이거나 크기가 1~50 밖이거나 종류를 읽을 수 없으면 400 INVALID_INPUT으로 응답한다")
     void listRejectsInvalidParameters(String name, String value) {
         // when
         MvcTestResult result =

@@ -37,7 +37,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     private static final LocalDate AFTER_END = BasecampAutoTransitionFixture.END_DATE.plusDays(1);
 
     @Autowired
-    private BasecampAutoTransitionApplier applier;
+    private BasecampAutoTransitionService autoTransitionService;
 
     @Autowired
     private BasecampTransitionService transitionService;
@@ -62,7 +62,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-14][NFR-10] 캠프 리더의 확정과 자동 처리가 동시에 오면 한 번만 확정하고, 진 쪽은 BASECAMP_INVALID_STATE이거나 처리할 것이 없다는 응답이다")
+    @DisplayName("캠프 리더의 확정과 자동 처리가 동시에 오면 한 번만 확정하고, 진 쪽은 BASECAMP_INVALID_STATE이거나 처리할 것이 없다는 응답이다")
     void leaderConfirmAndAutoProcessConfirmOnce() throws Exception {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         long leaderId = fixture.leaderIdOf(basecampId);
@@ -70,7 +70,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
 
         List<Throwable> failures = runConcurrently(List.of(
                 () -> transitionService.confirm(basecampId, leaderId),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(fixture.statusOf(basecampId)).isEqualTo("CONFIRMED");
         assertThat(fixture.eventCount(BasecampEvents.CONFIRMED, basecampId)).isEqualTo(1);
@@ -81,14 +82,14 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-14][NFR-10] 자동 처리가 동시에 두 번 돌아도 한 번만 전이하고 이벤트도 하나다")
+    @DisplayName("자동 처리가 동시에 두 번 돌아도 한 번만 전이하고 이벤트도 하나다")
     void twoAutoProcessesTransitionOnce() throws Exception {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         AtomicInteger processed = new AtomicInteger();
 
         List<Throwable> failures = runConcurrently(List.of(
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), processed),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), processed)));
+                () -> countIfTrue(autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), processed),
+                () -> countIfTrue(autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), processed)));
 
         assertThat(failures).isEmpty();
         assertThat(processed.get()).isEqualTo(1);
@@ -97,14 +98,14 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-14][NFR-10] 완료 처리가 동시에 두 번 돌아도 한 번만 완료하고 이벤트도 하나다")
+    @DisplayName("완료 처리가 동시에 두 번 돌아도 한 번만 완료하고 이벤트도 하나다")
     void twoCompletionsTransitionOnce() throws Exception {
         long basecampId = fixture.saveBasecampWithMembers("CONFIRMED", 1);
         AtomicInteger processed = new AtomicInteger();
 
         List<Throwable> failures = runConcurrently(List.of(
-                () -> countIfTrue(applier.complete(basecampId, AFTER_END, AUTO_NOW), processed),
-                () -> countIfTrue(applier.complete(basecampId, AFTER_END, AUTO_NOW), processed)));
+                () -> countIfTrue(autoTransitionService.complete(basecampId, AFTER_END, AUTO_NOW), processed),
+                () -> countIfTrue(autoTransitionService.complete(basecampId, AFTER_END, AUTO_NOW), processed)));
 
         assertThat(failures).isEmpty();
         assertThat(processed.get()).isEqualTo(1);
@@ -113,7 +114,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-14][NFR-10] 캠프 리더의 취소와 자동 처리가 동시에 오면 최종 상태는 항상 취소이고, 자동으로 확정한 경우에만 확정 이벤트가 하나 더 남는다")
+    @DisplayName("캠프 리더의 취소와 자동 처리가 동시에 오면 최종 상태는 항상 취소이고, 자동으로 확정한 경우에만 확정 이벤트가 하나 더 남는다")
     void leaderCancelAndAutoProcessEndInCanceled() throws Exception {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         long leaderId = fixture.leaderIdOf(basecampId);
@@ -121,7 +122,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
 
         List<Throwable> failures = runConcurrently(List.of(
                 () -> transitionService.cancel(basecampId, leaderId),
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(failures).isEmpty();
         assertThat(jdbc.queryForMap("SELECT status, cancel_reason FROM basecamp WHERE id = ?", basecampId))
@@ -133,7 +135,7 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-14][NFR-10] 멤버의 탈퇴와 자동 처리가 동시에 오면 확정 이벤트에는 확정 시점의 인원 2명 이상이, 취소 이벤트에는 캠프 리더만 담긴다")
+    @DisplayName("멤버의 탈퇴와 자동 처리가 동시에 오면 확정 이벤트에는 확정 시점의 인원 2명 이상이, 취소 이벤트에는 캠프 리더만 담긴다")
     void memberLeaveAndAutoProcessSeeConsistentHeadcount() throws Exception {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         long leaderId = fixture.leaderIdOf(basecampId);
@@ -145,7 +147,8 @@ class BasecampAutoTransitionConcurrencyIntegrationTest {
                     membership.leave(basecampId, memberId);
                     return null;
                 },
-                () -> countIfTrue(applier.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
+                () -> countIfTrue(
+                        autoTransitionService.processDayBeforeDeparture(basecampId, AUTO_NOW), autoProcessed)));
 
         assertThat(failures).isEmpty();
         assertThat(autoProcessed.get()).isEqualTo(1);

@@ -59,7 +59,7 @@ class CommunityReportConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-07] 신고 3건인 글에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 글이 PENDING_REVIEW가 된다")
+    @DisplayName("신고 3건인 글에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 글이 PENDING_REVIEW가 된다")
     void concurrentReportsCrossingThresholdMoveToPendingReview() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
@@ -81,8 +81,7 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName(
-            "[F-29][CM-07] 신고가 없는 글에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고, 그 뒤 신고는 NOT_FOUND이며 신고 행은 5건이다")
+    @DisplayName("신고가 없는 글에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고, 그 뒤 신고는 NOT_FOUND이며 신고 행은 5건이다")
     void concurrentReportsStopAtThreshold() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
@@ -106,7 +105,7 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-07] 같은 회원이 같은 글을 동시에 신고하면 1건만 성공하고 나머지는 COMMUNITY_ALREADY_REPORTED다")
+    @DisplayName("같은 회원이 같은 글을 동시에 신고하면 1건만 성공하고 나머지는 COMMUNITY_ALREADY_REPORTED다")
     void sameMemberReportsOnlyOnce() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
@@ -130,7 +129,7 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-07] 신고가 없는 댓글에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고 신고 행은 5건이다")
+    @DisplayName("신고가 없는 댓글에 서로 다른 회원 10명이 동시에 신고하면 5건째에 PENDING_REVIEW가 되고 신고 행은 5건이다")
     void concurrentCommentReportsStopAtThreshold() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
@@ -155,7 +154,7 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-07][CM-08] 관리자 숨김과 5번째 신고가 동시에 오면 글은 항상 HIDDEN이고, 신고가 숨김보다 늦으면 NOT_FOUND로만 거부된다")
+    @DisplayName("관리자 숨김과 5번째 신고가 동시에 오면 글은 항상 HIDDEN이고, 신고가 숨김보다 늦으면 NOT_FOUND로만 거부된다")
     void hideRacingFifthReportEndsHidden() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
@@ -187,7 +186,7 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 신고자가 없어서 외래 키가 깨지면 중복 신고로 바꾸지 않고 무결성 위반을 그대로 던진다")
+    @DisplayName("신고자가 없어서 외래 키가 깨지면 중복 신고로 바꾸지 않고 무결성 위반을 그대로 던진다")
     void foreignKeyViolationIsNotReportedAsDuplicate() {
         // given
         long postId = savePost(memberFixture.save().getId());

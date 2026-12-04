@@ -30,7 +30,7 @@ class MyInfoServiceIntegrationTest {
     MyInfoService myInfoService;
 
     @Autowired
-    MemberRepositoryFixture memberJpaRepository;
+    MemberRepositoryFixture memberRepository;
 
     @Autowired
     MutableClock clock;
@@ -42,7 +42,7 @@ class MyInfoServiceIntegrationTest {
         Member member = aMember().email("Me@Example.com").nickname("camper").build();
         member.changeSelfAgeGroup(AgeGroup.THIRTIES, MutableClock.DEFAULT_INSTANT);
         member.changeSelfGender(Gender.FEMALE, MutableClock.DEFAULT_INSTANT);
-        Member saved = memberJpaRepository.saveAndFlush(member);
+        Member saved = memberRepository.saveAndFlush(member);
 
         // when
         MyInfo info = myInfoService.find(saved.getId());
@@ -64,7 +64,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("자기 신고 값을 밝히지 않은 회원을 조회하면 자기 신고 값이 null이다")
     void findReturnsNullSelfFieldsWhenUnset() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
 
         // when
         MyInfo info = myInfoService.find(saved.getId());
@@ -90,7 +90,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("닉네임과 자기 신고 값을 보내면 모두 바뀌고 수정 시각이 시계 시각이 된다")
     void updateChangesAllFields() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
         clock.advance(Duration.ofMinutes(5));
         String newNickname = TestSequence.nickname();
 
@@ -116,7 +116,7 @@ class MyInfoServiceIntegrationTest {
         Member member = aMember().build();
         member.changeSelfAgeGroup(AgeGroup.TWENTIES, MutableClock.DEFAULT_INSTANT);
         member.changeSelfGender(Gender.FEMALE, MutableClock.DEFAULT_INSTANT);
-        Member saved = memberJpaRepository.saveAndFlush(member);
+        Member saved = memberRepository.saveAndFlush(member);
         clock.advance(Duration.ofMinutes(5));
 
         // when
@@ -140,7 +140,7 @@ class MyInfoServiceIntegrationTest {
         Member member = aMember().build();
         member.changeSelfAgeGroup(AgeGroup.FIFTIES, MutableClock.DEFAULT_INSTANT);
         member.changeSelfGender(Gender.MALE, MutableClock.DEFAULT_INSTANT);
-        Member saved = memberJpaRepository.saveAndFlush(member);
+        Member saved = memberRepository.saveAndFlush(member);
 
         // when
         MyInfo info = myInfoService.update(
@@ -159,7 +159,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("닉네임을 null로 보내면 INVALID_INPUT이고 아무것도 바뀌지 않는다")
     void explicitNullNicknameIsRejected() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
         MyInfoUpdateCommand command = command(PatchField.of(null), PatchField.of("TWENTIES"), PatchField.absent());
 
         // when & then
@@ -173,7 +173,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("닉네임이 1자거나 공백이면 INVALID_INPUT이고 닉네임이 바뀌지 않는다")
     void invalidNicknameIsRejected() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
 
         // when & then
         assertErrorCode(
@@ -191,7 +191,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("허용 목록에 없는 연령대나 성별을 보내면 INVALID_INPUT이고 같은 요청의 닉네임 변경도 저장되지 않는다")
     void unknownSelfValueIsRejected() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
         String newNickname = TestSequence.nickname();
 
         // when & then
@@ -214,9 +214,8 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("다른 회원이 쓰는 닉네임으로 바꾸면 MEMBER_NICKNAME_DUPLICATED이다")
     void nicknameOfAnotherMemberIsRejected() {
         // given
-        Member other =
-                memberJpaRepository.saveAndFlush(aMember().nickname("taken").build());
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member other = memberRepository.saveAndFlush(aMember().nickname("taken").build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
 
         // when & then
         assertErrorCode(
@@ -235,8 +234,8 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("다른 회원이 쓰는 닉네임에 폭 없는 공백이나 NBSP를 붙이면 중복이 아니라 INVALID_INPUT이고 닉네임이 바뀌지 않는다")
     void lookAlikeOfAnotherMembersNicknameIsInvalidInput() {
         // given
-        memberJpaRepository.saveAndFlush(aMember().nickname("taken").build());
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        memberRepository.saveAndFlush(aMember().nickname("taken").build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
 
         // when & then
         assertErrorCode(
@@ -254,8 +253,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("지금 쓰는 자기 닉네임을 보내면 바뀌는 것 없이 성공한다")
     void ownCurrentNicknameIsNoOp() {
         // given
-        Member saved =
-                memberJpaRepository.saveAndFlush(aMember().nickname("mine").build());
+        Member saved = memberRepository.saveAndFlush(aMember().nickname("mine").build());
         clock.advance(Duration.ofMinutes(5));
 
         // when
@@ -271,8 +269,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("자기 닉네임의 대소문자만 바꾸면 중복으로 보지 않고 바꾼다")
     void ownNicknameWithDifferentCaseIsAccepted() {
         // given
-        Member saved =
-                memberJpaRepository.saveAndFlush(aMember().nickname("mine").build());
+        Member saved = memberRepository.saveAndFlush(aMember().nickname("mine").build());
 
         // when
         MyInfo info = myInfoService.update(
@@ -287,7 +284,7 @@ class MyInfoServiceIntegrationTest {
     @DisplayName("가장 긴 연령대 값 SIXTIES_PLUS도 저장되고 다시 읽힌다")
     void longestAgeGroupIsPersisted() {
         // given
-        Member saved = memberJpaRepository.saveAndFlush(aMember().build());
+        Member saved = memberRepository.saveAndFlush(aMember().build());
 
         // when
         myInfoService.update(
@@ -299,7 +296,7 @@ class MyInfoServiceIntegrationTest {
     }
 
     private Member reload(Member member) {
-        return memberJpaRepository.findById(member.getId()).orElseThrow();
+        return memberRepository.findById(member.getId()).orElseThrow();
     }
 
     private static MyInfoUpdateCommand command(

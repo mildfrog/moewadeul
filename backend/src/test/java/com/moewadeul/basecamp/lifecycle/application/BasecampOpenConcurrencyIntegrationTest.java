@@ -58,7 +58,7 @@ class BasecampOpenConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[BC-01][NFR-10] 베이스캠프 2개를 연 회원이 열기 요청 2건을 동시에 보내면 1건만 열리고 나머지는 BASECAMP_OPEN_LIMIT이다")
+    @DisplayName("베이스캠프 2개를 연 회원이 열기 요청 2건을 동시에 보내면 1건만 열리고 나머지는 BASECAMP_OPEN_LIMIT이다")
     void onlyOneOfTwoConcurrentOpensSucceedsAtLimit() throws Exception {
         openSequentially(OPEN_LIMIT - 1);
 
@@ -69,7 +69,7 @@ class BasecampOpenConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[BC-01][NFR-10] 베이스캠프 2개를 연 회원이 열기 요청 5건을 동시에 보내면 1건만 열리고 나머지는 BASECAMP_OPEN_LIMIT이다")
+    @DisplayName("베이스캠프 2개를 연 회원이 열기 요청 5건을 동시에 보내면 1건만 열리고 나머지는 BASECAMP_OPEN_LIMIT이다")
     void onlyOneOfFiveConcurrentOpensSucceedsAtLimit() throws Exception {
         openSequentially(OPEN_LIMIT - 1);
 
@@ -80,7 +80,7 @@ class BasecampOpenConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[BC-01][NFR-10] 베이스캠프가 없는 회원이 열기 요청 5건을 동시에 보내면 3건만 열린다")
+    @DisplayName("베이스캠프가 없는 회원이 열기 요청 5건을 동시에 보내면 3건만 열린다")
     void onlyThreeOfFiveConcurrentOpensSucceedFromZero() throws Exception {
         List<Throwable> failures = openConcurrently(5);
 

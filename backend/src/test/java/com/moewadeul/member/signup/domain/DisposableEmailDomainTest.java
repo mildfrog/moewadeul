@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class DisposableEmailDomainTest {
 
     @Test
-    @DisplayName("[F-01][ID-01] 도메인을 소문자로 저장하고 출처와 생성 시각을 유지한다")
+    @DisplayName("도메인을 소문자로 저장하고 출처와 생성 시각을 유지한다")
     void of_lowercasesDomain() {
         DisposableEmailDomain domain = DisposableEmailDomain.of(
                 "Mailinator.COM", DisposableEmailDomainSource.PUBLIC, MutableClock.DEFAULT_INSTANT);

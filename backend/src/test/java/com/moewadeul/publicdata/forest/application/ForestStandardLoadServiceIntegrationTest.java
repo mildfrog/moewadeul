@@ -50,7 +50,7 @@ class ForestStandardLoadServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-06] 표준데이터 파일을 처음 적재하면 중복 행은 한 휴양림으로 묶고 숙박 불가 행은 빼서 FOREST 장소로 저장한다")
+    @DisplayName("표준데이터 파일을 처음 적재하면 중복 행은 한 휴양림으로 묶고 숙박 불가 행은 빼서 FOREST 장소로 저장한다")
     void firstLoadGroupsDuplicatesAndSkipsNoLodging() throws IOException {
         // when
         ForestStandardLoadResult result = loadService.load(fixture(BASE)).orElseThrow();
@@ -84,7 +84,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 연락처가 비어 있는 휴양림은 전화번호와 홈페이지를 null로 저장한다")
+    @DisplayName("연락처가 비어 있는 휴양림은 전화번호와 홈페이지를 null로 저장한다")
     void storesBlankPhoneAndHomepageAsNull() throws IOException {
         // when
         loadService.load(fixture(BASE));
@@ -99,7 +99,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 파일을 다시 적재하면 모두 바뀌지 않은 것으로 세고 장소 값과 시각이 그대로다")
+    @DisplayName("같은 파일을 다시 적재하면 모두 바뀌지 않은 것으로 세고 장소 값과 시각이 그대로다")
     void reloadingSameFileLeavesSpotsUnchanged() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -118,7 +118,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일에서 빠진 휴양림은 숨기고, 파일에 다시 나타나면 되돌린다")
+    @DisplayName("파일에서 빠진 휴양림은 숨기고, 파일에 다시 나타나면 되돌린다")
     void hidesMissingForestAndRestoresWhenItReturns() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -146,7 +146,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 국립 휴양림과 겹치는 휴양림은 건너뛰고, 이름이 같고 1.5km 안인 휴양림도 건너뛴다")
+    @DisplayName("국립 휴양림과 겹치는 휴양림은 건너뛰고, 이름이 같고 1.5km 안인 휴양림도 건너뛴다")
     void skipsForestsOverlappingNational() throws IOException {
         // given
         insertNational("N1", "전혀 다른 국립 자연휴양림", 36.5003, 128.5);
@@ -170,7 +170,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이미 적재한 휴양림이 나중에 국립 파일과 겹치게 되면 다음 적재에서 숨긴다")
+    @DisplayName("이미 적재한 휴양림이 나중에 국립 파일과 겹치게 되면 다음 적재에서 숨긴다")
     void hidesForestThatLaterOverlapsNational() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -187,7 +187,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름을 바꾼 파일을 적재하면 같은 장소의 이름을 갱신하고 장소 수는 그대로다")
+    @DisplayName("이름을 바꾼 파일을 적재하면 같은 장소의 이름을 갱신하고 장소 수는 그대로다")
     void renamedForestKeepsSameSpot() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -209,7 +209,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 숨긴 휴양림은 파일에서 빠져도 표시하지 않고, 다시 나타나도 공개하지 않는다")
+    @DisplayName("관리자가 숨긴 휴양림은 파일에서 빠져도 표시하지 않고, 다시 나타나도 공개하지 않는다")
     void leavesAdminHiddenForestUntouched() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -233,7 +233,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 적재할 휴양림이 하나도 없는 파일은 실행을 실패로 남기고 기존 휴양림을 숨기지 않는다")
+    @DisplayName("적재할 휴양림이 하나도 없는 파일은 실행을 실패로 남기고 기존 휴양림을 숨기지 않는다")
     void failsRunAndHidesNothingWhenNoForestIsLoadable() throws IOException {
         // given
         loadService.load(fixture(BASE));
@@ -250,7 +250,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
+    @DisplayName("파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
     void missingFilePathFailsRunWithPropertyName() {
         // when, then
         assertThatThrownBy(() -> loadService.load(null))
@@ -263,7 +263,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 인자 없이 호출하면 설정한 경로의 파일을 적재한다")
+    @DisplayName("인자 없이 호출하면 설정한 경로의 파일을 적재한다")
     void loadUsesConfiguredFile() {
         // when
         ForestStandardLoadResult result = loadService.load().orElseThrow();
@@ -273,7 +273,7 @@ class ForestStandardLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 표준데이터를 적재해도 국립 휴양림은 숨기지 않는다")
+    @DisplayName("표준데이터를 적재해도 국립 휴양림은 숨기지 않는다")
     void doesNotHideNationalForest() throws IOException {
         // given
         insertNational("N1", "전혀 다른 국립 자연휴양림", 37.0, 128.0);

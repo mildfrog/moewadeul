@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,10 +29,10 @@ class ProgramReadCommittedGuardIntegrationTest {
     private ProgramVacancyAlertService vacancyAlertService;
 
     @Autowired
-    private ProgramSanctionCleanupApplier cleanupApplier;
+    private ProgramSanctionCleanupService cleanupService;
 
     @Autowired
-    private ProgramPaymentExpiryApplier expiryApplier;
+    private ProgramPaymentExpiryService expiryService;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -50,7 +51,7 @@ class ProgramReadCommittedGuardIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 본인 취소는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 본인 취소는 READ COMMITTED가 아니므로 실패한다")
     void cancelJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -58,13 +59,12 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT, () -> paymentService.cancel(member, applicationId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 빈자리 알림 신청은 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 빈자리 알림 신청은 READ COMMITTED가 아니므로 실패한다")
     void subscribeJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         fixture.fillSeats(programId, 2);
@@ -73,13 +73,12 @@ class ProgramReadCommittedGuardIntegrationTest {
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
                         () -> vacancyAlertService.subscribe(member, programId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.vacancyAlertCount(programId, member)).isZero();
     }
 
     @Test
-    @DisplayName("[F-16][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 제재 정리의 신청 취소는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 제재 정리의 신청 취소는 READ COMMITTED가 아니므로 실패한다")
     void cancelPendingJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -87,14 +86,13 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
-                        () -> cleanupApplier.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                        () -> cleanupService.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 
     @Test
-    @DisplayName("[F-19][PG-07] 기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 결제 만료는 READ COMMITTED가 아니므로 실패한다")
+    @DisplayName("기본 격리 수준의 바깥 트랜잭션에 합류해서 부른 결제 만료는 READ COMMITTED가 아니므로 실패한다")
     void expireJoiningDefaultTransactionFails() {
         long programId = fixture.saveProgram(2, false);
         long member = fixture.saveMember();
@@ -104,14 +102,13 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
-                        () -> expiryApplier.expire(target, MutableClock.DEFAULT_INSTANT)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                        () -> expiryService.expire(target, MutableClock.DEFAULT_INSTANT)))
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 바깥 트랜잭션이 READ COMMITTED이면 합류해서 불러도 빈자리 알림 신청이 된다")
+    @DisplayName("바깥 트랜잭션이 READ COMMITTED이면 합류해서 불러도 빈자리 알림 신청이 된다")
     void subscribeJoiningReadCommittedTransactionSucceeds() {
         long programId = fixture.saveProgram(2, false);
         fixture.fillSeats(programId, 2);

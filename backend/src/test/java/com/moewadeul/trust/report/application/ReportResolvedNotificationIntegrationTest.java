@@ -68,7 +68,7 @@ class ReportResolvedNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][F-21] 신고를 기각하고 이벤트를 발행하면 신고자만 알림을 받고 본문에 제재 내용이 없다")
+    @DisplayName("신고를 기각하고 이벤트를 발행하면 신고자만 알림을 받고 본문에 제재 내용이 없다")
     void dismissNotifiesReporterWithoutSanction() {
         // when
         MvcTestResult dismissed = post(REPORTS + "/" + reportId + "/dismiss", null);
@@ -88,7 +88,7 @@ class ReportResolvedNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][F-21] 경고로 조치하면 신고자는 제재 내용 없는 결과만, 신고 대상은 경고 알림을 받는다")
+    @DisplayName("경고로 조치하면 신고자는 제재 내용 없는 결과만, 신고 대상은 경고 알림을 받는다")
     void actionNotifiesReporterWithoutSanctionAndTargetWithSanction() {
         // when
         MvcTestResult actioned =

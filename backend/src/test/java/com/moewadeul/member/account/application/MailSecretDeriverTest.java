@@ -16,7 +16,7 @@ class MailSecretDeriverTest {
     private final MailSecretDeriver deriver = new MailSecretDeriver(new MailSecretProperties(KEY));
 
     @Test
-    @DisplayName("[EV-03] 같은 용도·이벤트·회원이면 항상 같은 값이라 재시도 메일에 같은 코드와 링크가 담긴다")
+    @DisplayName("같은 용도·이벤트·회원이면 항상 같은 값이라 재시도 메일에 같은 코드와 링크가 담긴다")
     void sameInputGivesSameSecret() {
         assertThat(deriver.derive(Purpose.PASSWORD_RESET, 7, 3))
                 .isEqualTo(deriver.derive(Purpose.PASSWORD_RESET, 7, 3));

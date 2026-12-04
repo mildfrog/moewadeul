@@ -49,8 +49,8 @@ class TestCodeConventionTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 테스트의 JDK 프록시는 빈의 인터페이스를 모두 감싸지 않고 고른 도메인 포트만 감싼다")
-    void testProxiesDoNotWrapEveryInterfaceOfBean() {
+    @DisplayName("테스트 코드는 빈의 인터페이스를 모두 감싸는 프록시를 막기 위해 Class.getInterfaces() 를 부르지 않는다")
+    void testsDoNotCallClassGetInterfaces() {
         JavaClasses testClasses = new ClassFileImporter()
                 .withImportOption(new ImportOption.OnlyIncludeTests())
                 .importPackages("com.moewadeul");
@@ -58,31 +58,42 @@ class TestCodeConventionTest {
         noClasses()
                 .should()
                 .callMethod(Class.class, "getInterfaces")
-                .because("package-private JpaRepository까지 감싸면 프록시의 method.invoke가 IllegalAccessException으로 실패하는데,"
+                .because("package-private 저장소 인터페이스까지 감싸면 프록시의 method.invoke가 IllegalAccessException으로 실패하는데,"
                         + " 바이트코드 검사로는 드러나지 않고 동시성 테스트를 돌려야 보인다")
                 .check(testClasses);
     }
 
     @Test
-    @DisplayName("[NFR-08] 스레드를 여럿 띄우는 통합 테스트는 concurrency 태그를 달아 병렬 포크가 아닌 순차 실행에 둔다")
+    @DisplayName("스레드를 여럿 띄우는 통합 테스트는 concurrency 태그를 달아 병렬 포크가 아닌 순차 실행에 둔다")
     void integrationTestsStartingThreadsAreTaggedConcurrency() {
         JavaClasses testClasses = new ClassFileImporter()
                 .withImportOption(new ImportOption.OnlyIncludeTests())
                 .importPackages("com.moewadeul");
 
+        assertThat(untaggedThreadStartingIntegrationTests(testClasses))
+                .as("CPU 경합에 타이밍이 흔들리지 않도록 @Tag(\"%s\")를 단다", CONCURRENCY_TAG)
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "ExecutorService 의존, 중첩 클래스의 Thread.ofVirtual 호출, new Thread 를 하는 통합 테스트를 찾고, 태그를 단 것과 통합 테스트가 아닌 것은 넘긴다")
+    void threadStartingIntegrationTestsAreFound() {
+        String root = "archfixture.concurrency";
+        assertThat(untaggedThreadStartingIntegrationTests(new ClassFileImporter().importPackages(root)))
+                .containsExactly(root + ".ExecutorProbe", root + ".NestedVirtualThreadProbe", root + ".NewThreadProbe");
+    }
+
+    static List<String> untaggedThreadStartingIntegrationTests(JavaClasses testClasses) {
         Map<String, List<JavaClass>> byTopLevel = testClasses.stream()
                 .collect(Collectors.groupingBy(c -> c.getName().split("\\$")[0], TreeMap::new, Collectors.toList()));
-        List<String> untagged = byTopLevel.entrySet().stream()
+        return byTopLevel.entrySet().stream()
                 .filter(e -> testClasses.contain(e.getKey()))
                 .filter(e -> testClasses.get(e.getKey()).isMetaAnnotatedWith(IntegrationTest.class))
                 .filter(e -> e.getValue().stream().anyMatch(TestCodeConventionTest::startsThreads))
                 .filter(e -> !isTaggedConcurrency(testClasses.get(e.getKey())))
                 .map(Map.Entry::getKey)
                 .toList();
-
-        assertThat(untagged)
-                .as("CPU 경합에 타이밍이 흔들리지 않도록 @Tag(\"%s\")를 단다", CONCURRENCY_TAG)
-                .isEmpty();
     }
 
     private static boolean startsThreads(JavaClass testClass) {

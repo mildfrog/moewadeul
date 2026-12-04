@@ -32,7 +32,7 @@ class OutboxMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 수집 중에 게이지는 DB를 읽지 않아서, 마지막 읽기가 커넥션을 기다리며 막혀 있어도 읽어 둔 값을 바로 돌려준다")
+    @DisplayName("수집 중에 게이지는 DB를 읽지 않아서, 마지막 읽기가 커넥션을 기다리며 막혀 있어도 읽어 둔 값을 바로 돌려준다")
     void gaugeDoesNotWaitWhileRefreshIsBlocked() throws Exception {
         when(mapper.selectBacklog())
                 .thenReturn(defaultLane(3, 1, clock.instant().minusSeconds(120)));
@@ -56,7 +56,7 @@ class OutboxMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 읽어 둔 나이는 읽은 시각 기준이다. 다음 읽기 전에는 자라지 않아서 이미 발행된 이벤트의 나이를 부풀려 경보를 울리지 않는다")
+    @DisplayName("읽어 둔 나이는 읽은 시각 기준이다. 다음 읽기 전에는 자라지 않아서 이미 발행된 이벤트의 나이를 부풀려 경보를 울리지 않는다")
     void ageIsAsOfLastRefresh() {
         when(mapper.selectBacklog())
                 .thenReturn(defaultLane(1, 0, clock.instant().minusSeconds(590)));
@@ -68,7 +68,7 @@ class OutboxMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 읽기가 계속 실패해 STALE_AFTER가 지나면 낡은 값을 정상으로 보이게 하지 않고 모든 게이지가 NaN이다")
+    @DisplayName("읽기가 계속 실패해 STALE_AFTER가 지나면 낡은 값을 정상으로 보이게 하지 않고 모든 게이지가 NaN이다")
     void gaugesTurnNaNWhenRefreshKeepsFailing() {
         when(mapper.selectBacklog())
                 .thenReturn(defaultLane(2, 1, clock.instant().minusSeconds(700)));
@@ -84,7 +84,7 @@ class OutboxMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 메일 줄과 기본 줄의 적체를 lane 태그로 나눠 내고, 이벤트가 없는 줄은 0이다")
+    @DisplayName("메일 줄과 기본 줄의 적체를 lane 태그로 나눠 내고, 이벤트가 없는 줄은 0이다")
     void reportsBacklogPerLane() {
         // given
         when(mapper.selectBacklog())
@@ -104,7 +104,7 @@ class OutboxMetricsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 앱을 막 띄워 아직 읽은 적이 없으면 0이 아니라 NaN이다")
+    @DisplayName("앱을 막 띄워 아직 읽은 적이 없으면 0이 아니라 NaN이다")
     void gaugesAreNaNBeforeFirstRefresh() {
         assertThat(events("pending")).isNaN();
         assertThat(oldestPendingAgeSeconds()).isNaN();

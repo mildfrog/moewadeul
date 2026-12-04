@@ -89,7 +89,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 동기화는 모든 페이지를 한 번씩 받아 장소와 상세를 적재하고 실행 기록을 완료로 남긴다")
+    @DisplayName("동기화는 모든 페이지를 한 번씩 받아 장소와 상세를 적재하고 실행 기록을 완료로 남긴다")
     void syncLoadsAllPagesAndCompletesRun() {
         // given
         stubAllPages();
@@ -123,7 +123,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 운영 상태와 휴장 기간은 상세에 저장하고, 삭제 항목은 DB에 없으면 적재하지 않으며 받은 항목 수에는 센다")
+    @DisplayName("운영 상태와 휴장 기간은 상세에 저장하고, 삭제 항목은 DB에 없으면 적재하지 않으며 받은 항목 수에는 센다")
     void syncStoresOperatingStatusAndClosedPeriodAndIgnoresRemovedItemNotInDb() {
         // given
         stubAllPages();
@@ -158,7 +158,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 응답의 mapY를 위도, mapX를 경도로 저장한다")
+    @DisplayName("응답의 mapY를 위도, mapX를 경도로 저장한다")
     void syncStoresMapYAsLatitudeAndMapXAsLongitude() {
         // given
         stubAllPages();
@@ -175,7 +175,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표가 비어 있는 항목은 건너뛰고, 건너뛴 건수를 결과와 실행 기록에 남기며 받은 항목 수에는 센다")
+    @DisplayName("좌표가 비어 있는 항목은 건너뛰고, 건너뛴 건수를 결과와 실행 기록에 남기며 받은 항목 수에는 센다")
     void syncSkipsItemWithoutCoordinateAndRecordsSkippedCount() {
         // given
         stubAllPages(Map.of("7001", Map.of("mapX", "", "mapY", "")));
@@ -200,7 +200,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 중간 페이지에서 실패하면 실행 기록을 실패로 남기고, 다음 실행은 받은 페이지를 다시 부르지 않고 이어서 받는다")
+    @DisplayName("중간 페이지에서 실패하면 실행 기록을 실패로 남기고, 다음 실행은 받은 페이지를 다시 부르지 않고 이어서 받는다")
     void syncResumesFromNextPageAfterFailure() {
         // given
         stubPage(1);
@@ -246,7 +246,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 같은 페이지가 두 번 연속 실패하면 세 번째 실행은 그 페이지를 건너뛰고 뒤 페이지를 끝까지 받는다")
+    @DisplayName("같은 페이지가 두 번 연속 실패하면 세 번째 실행은 그 페이지를 건너뛰고 뒤 페이지를 끝까지 받는다")
     void syncSkipsPageThatFailedTwiceInARowAndSyncsLaterPages() {
         // given
         stubPage(1);
@@ -282,7 +282,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 건너뛴 페이지를 건너뛴 실행이 끝나면 다음 실행은 처음 페이지부터 다시 받아 그 페이지를 다시 시도한다")
+    @DisplayName("건너뛴 페이지를 건너뛴 실행이 끝나면 다음 실행은 처음 페이지부터 다시 받아 그 페이지를 다시 시도한다")
     void syncRetriesSkippedPageFromFirstPageAfterRunCompleted() {
         // given
         stubPage(1);
@@ -311,7 +311,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 종료 신호를 받으면 받은 페이지의 진행 위치를 남기고 실패로 끝나고, 다음 실행은 다음 페이지부터 이어서 받는다")
+    @DisplayName("종료 신호를 받으면 받은 페이지의 진행 위치를 남기고 실패로 끝나고, 다음 실행은 다음 페이지부터 이어서 받는다")
     void syncStopsAfterRecordingPageWhenShutdownRequestedThenResumes() {
         // given
         stubAllPages();
@@ -354,7 +354,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천 수정일(modifiedtime)을 상세의 기준일로 저장하고, 수정일만 바뀐 항목은 그 행만 갱신한다")
+    @DisplayName("원천 수정일(modifiedtime)을 상세의 기준일로 저장하고, 수정일만 바뀐 항목은 그 행만 갱신한다")
     void syncStoresModifiedTimeAsSourceDateAndUpdatesOnlyChangedRow() {
         // given
         stubAllPages();
@@ -380,7 +380,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 데이터를 두 번 적재해도 행이 늘지 않고, 바뀐 것이 없으면 수정 시각도 그대로다")
+    @DisplayName("같은 데이터를 두 번 적재해도 행이 늘지 않고, 바뀐 것이 없으면 수정 시각도 그대로다")
     void syncingSameDataTwiceKeepsRowsUnchanged() {
         // given
         stubAllPages();
@@ -405,7 +405,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천에서 삭제된 항목은 장소를 숨기고, 같은 삭제 항목이 다시 와도 그대로 두며, 살아 있는 항목으로 돌아오면 다시 공개한다")
+    @DisplayName("원천에서 삭제된 항목은 장소를 숨기고, 같은 삭제 항목이 다시 와도 그대로 두며, 살아 있는 항목으로 돌아오면 다시 공개한다")
     void syncHidesRemovedSpotAndRestoresItWhenItComesBack() {
         // given
         stubAllPages();
@@ -459,7 +459,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 숨긴 장소가 삭제 항목으로 와도 건드리거나 표시하지 않고, 살아 있는 항목으로 돌아와도 숨긴 채로 둔다")
+    @DisplayName("관리자가 숨긴 장소가 삭제 항목으로 와도 건드리거나 표시하지 않고, 살아 있는 항목으로 돌아와도 숨긴 채로 둔다")
     void syncLeavesAdminHiddenSpotUntouchedWhenItArrivesAsRemoved() {
         // given
         stubAllPages();
@@ -490,7 +490,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 숨긴 장소의 이름이 원천에서 바뀌어도 이름은 갱신하지만 수정 시각은 숨긴 시각 그대로 두고, 공개 중인 장소는 수정 시각도 바꾼다")
+    @DisplayName("숨긴 장소의 이름이 원천에서 바뀌어도 이름은 갱신하지만 수정 시각은 숨긴 시각 그대로 두고, 공개 중인 장소는 수정 시각도 바꾼다")
     void syncKeepsUpdatedAtOfHiddenSpotWhenSourceRenamesIt() {
         // given
         stubAllPages();
@@ -520,7 +520,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 오래 갱신되지 않은 RUNNING 기록은 실패로 처리하고, 그 기록의 진행 위치 다음 페이지부터 이어서 받는다")
+    @DisplayName("오래 갱신되지 않은 RUNNING 기록은 실패로 처리하고, 그 기록의 진행 위치 다음 페이지부터 이어서 받는다")
     void syncFailsStaleRunningRunAndResumesFromItsCursor() {
         // given
         stubAllPages();
@@ -545,7 +545,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 앱이 기동할 때 이전 프로세스가 남긴 RUNNING 기록은 방금 갱신됐어도 실패로 처리해, 다음 동기화가 기다리지 않고 진행 위치 다음 페이지부터 받는다")
+    @DisplayName("앱이 기동할 때 이전 프로세스가 남긴 RUNNING 기록은 방금 갱신됐어도 실패로 처리해, 다음 동기화가 기다리지 않고 진행 위치 다음 페이지부터 받는다")
     void startupFailsRunLeftByPreviousProcessSoNextSyncResumes() {
         // given
         stubAllPages();
@@ -569,7 +569,7 @@ class GoCampingSyncServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 최근에 갱신된 RUNNING 기록이 있으면 다른 실행이 진행 중이므로 API를 부르지 않고 건너뛴다")
+    @DisplayName("최근에 갱신된 RUNNING 기록이 있으면 다른 실행이 진행 중이므로 API를 부르지 않고 건너뛴다")
     void syncSkipsWhenAnotherRunIsInProgress() {
         // given
         stubAllPages();

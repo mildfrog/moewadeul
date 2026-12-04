@@ -1,8 +1,8 @@
 package com.moewadeul.admin.audit.domain;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public enum AdminAuditAction {
     REPORT_START_REVIEW,
     REPORT_ACTION,

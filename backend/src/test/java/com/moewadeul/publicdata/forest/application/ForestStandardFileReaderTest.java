@@ -31,7 +31,7 @@ class ForestStandardFileReaderTest {
     Path tempDir;
 
     @Test
-    @DisplayName("[F-06] records의 각 행에서 필요한 키를 문자열 그대로 읽고, 쓰지 않는 키는 무시한다")
+    @DisplayName("records의 각 행에서 필요한 키를 문자열 그대로 읽고, 쓰지 않는 키는 무시한다")
     void readsRequiredKeysAsStrings() throws IOException {
         // given
         Path file = write(FORM.formatted(FULL_RECORD));
@@ -54,7 +54,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 값이 숫자이면 글자 표현으로, null이면 빈 문자열로 읽는다")
+    @DisplayName("값이 숫자이면 글자 표현으로, null이면 빈 문자열로 읽는다")
     void readsNumbersAndNullsAsText() throws IOException {
         // given
         Path file = write(FORM.formatted("""
@@ -74,7 +74,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] records가 빈 배열이면 행이 없는 결과를 돌려준다")
+    @DisplayName("records가 빈 배열이면 행이 없는 결과를 돌려준다")
     void readsEmptyRecords() throws IOException {
         // given
         Path file = write(FORM.formatted(""));
@@ -84,7 +84,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] records 배열이 없으면 파일 전체를 거부한다")
+    @DisplayName("records 배열이 없으면 파일 전체를 거부한다")
     void rejectsFileWithoutRecords() throws IOException {
         // given
         Path file = write("{\"fields\":[]}");
@@ -96,7 +96,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 한 행이라도 필요한 키가 없으면 일부만 돌려주지 않고 파일 전체를 거부한다")
+    @DisplayName("한 행이라도 필요한 키가 없으면 일부만 돌려주지 않고 파일 전체를 거부한다")
     void rejectsFileWhenRowMissesRequiredKey() throws IOException {
         // given
         String withoutLatitude = FULL_RECORD.replace("\"위도\":\"37.5\",", "");
@@ -110,7 +110,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] JSON 형식이 아닌 파일은 거부한다")
+    @DisplayName("JSON 형식이 아닌 파일은 거부한다")
     void rejectsMalformedJson() throws IOException {
         // given
         Path file = write("{\"records\": [");
@@ -120,7 +120,7 @@ class ForestStandardFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일이 없으면 UncheckedIOException을 던진다")
+    @DisplayName("파일이 없으면 UncheckedIOException을 던진다")
     void throwsUncheckedIoExceptionWhenFileIsMissing() {
         // given
         Path file = tempDir.resolve("missing.json");

@@ -19,7 +19,7 @@ class VerificationCleanupSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09][PV-12] 인증 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("인증 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void emailVerificationCleanup() {
         EmailVerificationCleanupService service = mock(EmailVerificationCleanupService.class);
         EmailVerificationCleanupScheduler scheduler = new EmailVerificationCleanupScheduler(service, runner);
@@ -34,7 +34,7 @@ class VerificationCleanupSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 미인증 회원 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("미인증 회원 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsUnverifiedMemberCleanupFailure() {
         UnverifiedMemberCleanupService service = mock(UnverifiedMemberCleanupService.class);
         doThrow(new IllegalStateException("DB 연결 실패")).when(service).deleteExpiredUnverifiedMembers();

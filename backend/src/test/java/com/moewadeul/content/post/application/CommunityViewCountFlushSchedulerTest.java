@@ -23,7 +23,7 @@ class CommunityViewCountFlushSchedulerTest {
             new CommunityViewCountFlusher(buffer, mapper), new ScheduledJobRunner(metrics));
 
     @Test
-    @DisplayName("[NFR-09] 조회수 반영이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("조회수 반영이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsFailure() {
         CommunityViewCountFlusher flusher = mock(CommunityViewCountFlusher.class);
         doThrow(new IllegalStateException("DB 연결 실패")).when(flusher).flush();
@@ -34,7 +34,7 @@ class CommunityViewCountFlushSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 글 하나의 조회수 반영이 실패하면 작업 실패 수를 1 올리고, 못 더한 조회수는 버퍼에 되돌린다")
+    @DisplayName("글 하나의 조회수 반영이 실패하면 작업 실패 수를 1 올리고, 못 더한 조회수는 버퍼에 되돌린다")
     void countsFailureWhenOnePostFailsAndKeepsItsViews() {
         when(mapper.addViewCount(1L, 2L)).thenThrow(new QueryTimeoutException("simulated"));
         buffer.add(1L, 2);
@@ -47,7 +47,7 @@ class CommunityViewCountFlushSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 모든 글의 조회수 반영이 성공하면 작업 실패 수는 0으로 남는다")
+    @DisplayName("모든 글의 조회수 반영이 성공하면 작업 실패 수는 0으로 남는다")
     void leavesFailureCountZeroWhenAllPostsSucceed() {
         buffer.add(1L, 2);
         buffer.add(2L, 1);

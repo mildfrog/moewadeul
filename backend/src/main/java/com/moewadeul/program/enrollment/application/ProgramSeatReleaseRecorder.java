@@ -1,10 +1,9 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.event.ProgramEvents;
-import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.catalog.domain.Program;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.ProgramVacancyAlertRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -12,6 +11,9 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -24,19 +26,19 @@ public class ProgramSeatReleaseRecorder {
     static final Duration RENOTIFY_INTERVAL = Duration.ofMinutes(30);
 
     private final ProgramVacancyAlertRepository vacancyAlertRepository;
-    private final ProgramApplicationRepository applicationRepository;
+    private final ProgramSeatHolderRepository seatHolderRepository;
     private final OutboxEventRecorder outboxEventRecorder;
     private final SoldOutPrograms soldOutPrograms;
 
+    @Transactional(propagation = Propagation.MANDATORY, isolation = Isolation.READ_COMMITTED)
     public void record(Program program, Instant now) {
-        ReadCommittedTransaction.require("REPEATABLE READ에서는 알림 대상 잠금 읽기가 갭 락을 잡아 다른 행사의 알림 신청까지 기다리게 한다.");
         releaseSoldOutMarkAfterCommit(program.getId());
         if (!program.takesVacancyAlertsAt(now)) {
             return;
         }
         long programId = program.getId();
         Instant notifiedBefore = now.minus(RENOTIFY_INTERVAL);
-        if (applicationRepository.countSeatHolders(programId, now) >= program.getCapacity()) {
+        if (seatHolderRepository.countSeatHolders(programId, now) >= program.getCapacity()) {
             return;
         }
         // 호출자가 행사 행을 배타 잠금으로 쥐고 있어서, INSERT 전에 행사 행 공유 잠금을 잡는 알림 신청은 이 반환이 커밋될 때까지 기다린다.

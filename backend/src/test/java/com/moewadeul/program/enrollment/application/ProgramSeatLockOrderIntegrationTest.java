@@ -12,8 +12,8 @@ import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.PaymentFixture;
 import com.moewadeul.common.testsupport.ProgramApplicationFixture;
 import com.moewadeul.program.catalog.domain.ProgramErrorCode;
-import com.moewadeul.program.enrollment.domain.ProgramApplicationRepository;
 import com.moewadeul.program.enrollment.domain.ProgramApplicationStatus;
+import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
 import com.moewadeul.program.enrollment.domain.SeatClaim;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -78,7 +78,7 @@ class ProgramSeatLockOrderIntegrationTest {
     private ProgramPaymentService programPaymentService;
 
     @Autowired
-    private ProgramApplicationRepository applicationRepository;
+    private ProgramSeatHolderRepository seatHolderRepository;
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
@@ -110,8 +110,7 @@ class ProgramSeatLockOrderIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(SeatCountPlan.class)
-    @DisplayName(
-            "[F-18][F-19][NFR-02] 결제가 기한 전 시각을 읽고 반영하기 전에 기한이 지나 들어온 신청은 결제를 기다려 PROGRAM_SOLD_OUT을 받고, 결제는 잠금 실패 없이 확정된다")
+    @DisplayName("결제가 기한 전 시각을 읽고 반영하기 전에 기한이 지나 들어온 신청은 결제를 기다려 PROGRAM_SOLD_OUT을 받고, 결제는 잠금 실패 없이 확정된다")
     void applyAfterDueWaitsForInFlightPayment(SeatCountPlan plan) throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -139,7 +138,7 @@ class ProgramSeatLockOrderIntegrationTest {
                             BusinessException.class,
                             e -> assertThat(e.getErrorCode()).isEqualTo(ProgramErrorCode.PROGRAM_SOLD_OUT));
             assertThat(fixture.applicationStatus(applicationId)).isEqualTo("CONFIRMED");
-            assertThat(applicationRepository.countSeatHolders(programId, AFTER_DUE))
+            assertThat(seatHolderRepository.countSeatHolders(programId, AFTER_DUE))
                     .isEqualTo(1);
         } finally {
             executor.shutdownNow();
@@ -148,7 +147,7 @@ class ProgramSeatLockOrderIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(SeatCountPlan.class)
-    @DisplayName("[F-18][F-19] 회원 취소가 잠금만 쥐고 반영하기 전에 신청이 들어와도 둘 다 잠금 실패 없이 끝나고, 신청은 자리를 받거나 PROGRAM_SOLD_OUT을 받는다")
+    @DisplayName("회원 취소가 잠금만 쥐고 반영하기 전에 신청이 들어와도 둘 다 잠금 실패 없이 끝나고, 신청은 자리를 받거나 PROGRAM_SOLD_OUT을 받는다")
     void applyDuringMemberCancelEndsWithoutLockFailure(SeatCountPlan plan) throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -182,7 +181,7 @@ class ProgramSeatLockOrderIntegrationTest {
             }
             assertThat(fixture.applicationStatus(applicationId)).isEqualTo("CANCELED");
             assertThat(fixture.paymentStatus(applicationId)).isEqualTo("REFUNDED");
-            assertThat(applicationRepository.countSeatHolders(programId, clock.instant()))
+            assertThat(seatHolderRepository.countSeatHolders(programId, clock.instant()))
                     .isEqualTo(seated ? 1 : 0);
         } finally {
             executor.shutdownNow();
@@ -190,7 +189,7 @@ class ProgramSeatLockOrderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 결제가 반영을 마치기 전에 같은 신청의 회원 취소가 들어와도 결제 확정을 기다린 뒤 환불로 끝난다")
+    @DisplayName("결제가 반영을 마치기 전에 같은 신청의 회원 취소가 들어와도 결제 확정을 기다린 뒤 환불로 끝난다")
     void cancelRacingInFlightPaymentRefundsIt() throws Exception {
         // given
         long programId = fixture.saveProgram(1, false);

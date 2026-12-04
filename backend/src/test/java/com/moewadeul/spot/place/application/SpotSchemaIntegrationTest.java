@@ -52,7 +52,7 @@ class SpotSchemaIntegrationTest {
     JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[ADR-001] 마이그레이션을 적용하면 장소·공공데이터 테이블이 모두 만들어진다")
+    @DisplayName("마이그레이션을 적용하면 장소·공공데이터 테이블이 모두 만들어진다")
     void spotAndPublicDataTablesExistAfterMigration() {
         // given
 
@@ -75,7 +75,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] 장소 좌표와 공원 경계에 공간 인덱스가 있다")
+    @DisplayName("장소 좌표와 공원 경계에 공간 인덱스가 있다")
     void spotLocationAndProtectedAreaBoundaryHaveSpatialIndexes() {
         // given
 
@@ -89,7 +89,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 장소를 저장하거나 좌표를 바꾸면 MySQL이 위도·경도 컬럼을 좌표와 같은 값으로 채운다")
+    @DisplayName("장소를 저장하거나 좌표를 바꾸면 MySQL이 위도·경도 컬럼을 좌표와 같은 값으로 채운다")
     void latitudeAndLongitudeColumnsFollowLocation() {
         // given
         long spotId =
@@ -107,7 +107,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] SRID가 4326이 아닌 좌표로 장소를 저장할 수 없다")
+    @DisplayName("SRID가 4326이 아닌 좌표로 장소를 저장할 수 없다")
     void spotLocationRejectsPointWithoutSrid4326() {
         // given
         NewSpot spot = aSpot().type("CAMPSITE").name("좌표계 없는 장소").locationWkt("POINT(1 1)", 0);
@@ -118,7 +118,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] 좌표 없이 장소를 저장할 수 없다")
+    @DisplayName("좌표 없이 장소를 저장할 수 없다")
     void spotLocationMustNotBeNull() {
         // given
         NewSpot spot = aSpot().type("CAMPSITE").name("좌표 없는 장소").withoutLocation();
@@ -129,7 +129,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] 공원 경계를 SRID 4326 멀티폴리곤으로 저장하고 장소가 경계를 참조할 수 있다")
+    @DisplayName("공원 경계를 SRID 4326 멀티폴리곤으로 저장하고 장소가 경계를 참조할 수 있다")
     void spotCanReferenceProtectedArea() {
         // given
         long protectedAreaId = protectedAreaFixture.insert(aProtectedArea()
@@ -148,7 +148,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 출처의 같은 외부 ID로 공공 장소 상세를 두 번 저장할 수 없다")
+    @DisplayName("같은 출처의 같은 외부 ID로 공공 장소 상세를 두 번 저장할 수 없다")
     void publicSpotDetailSourceAndExternalIdMustBeUnique() {
         // given
         long firstSpotId = spotFixture.insert(aSpot().type("CAMPSITE").name("첫 번째 야영장"));
@@ -161,7 +161,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 출처가 다르면 같은 외부 ID로 공공 장소 상세를 저장할 수 있다")
+    @DisplayName("출처가 다르면 같은 외부 ID로 공공 장소 상세를 저장할 수 있다")
     void publicSpotDetailAllowsSameExternalIdFromDifferentSource() {
         // given
         long campsiteId = spotFixture.insert(aSpot().type("CAMPSITE").name("야영장"));
@@ -176,7 +176,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 한 회원은 같은 박지를 한 번만 신고할 수 있다")
+    @DisplayName("한 회원은 같은 박지를 한 번만 신고할 수 있다")
     void memberCanReportSameBakjiOnlyOnce() {
         // given
         long memberId =
@@ -189,7 +189,7 @@ class SpotSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-08] 한 회원은 같은 박지를 한 번만 확인할 수 있다")
+    @DisplayName("한 회원은 같은 박지를 한 번만 확인할 수 있다")
     void memberCanConfirmSameBakjiOnlyOnce() {
         // given
         long memberId =

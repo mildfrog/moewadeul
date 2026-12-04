@@ -71,7 +71,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 캠프 리더가 모집 중인 베이스캠프를 마감하면 200 CLOSED이고 마감 사유는 LEADER다")
+    @DisplayName("캠프 리더가 모집 중인 베이스캠프를 마감하면 200 CLOSED이고 마감 사유는 LEADER다")
     void leaderClosesRecruitingBasecamp() {
         // when
         MvcTestResult result = post(leaderSession, "close");
@@ -84,7 +84,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 모집 중이 아닌 베이스캠프를 마감하면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("모집 중이 아닌 베이스캠프를 마감하면 409 BASECAMP_INVALID_STATE다")
     void closeRejectsNonRecruitingBasecamp() {
         // given
         fixture.setClosedReason(basecampId, "CLOSED", "LEADER");
@@ -97,7 +97,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 직접 마감한 베이스캠프의 모집을 다시 열면 200 RECRUITING이고 마감 사유가 지워진다")
+    @DisplayName("직접 마감한 베이스캠프의 모집을 다시 열면 200 RECRUITING이고 마감 사유가 지워진다")
     void leaderReopensClosedBasecamp() {
         // given
         fixture.setClosedReason(basecampId, "CLOSED", "LEADER");
@@ -113,7 +113,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 정원이 가득 찬 마감 베이스캠프를 다시 열면 409 BASECAMP_FULL이다")
+    @DisplayName("정원이 가득 찬 마감 베이스캠프를 다시 열면 409 BASECAMP_FULL이다")
     void reopenRejectsFullBasecamp() {
         // given
         fixture.setCapacity(basecampId, 2);
@@ -129,7 +129,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 모집 중인 베이스캠프를 다시 열면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("모집 중인 베이스캠프를 다시 열면 409 BASECAMP_INVALID_STATE다")
     void reopenRejectsRecruitingBasecamp() {
         // when
         MvcTestResult result = post(leaderSession, "reopen");
@@ -139,8 +139,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-14][BC-12] 인원이 2명 이상이면 캠프 리더가 확정할 수 있고, 대기 신청은 만료되며 캠프 리더를 포함한 멤버 전원의 BASECAMP_CONFIRMED 이벤트가 기록된다")
+    @DisplayName("인원이 2명 이상이면 캠프 리더가 확정할 수 있고, 대기 신청은 만료되며 캠프 리더를 포함한 멤버 전원의 BASECAMP_CONFIRMED 이벤트가 기록된다")
     void leaderConfirmsWithEnoughMembers() throws Exception {
         // given
         fixture.insertMemberRow(basecampId, member, "MEMBER", "ACTIVE");
@@ -159,7 +158,7 @@ class BasecampTransitionApiIntegrationTest {
         assertThat(events.get(0).get("aggregate_type")).isEqualTo("BASECAMP");
         assertThat(((Number) events.get(0).get("aggregate_id")).longValue()).isEqualTo(basecampId);
         JsonNode payload = jsonMapper.readTree((String) events.get(0).get("payload"));
-        // 캠프 리더의 확정은 개별 메일이라 automatic이 없고, 메일 기한(EV-09)에 쓸 출발일이 있다.
+        // 캠프 리더의 확정은 개별 메일이라 automatic이 없고, 메일 기한에 쓸 출발일이 있다.
         assertThat(Set.copyOf(payload.propertyNames()))
                 .containsExactlyInAnyOrder("basecampId", "memberIds", "startDate");
         assertThat(payload.get("basecampId").asLong()).isEqualTo(basecampId);
@@ -169,7 +168,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-12] 캠프 리더 혼자이면 확정이 409 BASECAMP_NOT_ENOUGH_MEMBERS이고 이벤트를 기록하지 않는다")
+    @DisplayName("캠프 리더 혼자이면 확정이 409 BASECAMP_NOT_ENOUGH_MEMBERS이고 이벤트를 기록하지 않는다")
     void confirmRejectsLeaderOnly() {
         // when
         MvcTestResult result = post(leaderSession, "confirm");
@@ -181,7 +180,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-20] 캠프 리더가 취소하면 200 CANCELED이고 취소 사유는 LEADER이며, 캠프 리더를 뺀 멤버의 BASECAMP_CANCELED 이벤트가 기록된다")
+    @DisplayName("캠프 리더가 취소하면 200 CANCELED이고 취소 사유는 LEADER이며, 캠프 리더를 뺀 멤버의 BASECAMP_CANCELED 이벤트가 기록된다")
     void leaderCancelsAndRecordsEventWithoutLeader() throws Exception {
         // given
         fixture.insertMemberRow(basecampId, member, "MEMBER", "ACTIVE");
@@ -205,7 +204,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-20] 이미 취소되었거나 완료된 베이스캠프를 취소하면 409 BASECAMP_INVALID_STATE이고 이벤트를 기록하지 않는다")
+    @DisplayName("이미 취소되었거나 완료된 베이스캠프를 취소하면 409 BASECAMP_INVALID_STATE이고 이벤트를 기록하지 않는다")
     void cancelRejectsFinishedBasecamp() {
         // given
         fixture.setStatus(basecampId, "CANCELED");
@@ -223,7 +222,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-20] 출발일 0시(한국 시간)부터 확정된 베이스캠프를 취소하면 409 BASECAMP_INVALID_STATE이고 상태와 이벤트는 그대로다")
+    @DisplayName("출발일 0시(한국 시간)부터 확정된 베이스캠프를 취소하면 409 BASECAMP_INVALID_STATE이고 상태와 이벤트는 그대로다")
     void cancelRejectsFromDepartureDate() {
         // given
         fixture.setStatus(basecampId, "CONFIRMED");
@@ -242,7 +241,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 캠프 리더가 아닌 멤버나 외부 회원이 요청하면 403 ACCESS_DENIED이고 상태는 그대로다")
+    @DisplayName("캠프 리더가 아닌 멤버나 외부 회원이 요청하면 403 ACCESS_DENIED이고 상태는 그대로다")
     void nonLeaderIsDenied() {
         // given
         fixture.insertMemberRow(basecampId, member, "MEMBER", "ACTIVE");
@@ -259,7 +258,7 @@ class BasecampTransitionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 없는 베이스캠프에 요청하면 404 NOT_FOUND다")
+    @DisplayName("없는 베이스캠프에 요청하면 404 NOT_FOUND다")
     void unknownBasecampIsNotFound() {
         // when
         MvcTestResult result = post(leaderSession, basecampId + 1000, "close");

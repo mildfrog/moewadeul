@@ -81,7 +81,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 관리자가 행사를 등록하면 저장되고 신청 시작 전이라 UPCOMING이며, 결제 기한은 15분으로 정해진다")
+    @DisplayName("관리자가 행사를 등록하면 저장되고 신청 시작 전이라 UPCOMING이며, 결제 기한은 15분으로 정해진다")
     void adminCreatesProgram() {
         // given
         Instant now = clock.instant();
@@ -109,7 +109,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][NFR-03] 응답을 못 받고 같은 키·같은 내용으로 다시 등록해도 처음 결과를 돌려주고 행사와 감사 로그는 하나뿐이다")
+    @DisplayName("응답을 못 받고 같은 키·같은 내용으로 다시 등록해도 처음 결과를 돌려주고 행사와 감사 로그는 하나뿐이다")
     void retryWithSameKeyCreatesOneProgram() {
         // given
         String key = "admin-create-" + UUID.randomUUID();
@@ -128,8 +128,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-17][NFR-03] 키가 없으면 400 IDEMPOTENCY_KEY_REQUIRED, 같은 키로 다른 내용을 보내면 422 IDEMPOTENCY_KEY_REUSED이고 행사를 만들지 않는다")
+    @DisplayName("키가 없으면 400 IDEMPOTENCY_KEY_REQUIRED, 같은 키로 다른 내용을 보내면 422 IDEMPOTENCY_KEY_REUSED이고 행사를 만들지 않는다")
     void createRequiresKeyAndRejectsKeyReuseWithOtherBody() {
         // given
         Instant open = clock.instant().plus(Duration.ofDays(1));
@@ -149,7 +148,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 시각 순서가 틀리거나 행사 시작이 과거이거나 범위를 벗어난 값이면 400 INVALID_INPUT이고 저장하지 않는다")
+    @DisplayName("시각 순서가 틀리거나 행사 시작이 과거이거나 범위를 벗어난 값이면 400 INVALID_INPUT이고 저장하지 않는다")
     void createRejectsInvalidValues() {
         // given
         Instant now = clock.instant();
@@ -183,7 +182,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 지도에 보이는 장소만 연결할 수 있고, 숨김·삭제됐거나 없는 장소는 400 INVALID_INPUT이다")
+    @DisplayName("지도에 보이는 장소만 연결할 수 있고, 숨김·삭제됐거나 없는 장소는 400 INVALID_INPUT이다")
     void createLinksOnlyActiveSpot() {
         // given
         Instant open = clock.instant().plus(Duration.ofDays(1));
@@ -210,7 +209,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-01] 신청이 시작된 행사의 정원을 줄이면 409 PROGRAM_CAPACITY_DECREASE이고, 늘리면 200이다")
+    @DisplayName("신청이 시작된 행사의 정원을 줄이면 409 PROGRAM_CAPACITY_DECREASE이고, 늘리면 200이다")
     void capacityCannotDecreaseAfterApplyOpens() {
         // given
         long programId = programId(createProgram(body(clock.instant().minus(Duration.ofHours(1)), 100, null)));
@@ -231,7 +230,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청 시작 전에는 정원을 줄일 수 있다")
+    @DisplayName("신청 시작 전에는 정원을 줄일 수 있다")
     void capacityCanDecreaseBeforeApplyOpens() {
         // given
         long programId = programId(createProgram(body(clock.instant().plus(Duration.ofDays(1)), 100, null)));
@@ -245,7 +244,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-01] 신청이 들어온 행사는 신청 시작 시각을 미래로 옮긴 뒤에도 정원을 줄이면 409 PROGRAM_CAPACITY_DECREASE이다")
+    @DisplayName("신청이 들어온 행사는 신청 시작 시각을 미래로 옮긴 뒤에도 정원을 줄이면 409 PROGRAM_CAPACITY_DECREASE이다")
     void capacityCannotDecreaseAfterPostponingApplyOpenOfProgramWithApplications() {
         // given
         Instant now = clock.instant();
@@ -265,7 +264,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 수정은 보낸 필드만 바꾸고, 고친 뒤의 시각 순서가 틀리면 400이며, spotId를 null로 보내면 연결을 끊는다")
+    @DisplayName("수정은 보낸 필드만 바꾸고, 고친 뒤의 시각 순서가 틀리면 400이며, spotId를 null로 보내면 연결을 끊는다")
     void reviseMergesFieldsAndValidates() {
         // given
         Instant now = clock.instant();
@@ -297,7 +296,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청자 목록은 신청 순서로 나오고 status로 거르며 닉네임만 담고 이메일은 담지 않는다")
+    @DisplayName("신청자 목록은 신청 순서로 나오고 status로 거르며 닉네임만 담고 이메일은 담지 않는다")
     void applicationsAreFilteredByStatus() {
         // given
         Instant now = clock.instant();
@@ -347,7 +346,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사를 취소하면 결제 대기·확정 신청은 PROGRAM_CANCELED로 취소되고 결제는 환불되며, 만료·취소된 신청은 그대로이고 다시 취소하면 409이다")
+    @DisplayName("행사를 취소하면 결제 대기·확정 신청은 PROGRAM_CANCELED로 취소되고 결제는 환불되며, 만료·취소된 신청은 그대로이고 다시 취소하면 409이다")
     void cancelCancelsActiveApplicationsAndRefundsPayments() {
         // given
         Instant now = clock.instant();
@@ -407,7 +406,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-09] 끝난 행사는 취소할 수 없다. 409 PROGRAM_ENDED로 거부하고 행사·신청·결제·알림·감사 로그를 그대로 둔다")
+    @DisplayName("끝난 행사는 취소할 수 없다. 409 PROGRAM_ENDED로 거부하고 행사·신청·결제·알림·감사 로그를 그대로 둔다")
     void cancelOfEndedProgramIsRejectedAndRefundsNothing() {
         // given
         Instant now = clock.instant();
@@ -431,7 +430,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-09] 시작했지만 아직 끝나지 않은 행사는 취소하고 환불할 수 있다")
+    @DisplayName("시작했지만 아직 끝나지 않은 행사는 취소하고 환불할 수 있다")
     void cancelOfRunningProgramStillRefunds() {
         // given
         Instant now = clock.instant();
@@ -449,7 +448,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 공개 목록은 status로 거르고 시작 시각 순서로 나오며, 남은 자리를 계산하고 취소된 행사를 뺀다")
+    @DisplayName("공개 목록은 status로 거르고 시작 시각 순서로 나오며, 남은 자리를 계산하고 취소된 행사를 뺀다")
     void publicListFiltersAndCountsRemainingSeats() {
         // given
         Instant now = clock.instant();
@@ -502,7 +501,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 목록의 nextApplyOpenAt은 취소되지 않은 행사 중 가장 이른 신청 오픈 시각이고, 필터와 페이지에 상관없으며, 지난 시각은 빼고 없으면 키가 없다")
+    @DisplayName("목록의 nextApplyOpenAt은 취소되지 않은 행사 중 가장 이른 신청 오픈 시각이고, 필터와 페이지에 상관없으며, 지난 시각은 빼고 없으면 키가 없다")
     void listReportsEarliestUpcomingApplyOpenAt() {
         // given
         Instant now = clock.instant();
@@ -532,7 +531,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 상세는 로그인한 회원에게 가장 최근 신청을 myApplication으로 주고, 신청이 없으면 필드를 뺀다")
+    @DisplayName("상세는 로그인한 회원에게 가장 최근 신청을 myApplication으로 주고, 신청이 없으면 필드를 뺀다")
     void detailShowsLatestApplicationOfViewer() {
         // given
         Instant now = clock.instant();
@@ -566,7 +565,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17] 일반 회원이 행사 관리 API를 부르면 403이고 행사는 바뀌지 않으며 감사 로그도 없다")
+    @DisplayName("일반 회원이 행사 관리 API를 부르면 403이고 행사는 바뀌지 않으며 감사 로그도 없다")
     void memberCannotManagePrograms() {
         // given
         long programId = programId(createProgram(body(clock.instant().plus(Duration.ofDays(1)), 10, null)));
@@ -598,7 +597,7 @@ class AdminProgramApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][F-21] 등록, 수정, 취소마다 감사 로그가 한 줄씩 남고 제목·설명 원문은 담지 않는다")
+    @DisplayName("등록, 수정, 취소마다 감사 로그가 한 줄씩 남고 제목·설명 원문은 담지 않는다")
     void recordsAuditLogForEachAction() {
         // given
         Instant now = clock.instant();

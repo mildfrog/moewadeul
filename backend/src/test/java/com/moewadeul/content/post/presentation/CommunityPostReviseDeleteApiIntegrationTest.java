@@ -51,7 +51,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 작성자가 글을 고치면 보낸 필드만 바뀌고 수정 시각이 갱신된다")
+    @DisplayName("작성자가 글을 고치면 보낸 필드만 바뀌고 수정 시각이 갱신된다")
     void authorRevisesOnlyGivenFields() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -72,7 +72,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] spotId를 null로 보내면 장소 연결이 끊기고, ACTIVE가 아닌 장소를 보내면 400이다")
+    @DisplayName("spotId를 null로 보내면 장소 연결이 끊기고, ACTIVE가 아닌 장소를 보내면 400이다")
     void patchDisconnectsOrRelinksSpot() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -94,7 +94,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 빈 JSON 객체로 고치면 200이고 아무것도 바뀌지 않으며, title·content를 null로 보내면 400이다")
+    @DisplayName("빈 JSON 객체로 고치면 200이고 아무것도 바뀌지 않으며, title·content를 null로 보내면 400이다")
     void patchEmptyObjectAndExplicitNulls() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -125,7 +125,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 다른 회원이 고치거나 지우면 403 ACCESS_DENIED이고 글은 그대로다")
+    @DisplayName("다른 회원이 고치거나 지우면 403 ACCESS_DENIED이고 글은 그대로다")
     void otherMemberCannotReviseOrDelete() {
         // given
         Cookie authorSession = fixture.verifiedSession(fixture.saveMember(null));
@@ -150,7 +150,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 지우면 204이고 행은 DELETED로 남으며, 이후 목록에서 빠지고 상세·수정·삭제는 작성자에게도 404다")
+    @DisplayName("글을 지우면 204이고 행은 DELETED로 남으며, 이후 목록에서 빠지고 상세·수정·삭제는 작성자에게도 404다")
     void deletedPostIsHiddenAndKeptAsRow() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -176,7 +176,7 @@ class CommunityPostReviseDeleteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 숨김이나 검토 대기 글은 작성자에게도 없는 글이다. 다른 회원이 건드릴 때도 403이 아니라 404다")
+    @DisplayName("숨김이나 검토 대기 글은 작성자에게도 없는 글이다. 다른 회원이 건드릴 때도 403이 아니라 404다")
     void hiddenPostIsNotFoundForEveryone() {
         // given
         Cookie authorSession = fixture.verifiedSession(fixture.saveMember(null));

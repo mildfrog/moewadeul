@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.moewadeul.common.testsupport.IntegrationTest;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ class ForeignKeyDirectionIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[ADR-005] 표 소유 목록은 실제 스키마의 표와 같다")
+    @DisplayName("표 소유 목록은 실제 스키마의 표와 같다")
     void tableOwnersMatchSchema() {
         List<String> tables = jdbc.queryForList(
                 "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
@@ -33,13 +34,14 @@ class ForeignKeyDirectionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 모듈의 표를 가리키는 외래 키는 코드 의존 방향과 같다")
+    @DisplayName("다른 모듈의 표를 가리키는 외래 키는 소유 모듈이 허용 의존으로 선언한 모듈의 표만 가리킨다")
     void foreignKeysFollowModuleDependencies() {
         List<String> foreignKeys = jdbc.query(
                 "SELECT TABLE_NAME, REFERENCED_TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE"
                         + " WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL",
                 (rs, rowNum) -> rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getString(3));
 
+        Map<String, Set<String>> allowed = ModuleDependencies.allowed();
         List<String> reversed = foreignKeys.stream()
                 .filter(key -> {
                     String[] parts = key.split("\\|");
@@ -52,9 +54,7 @@ class ForeignKeyDirectionIntegrationTest {
                         return true;
                     }
                     return !owner.equals(referencedOwner)
-                            && !ArchitectureRules.ALLOWED_DEPENDENCIES
-                                    .getOrDefault(owner, Set.of())
-                                    .contains(referencedOwner);
+                            && !allowed.getOrDefault(owner, Set.of()).contains(referencedOwner);
                 })
                 .toList();
 

@@ -1,16 +1,16 @@
 package com.moewadeul.member.account.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class MemberSessionCleanup {
 
     public static final String EVENT_TYPE = "MEMBER_SESSION_CLEANUP";

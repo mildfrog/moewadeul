@@ -73,7 +73,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 알림 목록은 최신순이고 다른 회원의 알림은 담지 않으며 size만큼 끊어 hasNext와 nextCursor를 알린다")
+    @DisplayName("알림 목록은 최신순이고 다른 회원의 알림은 담지 않으며 size만큼 끊어 hasNext와 nextCursor를 알린다")
     void listIsNewestFirstAndOwnOnly() {
         // given
         long first = insert(owner, "n1", false);
@@ -101,7 +101,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] nextCursor를 따라 끝까지 읽으면 내 알림을 중복과 누락 없이 새것부터 모두 받고 다른 회원 알림은 섞이지 않는다")
+    @DisplayName("nextCursor를 따라 끝까지 읽으면 내 알림을 중복과 누락 없이 새것부터 모두 받고 다른 회원 알림은 섞이지 않는다")
     void followingCursorsReadsEveryOwnNotificationOnce() {
         // given
         ArrayList<Long> expected = new ArrayList<>();
@@ -129,7 +129,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 페이지 사이에 새 알림이 와도 다음 쪽은 이미 읽은 알림을 다시 주거나 건너뛰지 않고, 새 알림은 처음부터 다시 읽을 때 맨 앞에 나온다")
+    @DisplayName("페이지 사이에 새 알림이 와도 다음 쪽은 이미 읽은 알림을 다시 주거나 건너뛰지 않고, 새 알림은 처음부터 다시 읽을 때 맨 앞에 나온다")
     void newNotificationBetweenPagesDoesNotShiftNextPage() {
         // given
         long first = insert(owner, "n1", false);
@@ -151,7 +151,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 가장 오래된 알림의 id나 그보다 작은 cursor는 빈 목록과 hasNext=false를 주고, 아주 큰 cursor는 첫 페이지와 같다")
+    @DisplayName("가장 오래된 알림의 id나 그보다 작은 cursor는 빈 목록과 hasNext=false를 주고, 아주 큰 cursor는 첫 페이지와 같다")
     void cursorBeyondOldestNotificationGivesEmptyLastPage() {
         // given
         long first = insert(owner, "n1", false);
@@ -170,7 +170,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽을 준다")
+    @DisplayName("옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽을 준다")
     void listIgnoresLegacyPageParameter() {
         // given
         long only = insert(owner, "n1", false);
@@ -184,7 +184,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 다른 회원의 알림 id를 cursor로 보내도 내 알림만 나온다")
+    @DisplayName("다른 회원의 알림 id를 cursor로 보내도 내 알림만 나온다")
     void otherMembersCursorDoesNotLeakNotifications() {
         // given
         long mine = insert(owner, "n1", false);
@@ -198,7 +198,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
+    @DisplayName("cursor는 1 이상의 정수여야 하고, 어기면 400 INVALID_INPUT이다")
     void rejectsBadCursor() {
         for (String bad : new String[] {"0", "-1", "abc"}) {
             MvcTestResult result = get(ownerSession, PATH + "?cursor=" + bad);
@@ -208,7 +208,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 안 읽은 알림 수는 내 알림 중 읽지 않은 것만 센다")
+    @DisplayName("안 읽은 알림 수는 내 알림 중 읽지 않은 것만 센다")
     void unreadCountIsOwnUnreadOnly() {
         // given
         insert(owner, "n1", false);
@@ -224,7 +224,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 다른 회원의 알림이나 없는 알림을 읽음 처리하면 404 NOT_FOUND이고 알림은 그대로다")
+    @DisplayName("다른 회원의 알림이나 없는 알림을 읽음 처리하면 404 NOT_FOUND이고 알림은 그대로다")
     void readOfOthersOrUnknownNotificationIsNotFound() {
         // given
         long othersNotification = insert(other, "n1", false);
@@ -241,7 +241,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 읽음 처리는 204이고 이미 읽은 알림을 다시 읽어도 204이며 처음 읽은 시각을 유지한다")
+    @DisplayName("읽음 처리는 204이고 이미 읽은 알림을 다시 읽어도 204이며 처음 읽은 시각을 유지한다")
     void readIsIdempotentAndKeepsFirstReadAt() {
         // given
         long notificationId = insert(owner, "n1", false);
@@ -263,7 +263,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 모두 읽음 처리하면 204이고 안 읽은 알림 수가 0이 되며 다른 회원의 알림은 그대로다")
+    @DisplayName("모두 읽음 처리하면 204이고 안 읽은 알림 수가 0이 되며 다른 회원의 알림은 그대로다")
     void readAllClearsOwnUnreadOnly() {
         // given
         insert(owner, "n1", false);
@@ -287,7 +287,7 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 로그인하지 않으면 목록과 읽음 처리 모두 401 AUTHENTICATION_REQUIRED다")
+    @DisplayName("로그인하지 않으면 목록과 읽음 처리 모두 401 AUTHENTICATION_REQUIRED다")
     void anonymousIsUnauthorized() {
         MvcTestResult list = mvc.get().uri(PATH).exchange();
         MvcTestResult read = mvc.post().uri(PATH + "/1/read").with(csrf()).exchange();

@@ -59,7 +59,7 @@ class MemoryLikeConcurrencyIntegrationTest {
     private MySQLContainer mysql;
 
     @RepeatedTest(5)
-    @DisplayName("[F-33][MM-09] 서로 다른 회원 20명이 같은 기록에 동시에 좋아요를 누르면 예외 없이 20건이 저장되고 좋아요 수도 20이다")
+    @DisplayName("서로 다른 회원 20명이 같은 기록에 동시에 좋아요를 누르면 예외 없이 20건이 저장되고 좋아요 수도 20이다")
     void concurrentLikesFromDifferentMembersAreAllCounted() throws Exception {
         // given
         List<Long> memberIds = saveMembers(THREADS);
@@ -75,7 +75,7 @@ class MemoryLikeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-33][MM-09] 같은 회원이 같은 기록에 동시에 10번 좋아요를 눌러도 예외 없이 1건만 저장된다")
+    @DisplayName("같은 회원이 같은 기록에 동시에 10번 좋아요를 눌러도 예외 없이 1건만 저장된다")
     void sameMemberLikingConcurrentlyLeavesOneRow() throws Exception {
         // given
         long memberId = saveMembers(1).get(0);
@@ -92,7 +92,7 @@ class MemoryLikeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-33][MM-09] 관리자가 기록을 숨기는 트랜잭션이 끝나기 전에 들어온 좋아요는 숨김이 커밋된 뒤 404로 거절되고 행을 남기지 않는다")
+    @DisplayName("관리자가 기록을 숨기는 트랜잭션이 끝나기 전에 들어온 좋아요는 숨김이 커밋된 뒤 404로 거절되고 행을 남기지 않는다")
     void likeArrivingWhileMemoryIsBeingHiddenIsRejected() throws Exception {
         // given
         long memberId = saveMembers(1).get(0);

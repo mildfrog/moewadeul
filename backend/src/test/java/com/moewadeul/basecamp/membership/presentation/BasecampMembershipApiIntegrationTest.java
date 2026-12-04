@@ -79,7 +79,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 멤버가 탈퇴하면 204이고 멤버 행이 LEFT가 되어 인원이 1명 줄며, 이벤트는 기록하지 않는다")
+    @DisplayName("멤버가 탈퇴하면 204이고 멤버 행이 LEFT가 되어 인원이 1명 줄며, 이벤트는 기록하지 않는다")
     void leaveMarksMemberLeft() {
         // when
         MvcTestResult result = leave(memberSession, basecampId);
@@ -92,7 +92,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 캠프 리더가 탈퇴하면 409 BASECAMP_LEADER_CANNOT_LEAVE이고 멤버 행은 그대로다")
+    @DisplayName("캠프 리더가 탈퇴하면 409 BASECAMP_LEADER_CANNOT_LEAVE이고 멤버 행은 그대로다")
     void leaderCannotLeave() {
         // when
         MvcTestResult result = leave(leaderSession, basecampId);
@@ -103,7 +103,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 멤버가 아닌 회원의 탈퇴는 404 NOT_FOUND, 없는 베이스캠프도 404다")
+    @DisplayName("멤버가 아닌 회원의 탈퇴는 404 NOT_FOUND, 없는 베이스캠프도 404다")
     void leaveByNonMemberOrUnknown() {
         // given
         Cookie outsider = fixture.identityVerifiedSession(fixture.saveMember(), "MALE");
@@ -118,7 +118,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 정원이 차서 자동 마감된 베이스캠프에서 탈퇴하면 다시 RECRUITING이 된다")
+    @DisplayName("정원이 차서 자동 마감된 베이스캠프에서 탈퇴하면 다시 RECRUITING이 된다")
     void leaveReopensAutoClosedBasecamp() {
         // given
         fixture.insertMemberRow(basecampId, fixture.saveMember(), "MEMBER", "ACTIVE");
@@ -134,7 +134,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 캠프 리더가 직접 마감한 베이스캠프에서 탈퇴해도 마감 그대로다")
+    @DisplayName("캠프 리더가 직접 마감한 베이스캠프에서 탈퇴해도 마감 그대로다")
     void leaveKeepsLeaderClosedBasecamp() {
         // given
         jdbc.update("UPDATE basecamp SET status = 'CLOSED', closed_reason = 'LEADER' WHERE id = ?", basecampId);
@@ -148,7 +148,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 확정된 뒤 출발 48시간 전부터 탈퇴하면 임박 탈퇴로 기록하고, 1초 전까지는 기록하지 않는다")
+    @DisplayName("확정된 뒤 출발 48시간 전부터 탈퇴하면 임박 탈퇴로 기록하고, 1초 전까지는 기록하지 않는다")
     void earlyLeaveIsRecordedWithin48Hours() {
         // given
         confirmBasecamp();
@@ -170,7 +170,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-21] 취소된 베이스캠프에서 탈퇴하면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("취소된 베이스캠프에서 탈퇴하면 409 BASECAMP_INVALID_STATE다")
     void canceledBasecampRejectsLeave() {
         // given
         jdbc.update("UPDATE basecamp SET status = 'CANCELED' WHERE id = ?", basecampId);
@@ -184,7 +184,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 탈퇴한 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
+    @DisplayName("탈퇴한 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
     void leftMemberCannotReapply() {
         // given
         assertThat(leave(memberSession, basecampId)).hasStatus(HttpStatus.NO_CONTENT);
@@ -197,7 +197,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 캠프 리더가 강퇴하면 204이고 멤버 행이 KICKED가 되어 사유가 저장되며, 개인정보 없는 BASECAMP_KICKED 이벤트가 기록된다")
+    @DisplayName("캠프 리더가 강퇴하면 204이고 멤버 행이 KICKED가 되어 사유가 저장되며, 개인정보 없는 BASECAMP_KICKED 이벤트가 기록된다")
     void kickMarksMemberKickedAndRecordsEvent() throws Exception {
         // when
         MvcTestResult result = kick(leaderSession, basecampId, member.getId(), "NO_CONTACT");
@@ -221,7 +221,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 캠프 리더가 아닌 회원이 강퇴하면 403 ACCESS_DENIED이고 멤버 행은 그대로다")
+    @DisplayName("캠프 리더가 아닌 회원이 강퇴하면 403 ACCESS_DENIED이고 멤버 행은 그대로다")
     void nonLeaderCannotKick() {
         // when
         MvcTestResult result = kick(memberSession, basecampId, member.getId(), "OTHER");
@@ -233,7 +233,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 확정된 베이스캠프에서는 강퇴할 수 없고 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("확정된 베이스캠프에서는 강퇴할 수 없고 409 BASECAMP_INVALID_STATE다")
     void confirmedBasecampRejectsKick() {
         // given
         confirmBasecamp();
@@ -247,7 +247,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 캠프 리더 자신을 강퇴하면 409 BASECAMP_LEADER_CANNOT_LEAVE, 멤버가 아닌 회원은 404 NOT_FOUND다")
+    @DisplayName("캠프 리더 자신을 강퇴하면 409 BASECAMP_LEADER_CANNOT_LEAVE, 멤버가 아닌 회원은 404 NOT_FOUND다")
     void kickTargetMustBeActiveNonLeaderMember() {
         // given
         Member outsider = fixture.saveMember();
@@ -265,7 +265,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-22] 강퇴 사유가 없거나 정해진 값이 아니면 400 INVALID_INPUT이고 멤버 행은 그대로다")
+    @DisplayName("강퇴 사유가 없거나 정해진 값이 아니면 400 INVALID_INPUT이고 멤버 행은 그대로다")
     void kickRequiresKnownReason() {
         // when
         MvcTestResult unknown = kick(leaderSession, basecampId, member.getId(), "BAD_REASON");
@@ -284,7 +284,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 강퇴된 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
+    @DisplayName("강퇴된 회원이 다시 신청하면 409 BASECAMP_REAPPLY_NOT_ALLOWED다")
     void kickedMemberCannotReapply() {
         // given
         assertThat(kick(leaderSession, basecampId, member.getId(), "CONDITION_MISMATCH"))
@@ -298,7 +298,7 @@ class BasecampMembershipApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-08] 강퇴로 빈자리가 생기면 자동 마감된 베이스캠프가 다시 RECRUITING이 된다")
+    @DisplayName("강퇴로 빈자리가 생기면 자동 마감된 베이스캠프가 다시 RECRUITING이 된다")
     void kickReopensAutoClosedBasecamp() {
         // given
         fixture.insertMemberRow(basecampId, fixture.saveMember(), "MEMBER", "ACTIVE");

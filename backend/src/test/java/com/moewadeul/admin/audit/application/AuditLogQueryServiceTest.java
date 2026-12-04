@@ -21,7 +21,7 @@ class AuditLogQueryServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"UNKNOWN", "sanction", ""})
-    @DisplayName("[F-21] 감사 로그 조회는 모르는 targetType을 빈 페이지가 아니라 INVALID_INPUT으로 거절한다")
+    @DisplayName("감사 로그 조회는 모르는 targetType을 빈 페이지가 아니라 INVALID_INPUT으로 거절한다")
     void auditLogsRejectUnknownTargetType(String targetType) {
         AdminAuditLogMapper mapper = mock(AdminAuditLogMapper.class);
         AuditLogQueryService service =
@@ -34,7 +34,7 @@ class AuditLogQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-21] 감사 로그 조회는 targetType 이름을 enum으로 바꿔 매퍼에 넘긴다")
+    @DisplayName("감사 로그 조회는 targetType 이름을 enum으로 바꿔 매퍼에 넘긴다")
     void auditLogsPassTargetTypeToMapper() {
         AdminAuditLogMapper mapper = mock(AdminAuditLogMapper.class);
         AuditLogQueryService service =

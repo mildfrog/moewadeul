@@ -60,7 +60,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 이메일 인증 전의 회원도 자기 신청만 최근 신청부터 받고, 다른 회원의 신청과 이메일은 응답에 없다")
+    @DisplayName("이메일 인증 전의 회원도 자기 신청만 최근 신청부터 받고, 다른 회원의 신청과 이메일은 응답에 없다")
     void returnsOnlyOwnApplicationsNewestFirst() throws Exception {
         // given
         long first = fixture.saveProgram(10, false);
@@ -99,7 +99,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 항목에는 신청 정보와 행사 요약이 담기고 결제 대기 신청은 확정·취소 시각과 사유가 null이다")
+    @DisplayName("항목에는 신청 정보와 행사 요약이 담기고 결제 대기 신청은 확정·취소 시각과 사유가 null이다")
     void itemShapeOfPendingApplication() {
         // given
         long programId = fixture.saveProgram(10, false);
@@ -150,7 +150,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 확정 신청은 confirmedAt, 취소 신청은 canceledAt과 사유, 만료 신청은 만료 사유를 담고 결제 기한은 그대로 둔다")
+    @DisplayName("확정 신청은 confirmedAt, 취소 신청은 canceledAt과 사유, 만료 신청은 만료 사유를 담고 결제 기한은 그대로 둔다")
     void fieldsPerStatus() {
         // given
         long confirmedProgram = fixture.saveProgram(10, false);
@@ -206,7 +206,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] status를 보내면 그 상태의 신청만 준다")
+    @DisplayName("status를 보내면 그 상태의 신청만 준다")
     void filtersByStatus() {
         // given
         long pendingProgram = fixture.saveProgram(10, false);
@@ -228,7 +228,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] size보다 신청이 많으면 hasNext가 true이고, 다음 페이지에 나머지를 준다")
+    @DisplayName("size보다 신청이 많으면 hasNext가 true이고, 다음 페이지에 나머지를 준다")
     void paging() {
         // given
         long programId = fixture.saveProgram(10, false);
@@ -271,7 +271,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 취소된 행사의 신청도 내 기록으로 나오고 program.status는 CANCELED이다. 신청 시작 전·마감 뒤 행사는 UPCOMING·CLOSED이다")
+    @DisplayName("취소된 행사의 신청도 내 기록으로 나오고 program.status는 CANCELED이다. 신청 시작 전·마감 뒤 행사는 UPCOMING·CLOSED이다")
     void programStatusIsComputedLikePublicList() {
         // given
         long canceledProgram = fixture.saveProgram(
@@ -308,7 +308,7 @@ class MyProgramApplicationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 신청이 없으면 빈 목록이고, 로그인하지 않으면 401이다")
+    @DisplayName("신청이 없으면 빈 목록이고, 로그인하지 않으면 401이다")
     void emptyAndUnauthenticated() {
         MvcTestResult empty = mvc.get().uri(MINE).cookie(session).exchange();
         MvcTestResult anonymous = mvc.get().uri(MINE).exchange();

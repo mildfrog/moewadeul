@@ -4,13 +4,15 @@
 
 **백패커가 합법적인 박지를 찾고, 믿을 수 있는 동행과 함께 가는 서비스**
 
-[![뫼와들 바로가기](https://img.shields.io/badge/뫼와들_바로가기-moewadeul.duckdns.org-2E6B45?style=for-the-badge)](https://moewadeul.duckdns.org)
+![운영 중단](https://img.shields.io/badge/운영_중단-서버_비용_문제-6B6B6B?style=for-the-badge)
 
 </div>
 
 <br>
 
 ## 📝 프로젝트 소개
+
+> **현재 사이트는 서버 비용 문제로 운영하지 않습니다.** 예전 주소(moewadeul.duckdns.org)로는 접속할 수 없습니다. 화면은 아래 사진으로 확인하고, 직접 써 보려면 [로컬 실행](#-로컬-실행) 순서대로 띄워 주세요.
 
 자연공원 안에서 지정된 곳 밖에 텐트를 치면 과태료를 냅니다. 그런데 블로그나 장소 공유 앱의 박지 정보에는 그곳이 공원 경계 안인지 판단할 근거가 없습니다. 동행을 구할 때도 문제가 있습니다. 낯선 사람과 산에서 하룻밤을 보내야 해서 상대를 믿을 수 있는지가 중요한데, 카페 모집 글만으로는 확인하기 어렵습니다.
 
@@ -35,7 +37,7 @@
 - **커뮤니티와 다녀온 기록(피드).** 백패킹 경험이나 장비 소개 글을 쓰고, 다녀온 곳을 사진과 함께 피드에 남깁니다.
 - **신고와 제재, 알림.** 회원·박지·글·댓글·추억 기록을 신고하면 관리자가 검토해 처리합니다. 합류 승인이나 행사 결과는 웹 알림함과 이메일로 받습니다.
 
-> **본인확인과 결제는 시연용입니다.** 실제 본인확인기관이나 결제 기관에 연결하지 않고, 입력한 값을 그대로 쓰며, 돈이 오가지 않습니다. 실제 신분증이나 카드 정보를 입력하지 마세요. 운영 사이트는 포트폴리오 시연을 위해 가짜 본인확인 공급자를 켜 두었고(`IDENTITY_FAKE_PROVIDER_ENABLED=true`), 끄면 본인확인 요청이 503으로 끝납니다.
+> **본인확인과 결제는 시연용입니다.** 실제 본인확인기관이나 결제 기관에 연결하지 않고, 입력한 값을 그대로 쓰며, 돈이 오가지 않습니다. 실제 신분증이나 카드 정보를 입력하지 마세요. 운영 사이트를 열어 두었을 때는 포트폴리오 시연을 위해 가짜 본인확인 공급자를 켜 두었습니다(`IDENTITY_FAKE_PROVIDER_ENABLED=true`). 이 값을 끄면 본인확인 요청이 503으로 끝납니다.
 
 ## 🛠 기술 스택
 
@@ -86,7 +88,7 @@ moewadeul
 └── .github    # CI·배포 워크플로, 이슈·PR 템플릿
 ```
 
-백엔드 패키지는 모듈 > 기능 > 계층 순서로 나눕니다. 다른 모듈은 `@ModuleApi`를 붙인 클래스로만 부를 수 있고, ArchUnit 테스트가 CI에서 이 규칙을 검사합니다.
+백엔드 패키지는 모듈 > 기능 > 계층 순서로 나눕니다. 다른 모듈은 `@NamedInterface(name = "api", propagate = false)`로 연 타입으로만 부를 수 있고, 모듈마다 의존할 수 있는 모듈을 `package-info.java`의 `@ApplicationModule(allowedDependencies)`에 적습니다. Spring Modulith와 ArchUnit 테스트가 CI에서 이 규칙을 검사합니다.
 
 ```
 backend/src/main/java/com/moewadeul
@@ -94,8 +96,8 @@ backend/src/main/java/com/moewadeul
 └── <모듈>/<기능>            # 예: program/enrollment, spot/place
     ├── presentation        # 컨트롤러, *Request·*Response
     ├── application         # @Service, *Command·*Result, 트랜잭션 경계
-    ├── domain              # @Entity, 저장소 포트(*Repository)
-    └── infrastructure      # *JpaRepository, MyBatis @Mapper·*Row, 외부 API 클라이언트
+    ├── domain              # @Entity, 저장소(Spring Data Repository를 상속한 *Repository)
+    └── infrastructure      # MyBatis @Mapper·*Row, 외부 API 클라이언트, 손으로 쓴 저장소 구현
 ```
 
 ## 🚀 로컬 실행

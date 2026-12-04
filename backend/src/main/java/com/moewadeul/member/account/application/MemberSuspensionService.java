@@ -1,19 +1,19 @@
 package com.moewadeul.member.account.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.member.account.domain.LockedMember;
 import com.moewadeul.member.account.domain.MemberRepository;
 import com.moewadeul.member.account.infrastructure.MemberSuspensionMapper;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class MemberSuspensionService {
 
     private final MemberRepository memberRepository;

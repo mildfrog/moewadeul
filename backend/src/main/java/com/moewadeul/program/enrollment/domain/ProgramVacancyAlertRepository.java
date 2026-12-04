@@ -3,16 +3,53 @@ package com.moewadeul.program.enrollment.domain;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
-public interface ProgramVacancyAlertRepository {
+public interface ProgramVacancyAlertRepository extends Repository<ProgramVacancyAlert, Long> {
 
-    int subscribe(long programId, long memberId, Instant now);
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            INSERT IGNORE INTO program_vacancy_alert (program_id, member_id, created_at)
+            VALUES (:programId, :memberId, :now)
+            """)
+    int subscribe(@Param("programId") long programId, @Param("memberId") long memberId, @Param("now") Instant now);
 
-    void unsubscribe(long programId, long memberId);
+    @Modifying
+    @Query("delete from ProgramVacancyAlert v where v.programId = :programId and v.memberId = :memberId")
+    void unsubscribe(@Param("programId") long programId, @Param("memberId") long memberId);
 
-    void deleteByMember(long memberId);
+    @Modifying
+    @Query("delete from ProgramVacancyAlert v where v.memberId = :memberId")
+    void deleteByMember(@Param("memberId") long memberId);
 
-    List<Long> lockAlertTargets(long programId, Instant notifiedBefore);
+    // 잠금 읽기는 다른 트랜잭션이 잠근 행의 커밋을 기다린 뒤 최신 알림 시각으로 조건을 본다.
+    // 바깥 SELECT의 FOR UPDATE는 하위 쿼리의 신청 행을 잠그지 않는다.
+    @Query(nativeQuery = true, value = """
+            SELECT v.member_id FROM program_vacancy_alert v
+            WHERE v.program_id = :programId
+              AND NOT EXISTS (
+                  SELECT 1 FROM program_application a
+                  WHERE a.program_id = v.program_id
+                    AND a.member_id = v.member_id
+                    AND a.status IN ('PENDING_PAYMENT', 'CONFIRMED'))
+              AND (v.notified_at IS NULL OR v.notified_at <= :notifiedBefore)
+            ORDER BY v.id
+            FOR UPDATE
+            """)
+    List<Long> lockAlertTargets(@Param("programId") long programId, @Param("notifiedBefore") Instant notifiedBefore);
 
-    void markNotified(long programId, Collection<Long> memberIds, Instant now);
+    @Modifying
+    @Query("""
+            update ProgramVacancyAlert v
+            set v.notifiedAt = :now
+            where v.programId = :programId
+              and v.memberId in :memberIds
+            """)
+    void markNotified(
+            @Param("programId") long programId,
+            @Param("memberIds") Collection<Long> memberIds,
+            @Param("now") Instant now);
 }

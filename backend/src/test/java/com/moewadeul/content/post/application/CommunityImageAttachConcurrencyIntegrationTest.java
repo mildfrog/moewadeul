@@ -47,7 +47,7 @@ class CommunityImageAttachConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-06] 올린 이미지 하나를 글 여러 개에 동시에 붙이면 하나만 성공하고 나머지는 imageIds 오류이며, 이미지는 글 하나에만 붙는다")
+    @DisplayName("올린 이미지 하나를 글 여러 개에 동시에 붙이면 하나만 성공하고 나머지는 imageIds 오류이며, 이미지는 글 하나에만 붙는다")
     void sameImageAttachedByConcurrentPostsSucceedsOnce() throws Exception {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

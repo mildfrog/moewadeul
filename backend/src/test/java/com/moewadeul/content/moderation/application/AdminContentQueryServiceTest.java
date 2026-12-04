@@ -24,7 +24,7 @@ class AdminContentQueryServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ACTIVE", "DELETED", "hidden", ""})
-    @DisplayName("[F-33] 관리자 기록 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
+    @DisplayName("관리자 기록 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
     void adminMemoryListRejectsOtherStatus(String status) {
         AdminMemoryQueryService service =
                 new AdminMemoryQueryService(mock(AdminMemoryMapper.class), mock(MemoryImageReader.class));
@@ -34,7 +34,7 @@ class AdminContentQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-33] 관리자 기록 목록은 status를 생략하면 PENDING_REVIEW로 조회한다")
+    @DisplayName("관리자 기록 목록은 status를 생략하면 PENDING_REVIEW로 조회한다")
     void adminMemoryListDefaultsToPendingReview() {
         AdminMemoryMapper mapper = mock(AdminMemoryMapper.class);
         AdminMemoryQueryService service = new AdminMemoryQueryService(mapper, mock(MemoryImageReader.class));

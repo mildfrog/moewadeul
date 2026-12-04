@@ -1,7 +1,6 @@
 package com.moewadeul.weather.forecast.application;
 
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.weather.forecast.domain.KasiApiException;
 import com.moewadeul.weather.forecast.domain.KasiRiseSetRecord;
@@ -13,12 +12,14 @@ import java.time.LocalDate;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class SunQueryService {
 
     private static final String API = "kasi";
@@ -55,6 +56,9 @@ public class SunQueryService {
                 return fallback("천문연이 출몰시각 항목을 주지 않았다");
             }
             return Optional.of(KasiSunTimesConverter.toSunTimes(item.get()));
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(API);
+            return fallback(e.getMessage());
         } catch (KasiApiException e) {
             return fallback(e.getMessage());
         }

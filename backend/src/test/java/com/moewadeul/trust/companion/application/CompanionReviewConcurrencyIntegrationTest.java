@@ -37,7 +37,7 @@ class CompanionReviewConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-15] 같은 상대에게 같은 후기를 동시에 2번 쓰면 1건만 저장되고 나머지는 COMPANION_REVIEW_DUPLICATED다")
+    @DisplayName("같은 상대에게 같은 후기를 동시에 2번 쓰면 1건만 저장되고 나머지는 COMPANION_REVIEW_DUPLICATED다")
     void sameReviewWrittenConcurrentlyIsSavedOnce() throws Exception {
         // given
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);

@@ -18,7 +18,7 @@ class MemberChangePasswordTest {
     private static final String NEW_HASH = "$2a$10$" + "b".repeat(53);
 
     @Test
-    @DisplayName("[F-02][PW-02] 비밀번호를 바꾸면 해시와 수정 시각이 바뀐다")
+    @DisplayName("비밀번호를 바꾸면 해시와 수정 시각이 바뀐다")
     void replacesHashAndUpdatedAt() {
         // given
         Member member = aMember().build();
@@ -34,7 +34,7 @@ class MemberChangePasswordTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 비밀번호를 바꾸면 바꾼 시각이 기록되고, 가입 직후에는 비어 있다")
+    @DisplayName("비밀번호를 바꾸면 바꾼 시각이 기록되고, 가입 직후에는 비어 있다")
     void recordsPasswordChangedAt() {
         // given
         Member member = aMember().build();
@@ -49,7 +49,7 @@ class MemberChangePasswordTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 비밀번호를 바꿔도 상태와 이메일과 인증 시각은 그대로다")
+    @DisplayName("비밀번호를 바꿔도 상태와 이메일과 인증 시각은 그대로다")
     void keepsStatusAndEmail() {
         // given
         Member member = aMember().email("keep@example.com").build();
@@ -67,7 +67,7 @@ class MemberChangePasswordTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", " ", "\t"})
-    @DisplayName("[F-02][PW-02] 해시가 null이거나 비어 있으면 거부하고 기존 해시를 유지한다")
+    @DisplayName("해시가 null이거나 비어 있으면 거부하고 기존 해시를 유지한다")
     void rejectsBlankHash(String blank) {
         // given
         Member member = aMember().build();
@@ -80,7 +80,7 @@ class MemberChangePasswordTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-06] 변경이 거부되면 바꾼 시각도 그대로다")
+    @DisplayName("변경이 거부되면 바꾼 시각도 그대로다")
     void keepsPasswordChangedAtWhenRejected() {
         // given
         Member member = aMember().build();

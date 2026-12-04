@@ -35,7 +35,7 @@ class IdempotencyRecordCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[NFR-03] 만든 지 하루보다 1초 더 지난 기록은 지우고, 정확히 하루 된 기록과 그보다 새 기록은 남긴다")
+    @DisplayName("만든 지 하루보다 1초 더 지난 기록은 지우고, 정확히 하루 된 기록과 그보다 새 기록은 남긴다")
     void deletesOnlyRecordsOlderThanRetention() {
         long memberId = memberFixture.save().getId();
         Instant cutoff = clock.instant().minus(IdempotencyRecordCleaner.RETENTION);
@@ -52,7 +52,7 @@ class IdempotencyRecordCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 시계가 움직여 하루를 넘기면 그때부터 삭제 대상이 된다")
+    @DisplayName("시계가 움직여 하루를 넘기면 그때부터 삭제 대상이 된다")
     void recordBecomesDeletableWhenClockPassesRetention() {
         long memberId = memberFixture.save().getId();
         insertRecord(memberId, "key-1", clock.instant());

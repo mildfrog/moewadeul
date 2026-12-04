@@ -15,7 +15,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfFilter;
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -128,7 +127,6 @@ public class SecurityConfig {
         SecurityErrorResponseHandler errorResponseHandler = new SecurityErrorResponseHandler();
         http.authorizeHttpRequests(SecurityConfig::authorizeRequests)
                 .csrf(csrf -> csrf.spa())
-                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

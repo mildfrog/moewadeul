@@ -4,7 +4,6 @@ import static com.moewadeul.common.external.PublicDataHttp.textOf;
 
 import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.external.ExternalApiProperties;
-import com.moewadeul.common.external.ExternalCallLimit;
 import com.moewadeul.common.external.ExternalFailureCooldown;
 import com.moewadeul.common.external.PublicDataHttp;
 import com.moewadeul.common.external.PublicDataHttp.RawResponse;
@@ -22,6 +21,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.ConcurrencyLimit.ThrottlePolicy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.core.JacksonException;
@@ -30,6 +31,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
+@ConcurrencyLimit(limitString = "${moewadeul.weather.kma.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
 public class KmaClient {
 
     private static final String API = "kma";
@@ -61,7 +63,6 @@ public class KmaClient {
     private final String serviceKey;
     private final JsonMapper jsonMapper;
     private final ExternalApiMetrics metrics;
-    private final ExternalCallLimit callLimit;
     private final ExternalFailureCooldown failureCooldown;
 
     public KmaClient(
@@ -75,7 +76,6 @@ public class KmaClient {
         this.serviceKey = properties.serviceKey();
         this.jsonMapper = jsonMapper;
         this.metrics = metrics;
-        this.callLimit = new ExternalCallLimit(API, properties.maxConcurrentCalls(), metrics);
         this.failureCooldown = new ExternalFailureCooldown(API, externalApiProperties, clock, metrics);
     }
 
@@ -113,14 +113,12 @@ public class KmaClient {
     }
 
     private <T> T fetch(String operation, String uri, Map<String, Object> variables, Function<JsonNode, T> parser) {
-        return callLimit.call(
-                () -> failureCooldown.call(
-                        () -> PublicDataHttp.retryOnce(
-                                () -> fetchOnce(operation, uri, variables, parser),
-                                e -> log.warn("기상청 API 호출이 실패해서 한 번 다시 보낸다. reason={}", e.getMessage())),
-                        PublicDataHttp::isOutage,
-                        () -> new KmaApiException(describe(operation, "최근 호출이 재시도까지 실패해서 쉬는 중이라 호출하지 않았다"))),
-                () -> new KmaApiException(describe(operation, "동시 호출 수가 한도에 닿아 호출하지 않았다")));
+        return failureCooldown.call(
+                () -> PublicDataHttp.retryOnce(
+                        () -> fetchOnce(operation, uri, variables, parser),
+                        e -> log.warn("기상청 API 호출이 실패해서 한 번 다시 보낸다. reason={}", e.getMessage())),
+                PublicDataHttp::isOutage,
+                () -> new KmaApiException(describe(operation, "최근 호출이 재시도까지 실패해서 쉬는 중이라 호출하지 않았다")));
     }
 
     private <T> T fetchOnce(String operation, String uri, Map<String, Object> variables, Function<JsonNode, T> parser) {

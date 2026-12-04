@@ -1,6 +1,7 @@
 package com.moewadeul.common.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.moewadeul.spot.park.domain.ProtectedAreaSource;
 import com.moewadeul.spot.park.domain.ProtectedAreaType;
@@ -32,6 +33,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import org.hibernate.boot.model.naming.Identifier;
+import org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -98,6 +101,8 @@ class MapperEnumLiteralTest {
     private static Map<String, Map<String, Class<? extends Enum<?>>>> enumColumnsByTable;
     private static Set<String> entityTables;
 
+    private static final String UNLISTED_TABLE = "엔티티도 enum 열 목록도 없는 표(Flyway로만 만든 표)";
+
     private record Scope(Map<String, Set<String>> tablesByAlias, Set<String> tables) {}
 
     private record Resolution(Class<? extends Enum<?>> enumType, String reason) {
@@ -157,34 +162,55 @@ class MapperEnumLiteralTest {
         }
     }
 
-    // 프로젝트는 물리 네이밍 전략을 따로 두지 않아, Spring Boot 기본(camelCase → snake_case)이 적용된다.
+    // 프로젝트는 물리 네이밍 전략을 따로 두지 않아, Spring Boot 기본인 Hibernate 스네이크 케이스 전략이 적용된다.
+    private static final PhysicalNamingStrategySnakeCaseImpl NAMING = new PhysicalNamingStrategySnakeCaseImpl();
+
     private static String columnName(Field field) {
         Column column = field.getAnnotation(Column.class);
         if (column != null && !column.name().isEmpty()) {
             return column.name();
         }
-        return field.getName().replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase();
+        return NAMING.toPhysicalColumnName(Identifier.toIdentifier(field.getName()), null)
+                .getText();
     }
 
     @Test
-    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수다")
+    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수이고, 엔티티 없는 표의 열과 리터럴을 비교하면 그 표가 enum 열 목록에 올라 있다")
     void mapperLiteralsAreConstantsOfTheOwningEnum() throws Exception {
-        Report report = scanMappers();
+        Report report = scanMappers("classpath*:mapper/**/*.xml");
 
         printSummary(report);
 
         assertThat(report.mismatches)
                 .as("매퍼 XML 리터럴이 enum 상수와 다르다. enum 상수 이름을 바꿨다면 매퍼 SQL도 함께 고쳐야 한다.")
                 .isEmpty();
+        assertThat(report.unclassifiedByReason.getOrDefault(UNLISTED_TABLE, List.of()))
+                .as("엔티티 없이 MyBatis로만 쓰는 표의 열과 리터럴을 비교한다. NON_ENTITY_ENUM_COLUMNS에 그 표의 enum 열을 적는다(enum 열이 없으면 빈 목록)")
+                .isEmpty();
     }
 
-    private static Report scanMappers() throws IOException, ParserConfigurationException, SAXException {
+    @Test
+    @DisplayName("include 조각과 IN 목록, 힌트가 있어도 enum 상수가 아닌 리터럴을 찾고, 엔티티도 목록도 없는 표의 열 비교를 따로 모은다")
+    void fixtureMismatchesAndUnlistedTablesAreFound() throws Exception {
+        Report report = scanMappers("classpath*:fixtures/mapper-enum-literal/mapper/**/*.xml");
+
+        assertThat(report.mismatches)
+                .extracting(Finding::statementId, Finding::literal)
+                .containsExactlyInAnyOrder(
+                        tuple("wrongLiteralThroughInclude", "CAMPGROUND"), tuple("wrongLiteralInList", "GLAMPING"));
+        assertThat(report.unclassifiedByReason.get(UNLISTED_TABLE))
+                .extracting(Finding::statementId)
+                .containsExactly("unlistedTable");
+    }
+
+    private static Report scanMappers(String locationPattern)
+            throws IOException, ParserConfigurationException, SAXException {
         Report report = new Report();
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
         factory.setCoalescing(true);
 
-        Resource[] resources = new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/**/*.xml");
+        Resource[] resources = new PathMatchingResourcePatternResolver().getResources(locationPattern);
         assertThat(resources).as("mapper XML을 찾지 못했다").isNotEmpty();
 
         Map<String, Element> fragments = new LinkedHashMap<>();
@@ -358,7 +384,7 @@ class MapperEnumLiteralTest {
             Map<String, Class<? extends Enum<?>>> columns =
                     entityTables.contains(table) ? enumColumnsByTable.get(table) : NON_ENTITY_ENUM_COLUMNS.get(table);
             if (columns == null) {
-                return Resolution.unresolved("엔티티도 enum 열 목록도 없는 표(Flyway로만 만든 표)");
+                return Resolution.unresolved(UNLISTED_TABLE);
             }
             Class<? extends Enum<?>> enumType = columns.get(column);
             if (enumType != null) {

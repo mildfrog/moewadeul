@@ -16,7 +16,7 @@ class ContactVisibilityTest {
     private static final Instant VISIBLE_UNTIL = COMPLETED_AT.plus(Duration.ofDays(7));
 
     @Test
-    @DisplayName("[BC-23] 완료 후 7일 정각까지는 멤버에게 연락 수단이 보인다")
+    @DisplayName("완료 후 7일 정각까지는 멤버에게 연락 수단이 보인다")
     void visibleExactlySevenDaysAfterCompletion() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.COMPLETED);
 
@@ -24,7 +24,7 @@ class ContactVisibilityTest {
     }
 
     @Test
-    @DisplayName("[BC-23] 완료 후 7일에서 1나노초만 지나도 연락 수단이 보이지 않는다")
+    @DisplayName("완료 후 7일에서 1나노초만 지나도 연락 수단이 보이지 않는다")
     void hiddenJustAfterSevenDays() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.COMPLETED);
 
@@ -33,7 +33,7 @@ class ContactVisibilityTest {
     }
 
     @Test
-    @DisplayName("[BC-23] 연락 수단을 등록하면 저장하고, 완료·취소된 뒤에는 등록할 수 없다")
+    @DisplayName("연락 수단을 등록하면 저장하고, 완료·취소된 뒤에는 등록할 수 없다")
     void registerContactOnlyBeforeFinish() {
         Basecamp confirmed = aBasecamp().inState(BasecampStatus.CONFIRMED);
         confirmed.registerContact("https://open.kakao.com/o/abc", COMPLETED_AT);
@@ -48,7 +48,7 @@ class ContactVisibilityTest {
     }
 
     @Test
-    @DisplayName("[BC-23] 연락 수단이 비어 있거나 255자를 넘으면 거부한다")
+    @DisplayName("연락 수단이 비어 있거나 255자를 넘으면 거부한다")
     void registerContactRejectsInvalidText() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.CONFIRMED);
 

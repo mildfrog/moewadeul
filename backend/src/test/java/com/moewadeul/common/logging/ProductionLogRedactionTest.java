@@ -22,7 +22,7 @@ class ProductionLogRedactionTest {
     private static final String VICTIM_EMAIL = "victim@example.com";
 
     @Test
-    @DisplayName("[NFR-11] 운영 로그 형식은 처리하지 못한 제약 위반의 원인 메시지에 든 값을 지우고 어떤 제약인지는 남긴다")
+    @DisplayName("운영 로그 형식은 처리하지 못한 제약 위반의 원인 메시지에 든 값을 지우고 어떤 제약인지는 남긴다")
     void uncaughtConstraintViolationDoesNotLeakValue() throws IOException {
         Throwable uncaught = new IllegalStateException(
                 "transaction failed",
@@ -35,7 +35,7 @@ class ProductionLogRedactionTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 운영 로그 형식은 메시지 본문에 든 제약 위반 값도 지운다")
+    @DisplayName("운영 로그 형식은 메시지 본문에 든 제약 위반 값도 지운다")
     void valueInLogMessageIsRedacted() throws IOException {
         String logLine = encodeWithProductionSettings(
                 "lock failed: Duplicate entry '" + VICTIM_EMAIL + "' for key 'member.uk_member_email'", null);

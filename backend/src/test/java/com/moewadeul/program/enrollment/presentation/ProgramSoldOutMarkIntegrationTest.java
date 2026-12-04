@@ -98,8 +98,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-18][NFR-02] 매진을 확인한 행사의 신청 처리는 커넥션 풀이 모두 쓰이는 중에도 풀을 기다리지 않고 409 PROGRAM_SOLD_OUT이다. 로그인 세션 읽기는 이 검사 밖이다")
+    @DisplayName("매진을 확인한 행사의 신청 처리는 커넥션 풀이 모두 쓰이는 중에도 풀을 기다리지 않고 409 PROGRAM_SOLD_OUT이다. 로그인 세션 읽기는 이 검사 밖이다")
     void markedSoldOutRejectsWithoutConnection() throws Exception {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -130,7 +129,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 매진 표시 동안 취소로 빈 자리는 TTL을 기다리지 않고 바로 신청할 수 있다")
+    @DisplayName("매진 표시 동안 취소로 빈 자리는 TTL을 기다리지 않고 바로 신청할 수 있다")
     void canceledSeatOpensRightAway() {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -146,7 +145,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 매진 표시 동안 결제 기한 만료로 빈 자리도 TTL을 기다리지 않고 바로 신청할 수 있다")
+    @DisplayName("매진 표시 동안 결제 기한 만료로 빈 자리도 TTL을 기다리지 않고 바로 신청할 수 있다")
     void expiredSeatOpensRightAway() {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -167,7 +166,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] 매진 표시가 있어도 자리를 쥔 회원이 같은 키로 다시 보내면 처음 결과를 받고, 새 키면 PROGRAM_ALREADY_APPLIED이다")
+    @DisplayName("매진 표시가 있어도 자리를 쥔 회원이 같은 키로 다시 보내면 처음 결과를 받고, 새 키면 PROGRAM_ALREADY_APPLIED이다")
     void seatHolderKeepsIdempotentReplay() {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -183,7 +182,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 매진 표시 동안 관리자가 정원을 늘리면 TTL을 기다리지 않고 바로 신청할 수 있다")
+    @DisplayName("매진 표시 동안 관리자가 정원을 늘리면 TTL을 기다리지 않고 바로 신청할 수 있다")
     void capacityIncreaseOpensRightAway() {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -199,7 +198,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] 표시를 지우지 않은 채 빈 자리를 얻은 회원도 같은 키로 다시 보내면 처음 결과를 받는다. 다른 서버에서 빈 자리가 생긴 경우다")
+    @DisplayName("표시를 지우지 않은 채 빈 자리를 얻은 회원도 같은 키로 다시 보내면 처음 결과를 받는다. 다른 서버에서 빈 자리가 생긴 경우다")
     void seatTakenAfterMarkKeepsIdempotentReplay() {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -218,7 +217,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-02] 매진 표시 동안 숙박 행사에 신뢰 단계가 모자란 회원은 403 대신 409 PROGRAM_SOLD_OUT을 받는다")
+    @DisplayName("매진 표시 동안 숙박 행사에 신뢰 단계가 모자란 회원은 403 대신 409 PROGRAM_SOLD_OUT을 받는다")
     void markComesBeforeTrustLevel() {
         // given
         SoldOut soldOut = soldOutProgram(true);
@@ -232,7 +231,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] 매진 표시 동안 취소한 신청의 키를 다시 보내면 처음 201 대신 409 PROGRAM_SOLD_OUT이다")
+    @DisplayName("매진 표시 동안 취소한 신청의 키를 다시 보내면 처음 201 대신 409 PROGRAM_SOLD_OUT이다")
     void markComesBeforeReplayOfCanceledApplication() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -251,8 +250,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-18][NFR-03] 매진 표시 동안 처리 중인 키와 다른 행사에 쓴 키는 409 IDEMPOTENCY_IN_PROGRESS와 422 대신 409 PROGRAM_SOLD_OUT이다")
+    @DisplayName("매진 표시 동안 처리 중인 키와 다른 행사에 쓴 키는 409 IDEMPOTENCY_IN_PROGRESS와 422 대신 409 PROGRAM_SOLD_OUT이다")
     void markComesBeforeClaimChecks() throws Exception {
         // given
         SoldOut soldOut = soldOutProgram(false);
@@ -271,7 +269,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 신청 마감이 매진 표시보다 먼저 오면 마감 뒤 신청은 400 PROGRAM_NOT_IN_APPLY_PERIOD이다")
+    @DisplayName("신청 마감이 매진 표시보다 먼저 오면 마감 뒤 신청은 400 PROGRAM_NOT_IN_APPLY_PERIOD이다")
     void applyCloseEndsMark() {
         // given
         long programId = fixture.saveProgram(
@@ -292,7 +290,7 @@ class ProgramSoldOutMarkIntegrationTest {
     }
 
     @RepeatedTest(3)
-    @DisplayName("[F-18][NFR-02] 매진 표시가 있어도 동시 신청의 자리 수는 정원을 넘지 않고, 취소로 빈 자리는 바로 한 명만 얻는다")
+    @DisplayName("매진 표시가 있어도 동시 신청의 자리 수는 정원을 넘지 않고, 취소로 빈 자리는 바로 한 명만 얻는다")
     void concurrentAppliesNeverExceedCapacity() throws Exception {
         // given
         int capacity = 5;

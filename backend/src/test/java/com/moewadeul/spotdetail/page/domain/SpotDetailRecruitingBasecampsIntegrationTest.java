@@ -46,7 +46,7 @@ class SpotDetailRecruitingBasecampsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 모집 중인 베이스캠프만 출발일, ID 순서로 인원과 합류 조건을 채워 준다")
+    @DisplayName("모집 중인 베이스캠프만 출발일, ID 순서로 인원과 합류 조건을 채워 준다")
     void listsOnlyRecruitingBasecampsInOrder() {
         // given
         clock.setInstant(Instant.parse("2026-11-01T03:00:00Z"));
@@ -99,7 +99,7 @@ class SpotDetailRecruitingBasecampsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 모집 중인 베이스캠프와 확정 베이스캠프가 없으면 두 목록은 빈 목록이다")
+    @DisplayName("모집 중인 베이스캠프와 확정 베이스캠프가 없으면 두 목록은 빈 목록이다")
     void returnsEmptyListsWithoutBasecamps() {
         // given
         long spotId = spotFixture.insert(aSpot().at(RIDGE_LAT, RIDGE_LNG));

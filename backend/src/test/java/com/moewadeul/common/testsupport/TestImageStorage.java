@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.resilience.InvocationRejectedException;
 
 public class TestImageStorage implements ImageStorage {
 
@@ -18,6 +19,7 @@ public class TestImageStorage implements ImageStorage {
     private final Set<String> failingDeletes = ConcurrentHashMap.newKeySet();
     private final AtomicInteger batchCalls = new AtomicInteger();
     private final List<String> deletedKeys = new CopyOnWriteArrayList<>();
+    private volatile boolean rejectingSizeChecks;
 
     @Override
     public PresignedUpload presignUpload(String key, String contentType, long sizeBytes) {
@@ -29,6 +31,9 @@ public class TestImageStorage implements ImageStorage {
 
     @Override
     public Optional<Long> findObjectSize(String key) {
+        if (rejectingSizeChecks) {
+            throw new InvocationRejectedException("Concurrency limit reached", this);
+        }
         return Optional.ofNullable(objects.get(key));
     }
 
@@ -56,6 +61,10 @@ public class TestImageStorage implements ImageStorage {
         objects.put(key, sizeBytes);
     }
 
+    public void rejectSizeChecks() {
+        rejectingSizeChecks = true;
+    }
+
     public void failDeleteOf(String key) {
         failingDeletes.add(key);
     }
@@ -81,5 +90,6 @@ public class TestImageStorage implements ImageStorage {
         failingDeletes.clear();
         deletedKeys.clear();
         batchCalls.set(0);
+        rejectingSizeChecks = false;
     }
 }

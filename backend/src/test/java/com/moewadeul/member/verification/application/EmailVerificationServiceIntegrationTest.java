@@ -40,9 +40,6 @@ class EmailVerificationServiceIntegrationTest {
     private EmailVerificationIssuer emailVerificationIssuer;
 
     @Autowired
-    private EmailVerificationApplier emailVerificationApplier;
-
-    @Autowired
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
@@ -52,7 +49,7 @@ class EmailVerificationServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-01][EV-01] 발급한 코드를 입력하면 회원이 ACTIVE가 되고 코드 행에 인증 시각이 남는다")
+    @DisplayName("발급한 코드를 입력하면 회원이 ACTIVE가 되고 코드 행에 인증 시각이 남는다")
     void validCodeActivatesMember() {
         // given
         Member member = newMember();
@@ -74,7 +71,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 코드 원값은 저장하지 않고 회원 ID와 코드의 해시와 요청 IP, 10분 뒤 만료 시각만 저장한다")
+    @DisplayName("코드 원값은 저장하지 않고 회원 ID와 코드의 해시와 요청 IP, 10분 뒤 만료 시각만 저장한다")
     void storesOnlyHashOfCode() {
         // given
         Member member = newMember();
@@ -95,7 +92,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 인증을 마쳤거나 없는 회원에게는 코드를 발급하지 않는다")
+    @DisplayName("인증을 마쳤거나 없는 회원에게는 코드를 발급하지 않는다")
     void doesNotIssueForNonUnverifiedOrMissingMember() {
         // given
         Member activeMember = newMember();
@@ -111,7 +108,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 만료 10분의 1초 전까지는 인증되고 정각부터는 EMAIL_CODE_EXPIRED다")
+    @DisplayName("만료 10분의 1초 전까지는 인증되고 정각부터는 EMAIL_CODE_EXPIRED다")
     void codeIsValidUntilTenMinutesAfterIssue() {
         // given
         Member justBefore = newMember();
@@ -134,7 +131,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 만료된 코드는 맞아도 시도 횟수를 올리지 않고 거부한다")
+    @DisplayName("만료된 코드는 맞아도 시도 횟수를 올리지 않고 거부한다")
     void expiredCodeIsRejectedWithoutCountingAttempt() {
         // given
         Member member = newMember();
@@ -150,7 +147,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 활성화 시점에 코드가 이미 만료됐으면 인증 처리하지 않고 회원도 UNVERIFIED로 남는다")
+    @DisplayName("활성화 시점에 코드가 이미 만료됐으면 인증 처리하지 않고 회원도 UNVERIFIED로 남는다")
     void activationDoesNotMarkExpiredCodeVerified() {
         // given
         Member member = newMember();
@@ -160,7 +157,7 @@ class EmailVerificationServiceIntegrationTest {
         clock.advance(Duration.ofMinutes(10));
 
         // when & then
-        assertThatThrownBy(() -> emailVerificationApplier.activate(verificationId, member.getId(), clock.instant()))
+        assertThatThrownBy(() -> emailVerificationService.activate(verificationId, member.getId(), clock.instant()))
                 .hasFieldOrPropertyWithValue("errorCode", MemberErrorCode.EMAIL_ALREADY_VERIFIED);
         assertThat(jdbc.queryForObject(
                         "SELECT verified_at IS NULL FROM email_verification WHERE id = ?",
@@ -171,7 +168,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 틀린 횟수가 예외 뒤에도 저장되고, 5번 틀리면 이후에는 맞는 코드도 EMAIL_CODE_ATTEMPTS_EXCEEDED다")
+    @DisplayName("틀린 횟수가 예외 뒤에도 저장되고, 5번 틀리면 이후에는 맞는 코드도 EMAIL_CODE_ATTEMPTS_EXCEEDED다")
     void fiveWrongAttemptsInvalidateCodeEvenForCorrectCode() {
         // given
         Member member = newMember();
@@ -195,7 +192,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 4번 틀린 뒤 맞는 코드를 입력하면 인증된다")
+    @DisplayName("4번 틀린 뒤 맞는 코드를 입력하면 인증된다")
     void correctCodeAfterFourWrongAttemptsSucceeds() {
         // given
         Member member = newMember();
@@ -214,7 +211,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 숫자 6자리가 아닌 입력은 EMAIL_CODE_INVALID이고 시도 횟수를 올리지 않는다")
+    @DisplayName("숫자 6자리가 아닌 입력은 EMAIL_CODE_INVALID이고 시도 횟수를 올리지 않는다")
     void malformedInputIsNotCountedAsAttempt() {
         // given
         Member member = newMember();
@@ -229,7 +226,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 발급한 코드가 없으면 EMAIL_CODE_INVALID다")
+    @DisplayName("발급한 코드가 없으면 EMAIL_CODE_INVALID다")
     void verifyWithoutIssuedCodeIsInvalid() {
         // given
         Member member = newMember();
@@ -240,7 +237,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 이미 인증한 회원이 코드를 다시 입력하면 EMAIL_ALREADY_VERIFIED다")
+    @DisplayName("이미 인증한 회원이 코드를 다시 입력하면 EMAIL_ALREADY_VERIFIED다")
     void verifyAfterVerifiedIsAlreadyVerified() {
         // given
         Member member = newMember();
@@ -255,7 +252,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 회원은 아직 UNVERIFIED로 읽혔지만 동시 요청이 최신 코드를 먼저 인증했으면 EMAIL_ALREADY_VERIFIED다")
+    @DisplayName("회원은 아직 UNVERIFIED로 읽혔지만 동시 요청이 최신 코드를 먼저 인증했으면 EMAIL_ALREADY_VERIFIED다")
     void codeVerifiedByConcurrentRequestIsAlreadyVerified() {
         // given
         Member member = newMember();
@@ -271,7 +268,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 코드를 다시 발급하면 가장 최근 코드만 유효하고 이전 코드는 틀린 코드로 센다")
+    @DisplayName("코드를 다시 발급하면 가장 최근 코드만 유효하고 이전 코드는 틀린 코드로 센다")
     void onlyLatestIssuedCodeIsValid() {
         // given
         Member member = newMember();
@@ -287,7 +284,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 재발송을 요청하면 발송 요청 이벤트가 PENDING으로 한 건 기록되고 코드는 아직 만들지 않는다")
+    @DisplayName("재발송을 요청하면 발송 요청 이벤트가 PENDING으로 한 건 기록되고 코드는 아직 만들지 않는다")
     void resendRecordsPendingEventWithoutCreatingCode() {
         // given
         Member member = newMember();
@@ -310,7 +307,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 처리하지 않은 발송 요청이 있으면 60초 동안 EMAIL_RESEND_LIMITED이고 이벤트를 더 쌓지 않는다")
+    @DisplayName("처리하지 않은 발송 요청이 있으면 60초 동안 EMAIL_RESEND_LIMITED이고 이벤트를 더 쌓지 않는다")
     void pendingEventBlocksResend() {
         // given
         Member member = newMember();
@@ -322,7 +319,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 이미 발행된 이벤트만 있으면 재발송을 막지 않는다")
+    @DisplayName("이미 발행된 이벤트만 있으면 재발송을 막지 않는다")
     void publishedEventDoesNotBlockResend() {
         // given
         Member member = newMember();
@@ -337,7 +334,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 직전 발송 후 59초에는 EMAIL_RESEND_LIMITED이고 60초가 지나면 재발송된다")
+    @DisplayName("직전 발송 후 59초에는 EMAIL_RESEND_LIMITED이고 60초가 지나면 재발송된다")
     void resendIsAllowedSixtySecondsAfterLastSend() {
         // given
         Member member = newMember();
@@ -354,7 +351,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 가입 때 보낸 코드를 포함해 24시간에 5번까지만 보내고, 가장 오래된 발송이 24시간 지나면 풀린다")
+    @DisplayName("가입 때 보낸 코드를 포함해 24시간에 5번까지만 보내고, 가장 오래된 발송이 24시간 지나면 풀린다")
     void dailyLimitCountsAllSendsIncludingFirstOne() {
         // given
         Member member = newMember();
@@ -378,7 +375,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 4번 보낸 회원은 하루 한도에 걸리지 않는다")
+    @DisplayName("4번 보낸 회원은 하루 한도에 걸리지 않는다")
     void fourSendsInDayDoNotHitDailyLimit() {
         // given
         Member member = newMember();
@@ -395,7 +392,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP가 1시간에 20번 요청하면 다른 회원도 막고, 1시간이 지나면 풀린다")
+    @DisplayName("같은 IP가 1시간에 20번 요청하면 다른 회원도 막고, 1시간이 지나면 풀린다")
     void ipLimitBlocksOtherMembersFromSameIp() {
         // given
         for (int sent = 0; sent < 20; sent++) {
@@ -418,7 +415,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 19번 요청받은 상태는 막지 않는다")
+    @DisplayName("같은 IP에서 19번 요청받은 상태는 막지 않는다")
     void nineteenSendsFromSameIpDoNotHitIpLimit() {
         // given
         for (int sent = 0; sent < 19; sent++) {
@@ -434,8 +431,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-01][EV-02][EV-03] 같은 발송 요청 이벤트로 코드를 다시 발급하면 행은 하나이고 같은 코드를 다시 주며, 틀린 횟수는 이어서 세고 만료는 다시 발급한 시각부터 센다")
+    @DisplayName("같은 발송 요청 이벤트로 코드를 다시 발급하면 행은 하나이고 같은 코드를 다시 주며, 틀린 횟수는 이어서 세고 만료는 다시 발급한 시각부터 센다")
     void reissueForSameEventKeepsSameCodeInSameRow() {
         // given
         Member member = newMember();
@@ -468,7 +464,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 처리하지 않은 발송 요청이 20건이면 코드 행이 없어도 IP 한도에 걸린다")
+    @DisplayName("같은 IP에서 처리하지 않은 발송 요청이 20건이면 코드 행이 없어도 IP 한도에 걸린다")
     void queuedSendRequestsCountTowardIpLimit() {
         // given
         for (int requested = 0; requested < 20; requested++) {
@@ -485,7 +481,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 코드 행을 이미 만든 발송 요청은 아직 PENDING이어도 IP 한도에 한 번만 센다")
+    @DisplayName("코드 행을 이미 만든 발송 요청은 아직 PENDING이어도 IP 한도에 한 번만 센다")
     void requestWithIssuedRowIsCountedOnceTowardIpLimit() {
         // given
         for (int sent = 0; sent < 18; sent++) {
@@ -505,7 +501,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 이미 인증한 회원의 재발송 요청은 EMAIL_ALREADY_VERIFIED이고 이벤트를 기록하지 않는다")
+    @DisplayName("이미 인증한 회원의 재발송 요청은 EMAIL_ALREADY_VERIFIED이고 이벤트를 기록하지 않는다")
     void resendAfterVerifiedIsAlreadyVerified() {
         // given
         Member member = newMember();
@@ -519,7 +515,7 @@ class EmailVerificationServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 재발송을 막을 때 던지는 예외에는 EMAIL_RESEND_LIMITED와 남은 시간이 들어 있다")
+    @DisplayName("재발송을 막을 때 던지는 예외에는 EMAIL_RESEND_LIMITED와 남은 시간이 들어 있다")
     void limitedExceptionCarriesErrorCodeAndRetryAfter() {
         // given
         Member member = newMember();

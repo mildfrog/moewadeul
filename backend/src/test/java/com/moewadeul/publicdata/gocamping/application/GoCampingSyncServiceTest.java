@@ -59,7 +59,7 @@ class GoCampingSyncServiceTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이어받은 직후 또 실패한 페이지는 건너뛰고, 건너뛴 페이지를 이 실행의 진행 위치에 올린 뒤 그다음 페이지부터 받는다")
+    @DisplayName("이어받은 직후 또 실패한 페이지는 건너뛰고, 건너뛴 페이지를 이 실행의 진행 위치에 올린 뒤 그다음 페이지부터 받는다")
     void skipsPageThatFailedTwiceAndRecordsItAsProgress() {
         when(goCampingClient.fetchPage(anyInt(), anyInt())).thenReturn(EMPTY_PAGE);
 
@@ -73,7 +73,7 @@ class GoCampingSyncServiceTest {
     }
 
     @Test
-    @DisplayName("[F-06] 진행을 기록한 채 실패한 실행을 이어받으면 페이지를 건너뛰지 않고 위치 다음 페이지부터 받는다")
+    @DisplayName("진행을 기록한 채 실패한 실행을 이어받으면 페이지를 건너뛰지 않고 위치 다음 페이지부터 받는다")
     void resumesFromNextPageWithoutSkipping() {
         when(goCampingClient.fetchPage(anyInt(), anyInt())).thenReturn(EMPTY_PAGE);
 

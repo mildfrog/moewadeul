@@ -65,7 +65,7 @@ class AdminAuditLogApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 감사 로그를 최근 기록부터 돌려주고 adminId, targetType, 기간 필터와 페이지를 적용한다")
+    @DisplayName("감사 로그를 최근 기록부터 돌려주고 adminId, targetType, 기간 필터와 페이지를 적용한다")
     void auditLogsAreFilteredAndPaged() {
         long reportId = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         api.post(REPORTS + "/" + reportId + "/start-review", null);
@@ -106,7 +106,7 @@ class AdminAuditLogApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 감사 로그의 기간 필터는 from 이상 to 미만이다")
+    @DisplayName("감사 로그의 기간 필터는 from 이상 to 미만이다")
     void auditLogPeriodBoundaries() {
         long reportId = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         api.post(REPORTS + "/" + reportId + "/start-review", null);

@@ -112,7 +112,7 @@ class BasecampContactVisibilityApiIntegrationTest {
 
     @ParameterizedTest
     @MethodSource("matrix")
-    @DisplayName("[F-14][BC-23][NFR-11] 연락 수단은 확정 또는 완료 후 7일 안의 활성 멤버·캠프 리더와 확정 전의 캠프 리더에게만 보이고, 나머지는 필드 자체가 없다")
+    @DisplayName("연락 수단은 확정 또는 완료 후 7일 안의 활성 멤버·캠프 리더와 확정 전의 캠프 리더에게만 보이고, 나머지는 필드 자체가 없다")
     void contactInfoVisibility(Relation relation, Timing timing, boolean expectedVisible) {
         // given
         BasecampApiFixture fixture =

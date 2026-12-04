@@ -36,7 +36,7 @@ public class Deps {
 
     static String layer(JavaClass c) {
         String[] s = c.getPackageName().substring(ROOT.length()).split("\\.");
-        return s.length > 1 ? s[1] : "";
+        return s.length > 2 ? s[2] : "";
     }
 
     public static void main(String[] args) {
@@ -77,7 +77,7 @@ public class Deps {
         System.out.println("== 단위 사이 순환 (Tarjan, 크기 2 이상)");
         printCycles(units);
 
-        System.out.println("== 모듈 안 계층 순환 (api/application/domain/infra)");
+        System.out.println("== 모듈 안 계층 순환 (presentation/application/domain/infrastructure)");
         layers.forEach((module, graph) -> {
             List<List<String>> cycles = cycles(graph);
             if (!cycles.isEmpty()) {

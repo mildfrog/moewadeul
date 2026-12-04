@@ -7,7 +7,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.outbox.event.domain.OutboxEvent;
 import com.moewadeul.outbox.event.domain.OutboxEventStatus;
 import com.moewadeul.outbox.event.domain.OutboxLane;
-import com.moewadeul.outbox.event.infrastructure.OutboxEventJpaRepository;
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -32,7 +32,7 @@ class OutboxEventRecorderIntegrationTest {
     private OutboxEventRecorder recorder;
 
     @Autowired
-    private OutboxEventJpaRepository repository;
+    private EntityManager entityManager;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -44,14 +44,14 @@ class OutboxEventRecorderIntegrationTest {
     private Clock clock;
 
     @Test
-    @DisplayName("[NFR-04] 트랜잭션 안에서 기록하면 시도 횟수 0인 PENDING 행이 저장되고 payload를 JSON으로 다시 읽을 수 있다")
+    @DisplayName("트랜잭션 안에서 기록하면 시도 횟수 0인 PENDING 행이 저장되고 payload를 JSON으로 다시 읽을 수 있다")
     void recordInTransaction_savesPendingRowWithReadablePayload() {
         // given & when
         transactionTemplate.executeWithoutResult(
                 status -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD));
 
         // then
-        List<OutboxEvent> events = repository.findAll();
+        List<OutboxEvent> events = events();
         assertThat(events).hasSize(1);
         OutboxEvent event = events.get(0);
         assertThat(event.getEventType()).isEqualTo(EVENT_TYPE);
@@ -71,7 +71,7 @@ class OutboxEventRecorderIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 같은 트랜잭션에서 이벤트 두 개를 기록하면 서로 다른 ID로 기록한 순서대로 저장된다")
+    @DisplayName("같은 트랜잭션에서 이벤트 두 개를 기록하면 서로 다른 ID로 기록한 순서대로 저장된다")
     void recordTwoEvents_assignsDistinctIdsInInsertionOrder() {
         // given & when
         transactionTemplate.executeWithoutResult(status -> {
@@ -80,23 +80,23 @@ class OutboxEventRecorderIntegrationTest {
         });
 
         // then
-        List<OutboxEvent> events = repository.findAll(Sort.by("id"));
+        List<OutboxEvent> events = events();
         assertThat(events).hasSize(2);
         assertThat(events.get(0).getId()).isLessThan(events.get(1).getId());
         assertThat(events).extracting(OutboxEvent::getAggregateId).containsExactly(1L, 2L);
     }
 
     @Test
-    @DisplayName("[NFR-04] 활성 트랜잭션 없이 기록하면 IllegalStateException이 나고 행이 저장되지 않는다")
+    @DisplayName("활성 트랜잭션 없이 기록하면 IllegalTransactionStateException이 나고 행이 저장되지 않는다")
     void recordOutsideTransaction_throwsAndSavesNothing() {
         // given & when & then
         assertThatThrownBy(() -> recorder.record(EVENT_TYPE, AGGREGATE_TYPE, AGGREGATE_ID, PAYLOAD))
-                .isInstanceOf(IllegalStateException.class);
-        assertThat(repository.count()).isZero();
+                .isInstanceOf(IllegalTransactionStateException.class);
+        assertThat(count()).isZero();
     }
 
     @Test
-    @DisplayName("[NFR-04] 원래 작업의 트랜잭션이 롤백되면 기록한 이벤트도 남지 않는다")
+    @DisplayName("원래 작업의 트랜잭션이 롤백되면 기록한 이벤트도 남지 않는다")
     void rollbackOfSurroundingTransaction_leavesNoRow() {
         // given
         Runnable originalWork = () -> {
@@ -109,11 +109,11 @@ class OutboxEventRecorderIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         // then
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
-    @DisplayName("[NFR-04] 구독하는 처리기가 없는 이벤트를 기록하면 IllegalStateException이 나고 원래 작업의 트랜잭션이 되돌아간다")
+    @DisplayName("구독하는 처리기가 없는 이벤트를 기록하면 IllegalStateException이 나고 원래 작업의 트랜잭션이 되돌아간다")
     void eventWithoutSubscription_rollsBackSurroundingTransaction() {
         // given
         Runnable originalWork = () -> {
@@ -125,42 +125,42 @@ class OutboxEventRecorderIntegrationTest {
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> originalWork.run()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("NOBODY_LISTENS");
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
-    @DisplayName("[NFR-04] 이벤트 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("이벤트 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void blankEventType_isRejected(String eventType) {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(eventType, AGGREGATE_TYPE, PAYLOAD))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
-    @DisplayName("[NFR-04] 집합체 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("집합체 종류가 null이거나 비어 있으면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void blankAggregateType_isRejected(String aggregateType) {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, aggregateType, PAYLOAD))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
-    @DisplayName("[NFR-04] payload가 null이면 IllegalArgumentException이 나고 행이 저장되지 않는다")
+    @DisplayName("payload가 null이면 IllegalArgumentException이 나고 행이 저장되지 않는다")
     void nullPayload_isRejected() {
         // given & when & then
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, AGGREGATE_TYPE, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     @Test
-    @DisplayName("[NFR-04] payload를 JSON으로 바꿀 수 없으면 payload 값을 메시지에 싣지 않고 IllegalArgumentException을 던진다")
+    @DisplayName("payload를 JSON으로 바꿀 수 없으면 payload 값을 메시지에 싣지 않고 IllegalArgumentException을 던진다")
     void unserializablePayload_isRejectedWithoutEchoingPayload() {
         // given
         UnserializablePayload payload = new UnserializablePayload();
@@ -169,12 +169,24 @@ class OutboxEventRecorderIntegrationTest {
         assertThatThrownBy(() -> recordInTransaction(EVENT_TYPE, AGGREGATE_TYPE, payload))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageNotContaining(UnserializablePayload.SENSITIVE_TEXT);
-        assertThat(repository.count()).isZero();
+        assertThat(count()).isZero();
     }
 
     private void recordInTransaction(String eventType, String aggregateType, Object payload) {
         transactionTemplate.executeWithoutResult(
                 status -> recorder.record(eventType, aggregateType, AGGREGATE_ID, payload));
+    }
+
+    private List<OutboxEvent> events() {
+        return entityManager
+                .createQuery("SELECT e FROM OutboxEvent e ORDER BY e.id", OutboxEvent.class)
+                .getResultList();
+    }
+
+    private long count() {
+        return entityManager
+                .createQuery("SELECT COUNT(e) FROM OutboxEvent e", Long.class)
+                .getSingleResult();
     }
 
     public record SamplePayload(long memberId, String note) {}

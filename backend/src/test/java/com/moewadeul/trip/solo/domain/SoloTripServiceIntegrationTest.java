@@ -55,7 +55,7 @@ class SoloTripServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-23][ST-01] 일정을 등록하면 행이 저장되고 내 일정 목록에 장소 이름과 함께 보인다")
+    @DisplayName("일정을 등록하면 행이 저장되고 내 일정 목록에 장소 이름과 함께 보인다")
     void registeredTripAppearsInMyList() {
         // given
         long memberId = memberFixture.save().getId();
@@ -76,7 +76,7 @@ class SoloTripServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-04] 공원 경계 경고 박지에도 일정을 등록할 수 있다")
+    @DisplayName("공원 경계 경고 박지에도 일정을 등록할 수 있다")
     void registersOnWarningBakji() {
         // given
         long memberId = memberFixture.save().getId();
@@ -92,7 +92,7 @@ class SoloTripServiceIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"HIDDEN", "PENDING_REVIEW", "DELETED"})
-    @DisplayName("[F-23][ST-04] 숨김·검토 대기·삭제된 장소에는 NOT_FOUND로 거부한다")
+    @DisplayName("숨김·검토 대기·삭제된 장소에는 NOT_FOUND로 거부한다")
     void rejectsInactiveSpot(String status) {
         // given
         long memberId = memberFixture.save().getId();
@@ -107,7 +107,7 @@ class SoloTripServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-03] 진행 예정 일정이 3개면 4번째는 SOLO_TRIP_LIMIT이고, 종료일이 지난 일정은 세지 않는다")
+    @DisplayName("진행 예정 일정이 3개면 4번째는 SOLO_TRIP_LIMIT이고, 종료일이 지난 일정은 세지 않는다")
     void limitCountsOnlyUpcomingTrips() {
         // given
         long memberId = memberFixture.save().getId();
@@ -131,7 +131,7 @@ class SoloTripServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-03] 내 다른 일정과 밤이 겹치면 SOLO_TRIP_OVERLAP이고, 다른 회원의 일정과는 겹쳐도 된다")
+    @DisplayName("내 다른 일정과 밤이 겹치면 SOLO_TRIP_OVERLAP이고, 다른 회원의 일정과는 겹쳐도 된다")
     void overlapIsCheckedPerMember() {
         // given
         long memberId = memberFixture.save().getId();
@@ -150,7 +150,7 @@ class SoloTripServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 내 일정 목록은 출발일 순서이고, 끝난 일정·다른 회원의 일정·숨긴 장소의 일정 구분 없이 내 진행 예정 일정만 준다")
+    @DisplayName("내 일정 목록은 출발일 순서이고, 끝난 일정·다른 회원의 일정·숨긴 장소의 일정 구분 없이 내 진행 예정 일정만 준다")
     void myListIsOrderedAndOnlyMine() {
         // given
         long memberId = memberFixture.save().getId();
@@ -173,7 +173,7 @@ class SoloTripServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 등록한 회원은 일정을 지우고, 다른 회원은 ACCESS_DENIED, 없는 일정은 NOT_FOUND다")
+    @DisplayName("등록한 회원은 일정을 지우고, 다른 회원은 ACCESS_DENIED, 없는 일정은 NOT_FOUND다")
     void deleteChecksOwner() {
         // given
         long memberId = memberFixture.save().getId();

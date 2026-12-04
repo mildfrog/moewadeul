@@ -16,7 +16,7 @@ class IdempotencyRecordCleanupSchedulerTest {
     private final ScheduledJobMetrics metrics = new ScheduledJobMetrics(meterRegistry);
 
     @Test
-    @DisplayName("[NFR-09] 멱등성 기록 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("멱등성 기록 정리가 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsCleanupFailure() {
         IdempotencyRecordCleaner cleaner = mock(IdempotencyRecordCleaner.class);
         doThrow(new IllegalStateException("DB 연결 실패")).when(cleaner).deleteExpired();

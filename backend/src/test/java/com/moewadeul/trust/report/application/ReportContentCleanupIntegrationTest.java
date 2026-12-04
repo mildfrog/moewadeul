@@ -54,7 +54,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 조치·기각한 지 1년이 지난 신고는 내용과 처리 메모를 지우고 행은 남긴다")
+    @DisplayName("조치·기각한 지 1년이 지난 신고는 내용과 처리 메모를 지우고 행은 남긴다")
     void clearsHandledReportsOlderThanOneYear() {
         long actioned = handledReport("ACTIONED", cutoff().minus(ONE_SECOND));
         long dismissed = handledReport("DISMISSED", cutoff().minus(Duration.ofDays(30)));
@@ -69,7 +69,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 정확히 1년 된 처리 완료 신고는 지우고, 1년이 되기 1초 전인 신고와 접수·검토 중인 신고는 남긴다")
+    @DisplayName("정확히 1년 된 처리 완료 신고는 지우고, 1년이 되기 1초 전인 신고와 접수·검토 중인 신고는 남긴다")
     void keepsRecentAndUnfinishedReports() {
         long exact = handledReport("ACTIONED", cutoff());
         long justUnder = handledReport("ACTIONED", cutoff().plus(ONE_SECOND));
@@ -86,7 +86,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 내용을 지운 신고의 updated_at은 바꾸지 않고, 같은 작업을 다시 돌리면 0건이다")
+    @DisplayName("내용을 지운 신고의 updated_at은 바꾸지 않고, 같은 작업을 다시 돌리면 0건이다")
     void keepsUpdatedAtAndIsIdempotent() {
         long report = handledReport("DISMISSED", cutoff().minus(ONE_SECOND));
         Object updatedAtBefore =
@@ -102,7 +102,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-07] 기간이 끝난 지 1년이 지난 정지의 사유를 지운다")
+    @DisplayName("기간이 끝난 지 1년이 지난 정지의 사유를 지운다")
     void clearsExpiredSuspensionReason() {
         Instant cutoff = cutoff();
         long older =
@@ -121,7 +121,7 @@ class ReportContentCleanupIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ENDED_EARLY", "REVOKED"})
-    @DisplayName("[F-16][PV-07] 조기 종료하거나 처분 취소한 지 1년이 지난 제재의 사유를 지우고, 최근에 해제한 제재는 남긴다")
+    @DisplayName("조기 종료하거나 처분 취소한 지 1년이 지난 제재의 사유를 지우고, 최근에 해제한 제재는 남긴다")
     void clearsLiftedSanctionReason(String liftedStatus) {
         Instant cutoff = cutoff();
         long older = sanction(
@@ -137,7 +137,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-07] 경고는 내린 지 1년이 지나면 적용 중 상태여도 사유를 지우고, 최근 경고는 남긴다")
+    @DisplayName("경고는 내린 지 1년이 지나면 적용 중 상태여도 사유를 지우고, 최근 경고는 남긴다")
     void clearsWarningReasonAfterOneYearFromStart() {
         Instant cutoff = cutoff();
         long older = sanction("WARNING", "ACTIVE", cutoff.minus(ONE_SECOND), null, null);
@@ -151,7 +151,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][PV-07] 영구 정지와 적용 중인 정지는 오래돼도 사유를 지우지 않는다")
+    @DisplayName("영구 정지와 적용 중인 정지는 오래돼도 사유를 지우지 않는다")
     void keepsPermanentAndActiveSuspensionReason() {
         Instant longAgo = cutoff().minus(Duration.ofDays(1000));
         long permanent = sanction("PERMANENT", "ACTIVE", longAgo, null, null);
@@ -165,7 +165,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 한 번에 바꾸는 상한보다 대상이 많아도 모두 지운다")
+    @DisplayName("한 번에 바꾸는 상한보다 대상이 많아도 모두 지운다")
     void clearsAllRowsBeyondBatchSize() {
         int total = ReportContentCleanupService.BATCH_SIZE + 1;
         Instant old = cutoff().minus(Duration.ofDays(30));
@@ -180,7 +180,7 @@ class ReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 한 번에 바꾸는 상한보다 처리 완료 신고가 많아도 모두 지우고, 최근 신고와 접수 중인 신고는 남긴다")
+    @DisplayName("한 번에 바꾸는 상한보다 처리 완료 신고가 많아도 모두 지우고, 최근 신고와 접수 중인 신고는 남긴다")
     void clearsAllHandledReportsBeyondBatchSize() {
         int total = ReportContentCleanupService.BATCH_SIZE + 1;
         for (int i = 0; i < total; i++) {

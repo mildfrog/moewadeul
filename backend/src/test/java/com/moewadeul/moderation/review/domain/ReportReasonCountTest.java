@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class ReportReasonCountTest {
 
     @Test
-    @DisplayName("[CM-08][MM-11] 대상마다 모든 사유가 enum 선언 순서로 들어가고, 신고가 없는 사유와 대상은 0이다")
+    @DisplayName("대상마다 모든 사유가 enum 선언 순서로 들어가고, 신고가 없는 사유와 대상은 0이다")
     void fillsEveryReasonInDeclarationOrder() {
         // given
         List<ReportReasonCount> counts =

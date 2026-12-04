@@ -58,7 +58,7 @@ class ProgramApplicationOwnerApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][NFR-07] 신청자가 아닌 회원이 남의 신청을 결제하면 403 ACCESS_DENIED로 응답하고 신청은 결제 대기로 남는다")
+    @DisplayName("신청자가 아닌 회원이 남의 신청을 결제하면 403 ACCESS_DENIED로 응답하고 신청은 결제 대기로 남는다")
     void otherMemberCannotPay() {
         // when
         MvcTestResult result = mvc.post()
@@ -77,7 +77,7 @@ class ProgramApplicationOwnerApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][NFR-07] 신청자가 아닌 회원이 남의 신청을 취소하면 403 ACCESS_DENIED로 응답하고 신청은 결제 대기로 남는다")
+    @DisplayName("신청자가 아닌 회원이 남의 신청을 취소하면 403 ACCESS_DENIED로 응답하고 신청은 결제 대기로 남는다")
     void otherMemberCannotCancel() {
         // when
         MvcTestResult result = mvc.post()

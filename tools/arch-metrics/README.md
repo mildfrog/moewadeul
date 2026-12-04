@@ -1,6 +1,6 @@
 # arch-metrics
 
-구조를 바꾸는 이슈(#1106~#1116)가 전후를 같은 숫자로 비교하도록, 2026-11-30 진단에 쓴 측정 도구를 저장소에 남긴다. 도구는 모두 읽기만 하고, 백엔드 소스와 Gradle 빌드는 건드리지 않는다. Python은 표준 라이브러리만 쓴다.
+구조를 바꾸는 이슈(#1106~#1116)가 전후를 같은 숫자로 비교하도록, 2026-11-30 진단에 쓴 측정 도구를 저장소에 남긴다. `c_layout_move.py`와 `make_package_private.py`를 빼면 도구는 읽기만 하고, 백엔드 소스와 Gradle 빌드는 건드리지 않는다. Python은 표준 라이브러리만 쓴다.
 
 ## 도구
 
@@ -10,6 +10,7 @@
 | `cochange.py` | git 이력에서 모듈이 함께 바뀐 횟수와 조건부 비율 |
 | `Deps.java` | 컴파일된 클래스의 모듈·`common.<하위 패키지>` 의존 그래프, 순환, 모듈 안 계층 순환 |
 | `PackageOnly.java` | 자기 패키지 안에서만 참조되는 public 최상위 클래스 |
+| `make_package_private.py` | `PackageOnly.java`가 낸 FREE 줄을 받아 그 클래스의 최상위 `public`을 지운다. 소스를 바꾼다 |
 | `public_count.py` | 패키지 아래 최상위 클래스 수와 그중 public 수 |
 | `c_layout_move.py` | 모듈을 기능 패키지 배치(C)로 옮긴다. 읽기만 하는 다른 도구와 달리 소스를 바꾼다 |
 | `size.py` | 테스트 Java 줄 수, private 픽스처 메서드 수, 손으로 쓴 API 타입 줄 수 |
@@ -48,7 +49,7 @@ S=$(find ~/.gradle/caches/modules-2 -name 'slf4j-api-2*.jar' | head -1)
 java -cp "$A:$S" tools/arch-metrics/Deps.java backend/build/classes/java/main
 ```
 
-`SLF4J(W)` 경고 세 줄은 로깅 구현이 없어서 나오며 결과와 무관하다. 의존 수는 클래스 사이 의존 하나를 1로 센다. 순환은 크기 2 이상인 강연결 요소(Tarjan)만 낸다. 모듈 안 계층 순환은 `api`·`application`·`domain`·`infra`를 노드로 본다. 순환이 없으면 `없음`을 찍는다.
+`SLF4J(W)` 경고 세 줄은 로깅 구현이 없어서 나오며 결과와 무관하다. 의존 수는 클래스 사이 의존 하나를 1로 센다. 순환은 크기 2 이상인 강연결 요소(Tarjan)만 낸다. 모듈 안 계층 순환은 `<모듈>.<기능>.<계층>`의 계층(`presentation`·`application`·`domain`·`infrastructure`)을 노드로 본다. 순환이 없으면 `없음`을 찍는다.
 
 ### PackageOnly.java
 
@@ -67,7 +68,7 @@ java -cp "$A:$S" tools/arch-metrics/PackageOnly.java backend/build/classes/java/
 - `TEST`는 다른 패키지의 테스트가 참조한다. 바꾸려면 그 테스트를 옮겨야 한다.
 - `STRING`은 소스나 설정 파일에 클래스 전체 이름이 있다. 컴파일 상수(`static final`)만 쓰는 import는 바이트코드에 남지 않아 여기로 잡힌다.
 
-바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다. 테스트가 빈의 `getClass().getInterfaces()`로 JDK 프록시를 감싸는 경우(`*ConcurrencyIntegrationTest`의 쓰기 멈춤 훅)는 바이트코드에 보이지 않는다. 그 빈의 `*JpaRepository`를 package-private으로 바꾸면 `IllegalAccessException`이 나므로 `./gradlew concurrencyTest`도 함께 돌린다.
+바꾼 뒤에는 `./gradlew compileJava compileTestJava`로 확인한다. 2026-11-30(38d1e0fa) 전에는 테스트가 빈의 `getClass().getInterfaces()`로 JDK 프록시를 감싸는 경우가 있어 `./gradlew concurrencyTest`도 함께 돌려야 했다. 지금은 `TestCodeConventionTest`가 그 호출을 막는다.
 
 ### public_count.py
 
@@ -84,7 +85,7 @@ python3 tools/arch-metrics/public_count.py --rev origin/develop community memory
 python3 tools/arch-metrics/c_layout_move.py tools/arch-metrics/c_layout/<이슈>.map 패키지...
 ```
 
-배치 표(`c_layout/*.map`)가 클래스마다 옮겨 갈 기능 패키지를 정한다. 형식은 파일 머리의 설명에 있다. 넘긴 패키지 아래 운영·테스트 Java 파일이 표나 `keep`에 하나라도 빠지면 아무것도 바꾸지 않고 멈춘다. `git mv`와 package 줄, import, 매퍼 XML의 전체 이름과 위치를 함께 바꾼다. 그 뒤 순서는 `./gradlew spotlessApply`, `PackageOnly.java`와 `make_package_private.py`로 package-private 전환, 다른 모듈이 쓰는 클래스에 `@ModuleApi`다.
+배치 표(`c_layout/*.map`)가 클래스마다 옮겨 갈 기능 패키지를 정한다. 형식은 파일 머리의 설명에 있다. 넘긴 패키지 아래 운영·테스트 Java 파일이 표나 `keep`에 하나라도 빠지면 아무것도 바꾸지 않고 멈춘다. `git mv`와 package 줄, import, 매퍼 XML의 전체 이름과 위치를 함께 바꾼다. 그 뒤 `./gradlew spotlessApply`를 돌리고, 다른 모듈이 쓰는 클래스에 `@NamedInterface(name = "api", propagate = false)`를 단다. #1110 때는 `PackageOnly.java`와 `make_package_private.py`로 package-private 전환도 했지만, 그 공개 범위 규칙은 2026-12-04(PR #1187)에 지웠다.
 
 `c_layout/1110-content.map`은 #1110의 이동이다. `e553a5509e~1`에서 아래 명령을 돌리면 #1139가 쓴 일회용 스크립트와 같은 결과(스테이징한 `git diff -M`이 바이트 단위로 같다)가 나온다.
 

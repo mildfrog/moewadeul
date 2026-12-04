@@ -50,7 +50,7 @@ class NotificationControllerTest {
     private NotificationReadService notificationReadService;
 
     @Test
-    @DisplayName("[F-20] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
     void anonymousIsUnauthorized() {
         MvcTestResult list = mvc.get().uri(PATH).exchange();
         MvcTestResult count = mvc.get().uri(PATH + "/unread-count").exchange();
@@ -62,7 +62,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 목록은 content·size·hasNext·nextCursor 형식이고 cursor와 size를 생략하면 null과 20이다")
+    @DisplayName("목록은 content·size·hasNext·nextCursor 형식이고 cursor와 size를 생략하면 null과 20이다")
     void listReturnsCursorFormat() {
         Instant createdAt = Instant.parse("2026-10-05T03:00:00Z");
         when(notificationQueryService.list(MEMBER_ID, null, 20))
@@ -97,7 +97,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] cursor와 size를 보내면 그대로 서비스에 넘긴다")
+    @DisplayName("cursor와 size를 보내면 그대로 서비스에 넘긴다")
     void listPassesCursorAndSize() {
         when(notificationQueryService.list(MEMBER_ID, 11L, 50))
                 .thenReturn(new CursorSlice<>(List.of(), 50, false, null));
@@ -111,7 +111,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽으로 읽는다")
+    @DisplayName("옛 클라이언트가 보내는 page 파라미터는 무시하고 첫 쪽으로 읽는다")
     void listIgnoresLegacyPage() {
         when(notificationQueryService.list(MEMBER_ID, null, 20))
                 .thenReturn(new CursorSlice<>(List.of(), 20, false, null));
@@ -123,7 +123,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] size가 51이거나 0이거나 cursor가 0·음수·숫자가 아니면 400 INVALID_INPUT이다")
+    @DisplayName("size가 51이거나 0이거나 cursor가 0·음수·숫자가 아니면 400 INVALID_INPUT이다")
     void listRejectsOutOfRangePaging() {
         MvcTestResult tooBig = mvc.get().uri(PATH + "?size=51").with(login()).exchange();
         MvcTestResult zero = mvc.get().uri(PATH + "?size=0").with(login()).exchange();
@@ -142,7 +142,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 안 읽은 알림 수는 count 필드로 응답한다")
+    @DisplayName("안 읽은 알림 수는 count 필드로 응답한다")
     void unreadCountReturnsCount() {
         when(notificationQueryService.countUnread(MEMBER_ID)).thenReturn(3L);
 
@@ -154,7 +154,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 읽음 처리와 모두 읽음 처리는 본문 없이 204로 응답한다")
+    @DisplayName("읽음 처리와 모두 읽음 처리는 본문 없이 204로 응답한다")
     void readAndReadAllReturnNoContent() {
         MvcTestResult read =
                 mvc.post().uri(PATH + "/5/read").with(login()).with(csrf()).exchange();
@@ -168,7 +168,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 없거나 남의 알림을 읽음 처리하면 서비스의 NOT_FOUND가 404로 응답된다")
+    @DisplayName("없거나 남의 알림을 읽음 처리하면 서비스의 NOT_FOUND가 404로 응답된다")
     void readOfUnknownNotificationIsNotFound() {
         Mockito.doThrow(new BusinessException(CommonErrorCode.NOT_FOUND))
                 .when(notificationReadService)
@@ -182,7 +182,7 @@ class NotificationControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] CSRF 토큰 없이 읽음 처리를 요청하면 403이고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 읽음 처리를 요청하면 403이고 서비스를 부르지 않는다")
     void readWithoutCsrfIsForbidden() {
         MvcTestResult read = mvc.post().uri(PATH + "/5/read").with(login()).exchange();
         MvcTestResult readAll = mvc.post().uri(PATH + "/read-all").with(login()).exchange();

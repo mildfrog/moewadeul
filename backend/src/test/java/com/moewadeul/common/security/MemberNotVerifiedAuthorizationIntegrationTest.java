@@ -51,7 +51,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#verifiedOnlyEndpoints")
-    @DisplayName("[F-01][TR-03] 이메일 인증을 마치지 않은 회원이 인증 회원 이상의 경로를 부르면 403 MEMBER_NOT_VERIFIED로 응답한다")
+    @DisplayName("이메일 인증을 마치지 않은 회원이 인증 회원 이상의 경로를 부르면 403 MEMBER_NOT_VERIFIED로 응답한다")
     void unverifiedMemberIsRejectedOnVerifiedOnlyEndpoints(HttpMethod method, String path) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, false);
 
@@ -67,7 +67,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#verifiedOnlyEndpoints")
-    @DisplayName("[F-01][TR-03] 이메일 인증을 마친 회원은 인증 회원 이상의 경로에서 인증·권한 오류 없이 컨트롤러까지 간다")
+    @DisplayName("이메일 인증을 마친 회원은 인증 회원 이상의 경로에서 인증·권한 오류 없이 컨트롤러까지 간다")
     void verifiedMemberPassesVerifiedOnlyEndpoints(HttpMethod method, String path) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, true);
 
@@ -81,7 +81,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#verifiedOnlyEndpoints")
-    @DisplayName("[F-01][TR-03] 로그인하지 않고 인증 회원 이상의 경로를 부르면 403이 아니라 401 AUTHENTICATION_REQUIRED로 응답한다")
+    @DisplayName("로그인하지 않고 인증 회원 이상의 경로를 부르면 403이 아니라 401 AUTHENTICATION_REQUIRED로 응답한다")
     void anonymousIsUnauthorizedOnVerifiedOnlyEndpoints(HttpMethod method, String path) {
         MvcTestResult result = call(method, path, null);
 
@@ -91,7 +91,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#loginLevelEndpoints")
-    @DisplayName("[F-01][TR-03] 이메일 인증을 마치지 않은 회원도 로그인만 필요한 경로는 인증·권한 오류 없이 쓸 수 있다")
+    @DisplayName("이메일 인증을 마치지 않은 회원도 로그인만 필요한 경로는 인증·권한 오류 없이 쓸 수 있다")
     void unverifiedMemberPassesLoginLevelEndpoints(HttpMethod method, String path) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, false);
 
@@ -102,7 +102,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#allLoginLevelEndpoints")
-    @DisplayName("[F-01][NFR-07] 로그인하지 않고 로그인이 필요한 경로를 부르면 401 AUTHENTICATION_REQUIRED로 응답한다")
+    @DisplayName("로그인하지 않고 로그인이 필요한 경로를 부르면 401 AUTHENTICATION_REQUIRED로 응답한다")
     void anonymousIsUnauthorizedOnLoginLevelEndpoints(HttpMethod method, String path) {
         MvcTestResult result = call(method, path, null);
 
@@ -112,7 +112,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("publicReadEndpoints")
-    @DisplayName("[F-01][TR-03] 이메일 인증을 마치지 않은 회원도 공개 읽기 경로는 쓸 수 있다")
+    @DisplayName("이메일 인증을 마치지 않은 회원도 공개 읽기 경로는 쓸 수 있다")
     void unverifiedMemberPassesPublicReadEndpoints(HttpMethod method, String path) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, false);
 
@@ -122,7 +122,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][TR-03] 이메일 인증을 마치지 않은 회원도 인증 코드 확인과 재발송 API에는 닿는다")
+    @DisplayName("이메일 인증을 마치지 않은 회원도 인증 코드 확인과 재발송 API에는 닿는다")
     void unverifiedMemberReachesEmailVerificationApis() {
         Cookie session = loginAsRealMember();
 
@@ -146,7 +146,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "verified={0}")
     @MethodSource("verifiedFlags")
-    @DisplayName("[F-01][ADR-002] CSRF 토큰이 없는 쓰기 요청은 인증 여부와 상관없이 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("CSRF 토큰이 없는 쓰기 요청은 인증 여부와 상관없이 403 ACCESS_DENIED로 응답한다")
     void missingCsrfTokenIsAccessDeniedRegardlessOfVerification(boolean emailVerified) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, emailVerified);
 
@@ -167,7 +167,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
 
     @ParameterizedTest(name = "verified={0}")
     @MethodSource("verifiedFlags")
-    @DisplayName("[F-01][ADR-002] 일반 회원이 관리자 경로를 부르면 인증 여부와 상관없이 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("일반 회원이 관리자 경로를 부르면 인증 여부와 상관없이 403 ACCESS_DENIED로 응답한다")
     void adminPathIsAccessDeniedForUserRegardlessOfVerification(boolean emailVerified) {
         Cookie session = loginAsProbe(MEMBER_ID, USER_ROLE, emailVerified);
 
@@ -178,7 +178,7 @@ class MemberNotVerifiedAuthorizationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][ADR-002] 관리자 경로는 관리자 역할만 보고 이메일 인증 권한은 요구하지 않는다")
+    @DisplayName("관리자 경로는 관리자 역할만 보고 이메일 인증 권한은 요구하지 않는다")
     void adminRoleDoesNotNeedEmailVerifiedAuthority() {
         Cookie session = loginAsProbe(1L, "ADMIN", false);
 

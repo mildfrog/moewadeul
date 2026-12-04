@@ -78,7 +78,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SF-02] 신고 목록은 긴급 신고, 금전 요구 신고, 나머지 순이고 같은 묶음에서는 오래된 신고가 먼저다")
+    @DisplayName("신고 목록은 긴급 신고, 금전 요구 신고, 나머지 순이고 같은 묶음에서는 오래된 신고가 먼저다")
     void listIsOrderedByUrgencyMoneyThenAge() {
         long normal1 = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         long money1 = api.insertReport("MONEY_REQUEST", "RECEIVED", BASE.plus(Duration.ofHours(1)));
@@ -106,7 +106,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 신고 목록은 status와 urgent 필터, 페이지를 적용하고 알 수 없는 status는 400이다")
+    @DisplayName("신고 목록은 status와 urgent 필터, 페이지를 적용하고 알 수 없는 status는 400이다")
     void listFiltersAndPages() {
         long received = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         long inReview = api.insertReport("MONEY_REQUEST", "IN_REVIEW", BASE.plus(Duration.ofHours(1)));
@@ -132,7 +132,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 아닌 회원은 관리자 API가 403이고, 세션이 없으면 401이다")
+    @DisplayName("관리자가 아닌 회원은 관리자 API가 403이고, 세션이 없으면 401이다")
     void nonAdminCannotUseAdminApis() {
         Cookie userSession = api.login(api.reporterId);
 
@@ -150,7 +150,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 정리 작업이 내용을 지운 신고의 상세는 200이고 content, resultNote, 제재 이력의 reason이 null이다")
+    @DisplayName("정리 작업이 내용을 지운 신고의 상세는 200이고 content, resultNote, 제재 이력의 reason이 null이다")
     void detailIsOkAfterContentCleanup() {
         long reportId = api.insertReport("NO_SHOW", "ACTIONED", BASE);
         jdbc.update(
@@ -181,7 +181,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 신고 상세는 신고 내용, 베이스캠프, 신고자와 대상을 담고 회원 신고이면 companionReview가 null이다")
+    @DisplayName("신고 상세는 신고 내용, 베이스캠프, 신고자와 대상을 담고 회원 신고이면 companionReview가 null이다")
     void detailOfMemberReport() {
         long reportId = api.insertReport("NO_SHOW", "RECEIVED", BASE);
 
@@ -203,7 +203,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SN-07] 후기 신고 상세는 신고된 후기의 코멘트, 태그, 다시 동행 여부, 숨김 여부를 담는다")
+    @DisplayName("후기 신고 상세는 신고된 후기의 코멘트, 태그, 다시 동행 여부, 숨김 여부를 담는다")
     void detailOfReviewReport() {
         long reviewId = fixture.insertReview(api.basecampId, api.targetId, api.reporterId, true, BASE);
         fixture.insertTag(reviewId, "LATE");
@@ -232,7 +232,7 @@ class AdminReportQueryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 없는 신고는 상세와 모든 처리가 404 NOT_FOUND이다")
+    @DisplayName("없는 신고는 상세와 모든 처리가 404 NOT_FOUND이다")
     void unknownReportIsNotFound() {
         for (MvcTestResult result : List.of(
                 api.get(REPORTS + "/999999"),

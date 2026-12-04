@@ -74,7 +74,7 @@ class BasecampSearchIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 모집 중 목록은 (status, start_date) 인덱스로 모집 중인 베이스캠프만 출발일 순서대로 정렬 없이 읽는다")
+    @DisplayName("모집 중 목록은 (status, start_date) 인덱스로 모집 중인 베이스캠프만 출발일 순서대로 정렬 없이 읽는다")
     void recruitingListReadsRecruitingInStartDateOrderThroughStatusStartDateIndex() {
         // when
         BasecampSearchCondition condition = new BasecampSearchCondition(

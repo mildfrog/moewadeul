@@ -1,11 +1,11 @@
 package com.moewadeul.member.profile.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.member.account.domain.Member;
 import java.util.Objects;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record MyInfoUpdateCommand(
         PatchField<String> nickname, PatchField<String> selfAgeGroup, PatchField<String> selfGender) {
 

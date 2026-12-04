@@ -1,6 +1,5 @@
 package com.moewadeul.spot.park.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.park.domain.BakjiJudgeTarget;
 import com.moewadeul.spot.park.domain.BakjiRejudgeChunk;
 import com.moewadeul.spot.park.domain.BakjiRejudgeCounts;
@@ -15,12 +14,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class ParkAreaJudgeService {
 
     private static final int UPDATE_CHUNK_SIZE = 1_000;

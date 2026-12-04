@@ -19,7 +19,7 @@ class LoginHistoryCleanupSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09][PV-06] 로그인 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("로그인 기록 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void loginHistoryCleanup() {
         LoginHistoryCleanupService service = mock(LoginHistoryCleanupService.class);
         LoginHistoryCleanupScheduler scheduler = new LoginHistoryCleanupScheduler(service, runner);

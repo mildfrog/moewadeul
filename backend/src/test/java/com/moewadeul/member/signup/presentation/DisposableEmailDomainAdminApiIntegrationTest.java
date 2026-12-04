@@ -9,8 +9,8 @@ import com.moewadeul.common.testsupport.MemberRepositoryFixture;
 import com.moewadeul.common.testsupport.MutableClock;
 import com.moewadeul.common.testsupport.TestSequence;
 import com.moewadeul.member.signup.domain.DisposableEmailDomain;
+import com.moewadeul.member.signup.domain.DisposableEmailDomainRepository;
 import com.moewadeul.member.signup.domain.DisposableEmailDomainSource;
-import com.moewadeul.member.signup.infrastructure.DisposableEmailDomainJpaRepository;
 import com.moewadeul.trust.companion.application.CompanionReviewFixture;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +43,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     private MemberRepositoryFixture memberRepository;
 
     @Autowired
-    private DisposableEmailDomainJpaRepository publicDomainRepository;
+    private DisposableEmailDomainRepository publicDomainRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -64,7 +64,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-04] 관리자가 추가한 도메인과 그 하위 도메인으로는 가입할 수 없고, 삭제하면 다시 가입할 수 있다")
+    @DisplayName("관리자가 추가한 도메인과 그 하위 도메인으로는 가입할 수 없고, 삭제하면 다시 가입할 수 있다")
     void addedDomainBlocksSignupUntilDeleted() {
         // given
         MvcTestResult added = add("Throwaway-Mail.example");
@@ -91,7 +91,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][EV-04] 추가와 삭제는 같은 대상으로 감사 기록에 도메인과 함께 남는다")
+    @DisplayName("추가와 삭제는 같은 대상으로 감사 기록에 도메인과 함께 남는다")
     void addAndDeleteAreAudited() {
         // given
         long id = ((Number) json(add("audit-target.example"), "$.id")).longValue();
@@ -115,7 +115,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-04] 목록은 관리자가 추가한 도메인만 최근에 추가한 순서로 보여 준다")
+    @DisplayName("목록은 관리자가 추가한 도메인만 최근에 추가한 순서로 보여 준다")
     void listShowsAdminDomainsNewestFirst() {
         // given
         publicDomainRepository.save(DisposableEmailDomain.of(
@@ -133,7 +133,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-04] 공개 목록이나 관리자 목록에 이미 있는 도메인은 409로 거절한다")
+    @DisplayName("공개 목록이나 관리자 목록에 이미 있는 도메인은 409로 거절한다")
     void alreadyBlockedDomainIsConflict() {
         // given
         publicDomainRepository.save(DisposableEmailDomain.of(
@@ -153,7 +153,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-04] 도메인 형식이 아니면 400, 없는 id를 삭제하면 404다")
+    @DisplayName("도메인 형식이 아니면 400, 없는 id를 삭제하면 404다")
     void invalidDomainAndUnknownId() {
         // when
         MvcTestResult withAt = add("user@example.com");
@@ -171,7 +171,7 @@ class DisposableEmailDomainAdminApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 아닌 회원은 차단 도메인을 추가할 수 없다")
+    @DisplayName("관리자가 아닌 회원은 차단 도메인을 추가할 수 없다")
     void nonAdminIsForbidden() {
         // given
         Cookie member = login(fixture.saveVerifiedMember(TestSequence.nickname()));

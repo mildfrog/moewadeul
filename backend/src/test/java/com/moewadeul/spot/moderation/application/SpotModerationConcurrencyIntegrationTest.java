@@ -63,7 +63,7 @@ class SpotModerationConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-21] 같은 장소를 관리자 2명이 동시에 숨기면 1건만 성공하고 나머지는 SPOT_INVALID_STATE이며 감사 로그는 한 줄이다")
+    @DisplayName("같은 장소를 관리자 2명이 동시에 숨기면 1건만 성공하고 나머지는 SPOT_INVALID_STATE이며 감사 로그는 한 줄이다")
     void concurrentHidesSucceedOnce() throws Exception {
         // given
         long spotId = saveBakji();
@@ -86,7 +86,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-21] 같은 장소를 동시에 복구하면 1건만 성공하고 나머지는 SPOT_INVALID_STATE이며 감사 로그는 한 줄이다")
+    @DisplayName("같은 장소를 동시에 복구하면 1건만 성공하고 나머지는 SPOT_INVALID_STATE이며 감사 로그는 한 줄이다")
     void concurrentRestoresSucceedOnce() throws Exception {
         // given
         long spotId = saveBakji();
@@ -110,7 +110,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-08][F-21] 복구와 신고가 동시에 오면 신고가 복구 전이든 뒤든 검토 전 신고 수와 박지 상태가 일관된다")
+    @DisplayName("복구와 신고가 동시에 오면 신고가 복구 전이든 뒤든 검토 전 신고 수와 박지 상태가 일관된다")
     void restoreRacingReportStaysConsistent() throws Exception {
         // given
         long spotId = saveBakji();
@@ -149,7 +149,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(20)
-    @DisplayName("[F-06][F-21] 관리자 숨김과 동기화 원천 삭제가 같은 공공데이터 장소에 동시에 와도 데드락 없이 어느 한쪽이 숨기고, 원천 삭제 표시는 동기화가 숨긴 때만 남는다")
+    @DisplayName("관리자 숨김과 동기화 원천 삭제가 같은 공공데이터 장소에 동시에 와도 데드락 없이 어느 한쪽이 숨기고, 원천 삭제 표시는 동기화가 숨긴 때만 남는다")
     void hideRacingSourceRemovalStaysConsistent() throws Exception {
         // given
         long spotId = savePublicSpot();
@@ -181,7 +181,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(20)
-    @DisplayName("[F-06][F-21] 관리자가 숨긴 공공데이터 장소의 복구와 동기화 원천 삭제가 동시에 와도 데드락 없이 복구는 성공하고, 동기화는 그 장소를 숨기지 않는다")
+    @DisplayName("관리자가 숨긴 공공데이터 장소의 복구와 동기화 원천 삭제가 동시에 와도 데드락 없이 복구는 성공하고, 동기화는 그 장소를 숨기지 않는다")
     void restoreRacingSourceRemovalStaysConsistent() throws Exception {
         // given
         long spotId = savePublicSpot();
@@ -203,7 +203,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][F-21] 관리자 복구가 커밋된 뒤 동기화가 후보를 읽어도 복구한 장소를 다시 숨기지 않는다")
+    @DisplayName("관리자 복구가 커밋된 뒤 동기화가 후보를 읽어도 복구한 장소를 다시 숨기지 않는다")
     void sourceRemovalAfterRestoreCommitKeepsRestoredSpot() {
         // given
         long spotId = savePublicSpot();
@@ -221,7 +221,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(20)
-    @DisplayName("[F-06][F-21] 동기화가 여러 장소를 한 번에 숨기는 동안 관리자가 그 장소들을 반대 순서로 숨겨도 데드락 없이 각 장소가 한 번만 숨겨진다")
+    @DisplayName("동기화가 여러 장소를 한 번에 숨기는 동안 관리자가 그 장소들을 반대 순서로 숨겨도 데드락 없이 각 장소가 한 번만 숨겨진다")
     void bulkSourceRemovalRacingHidesStaysConsistent() throws Exception {
         // given
         List<String> externalIds = List.of("b1", "b2", "b3", "b4", "b5");
@@ -257,7 +257,7 @@ class SpotModerationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(50)
-    @DisplayName("[F-06][F-21] 원천 삭제로 숨긴 공공데이터 장소의 관리자 복구와 재등장 적재가 동시에 와도 데드락 없이 장소는 ACTIVE이고 삭제 표시는 지워진다")
+    @DisplayName("원천 삭제로 숨긴 공공데이터 장소의 관리자 복구와 재등장 적재가 동시에 와도 데드락 없이 장소는 ACTIVE이고 삭제 표시는 지워진다")
     void restoreRacingResurfacingUpsertStaysConsistent() throws Exception {
         // given
         long spotId = savePublicSpot();

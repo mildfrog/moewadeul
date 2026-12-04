@@ -51,7 +51,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 스키마 이름에 패키지가 없고 중첩 클래스는 바깥 클래스 이름이 앞에 붙는다")
+    @DisplayName("스키마 이름에 패키지가 없고 중첩 클래스는 바깥 클래스 이름이 앞에 붙는다")
     void namesDropPackageAndKeepEnclosingClass() {
         SchemaNames names = new SchemaNames();
 
@@ -63,7 +63,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 제네릭 레코드는 타입 인자가 붙은 스키마 이름으로 원래 클래스를 찾을 수 있다")
+    @DisplayName("제네릭 레코드는 타입 인자가 붙은 스키마 이름으로 원래 클래스를 찾을 수 있다")
     void genericRecordIsFoundByItsInstantiationName() {
         SchemaNames names = new SchemaNames();
 
@@ -74,7 +74,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 서로 다른 클래스가 같은 스키마 이름을 받으면 실패한다")
+    @DisplayName("서로 다른 클래스가 같은 스키마 이름을 받으면 실패한다")
     void duplicateNameFails() {
         SchemaNames names = new SchemaNames();
         names.register("DuplicateName", Sample.Inner.class);
@@ -85,7 +85,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] @Nullable 필드는 필수로 두되 null을 허용하는 타입이 된다")
+    @DisplayName("@Nullable 필드는 필수로 두되 null을 허용하는 타입이 된다")
     @SuppressWarnings({"rawtypes", "unchecked"})
     void nullableFieldsAcceptNullButStayRequired() {
         SchemaNames names = new SchemaNames();
@@ -112,7 +112,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 필드에 붙은 @JsonInclude(NON_NULL)은 필수에서 빠지고 클래스에 붙은 것은 필드의 ALWAYS가 되돌린다")
+    @DisplayName("필드에 붙은 @JsonInclude(NON_NULL)은 필수에서 빠지고 클래스에 붙은 것은 필드의 ALWAYS가 되돌린다")
     @SuppressWarnings({"rawtypes", "unchecked"})
     void jsonIncludeOnRecordFieldsDecidesRequired() {
         SchemaNames names = new SchemaNames();
@@ -134,7 +134,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 봉인 인터페이스의 하위 레코드는 allOf 안의 속성에 필수 표시를 단다")
+    @DisplayName("봉인 인터페이스의 하위 레코드는 allOf 안의 속성에 필수 표시를 단다")
     @SuppressWarnings({"rawtypes", "unchecked"})
     void variantSchemaKeepsPropertiesInsideAllOf() {
         SchemaNames names = new SchemaNames();
@@ -152,7 +152,7 @@ class SchemaNamingTest {
     }
 
     @Test
-    @DisplayName("[NFR-DX] 요청 레코드는 필수 여부를 건드리지 않고 @Nullable만 null 허용으로 옮긴다")
+    @DisplayName("요청 레코드는 필수 여부를 건드리지 않고 @Nullable만 null 허용으로 옮긴다")
     @SuppressWarnings({"rawtypes", "unchecked"})
     void requestKeepsRequiredAndAcceptsNull() {
         SchemaNames names = new SchemaNames();

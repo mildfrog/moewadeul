@@ -59,7 +59,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#publicEndpoints")
-    @DisplayName("[ADR-002] 공개 엔드포인트는 로그인하지 않아도 인증·권한 오류 없이 컨트롤러까지 간다")
+    @DisplayName("공개 엔드포인트는 로그인하지 않아도 인증·권한 오류 없이 컨트롤러까지 간다")
     void publicEndpointsDoNotRequireLogin(HttpMethod method, String path) {
         String csrfToken = issueCsrfToken();
 
@@ -73,7 +73,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("loginRequiredEndpoints")
-    @DisplayName("[ADR-002] 로그인이 필요한 엔드포인트는 로그인하지 않으면 401 AUTHENTICATION_REQUIRED로 응답한다")
+    @DisplayName("로그인이 필요한 엔드포인트는 로그인하지 않으면 401 AUTHENTICATION_REQUIRED로 응답한다")
     void loginRequiredEndpointsReturnUnauthorizedWithoutLogin(HttpMethod method, String path) {
         String csrfToken = issueCsrfToken();
 
@@ -87,7 +87,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 401 응답은 오류 응답 JSON이고 traceId가 X-Trace-Id 헤더와 같다")
+    @DisplayName("401 응답은 오류 응답 JSON이고 traceId가 X-Trace-Id 헤더와 같다")
     void unauthorizedResponseHasErrorBodyWithTraceId() {
         MvcTestResult result = mvc.get().uri("/api/me").exchange();
 
@@ -102,7 +102,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그인하지 않고 관리자 경로를 부르면 401로 응답한다")
+    @DisplayName("로그인하지 않고 관리자 경로를 부르면 401로 응답한다")
     void adminPathWithoutLoginReturnsUnauthorized() {
         MvcTestResult result = mvc.get().uri("/api/admin/audit-logs").exchange();
 
@@ -112,7 +112,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#adminEndpoints")
-    @DisplayName("[F-21][NFR-07] 로그인하지 않고 관리자 엔드포인트를 부르면 401 AUTHENTICATION_REQUIRED로 응답한다")
+    @DisplayName("로그인하지 않고 관리자 엔드포인트를 부르면 401 AUTHENTICATION_REQUIRED로 응답한다")
     void anonymousIsUnauthorizedOnEveryAdminEndpoint(HttpMethod method, String path) {
         String csrfToken = issueCsrfToken();
 
@@ -127,7 +127,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("com.moewadeul.common.security.AuthorizationMatrix#adminEndpoints")
-    @DisplayName("[F-21][NFR-07] 일반 회원이 관리자 엔드포인트를 부르면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("일반 회원이 관리자 엔드포인트를 부르면 403 ACCESS_DENIED로 응답한다")
     void userRoleIsDeniedOnEveryAdminEndpoint(HttpMethod method, String path) {
         Cookie session = loginAndGetSession(7L, "USER");
         String csrfToken = issueCsrfToken();
@@ -144,7 +144,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"/api/community/posts/1/reports", "/api/community/comments/1/reports"})
-    @DisplayName("[F-29][NFR-07] 신고 경로는 쓰기만 있으므로 로그인하지 않은 GET 요청을 401로 거부한다")
+    @DisplayName("신고 경로는 쓰기만 있으므로 로그인하지 않은 GET 요청을 401로 거부한다")
     void anonymousGetOnReportPathIsUnauthorized(String path) {
         MvcTestResult result = mvc.get().uri(path).exchange();
 
@@ -154,7 +154,7 @@ class SecurityConfigIntegrationTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"/actuator/env", "/actuator/heapdump", "/actuator/configprops", "/actuator/loggers"})
-    @DisplayName("[NFR-07] 헬스 체크와 지표 수집 말고는 actuator 엔드포인트를 로그인하지 않은 요청에 열지 않는다")
+    @DisplayName("헬스 체크와 지표 수집 말고는 actuator 엔드포인트를 로그인하지 않은 요청에 열지 않는다")
     void otherActuatorEndpointsAreNotOpen(String path) {
         MvcTestResult result = mvc.get().uri(path).exchange();
 
@@ -162,7 +162,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] 서버의 수집 에이전트가 읽도록 지표 엔드포인트는 로그인 없이 200으로 응답한다")
+    @DisplayName("서버의 수집 에이전트가 읽도록 지표 엔드포인트는 로그인 없이 200으로 응답한다")
     void prometheusEndpointIsOpenForCollector() {
         MvcTestResult result = mvc.get().uri("/actuator/prometheus").exchange();
 
@@ -170,7 +170,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 공개 목록에 없고 /api도 아닌 경로는 로그인하지 않으면 401로 거부한다")
+    @DisplayName("공개 목록에 없고 /api도 아닌 경로는 로그인하지 않으면 401로 거부한다")
     void unlistedPathOutsideApiIsDenied() {
         MvcTestResult result = mvc.get().uri("/unlisted").exchange();
 
@@ -179,7 +179,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 헬스 체크는 로그인하지 않아도 200으로 응답한다")
+    @DisplayName("헬스 체크는 로그인하지 않아도 200으로 응답한다")
     void healthEndpointIsPublic() {
         MvcTestResult result = mvc.get().uri("/actuator/health").exchange();
 
@@ -187,7 +187,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 첫 GET 응답에 JS가 읽을 수 있는 XSRF-TOKEN 쿠키를 내려준다")
+    @DisplayName("첫 GET 응답에 JS가 읽을 수 있는 XSRF-TOKEN 쿠키를 내려준다")
     void firstGetIssuesReadableXsrfTokenCookie() {
         MvcTestResult result = mvc.get().uri("/actuator/health").exchange();
 
@@ -198,7 +198,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 쓰기 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("쓰기 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED로 응답한다")
     void writeRequestWithoutCsrfTokenIsForbidden() {
         MvcTestResult result = mvc.post()
                 .uri("/api/members")
@@ -212,7 +212,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 쿠키만 있고 X-XSRF-TOKEN 헤더가 없으면 403으로 응답한다")
+    @DisplayName("쿠키만 있고 X-XSRF-TOKEN 헤더가 없으면 403으로 응답한다")
     void writeRequestWithCookieButWithoutHeaderIsForbidden() {
         String csrfToken = issueCsrfToken();
 
@@ -228,7 +228,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 헤더의 CSRF 토큰이 쿠키와 다르면 403으로 응답한다")
+    @DisplayName("헤더의 CSRF 토큰이 쿠키와 다르면 403으로 응답한다")
     void writeRequestWithMismatchedCsrfTokenIsForbidden() {
         String csrfToken = issueCsrfToken();
 
@@ -245,7 +245,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 쿠키와 헤더에 같은 CSRF 토큰을 보내면 요청이 컨트롤러까지 간다")
+    @DisplayName("쿠키와 헤더에 같은 CSRF 토큰을 보내면 요청이 컨트롤러까지 간다")
     void writeRequestWithMatchingCsrfTokenReachesController() {
         String csrfToken = issueCsrfToken();
 
@@ -259,7 +259,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 읽기 요청은 CSRF 토큰 없이도 허용한다")
+    @DisplayName("읽기 요청은 CSRF 토큰 없이도 허용한다")
     void readRequestDoesNotNeedCsrfToken() {
         MvcTestResult result = mvc.get().uri("/api/spots").exchange();
 
@@ -267,7 +267,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그인하면 SESSION 쿠키를 HttpOnly, Secure, SameSite=Lax로 내려준다")
+    @DisplayName("로그인하면 SESSION 쿠키를 HttpOnly, Secure, SameSite=Lax로 내려준다")
     void loginIssuesHardenedSessionCookie() {
         MvcTestResult result = login(7L, "USER");
 
@@ -283,7 +283,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그인하면 세션 테이블의 principal 이름이 회원 ID가 된다")
+    @DisplayName("로그인하면 세션 테이블의 principal 이름이 회원 ID가 된다")
     void loginStoresMemberIdAsSessionPrincipalName() {
         login(42L, "USER");
 
@@ -292,7 +292,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그인한 회원은 로그인 세션 쿠키로 로그인 필요 경로를 통과한다")
+    @DisplayName("로그인한 회원은 로그인 세션 쿠키로 로그인 필요 경로를 통과한다")
     void loggedInMemberPassesLoginRequiredPath() {
         Cookie session = loginAndGetSession(7L, "USER");
 
@@ -302,7 +302,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 일반 회원이 관리자 경로를 부르면 403 ACCESS_DENIED로 응답한다")
+    @DisplayName("일반 회원이 관리자 경로를 부르면 403 ACCESS_DENIED로 응답한다")
     void userRoleCannotUseAdminPath() {
         Cookie session = loginAndGetSession(7L, "USER");
 
@@ -315,7 +315,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 관리자 회원은 관리자 경로를 통과한다")
+    @DisplayName("관리자 회원은 관리자 경로를 통과한다")
     void adminRoleCanUseAdminPath() {
         Cookie session = loginAndGetSession(1L, "ADMIN");
 
@@ -326,7 +326,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그인 전 세션이 있으면 로그인할 때 세션 ID를 바꾸고 이전 세션을 지운다")
+    @DisplayName("로그인 전 세션이 있으면 로그인할 때 세션 ID를 바꾸고 이전 세션을 지운다")
     void loginReplacesSessionIdOfExistingSession() {
         Cookie before = createSession();
 
@@ -345,7 +345,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 로그아웃하면 세션이 지워지고 같은 세션 쿠키로는 로그인 필요 경로를 쓸 수 없다")
+    @DisplayName("로그아웃하면 세션이 지워지고 같은 세션 쿠키로는 로그인 필요 경로를 쓸 수 없다")
     void logoutInvalidatesSession() {
         Cookie session = loginAndGetSession(7L, "USER");
 
@@ -361,7 +361,7 @@ class SecurityConfigIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-002] 사용자 조회 빈이 없어서 Spring Boot가 임시 비밀번호 사용자를 만들지 않는다")
+    @DisplayName("사용자 조회 빈이 없어서 Spring Boot가 임시 비밀번호 사용자를 만들지 않는다")
     void noGeneratedUserDetailsService() {
         assertThat(applicationContext.getBeanNamesForType(UserDetailsService.class))
                 .isEmpty();

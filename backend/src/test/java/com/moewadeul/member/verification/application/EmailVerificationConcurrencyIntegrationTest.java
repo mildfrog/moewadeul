@@ -55,7 +55,7 @@ class EmailVerificationConcurrencyIntegrationTest {
     private MutableClock clock;
 
     @RepeatedTest(5)
-    @DisplayName("[F-01][EV-03] 같은 회원이 재발송을 동시에 10번 요청하면 이벤트는 1건만 기록되고 나머지는 EMAIL_RESEND_LIMITED")
+    @DisplayName("같은 회원이 재발송을 동시에 10번 요청하면 이벤트는 1건만 기록되고 나머지는 EMAIL_RESEND_LIMITED")
     void onlyOneResendEventIsRecordedForConcurrentRequests() throws Exception {
         // given
         Member member = newMember();
@@ -79,7 +79,7 @@ class EmailVerificationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-01][EV-02] 맞는 코드를 동시에 10번 입력하면 1건만 성공하고 나머지는 EMAIL_ALREADY_VERIFIED")
+    @DisplayName("맞는 코드를 동시에 10번 입력하면 1건만 성공하고 나머지는 EMAIL_ALREADY_VERIFIED")
     void onlyOneVerificationSucceedsForConcurrentCorrectCodes() throws Exception {
         // given
         Member member = newMember();
@@ -107,8 +107,7 @@ class EmailVerificationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName(
-            "[F-01][EV-02] 틀린 코드를 동시에 10번 입력해도 시도 횟수는 정확히 5이고 5건은 EMAIL_CODE_INVALID, 5건은 EMAIL_CODE_ATTEMPTS_EXCEEDED")
+    @DisplayName("틀린 코드를 동시에 10번 입력해도 시도 횟수는 정확히 5이고 5건은 EMAIL_CODE_INVALID, 5건은 EMAIL_CODE_ATTEMPTS_EXCEEDED")
     void attemptCountStopsExactlyAtLimitForConcurrentWrongCodes() throws Exception {
         // given
         Member member = newMember();

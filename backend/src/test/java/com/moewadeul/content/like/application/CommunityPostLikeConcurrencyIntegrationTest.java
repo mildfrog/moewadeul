@@ -47,7 +47,7 @@ class CommunityPostLikeConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-05] 서로 다른 회원 20명이 같은 글에 동시에 좋아요를 누르면 예외 없이 20건이 저장되고 좋아요 수도 20이다")
+    @DisplayName("서로 다른 회원 20명이 같은 글에 동시에 좋아요를 누르면 예외 없이 20건이 저장되고 좋아요 수도 20이다")
     void concurrentLikesFromDifferentMembersAreAllCounted() throws Exception {
         // given
         List<Long> memberIds = saveMembers(THREADS);
@@ -63,7 +63,7 @@ class CommunityPostLikeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-05] 같은 회원이 같은 글에 동시에 10번 좋아요를 눌러도 예외 없이 1건만 저장된다")
+    @DisplayName("같은 회원이 같은 글에 동시에 10번 좋아요를 눌러도 예외 없이 1건만 저장된다")
     void sameMemberLikingConcurrentlyLeavesOneRow() throws Exception {
         // given
         long memberId = saveMembers(1).get(0);
@@ -80,7 +80,7 @@ class CommunityPostLikeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-05] 좋아요와 취소가 같은 글에 동시에 섞여 와도 글 행에 저장한 좋아요 수가 좋아요 행 수와 같다")
+    @DisplayName("좋아요와 취소가 같은 글에 동시에 섞여 와도 글 행에 저장한 좋아요 수가 좋아요 행 수와 같다")
     void concurrentLikesAndUnlikesKeepStoredCountEqualToRows() throws Exception {
         // given
         List<Long> memberIds = saveMembers(THREADS);

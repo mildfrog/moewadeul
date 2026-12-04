@@ -53,7 +53,7 @@ class ForestLoadServiceIntegrationTest {
     Path tempDir;
 
     @Test
-    @DisplayName("[F-06] 휴양림 파일을 처음 적재하면 기관아이디마다 장소 하나를 FOREST로 저장하고 출처와 기준일을 남긴다")
+    @DisplayName("휴양림 파일을 처음 적재하면 기관아이디마다 장소 하나를 FOREST로 저장하고 출처와 기준일을 남긴다")
     void firstLoadStoresOneForestSpotPerInstitutionWithSourceDate() throws IOException {
         // when
         ForestLoadResult result = forestLoadService.load(fixture()).orElseThrow();
@@ -83,7 +83,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일의 위도와 경도를 그대로 장소 좌표의 위도와 경도로 저장한다")
+    @DisplayName("파일의 위도와 경도를 그대로 장소 좌표의 위도와 경도로 저장한다")
     void storesFileLatitudeAndLongitudeAsSpotLocation() throws IOException {
         // when
         forestLoadService.load(fixture());
@@ -97,7 +97,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 파일을 다시 적재하면 장소 수와 값이 그대로이고 모두 바뀌지 않은 것으로 센다")
+    @DisplayName("같은 파일을 다시 적재하면 장소 수와 값이 그대로이고 모두 바뀌지 않은 것으로 센다")
     void reloadingSameFileLeavesSpotsUnchanged() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -116,7 +116,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기준일이 다른 파일을 적재하면 상세의 기준일을 바꾸고 갱신한 것으로 센다")
+    @DisplayName("기준일이 다른 파일을 적재하면 상세의 기준일을 바꾸고 갱신한 것으로 센다")
     void loadingFileWithNewSourceDateUpdatesSourceDate() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -136,7 +136,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표를 숫자로 읽지 못한 휴양림만 건너뛰고, 건너뛴 수를 결과와 실행 기록에 남긴다")
+    @DisplayName("좌표를 숫자로 읽지 못한 휴양림만 건너뛰고, 건너뛴 수를 결과와 실행 기록에 남긴다")
     void skipsForestWithInvalidCoordinate() throws IOException {
         // given
         String content = Files.readString(fixture(), StandardCharsets.UTF_8) + INVALID_COORDINATE_ROW + "\n";
@@ -157,7 +157,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일이 없으면 예외를 다시 던지고 실행 기록을 실패로 남긴다")
+    @DisplayName("파일이 없으면 예외를 다시 던지고 실행 기록을 실패로 남긴다")
     void missingFileFailsRunAndRethrows() {
         // given
         Path missing = tempDir.resolve("forest_20260325.csv");
@@ -173,7 +173,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
+    @DisplayName("파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
     void missingFilePathFailsRunWithPropertyName() {
         // when, then
         assertThatThrownBy(() -> forestLoadService.load(null))
@@ -186,7 +186,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 인자 없이 호출하면 설정한 경로의 파일을 적재한다")
+    @DisplayName("인자 없이 호출하면 설정한 경로의 파일을 적재한다")
     void loadUsesConfiguredFile() {
         // when
         ForestLoadResult result = forestLoadService.load().orElseThrow();
@@ -198,7 +198,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 새 파일에 없는 휴양림은 숨기고 숨긴 시각을 남기며, 나머지 휴양림은 그대로 둔다")
+    @DisplayName("새 파일에 없는 휴양림은 숨기고 숨긴 시각을 남기며, 나머지 휴양림은 그대로 둔다")
     void hidesForestMissingFromNewFile() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -218,7 +218,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 숨겨진 휴양림이 파일에 다시 나타나면 공개 상태로 되돌리고 숨긴 시각을 지운다")
+    @DisplayName("숨겨진 휴양림이 파일에 다시 나타나면 공개 상태로 되돌리고 숨긴 시각을 지운다")
     void restoresForestThatReappearsInFile() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -235,7 +235,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 숨긴 휴양림은 파일에서 빠져도 표시하지 않고, 다시 나타나도 공개하지 않는다")
+    @DisplayName("관리자가 숨긴 휴양림은 파일에서 빠져도 표시하지 않고, 다시 나타나도 공개하지 않는다")
     void leavesAdminHiddenForestUntouched() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -261,7 +261,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표가 잘못돼 건너뛴 행만 파일에 남은 휴양림은 파일에 있는 것으로 보고 숨기지 않는다")
+    @DisplayName("좌표가 잘못돼 건너뛴 행만 파일에 남은 휴양림은 파일에 있는 것으로 보고 숨기지 않는다")
     void doesNotHideForestSkippedForInvalidCoordinate() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -282,7 +282,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 휴양림이 하나도 없는 파일은 실행을 실패로 남기고 기존 휴양림을 숨기지 않는다")
+    @DisplayName("휴양림이 하나도 없는 파일은 실행을 실패로 남기고 기존 휴양림을 숨기지 않는다")
     void failsRunAndHidesNothingWhenFileHasNoForests() throws IOException {
         // given
         forestLoadService.load(fixture());
@@ -300,7 +300,7 @@ class ForestLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 휴양림 파일을 적재해도 고캠핑 장소는 숨기지 않는다")
+    @DisplayName("휴양림 파일을 적재해도 고캠핑 장소는 숨기지 않는다")
     void doesNotHideGoCampingSpotWhenLoadingForestFile() throws IOException {
         // given
         publicSpotSyncService.upsert(

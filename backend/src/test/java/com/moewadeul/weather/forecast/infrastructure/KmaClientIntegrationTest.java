@@ -52,6 +52,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.resilience.InvocationRejectedException;
 import tools.jackson.databind.json.JsonMapper;
 
 @Tag("concurrency")
@@ -95,7 +96,7 @@ class KmaClientIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-09] 단기예보 응답의 항목을 원천 값 그대로 읽는다")
+    @DisplayName("단기예보 응답의 항목을 원천 값 그대로 읽는다")
     void readsShortTermItems() {
         // given
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")));
@@ -109,7 +110,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 단기예보 요청은 발표 날짜·시각, 격자, 페이지 크기를 쿼리로 보낸다")
+    @DisplayName("단기예보 요청은 발표 날짜·시각, 격자, 페이지 크기를 쿼리로 보낸다")
     void sendsShortTermQuery() {
         // given
         stub(VILAGE_FCST_PATH, okJson(readFixture("vilage-fcst.json")));
@@ -129,7 +130,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 중기 육상예보와 기온예보 응답의 필드를 원천 값 그대로 읽는다")
+    @DisplayName("중기 육상예보와 기온예보 응답의 필드를 원천 값 그대로 읽는다")
     void readsMidTermItems() {
         // given
         stub(MID_LAND_FCST_PATH, okJson(readFixture("mid-land-fcst.json")));
@@ -155,7 +156,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 중기예보 응답에 항목이 없으면 빈 값을 돌려준다")
+    @DisplayName("중기예보 응답에 항목이 없으면 빈 값을 돌려준다")
     void returnsEmptyWhenMidTermItemsAreMissing() {
         // given
         stub(MID_TA_PATH, okJson("""
@@ -171,7 +172,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩해서 보낸다")
+    @DisplayName("클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩해서 보낸다")
     void sendsPercentEncodedServiceKey() {
         // given
         stub(MID_TA_PATH, okJson(readFixture("mid-ta.json")));
@@ -186,7 +187,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 17시 발표처럼 단기예보가 1,000건을 넘어도 한 번의 요청으로 모두 받는다")
+    @DisplayName("17시 발표처럼 단기예보가 1,000건을 넘어도 한 번의 요청으로 모두 받는다")
     void readsShortTermResponseOverOneThousandItems() {
         // given
         int totalCount = 1052;
@@ -207,7 +208,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 단기예보 전체 개수가 받은 항목 수보다 크면 일부만 받은 응답이라 실패로 본다")
+    @DisplayName("단기예보 전체 개수가 받은 항목 수보다 크면 일부만 받은 응답이라 실패로 본다")
     void throwsWhenShortTermResponseIsIncomplete() {
         // given
         stub(VILAGE_FCST_PATH, okJson("""
@@ -226,7 +227,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
+    @DisplayName("원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
     void throwsWithoutRetryWhenResultCodeIsNotSuccess() {
         // given
         stub(MID_TA_PATH, okJson("""
@@ -244,7 +245,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 응답 JSON이 깨졌으면 다시 보내지 않고 예외를 던진다")
+    @DisplayName("응답 JSON이 깨졌으면 다시 보내지 않고 예외를 던진다")
     void throwsWithoutRetryWhenJsonIsBroken() {
         // given
         stub(MID_TA_PATH, okJson("{\"response\": {"));
@@ -258,7 +259,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
+    @DisplayName("인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
     void throwsWithoutRetryWhenAuthErrorXmlIsReturned() {
         // given
         stub(
@@ -282,7 +283,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
+    @DisplayName("첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
     void retriesOnceAfterServerErrorAndRecordsBothAttempts() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(MID_TA_PATH))
@@ -308,7 +309,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
+    @DisplayName("500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
     void throwsAfterSecondServerError() {
         // given
         stub(VILAGE_FCST_PATH, serverError());
@@ -325,7 +326,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
+    @DisplayName("응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
     void throwsAfterSecondReadTimeout() {
         // given
         stub(MID_TA_PATH, okJson(readFixture("mid-ta.json")).withFixedDelay(2_000));
@@ -343,17 +344,17 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 압축된 응답을 읽는 도중 응답 대기 시간이 지나도, 모든 요청이 정상 응답이나 다시 보낼 수 있는 예외로 끝난다")
+    @DisplayName("압축된 응답을 읽는 도중 응답 대기 시간이 지나도, 모든 요청이 정상 응답이나 다시 보낼 수 있는 예외로 끝난다")
     void everyRequestEndsWithRetryableFailureWhenReadTimeoutHitsDuringCompressedBody() throws Exception {
         // given
-        KmaProperties unlimitedProperties = new KmaProperties(
+        KmaProperties nearTimeoutProperties = new KmaProperties(
                 kmaProperties.baseUrl(),
                 kmaProperties.serviceKey(),
                 kmaProperties.connectTimeout(),
                 NEAR_TIMEOUT_READ_TIMEOUT,
-                CONCURRENT_REQUESTS);
+                kmaProperties.maxConcurrentCalls());
         KmaClient unlimited = new KmaClient(
-                unlimitedProperties, new ExternalApiProperties(10, Duration.ZERO), jsonMapper, metrics, clock);
+                nearTimeoutProperties, new ExternalApiProperties(10, Duration.ZERO), jsonMapper, metrics, clock);
         List<String> unexpected = new CopyOnWriteArrayList<>();
         ExecutorService executor = Executors.newFixedThreadPool(CONCURRENT_REQUESTS);
 
@@ -420,7 +421,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-07] 서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
+    @DisplayName("서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
     void connectionResetLeavesNoServiceKeyInStackTrace() {
         // given
         stub(MID_TA_PATH, aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER));
@@ -434,8 +435,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[NFR-05] 기상청이 느릴 때 동시 호출 20건은 모두 기상청을 부르고, 그 20건이 진행 중일 때 온 추가 호출은 기다리지 않고 기상청을 부르지 않은 채 다시 보낼 수 없는 예외로 끝난다")
+    @DisplayName("기상청이 느릴 때 동시 호출 20건은 모두 기상청을 부르고, 그 20건이 진행 중일 때 온 추가 호출은 기다리지 않고 기상청을 부르지 않은 채 동시 호출 한도 초과로 거부된다")
     void rejectsCallsBeyondConcurrentLimitWithoutCallingKma() throws Exception {
         // given
         int limit = 20;
@@ -474,8 +474,10 @@ class KmaClientIntegrationTest {
         try {
             client.getMidTa("11B10101", TM_FC);
             return "OK";
+        } catch (InvocationRejectedException e) {
+            return "REJECTED";
         } catch (KmaApiException e) {
-            return e.isRetryable() ? "RETRYABLE" : "REJECTED";
+            return e.isRetryable() ? "RETRYABLE" : "FAILED";
         }
     }
 
@@ -496,7 +498,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-05][NFR-06] 기상청이 재시도까지 실패하면 쉬는 시간 동안 기상청을 부르지 않고, 쉬는 시간이 지나면 한 호출만 시험 삼아 보낸다")
+    @DisplayName("기상청이 재시도까지 실패하면 쉬는 시간 동안 기상청을 부르지 않고, 쉬는 시간이 지나면 한 호출만 시험 삼아 보낸다")
     void restsAfterOutageAndProbesWithOneCall() {
         // given
         KmaClient resting = clientWithCooldown();
@@ -531,7 +533,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 쉬는 시간이 지난 뒤 시험 호출이 성공하면 바로 정상으로 돌아와 다음 호출도 기상청에 보낸다")
+    @DisplayName("쉬는 시간이 지난 뒤 시험 호출이 성공하면 바로 정상으로 돌아와 다음 호출도 기상청에 보낸다")
     void recoversWhenProbeSucceeds() {
         // given
         KmaClient resting = clientWithCooldown();
@@ -551,7 +553,7 @@ class KmaClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 기상청이 오류 코드로 답했다면 기상청이 살아 있으므로 쉬지 않는다")
+    @DisplayName("기상청이 오류 코드로 답했다면 기상청이 살아 있으므로 쉬지 않는다")
     void doesNotRestWhenKmaAnswersWithErrorCode() {
         // given
         KmaClient resting = clientWithCooldown();

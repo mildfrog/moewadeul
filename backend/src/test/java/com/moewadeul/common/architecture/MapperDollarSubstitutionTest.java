@@ -31,7 +31,7 @@ class MapperDollarSubstitutionTest {
 
     private static final Pattern DOLLAR = Pattern.compile("\\$\\{([^}]*)}");
 
-    // property 없이 실행 시점 값으로 채우는 ${}다. 여기 적힌 조각과 이름만 규칙 2에서 뺀다.
+    // property 없이 실행 시점 값으로 채우는 ${}다. 여기 적힌 조각과 이름만 "include의 글자 property로만 쓴다" 규칙에서 뺀다.
     private static final Map<String, Exemption> EXEMPTIONS = Map.ofEntries(entry(
             "com.moewadeul.trust.report.infrastructure.AdminMemberReportMapper.typePriority",
             new Exemption(
@@ -47,7 +47,7 @@ class MapperDollarSubstitutionTest {
     private record Scan(int dollarCount, List<String> violations) {}
 
     @Test
-    @DisplayName("[NFR-07] 매퍼의 ${}는 공용 <sql> 조각 안에서 include의 글자 property로만 쓴다")
+    @DisplayName("매퍼의 ${}는 공용 <sql> 조각 안에서 include의 글자 property로만 쓴다")
     void mapperDollarSubstitutionIsConfinedToSqlFragments() throws Exception {
         Scan scan = scan(MAIN_MAPPER_ROOT);
 
@@ -56,7 +56,7 @@ class MapperDollarSubstitutionTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] select·insert·update·delete 안에 ${}를 쓰면 실패한다")
+    @DisplayName("select·insert·update·delete 안에 ${}를 쓰면 실패한다")
     void dollarInStatementFails() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("statement")).violations())
                 .containsExactlyInAnyOrder(
@@ -67,7 +67,7 @@ class MapperDollarSubstitutionTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] include가 property를 빠뜨리거나 #{}·${} 값을 넘기면 실패한다")
+    @DisplayName("include가 property를 빠뜨리거나 #{}·${} 값을 넘기면 실패한다")
     void includeMustPassLiteralProperty() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("include")).violations())
                 .containsExactlyInAnyOrder(
@@ -80,7 +80,7 @@ class MapperDollarSubstitutionTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] 동적 refid는 부르는 쪽이 넘긴 조각까지 풀어 property를 확인한다")
+    @DisplayName("동적 refid는 부르는 쪽이 넘긴 조각까지 풀어 property를 확인한다")
     void dynamicRefidIsResolvedThroughCaller() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("dynamic-refid")).violations())
                 .containsExactly("common/probe/ProbeSql.xml#reports: com.moewadeul.common.probe.ProbeSql.byColumn의"
@@ -88,14 +88,14 @@ class MapperDollarSubstitutionTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] 주석 안의 ${}는 무시하고, 문장 안 속성 값의 ${}는 실패한다")
+    @DisplayName("주석 안의 ${}는 무시하고, 문장 안 속성 값의 ${}는 실패한다")
     void commentIsIgnoredButAttributeIsChecked() throws Exception {
         assertThat(scan(FIXTURE_ROOT.resolve("comment-and-attribute")).violations())
                 .containsExactly("probe/ProbeMapper.xml#dynamicInclude: <sql> 밖에서 ${scope}를 쓴다");
     }
 
     @Test
-    @DisplayName("[NFR-07] 예외 표의 조각은 모두 운영 매퍼에 있다(고친 조각이 표에 남지 않는다)")
+    @DisplayName("예외 표의 조각은 모두 운영 매퍼에 있다(고친 조각이 표에 남지 않는다)")
     void exemptionsPointToExistingFragments() throws Exception {
         Map<String, String> fragments = new HashMap<>();
         for (MapperFile mapper : load(MAIN_MAPPER_ROOT)) {

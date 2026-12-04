@@ -56,7 +56,7 @@ class ReviewImageAttachConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-24][RI-02] 올린 이미지 하나를 후기 여러 개에 동시에 붙이면 하나만 성공하고 나머지는 imageIds 오류이며, 이미지는 후기 하나에만 붙는다")
+    @DisplayName("올린 이미지 하나를 후기 여러 개에 동시에 붙이면 하나만 성공하고 나머지는 imageIds 오류이며, 이미지는 후기 하나에만 붙는다")
     void sameImageAttachedByConcurrentReviewsSucceedsOnce() throws Exception {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

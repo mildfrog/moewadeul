@@ -1,8 +1,8 @@
 package com.moewadeul.weather.forecast.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record SunTimes(LocalDate date, LocalTime sunrise, LocalTime sunset, LocalTime civilTwilightEnd) {}

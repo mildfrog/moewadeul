@@ -36,7 +36,7 @@ class NotificationIndexIntegrationTest {
     private NotificationRowFixture notificationFixture;
 
     @Test
-    @DisplayName("[F-20] 안 읽은 알림 수를 셀 때 MySQL은 (member_id, read_at) 인덱스만 읽고 알림 행을 다시 읽지 않는다")
+    @DisplayName("안 읽은 알림 수를 셀 때 MySQL은 (member_id, read_at) 인덱스만 읽고 알림 행을 다시 읽지 않는다")
     void unreadCountReadsOnlyMemberReadIndex() {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

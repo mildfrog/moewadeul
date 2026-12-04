@@ -15,7 +15,7 @@ class MemberResyncSuspensionTest {
     private static final Instant VERIFIED_AT = NOW.minus(Duration.ofDays(30));
 
     @Test
-    @DisplayName("[SN-05][SN-15] 영구 정지가 남았으면 종료 시각 없이 SUSPENDED로 둔다")
+    @DisplayName("영구 정지가 남았으면 종료 시각 없이 SUSPENDED로 둔다")
     void permanentRemainsSuspendedWithoutEnd() {
         Member member = memberWith(MemberStatus.SUSPENDED, NOW.plus(Duration.ofDays(3)), VERIFIED_AT);
 
@@ -27,7 +27,7 @@ class MemberResyncSuspensionTest {
     }
 
     @Test
-    @DisplayName("[SN-05][SN-15] 남은 정지의 종료 시각이 지금보다 늦으면 그 시각까지 정지하고, 기존 종료 시각보다 짧아질 수 있다")
+    @DisplayName("남은 정지의 종료 시각이 지금보다 늦으면 그 시각까지 정지하고, 기존 종료 시각보다 짧아질 수 있다")
     void suspendsUntilLatestRemainingEnd() {
         Instant remainingEnd = NOW.plus(Duration.ofHours(10));
         Member member = memberWith(MemberStatus.SUSPENDED, NOW.plus(Duration.ofDays(3)), VERIFIED_AT);
@@ -39,7 +39,7 @@ class MemberResyncSuspensionTest {
     }
 
     @Test
-    @DisplayName("[SN-05][SN-15] 남은 정지가 없으면 정지를 풀고, 이메일 인증을 마친 회원은 ACTIVE로 돌아간다")
+    @DisplayName("남은 정지가 없으면 정지를 풀고, 이메일 인증을 마친 회원은 ACTIVE로 돌아간다")
     void releasesVerifiedMemberToActive() {
         Member member = memberWith(MemberStatus.SUSPENDED, NOW.plus(Duration.ofDays(3)), VERIFIED_AT);
 
@@ -51,7 +51,7 @@ class MemberResyncSuspensionTest {
     }
 
     @Test
-    @DisplayName("[SN-05][SN-15] 이메일 인증을 마치지 못한 회원은 정지가 풀리면 UNVERIFIED로 돌아간다")
+    @DisplayName("이메일 인증을 마치지 못한 회원은 정지가 풀리면 UNVERIFIED로 돌아간다")
     void releasesUnverifiedMemberToUnverified() {
         Member member = memberWith(MemberStatus.SUSPENDED, null, null);
 
@@ -62,7 +62,7 @@ class MemberResyncSuspensionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 남은 정지의 종료 시각이 지금과 같으면 이미 끝난 정지로 보고 풀어 준다")
+    @DisplayName("남은 정지의 종료 시각이 지금과 같으면 이미 끝난 정지로 보고 풀어 준다")
     void remainingEndEqualToNowIsReleased() {
         Member member = memberWith(MemberStatus.SUSPENDED, NOW.plus(Duration.ofDays(1)), VERIFIED_AT);
 
@@ -73,7 +73,7 @@ class MemberResyncSuspensionTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 정지 중이 아닌 회원은 남은 정지가 없으면 그대로 두고, 탈퇴한 회원은 어떤 경우에도 바꾸지 않는다")
+    @DisplayName("정지 중이 아닌 회원은 남은 정지가 없으면 그대로 두고, 탈퇴한 회원은 어떤 경우에도 바꾸지 않는다")
     void keepsNonSuspendedAndWithdrawnMembers() {
         Member active = memberWith(MemberStatus.ACTIVE, null, VERIFIED_AT);
         Member withdrawn = memberWith(MemberStatus.WITHDRAWN, null, VERIFIED_AT);

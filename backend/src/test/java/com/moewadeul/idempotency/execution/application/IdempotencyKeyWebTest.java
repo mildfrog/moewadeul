@@ -51,7 +51,7 @@ class IdempotencyKeyWebTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[NFR-03] Idempotency-Key 헤더가 없으면 400과 IDEMPOTENCY_KEY_REQUIRED로 응답한다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400과 IDEMPOTENCY_KEY_REQUIRED로 응답한다")
     void missingHeaderIsBadRequest() {
         MvcTestResult result = mvc.post().uri("/test/idempotent").exchange();
 
@@ -60,7 +60,7 @@ class IdempotencyKeyWebTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 형식이 틀린 키는 400과 INVALID_INPUT으로 응답한다")
+    @DisplayName("형식이 틀린 키는 400과 INVALID_INPUT으로 응답한다")
     void malformedHeaderIsBadRequest() {
         MvcTestResult result = mvc.post()
                 .uri("/test/idempotent")
@@ -72,7 +72,7 @@ class IdempotencyKeyWebTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 올바른 키면 업무 처리 결과를 성공 상태로 응답한다")
+    @DisplayName("올바른 키면 업무 처리 결과를 성공 상태로 응답한다")
     void validHeaderRunsAction() {
         when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
 

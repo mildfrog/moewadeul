@@ -33,7 +33,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 대기 신청이 19건이면 20번째 신청을 받는다")
+    @DisplayName("대기 신청이 19건이면 20번째 신청을 받는다")
     void acceptsTwentiethPendingApplication() {
         // given
         Basecamp basecamp = basecampWithPending(Basecamp.MAX_PENDING_APPLICATIONS - 1);
@@ -49,7 +49,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 대기 신청이 20건이면 새 신청은 BASECAMP_PENDING_LIMIT으로 거부하고 신청 행을 늘리지 않는다")
+    @DisplayName("대기 신청이 20건이면 새 신청은 BASECAMP_PENDING_LIMIT으로 거부하고 신청 행을 늘리지 않는다")
     void rejectsApplicationOverPendingLimit() {
         // given
         Basecamp basecamp = basecampWithPending(Basecamp.MAX_PENDING_APPLICATIONS);
@@ -61,7 +61,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 대기 신청이 20건일 때 스스로 취소했던 회원이 다시 신청해도 BASECAMP_PENDING_LIMIT이다")
+    @DisplayName("대기 신청이 20건일 때 스스로 취소했던 회원이 다시 신청해도 BASECAMP_PENDING_LIMIT이다")
     void rejectsResubmitOverPendingLimit() {
         // given
         Basecamp basecamp = basecampWithPending(Basecamp.MAX_PENDING_APPLICATIONS - 1);
@@ -75,7 +75,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] 이미 신청한 회원은 대기 신청이 20건이어도 BASECAMP_PENDING_LIMIT이 아니라 BASECAMP_ALREADY_APPLIED다")
+    @DisplayName("이미 신청한 회원은 대기 신청이 20건이어도 BASECAMP_PENDING_LIMIT이 아니라 BASECAMP_ALREADY_APPLIED다")
     void alreadyAppliedTakesPrecedenceOverPendingLimit() {
         // given
         Basecamp basecamp = basecampWithPending(Basecamp.MAX_PENDING_APPLICATIONS);
@@ -88,7 +88,7 @@ class BasecampApplyTest {
 
     @ParameterizedTest
     @EnumSource(BasecampStatus.class)
-    @DisplayName("[F-13][BC-06] checkApplicable은 모집 중이면 통과하고, 그 밖의 상태에서는 BASECAMP_INVALID_STATE다")
+    @DisplayName("checkApplicable은 모집 중이면 통과하고, 그 밖의 상태에서는 BASECAMP_INVALID_STATE다")
     void checkApplicableByStatus(BasecampStatus state) {
         // given
         Basecamp basecamp = aBasecamp().inState(state);
@@ -103,7 +103,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] checkApplicable은 대기 중인 신청자, 멤버, 캠프 리더를 BASECAMP_ALREADY_APPLIED로 거부한다")
+    @DisplayName("checkApplicable은 대기 중인 신청자, 멤버, 캠프 리더를 BASECAMP_ALREADY_APPLIED로 거부한다")
     void checkApplicableRejectsPendingApplicantMemberAndLeader() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -116,7 +116,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] checkApplicable은 거절된 신청자와 탈퇴한 멤버를 BASECAMP_REAPPLY_NOT_ALLOWED로 거부한다")
+    @DisplayName("checkApplicable은 거절된 신청자와 탈퇴한 멤버를 BASECAMP_REAPPLY_NOT_ALLOWED로 거부한다")
     void checkApplicableRejectsRejectedAndLeftMembers() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -130,7 +130,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13][BC-07] checkApplicable은 스스로 취소한 신청자를 통과시키고 상태를 바꾸지 않는다")
+    @DisplayName("checkApplicable은 스스로 취소한 신청자를 통과시키고 상태를 바꾸지 않는다")
     void checkApplicablePassesCanceledApplicantWithoutChangingState() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -144,7 +144,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청하면 BASECAMP_APPLIED 이벤트를 남기고, 신청 ID는 꺼내는 시점의 값이다")
+    @DisplayName("신청하면 BASECAMP_APPLIED 이벤트를 남기고, 신청 ID는 꺼내는 시점의 값이다")
     void applyRaisesAppliedEventWithApplicationId() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -163,7 +163,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13] 스스로 취소했던 회원이 다시 신청해도 BASECAMP_APPLIED 이벤트를 남긴다")
+    @DisplayName("스스로 취소했던 회원이 다시 신청해도 BASECAMP_APPLIED 이벤트를 남긴다")
     void resubmitRaisesAppliedEvent() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -183,7 +183,7 @@ class BasecampApplyTest {
     }
 
     @Test
-    @DisplayName("[F-13] 신청이 거부되면 이벤트를 남기지 않고, 신청을 취소하는 것도 이벤트가 아니다")
+    @DisplayName("신청이 거부되면 이벤트를 남기지 않고, 신청을 취소하는 것도 이벤트가 아니다")
     void rejectedApplyAndCancelApplicationRaiseNothing() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);

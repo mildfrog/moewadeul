@@ -14,7 +14,7 @@ class MemberSuspensionReleaseTest {
     private static final Instant NOW = Instant.parse("2026-10-05T03:00:00Z");
 
     @Test
-    @DisplayName("[SN-10] 영구 정지는 종료 시각 없이 SUSPENDED가 되고, 이미 기간이 있는 정지의 종료 시각도 지운다")
+    @DisplayName("영구 정지는 종료 시각 없이 SUSPENDED가 되고, 이미 기간이 있는 정지의 종료 시각도 지운다")
     void suspendsPermanently() {
         Member active = memberWith(MemberStatus.ACTIVE, null, NOW);
         Member timed = memberWith(MemberStatus.SUSPENDED, NOW.plus(Duration.ofDays(3)), NOW);
@@ -29,7 +29,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 탈퇴한 회원은 영구 정지해도 그대로 둔다")
+    @DisplayName("탈퇴한 회원은 영구 정지해도 그대로 둔다")
     void keepsWithdrawnMember() {
         Member member = memberWith(MemberStatus.WITHDRAWN, null, null);
 
@@ -39,7 +39,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 정지 종료 시각이 지났거나 정각이면 정지를 풀고 true를 돌려준다")
+    @DisplayName("정지 종료 시각이 지났거나 정각이면 정지를 풀고 true를 돌려준다")
     void releasesExpiredSuspension() {
         Member past = memberWith(MemberStatus.SUSPENDED, NOW.minusSeconds(1), NOW.minus(Duration.ofDays(7)));
         Member exact = memberWith(MemberStatus.SUSPENDED, NOW, NOW.minus(Duration.ofDays(7)));
@@ -53,7 +53,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 이메일 인증을 마치지 못한 회원은 정지가 풀려도 UNVERIFIED로 돌아간다")
+    @DisplayName("이메일 인증을 마치지 못한 회원은 정지가 풀려도 UNVERIFIED로 돌아간다")
     void unverifiedMemberReturnsToUnverified() {
         Member member = memberWith(MemberStatus.SUSPENDED, NOW.minusSeconds(1), null);
 
@@ -63,7 +63,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 아직 끝나지 않은 정지, 종료 시각이 없는 영구 정지, 정지 중이 아닌 회원은 바꾸지 않고 false를 돌려준다")
+    @DisplayName("아직 끝나지 않은 정지, 종료 시각이 없는 영구 정지, 정지 중이 아닌 회원은 바꾸지 않고 false를 돌려준다")
     void keepsOtherMembers() {
         Member notEnded = memberWith(MemberStatus.SUSPENDED, NOW.plusSeconds(1), NOW);
         Member permanent = memberWith(MemberStatus.SUSPENDED, null, NOW);
@@ -96,7 +96,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 정지가 끝났는지는 정지 중이고 종료 시각이 now 이전이거나 정각일 때만 참이다")
+    @DisplayName("정지가 끝났는지는 정지 중이고 종료 시각이 now 이전이거나 정각일 때만 참이다")
     void isSuspensionOverAt() {
         assertThat(memberWith(MemberStatus.ACTIVE, null, NOW).isSuspensionOverAt(NOW))
                 .isFalse();
@@ -111,7 +111,7 @@ class MemberSuspensionReleaseTest {
     }
 
     @Test
-    @DisplayName("[ID-01] 이메일 인증 여부는 인증 시각으로 판단하고, 인증 대기는 UNVERIFIED 상태일 때만 참이다")
+    @DisplayName("이메일 인증 여부는 인증 시각으로 판단하고, 인증 대기는 UNVERIFIED 상태일 때만 참이다")
     void emailVerificationJudgments() {
         Member verified = memberWith(MemberStatus.ACTIVE, null, NOW);
         Member unverified = memberWith(MemberStatus.UNVERIFIED, null, null);

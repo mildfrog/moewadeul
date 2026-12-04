@@ -62,7 +62,7 @@ class BasecampSearchMapperIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-12] 영역 조회는 경계선 위의 장소를 포함하고 영역 밖의 장소는 뺀다")
+    @DisplayName("영역 조회는 경계선 위의 장소를 포함하고 영역 밖의 장소는 뺀다")
     void areaIncludesBoundaryAndExcludesOutside() {
         // given
         Member leader = memberFixture.save();
@@ -85,7 +85,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 영역 조회는 위도와 경도를 서로 바꿔 읽지 않는다")
+    @DisplayName("영역 조회는 위도와 경도를 서로 바꿔 읽지 않는다")
     void areaDoesNotSwapLatitudeAndLongitude() {
         // given
         Member leader = memberFixture.save();
@@ -104,7 +104,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 반경 검색은 반경 경계 안쪽 장소를 찾고 경계 바로 밖의 장소는 뺀다")
+    @DisplayName("반경 검색은 반경 경계 안쪽 장소를 찾고 경계 바로 밖의 장소는 뺀다")
     void radiusIncludesInsideAndExcludesJustOutside() {
         // given
         Member leader = memberFixture.save();
@@ -131,7 +131,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 출발일 범위는 양 끝을 포함하고, 한쪽만 보내면 그쪽만 제한한다")
+    @DisplayName("출발일 범위는 양 끝을 포함하고, 한쪽만 보내면 그쪽만 제한한다")
     void startDateRange() {
         // given
         Member leader = memberFixture.save();
@@ -155,7 +155,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 남은 자리 조건은 ACTIVE 멤버 수만 세서 정원이 찬 베이스캠프를 뺀다")
+    @DisplayName("남은 자리 조건은 ACTIVE 멤버 수만 세서 정원이 찬 베이스캠프를 뺀다")
     void hasVacancyCountsOnlyActiveMembers() {
         // given
         Member leader = memberFixture.save();
@@ -179,7 +179,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 장소 유형 조건은 고른 유형의 장소에서 열린 베이스캠프만 남긴다")
+    @DisplayName("장소 유형 조건은 고른 유형의 장소에서 열린 베이스캠프만 남긴다")
     void filtersBySpotType() {
         // given
         Member leader = memberFixture.save();
@@ -201,7 +201,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 박 수 조건은 종료일에서 출발일을 뺀 날 수가 고른 값인 베이스캠프만 남긴다")
+    @DisplayName("박 수 조건은 종료일에서 출발일을 뺀 날 수가 고른 값인 베이스캠프만 남긴다")
     void filtersByNights() {
         // given
         Member leader = memberFixture.save();
@@ -219,7 +219,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 최소 신뢰 단계 상한은 조건이 없는 베이스캠프를 단계 1로 보고, 상한보다 높은 단계를 요구하는 베이스캠프를 뺀다")
+    @DisplayName("최소 신뢰 단계 상한은 조건이 없는 베이스캠프를 단계 1로 보고, 상한보다 높은 단계를 요구하는 베이스캠프를 뺀다")
     void filtersByMaxTrustLevel() {
         // given
         Member leader = memberFixture.save();
@@ -240,7 +240,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 연령 제한 없음은 연령대 조건이 하나라도 있는 베이스캠프를 빼고, 동성만 아님은 동성만 받는 베이스캠프를 뺀다")
+    @DisplayName("연령 제한 없음은 연령대 조건이 하나라도 있는 베이스캠프를 빼고, 동성만 아님은 동성만 받는 베이스캠프를 뺀다")
     void filtersByAgeLimitAndSameGender() {
         // given
         Member leader = memberFixture.save();
@@ -267,7 +267,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 상세 조건을 함께 걸면 모두 만족하는 베이스캠프만 출발일 순서로 남긴다")
+    @DisplayName("상세 조건을 함께 걸면 모두 만족하는 베이스캠프만 출발일 순서로 남긴다")
     void combinesDetailConditions() {
         // given
         Member leader = memberFixture.save();
@@ -289,7 +289,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 모집 중인 베이스캠프만 찾고, 마감·확정·완료·취소와 숨긴 장소의 베이스캠프는 뺀다")
+    @DisplayName("모집 중인 베이스캠프만 찾고, 마감·확정·완료·취소와 숨긴 장소의 베이스캠프는 뺀다")
     void onlyRecruitingBasecampsOnActiveSpots() {
         // given
         Member leader = memberFixture.save();
@@ -311,7 +311,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 출발일 순서로 정렬하고 출발일이 같으면 ID 순서이며, offset과 limit으로 페이지를 나눈다")
+    @DisplayName("출발일 순서로 정렬하고 출발일이 같으면 ID 순서이며, offset과 limit으로 페이지를 나눈다")
     void orderedByStartDateThenIdWithPaging() {
         // given
         Member leader = memberFixture.save();
@@ -330,7 +330,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 결과에 장소 요약과 합류 조건, 정원, 현재 인원이 담긴다")
+    @DisplayName("결과에 장소 요약과 합류 조건, 정원, 현재 인원이 담긴다")
     void rowCarriesSpotAndJoinCondition() {
         // given
         Member leader = memberFixture.save();
@@ -366,7 +366,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-07] 회원의 멤버 행과 신청 행 상태를 베이스캠프별로 읽고, 둘 다 없는 베이스캠프는 읽지 않는다")
+    @DisplayName("회원의 멤버 행과 신청 행 상태를 베이스캠프별로 읽고, 둘 다 없는 베이스캠프는 읽지 않는다")
     void viewerHistoryReadsMemberAndApplicationStatus() {
         // given
         Member leader = memberFixture.save();
@@ -397,7 +397,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 회원이 ACTIVE 멤버로 들어 있는 모집 중·마감·확정 베이스캠프의 일정만 읽는다")
+    @DisplayName("회원이 ACTIVE 멤버로 들어 있는 모집 중·마감·확정 베이스캠프의 일정만 읽는다")
     void inProgressSchedulesOfActiveMembership() {
         // given
         Member leader = memberFixture.save();
@@ -429,7 +429,7 @@ class BasecampSearchMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-09] 장소 요약은 ACTIVE 장소의 이름·유형·좌표를 읽고, 없거나 숨김·검토 대기·삭제인 장소는 null이다")
+    @DisplayName("장소 요약은 ACTIVE 장소의 이름·유형·좌표를 읽고, 없거나 숨김·검토 대기·삭제인 장소는 null이다")
     void spotSummary() {
         // given
         long spotId = spotFixture.insert(aSpot().name("능선 끝 평지").at(37.5, 127.25));

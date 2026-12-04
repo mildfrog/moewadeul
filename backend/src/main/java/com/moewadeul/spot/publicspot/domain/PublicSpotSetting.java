@@ -1,8 +1,8 @@
 package com.moewadeul.spot.publicspot.domain;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public enum PublicSpotSetting {
     MOUNTAIN,
     FOREST,

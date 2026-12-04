@@ -58,7 +58,7 @@ class ProgramApplyConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-18][NFR-02] 정원 5에 서로 다른 회원 20명이 동시에 신청하면 5건만 성공하고 나머지는 PROGRAM_SOLD_OUT이며 결제 대기·확정 신청은 5건이다")
+    @DisplayName("정원 5에 서로 다른 회원 20명이 동시에 신청하면 5건만 성공하고 나머지는 PROGRAM_SOLD_OUT이며 결제 대기·확정 신청은 5건이다")
     void successCountEqualsCapacityUnderConcurrentApplications() throws Exception {
         // given
         long programId = fixture.saveProgram(CAPACITY, false);
@@ -79,7 +79,7 @@ class ProgramApplyConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-18][NFR-03] 같은 회원이 같은 멱등성 키로 동시에 여러 번 신청하면 신청은 1건이고 나머지는 같은 결과를 받거나 IDEMPOTENCY_IN_PROGRESS이다")
+    @DisplayName("같은 회원이 같은 멱등성 키로 동시에 여러 번 신청하면 신청은 1건이고 나머지는 같은 결과를 받거나 IDEMPOTENCY_IN_PROGRESS이다")
     void sameKeyCreatesOneApplication() throws Exception {
         // given
         long programId = fixture.saveProgram(CAPACITY, false);
@@ -99,7 +99,7 @@ class ProgramApplyConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-18][PG-03] 같은 회원이 다른 멱등성 키로 동시에 여러 번 신청하면 신청은 1건이고 나머지는 PROGRAM_ALREADY_APPLIED이다")
+    @DisplayName("같은 회원이 다른 멱등성 키로 동시에 여러 번 신청하면 신청은 1건이고 나머지는 PROGRAM_ALREADY_APPLIED이다")
     void differentKeysCreateOneApplication() throws Exception {
         // given
         long programId = fixture.saveProgram(CAPACITY, false);

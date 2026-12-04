@@ -19,7 +19,7 @@ class SanctionExpirySchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09] 제재 만료 처리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("제재 만료 처리는 실패를 삼키고 작업 실패 수를 올린다")
     void sanctionExpiry() {
         SanctionExpiryService service = mock(SanctionExpiryService.class);
         SanctionExpiryScheduler scheduler = new SanctionExpiryScheduler(service, runner);

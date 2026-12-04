@@ -70,7 +70,7 @@ class ProgramPaymentNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20] 결제하고 이벤트를 발행하면 신청자의 알림함에 행사 신청 확정 알림이 생긴다")
+    @DisplayName("결제하고 이벤트를 발행하면 신청자의 알림함에 행사 신청 확정 알림이 생긴다")
     void payNotifiesApplicantAfterPublish() {
         // given
         long applicationId = fixture.saveApplication(programId, applicant.getId(), "PENDING_PAYMENT");
@@ -101,7 +101,7 @@ class ProgramPaymentNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20] 확정 신청을 취소하고 이벤트를 발행하면 환불을 알리는 취소 알림이 생긴다")
+    @DisplayName("확정 신청을 취소하고 이벤트를 발행하면 환불을 알리는 취소 알림이 생긴다")
     void cancelNotifiesApplicantAfterPublish() {
         // given
         long applicationId = fixture.saveApplication(programId, applicant.getId(), "CONFIRMED");
@@ -127,7 +127,7 @@ class ProgramPaymentNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20][PG-05] 결제 기한이 지나 만료되고 이벤트를 발행하면 신청자의 알림함에 행사 신청 만료 알림이 1건 생긴다")
+    @DisplayName("결제 기한이 지나 만료되고 이벤트를 발행하면 신청자의 알림함에 행사 신청 만료 알림이 1건 생긴다")
     void expiryNotifiesApplicantAfterPublish() {
         // given
         long applicationId = fixture.saveApplication(
@@ -150,7 +150,7 @@ class ProgramPaymentNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 신청을 취소하고 이벤트를 발행하면 빈자리 알림을 신청한 회원의 알림함에 빈자리 알림이 생긴다")
+    @DisplayName("신청을 취소하고 이벤트를 발행하면 빈자리 알림을 신청한 회원의 알림함에 빈자리 알림이 생긴다")
     void seatReleasedNotifiesSubscriberAfterPublish() {
         // given
         Member subscriber = memberRepository.saveAndFlush(

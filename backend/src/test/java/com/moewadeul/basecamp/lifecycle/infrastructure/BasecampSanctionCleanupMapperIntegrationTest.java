@@ -39,7 +39,7 @@ class BasecampSanctionCleanupMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][F-13][F-14] 회원이 리더·멤버·신청 대기로 걸린 진행 중 베이스캠프를 id 순으로 돌려준다")
+    @DisplayName("회원이 리더·멤버·신청 대기로 걸린 진행 중 베이스캠프를 id 순으로 돌려준다")
     void returnsInProgressBasecampsOfLeaderMemberAndApplicant() {
         long recruitingLed = fixture.saveBasecamp("RECRUITING");
         long leader = fixture.leaderIdOf(recruitingLed);
@@ -53,7 +53,7 @@ class BasecampSanctionCleanupMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][F-13][F-14] 끝났거나 취소된 베이스캠프, 나간 멤버, 대기가 아닌 신청, 다른 회원의 것은 돌려주지 않는다")
+    @DisplayName("끝났거나 취소된 베이스캠프, 나간 멤버, 대기가 아닌 신청, 다른 회원의 것은 돌려주지 않는다")
     void skipsFinishedLeftAndOthers() {
         long recruitingLed = fixture.saveBasecamp("RECRUITING");
         long member = fixture.leaderIdOf(recruitingLed);
@@ -73,7 +73,7 @@ class BasecampSanctionCleanupMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][F-13][F-14] 같은 베이스캠프에 멤버이면서 신청 행도 있으면 한 번만 돌려준다")
+    @DisplayName("같은 베이스캠프에 멤버이면서 신청 행도 있으면 한 번만 돌려준다")
     void returnsBasecampOnceWhenMemberAndApplicant() {
         long basecamp = fixture.saveBasecamp("RECRUITING");
         long leader = fixture.leaderIdOf(basecamp);

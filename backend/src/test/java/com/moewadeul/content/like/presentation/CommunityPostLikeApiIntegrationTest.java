@@ -47,7 +47,7 @@ class CommunityPostLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 좋아요를 누르고 다시 눌러도 수가 늘지 않고, 취소하고 다시 취소해도 수가 줄지 않으며 같은 응답을 받는다")
+    @DisplayName("좋아요를 누르고 다시 눌러도 수가 늘지 않고, 취소하고 다시 취소해도 수가 줄지 않으며 같은 응답을 받는다")
     void likeAndUnlikeAreIdempotent() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -72,7 +72,7 @@ class CommunityPostLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 서로 다른 회원이 좋아요를 누르면 수가 회원 수만큼 늘어난다")
+    @DisplayName("서로 다른 회원이 좋아요를 누르면 수가 회원 수만큼 늘어난다")
     void likesFromDifferentMembersAreCounted() {
         // given
         Cookie first = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -89,7 +89,7 @@ class CommunityPostLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 삭제되거나 숨겨진 글에는 좋아요를 누르거나 취소해도 404 NOT_FOUND다")
+    @DisplayName("삭제되거나 숨겨진 글에는 좋아요를 누르거나 취소해도 404 NOT_FOUND다")
     void deletedOrHiddenPostIsNotFound() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -114,7 +114,7 @@ class CommunityPostLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 목록과 상세에 likeCount가 나오고, likedByMe는 좋아요를 누른 본인에게만 true이며 비로그인 상세에는 없다")
+    @DisplayName("목록과 상세에 likeCount가 나오고, likedByMe는 좋아요를 누른 본인에게만 true이며 비로그인 상세에는 없다")
     void likeCountAndLikedByMeInListAndDetail() {
         // given
         Cookie liker = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -141,7 +141,7 @@ class CommunityPostLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 이메일 인증을 마치지 않은 회원은 좋아요를 누를 수 없다")
+    @DisplayName("이메일 인증을 마치지 않은 회원은 좋아요를 누를 수 없다")
     void unverifiedMemberCannotLike() {
         // given
         Member author = fixture.saveMember("새벽능선");

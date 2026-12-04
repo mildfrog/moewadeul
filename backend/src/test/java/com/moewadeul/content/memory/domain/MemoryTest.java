@@ -23,7 +23,7 @@ class MemoryTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 30})
-    @DisplayName("[F-33][MM-02] 박 수는 0박과 30박을 받는다")
+    @DisplayName("박 수는 0박과 30박을 받는다")
     void acceptsNightsBoundary(int nights) {
         MemoryDetails details = details(nights, null);
 
@@ -32,13 +32,13 @@ class MemoryTest {
 
     @ParameterizedTest
     @ValueSource(ints = {-1, 31})
-    @DisplayName("[F-33][MM-02] 박 수가 -1이거나 31이면 내용을 만들지 않는다")
+    @DisplayName("박 수가 -1이거나 31이면 내용을 만들지 않는다")
     void rejectsNightsOutOfRange(int nights) {
         assertThatThrownBy(() -> details(nights, null)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("[F-33][MM-02] 글은 없어도 되고, 2,000자까지 받으며 공백뿐이거나 2,001자이면 받지 않는다")
+    @DisplayName("글은 없어도 되고, 2,000자까지 받으며 공백뿐이거나 2,001자이면 받지 않는다")
     void contentIsOptionalButBounded() {
         assertThat(details(1, null).content()).isNull();
         assertThat(details(1, "가".repeat(MemoryDetails.CONTENT_MAX_LENGTH)).content())
@@ -49,7 +49,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-02] 위도가 90을, 경도가 180을 넘으면 내용을 만들지 않는다")
+    @DisplayName("위도가 90을, 경도가 180을 넘으면 내용을 만들지 않는다")
     void rejectsCoordinatesOutOfRange() {
         assertThatThrownBy(() -> new MemoryDetails(null, 90.000001, 127.0, TODAY, 1, null, MemoryVisibility.PRIVATE))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -58,7 +58,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-02] 방문일이 오늘(한국 날짜)이면 기록을 만들 수 있고, 내일이면 visitedDate 필드 오류로 거부한다")
+    @DisplayName("방문일이 오늘(한국 날짜)이면 기록을 만들 수 있고, 내일이면 visitedDate 필드 오류로 거부한다")
     void writeRejectsFutureVisitedDate() {
         assertThat(Memory.write(1L, detailsVisitedOn(TODAY), NOW).getVisitedDate())
                 .isEqualTo(TODAY);
@@ -69,7 +69,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-02] 고칠 때도 방문일이 오늘이면 받고 내일이면 거부하며, 거부하면 기록은 그대로다")
+    @DisplayName("고칠 때도 방문일이 오늘이면 받고 내일이면 거부하며, 거부하면 기록은 그대로다")
     void reviseRejectsFutureVisitedDate() {
         Memory memory = Memory.write(1L, details(1, "처음"), NOW);
         Instant later = NOW.plusSeconds(60);
@@ -85,7 +85,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-02] 방문일의 기준은 UTC가 아니라 한국 날짜라서, 한국에서 이미 다음 날인 시각에는 그 날짜까지 받는다")
+    @DisplayName("방문일의 기준은 UTC가 아니라 한국 날짜라서, 한국에서 이미 다음 날인 시각에는 그 날짜까지 받는다")
     void futureCheckUsesKoreaDate() {
         Instant lateUtc = Instant.parse("2026-10-05T15:30:00Z");
 
@@ -97,7 +97,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-04] 작성자가 고치면 내용을 통째로 바꾸고 수정 시각을 남기며, 작성자만 작성자로 본다")
+    @DisplayName("작성자가 고치면 내용을 통째로 바꾸고 수정 시각을 남기며, 작성자만 작성자로 본다")
     void reviseReplacesDetails() {
         Memory memory = Memory.write(1L, details(1, "처음"), NOW);
         MemoryDetails changed =
@@ -116,7 +116,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-10] 새 기록은 ACTIVE로 시작하고 공개이면서 ACTIVE일 때만 다른 사람에게 보이며, 검토 전 신고가 4건이면 그대로이고 5건이 되면 검토 대기가 된다")
+    @DisplayName("새 기록은 ACTIVE로 시작하고 공개이면서 ACTIVE일 때만 다른 사람에게 보이며, 검토 전 신고가 4건이면 그대로이고 5건이 되면 검토 대기가 된다")
     void newMemoryIsActiveAndVisibleOnlyWhenPublic() {
         Memory privateMemory = Memory.write(1L, details(1, null), NOW);
         Memory publicMemory = Memory.write(1L, publicDetails(), NOW);
@@ -138,7 +138,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-10] 검토 대기로는 ACTIVE에서만 바꾸고, 이미 검토 대기이거나 숨긴 기록의 신고가 5건이 되면 거부한다")
+    @DisplayName("검토 대기로는 ACTIVE에서만 바꾸고, 이미 검토 대기이거나 숨긴 기록의 신고가 5건이 되면 거부한다")
     void receiveReportOnlyFromActive() {
         Memory pending = Memory.write(1L, publicDetails(), NOW);
         pending.receiveReport(5, NOW);
@@ -150,7 +150,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 관리자는 ACTIVE와 검토 대기 기록을 숨기고, 이미 숨긴 기록을 숨기면 MEMORY_INVALID_STATE다")
+    @DisplayName("관리자는 ACTIVE와 검토 대기 기록을 숨기고, 이미 숨긴 기록을 숨기면 MEMORY_INVALID_STATE다")
     void hideFromActiveOrPendingReview() {
         Memory active = Memory.write(1L, publicDetails(), NOW);
         Memory pending = Memory.write(1L, publicDetails(), NOW);
@@ -169,7 +169,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 관리자는 검토 대기와 숨긴 기록을 ACTIVE로 복구하고, ACTIVE 기록을 복구하면 MEMORY_INVALID_STATE다")
+    @DisplayName("관리자는 검토 대기와 숨긴 기록을 ACTIVE로 복구하고, ACTIVE 기록을 복구하면 MEMORY_INVALID_STATE다")
     void restoreFromPendingReviewOrHidden() {
         Memory pending = Memory.write(1L, publicDetails(), NOW);
         pending.receiveReport(ModerationTransition.REPORT_THRESHOLD, NOW);
@@ -189,7 +189,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-10] 작성자가 숨긴 기록의 내용과 공개 범위를 고쳐도 상태는 그대로다")
+    @DisplayName("작성자가 숨긴 기록의 내용과 공개 범위를 고쳐도 상태는 그대로다")
     void reviseKeepsStatus() {
         Memory memory = Memory.write(1L, publicDetails(), NOW);
         memory.hide(NOW);
@@ -214,7 +214,7 @@ class MemoryTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-10] 다른 사람에게 보이는 조건은 공개이면서 ACTIVE일 때뿐이다")
+    @DisplayName("다른 사람에게 보이는 조건은 공개이면서 ACTIVE일 때뿐이다")
     void staticVisibilityRequiresPublicAndActive() {
         for (MemoryVisibility visibility : MemoryVisibility.values()) {
             for (MemoryStatus status : MemoryStatus.values()) {

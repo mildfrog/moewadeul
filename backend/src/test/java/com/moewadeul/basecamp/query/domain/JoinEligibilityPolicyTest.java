@@ -21,7 +21,7 @@ class JoinEligibilityPolicyTest {
 
     @ParameterizedTest(name = "조건 {0}, 신청자 단계 {1} -> 충족 {2}")
     @CsvSource({"없음, 0, false", "없음, 1, true", "없음, 2, true", "1, 0, false", "1, 1, true", "2, 1, false", "2, 2, true"})
-    @DisplayName("[F-12][BC-05] 신뢰 단계는 최소 단계(조건이 없으면 1)보다 낮으면 TRUST_LEVEL로 걸린다")
+    @DisplayName("신뢰 단계는 최소 단계(조건이 없으면 1)보다 낮으면 TRUST_LEVEL로 걸린다")
     void trustLevelBoundary(String minLevel, int trustLevel, boolean met) {
         // given
         JoinCondition condition = "없음".equals(minLevel)
@@ -38,7 +38,7 @@ class JoinEligibilityPolicyTest {
 
     @ParameterizedTest(name = "범위 30~40, 신청자 연령대 {0} -> 충족 {1}")
     @CsvSource({"20, false", "30, true", "40, true", "50, false", "60, false"})
-    @DisplayName("[F-12][BC-05] 연령대는 하한과 상한을 포함한 범위 안이어야 하고, 밖이면 AGE_GROUP으로 걸린다")
+    @DisplayName("연령대는 하한과 상한을 포함한 범위 안이어야 하고, 밖이면 AGE_GROUP으로 걸린다")
     void ageGroupBoundary(int ageGroup, boolean met) {
         // given
         JoinCondition condition = NO_CONDITION.withAgeGroupRange(AgeGroup.THIRTIES, AgeGroup.FORTIES);
@@ -52,7 +52,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 범위의 양 끝인 20과 60도 그 값의 연령대는 충족한다")
+    @DisplayName("범위의 양 끝인 20과 60도 그 값의 연령대는 충족한다")
     void ageGroupExtremes() {
         // given
         JoinCondition condition = NO_CONDITION.withAgeGroupRange(AgeGroup.TWENTIES, AgeGroup.SIXTIES_PLUS);
@@ -69,7 +69,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 연령대 조건이 있는데 본인확인한 연령대가 없으면 AGE_GROUP으로 걸리고, 조건이 없으면 연령대가 없어도 통과한다")
+    @DisplayName("연령대 조건이 있는데 본인확인한 연령대가 없으면 AGE_GROUP으로 걸리고, 조건이 없으면 연령대가 없어도 통과한다")
     void ageGroupMissingVerification() {
         // given
         JoinCondition condition = NO_CONDITION.withAgeGroupRange(AgeGroup.TWENTIES, AgeGroup.THIRTIES);
@@ -86,7 +86,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 동성만 받는 조건이면 같은 성별은 통과하고 다른 성별이나 본인확인 성별이 없는 신청자는 GENDER로 걸린다")
+    @DisplayName("동성만 받는 조건이면 같은 성별은 통과하고 다른 성별이나 본인확인 성별이 없는 신청자는 GENDER로 걸린다")
     void sameGenderOnly() {
         // given
         JoinCondition condition = NO_CONDITION.withSameGenderOnly(Gender.FEMALE);
@@ -106,7 +106,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 같은 기간에 진행 중인 다른 베이스캠프의 ACTIVE 멤버이면 DATE_CONFLICT로 걸린다")
+    @DisplayName("같은 기간에 진행 중인 다른 베이스캠프의 ACTIVE 멤버이면 DATE_CONFLICT로 걸린다")
     void dateConflict() {
         // when
         List<JoinUnmetReason> reasons = JoinEligibilityPolicy.unmetReasons(
@@ -117,7 +117,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-07] 이미 멤버이거나 대기 중이면 ALREADY_JOINED, 거절·탈퇴·강퇴된 적이 있으면 REAPPLY_NOT_ALLOWED로 걸린다")
+    @DisplayName("이미 멤버이거나 대기 중이면 ALREADY_JOINED, 거절·탈퇴·강퇴된 적이 있으면 REAPPLY_NOT_ALLOWED로 걸린다")
     void priorRelation() {
         // given
         Applicant applicant = applicant(1, 20, Gender.MALE);
@@ -137,7 +137,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 이유가 여러 개이면 TRUST_LEVEL, AGE_GROUP, GENDER, DATE_CONFLICT, ALREADY_JOINED 순서로 모두 돌려준다")
+    @DisplayName("이유가 여러 개이면 TRUST_LEVEL, AGE_GROUP, GENDER, DATE_CONFLICT, ALREADY_JOINED 순서로 모두 돌려준다")
     void multipleReasonsKeepDeclarationOrder() {
         // given
         JoinCondition condition = NO_CONDITION
@@ -160,7 +160,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 두 기간은 양 끝을 포함해서 하루라도 겹치면 충돌이고, 하루도 겹치지 않으면 충돌이 아니다")
+    @DisplayName("두 기간은 양 끝을 포함해서 하루라도 겹치면 충돌이고, 하루도 겹치지 않으면 충돌이 아니다")
     void dateConflictIncludesBothEnds() {
         // given
         LocalDate start = LocalDate.of(2026, 10, 20);
@@ -177,7 +177,7 @@ class JoinEligibilityPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 같은 베이스캠프의 일정은 겹쳐도 충돌에서 뺀다")
+    @DisplayName("같은 베이스캠프의 일정은 겹쳐도 충돌에서 뺀다")
     void dateConflictIgnoresSameBasecamp() {
         LocalDate start = LocalDate.of(2026, 10, 20);
         LocalDate end = LocalDate.of(2026, 10, 22);

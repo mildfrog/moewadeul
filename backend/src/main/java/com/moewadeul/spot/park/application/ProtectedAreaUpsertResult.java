@@ -1,6 +1,6 @@
 package com.moewadeul.spot.park.application;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record ProtectedAreaUpsertResult(int inserted, int updated) {}

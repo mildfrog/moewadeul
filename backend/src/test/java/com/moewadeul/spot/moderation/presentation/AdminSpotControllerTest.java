@@ -59,7 +59,7 @@ class AdminSpotControllerTest {
     private SpotModerationService spotModerationService;
 
     @Test
-    @DisplayName("[F-21] 로그인하지 않았거나 관리자가 아닌 회원이 박지 검토 API를 부르면 401, 403이다")
+    @DisplayName("로그인하지 않았거나 관리자가 아닌 회원이 박지 검토 API를 부르면 401, 403이다")
     void spotApisRequireAdmin() {
         MvcTestResult anonymous = mvc.get().uri(SPOTS).exchange();
         MvcTestResult anonymousHide =
@@ -78,7 +78,7 @@ class AdminSpotControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 박지 검토 목록은 제보자, 사유별 신고 수, 최근 신고를 담아 응답하고 status를 생략하면 서비스에 null을 넘긴다")
+    @DisplayName("박지 검토 목록은 제보자, 사유별 신고 수, 최근 신고를 담아 응답하고 status를 생략하면 서비스에 null을 넘긴다")
     void spotListReturnsSummaries() {
         var summary = new AdminSpotSummary(
                 9L,
@@ -145,7 +145,7 @@ class AdminSpotControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 박지 검토 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이고, 알 수 없는 status는 서비스가 400으로 거부한다")
+    @DisplayName("박지 검토 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이고, 알 수 없는 status는 서비스가 400으로 거부한다")
     void spotListRejectsInvalidParameters() {
         for (String[] param : new String[][] {{"size", "51"}, {"size", "0"}, {"page", "-1"}}) {
             MvcTestResult result =
@@ -166,7 +166,7 @@ class AdminSpotControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 장소 숨김과 복구는 로그인한 관리자 ID로 서비스를 부르고 장소 ID와 상태를 응답한다")
+    @DisplayName("장소 숨김과 복구는 로그인한 관리자 ID로 서비스를 부르고 장소 ID와 상태를 응답한다")
     void hideAndRestoreReturnStatus() {
         when(spotModerationService.hide(9L, ADMIN_ID)).thenReturn(new ModerationResult(9L, "HIDDEN"));
         when(spotModerationService.restore(9L, ADMIN_ID)).thenReturn(new ModerationResult(9L, "ACTIVE"));
@@ -182,7 +182,7 @@ class AdminSpotControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 서비스가 던진 NOT_FOUND는 404로, SPOT_INVALID_STATE는 409로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND는 404로, SPOT_INVALID_STATE는 409로 응답한다")
     void hideAndRestoreMapErrors() {
         when(spotModerationService.hide(eq(1L), anyLong())).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
         when(spotModerationService.restore(eq(2L), anyLong()))

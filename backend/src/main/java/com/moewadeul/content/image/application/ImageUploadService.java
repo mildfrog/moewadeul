@@ -4,7 +4,6 @@ import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.common.storage.ImageStorage.PresignedUpload;
-import com.moewadeul.common.transaction.InsideTransaction;
 import com.moewadeul.content.image.domain.AttachableImage;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
 import com.moewadeul.content.image.domain.AttachableImageRepository;
@@ -49,7 +48,6 @@ public abstract class ImageUploadService<T extends AttachableImage> {
 
     @Transactional
     public ImageUpload issue(long memberId, ImageUploadCommand command) {
-        InsideTransaction.require("회원 행을 잠근 채 세고 저장해야 발급 상한을 지킨다.");
         ImageMessages messages = kind.messages();
         String extension = AttachableImage.extensionOf(command.contentType())
                 .orElseThrow(() -> new InvalidFieldException("contentType", messages.unsupportedType()));

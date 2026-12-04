@@ -78,7 +78,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 검토 대기 기록은 작성자, 대략 좌표, 글, 검토 전 신고 수, 사유별 수, 최근 신고 5건과 함께 나오고 정확한 좌표와 신고자는 없다")
+    @DisplayName("검토 대기 기록은 작성자, 대략 좌표, 글, 검토 전 신고 수, 사유별 수, 최근 신고 5건과 함께 나오고 정확한 좌표와 신고자는 없다")
     void listShowsPendingMemoryWithReports() {
         // given
         long pending = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);
@@ -128,7 +128,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 금전 요구·사기 신고가 있는 기록이 먼저 나오고, 같은 묶음에서는 상태가 바뀐 시각이 이른 기록부터 나오며, 비공개 기록은 빠진다")
+    @DisplayName("금전 요구·사기 신고가 있는 기록이 먼저 나오고, 같은 묶음에서는 상태가 바뀐 시각이 이른 기록부터 나오며, 비공개 기록은 빠진다")
     void listPutsMoneyScamFirstAndExcludesPrivate() {
         // given
         long plainOld = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);
@@ -152,7 +152,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 검토가 끝난 금전 요구·사기 신고만 있는 기록은 먼저 나오지 않고 신고 수에도 들지 않는다")
+    @DisplayName("검토가 끝난 금전 요구·사기 신고만 있는 기록은 먼저 나오지 않고 신고 수에도 들지 않는다")
     void listIgnoresReviewedMoneyScamReport() {
         // given
         long reviewedScam = insertMemory("PUBLIC", "PENDING_REVIEW", BASE.plus(Duration.ofHours(1)));
@@ -171,7 +171,7 @@ class AdminMemoryReviewApiIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-33][MM-11] status=HIDDEN이면 숨긴 기록만 나오고 신고가 없는 기록은 사유별 수가 모두 0이며, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
+            "status=HIDDEN이면 숨긴 기록만 나오고 신고가 없는 기록은 사유별 수가 모두 0이며, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
     void listFiltersByStatusAndValidatesInput() {
         // given
         long hidden = insertMemory("PUBLIC", "HIDDEN", BASE);
@@ -196,7 +196,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 숨김 목록은 가장 최근에 숨긴 기록부터 나오고, 검토 대기 목록은 그대로 오래된 순이다")
+    @DisplayName("숨김 목록은 가장 최근에 숨긴 기록부터 나오고, 검토 대기 목록은 그대로 오래된 순이다")
     void hiddenListShowsLatestFirst() {
         // given
         long oldHidden = insertMemory("PUBLIC", "HIDDEN", BASE);
@@ -217,7 +217,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 검토 대기 기록을 숨기면 HIDDEN이 되고 감사 로그 한 줄이 남으며 detail에 글과 신고 내용이 없다")
+    @DisplayName("검토 대기 기록을 숨기면 HIDDEN이 되고 감사 로그 한 줄이 남으며 detail에 글과 신고 내용이 없다")
     void hideWritesAuditLog() {
         // given
         long memoryId = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);
@@ -244,7 +244,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 검토 대기 기록을 복구하면 ACTIVE가 되어 남에게 다시 보이고 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
+    @DisplayName("검토 대기 기록을 복구하면 ACTIVE가 되어 남에게 다시 보이고 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
     void restoreMarksReportsReviewed() {
         // given
         long memoryId = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);
@@ -269,7 +269,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-10][MM-11] 복구한 기록은 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 다시 검토 대기가 된다")
+    @DisplayName("복구한 기록은 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 다시 검토 대기가 된다")
     void afterRestoreOnlyNewReportsCount() {
         // given
         long memoryId = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);
@@ -291,7 +291,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 신고가 없는 정상 기록도 바로 숨기고, 이미 숨긴 기록 숨김과 정상 기록 복구는 409, 비공개·없는 기록 숨김은 404다")
+    @DisplayName("신고가 없는 정상 기록도 바로 숨기고, 이미 숨긴 기록 숨김과 정상 기록 복구는 409, 비공개·없는 기록 숨김은 404다")
     void invalidStateAndNotFound() {
         // given
         long active = insertMemory("PUBLIC", "ACTIVE", BASE);
@@ -321,7 +321,7 @@ class AdminMemoryReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 관리자가 아닌 회원은 목록, 숨김, 복구에서 403 ACCESS_DENIED이고 로그인하지 않으면 401이다")
+    @DisplayName("관리자가 아닌 회원은 목록, 숨김, 복구에서 403 ACCESS_DENIED이고 로그인하지 않으면 401이다")
     void requiresAdmin() {
         // given
         long memoryId = insertMemory("PUBLIC", "PENDING_REVIEW", BASE);

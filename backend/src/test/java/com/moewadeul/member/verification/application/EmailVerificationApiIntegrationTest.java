@@ -49,7 +49,7 @@ class EmailVerificationApiIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-01] 로그인하지 않고 인증 코드 확인과 재발송을 호출하면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않고 인증 코드 확인과 재발송을 호출하면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void verifyAndResendRequireLogin() {
         MvcTestResult verify = postJson(VERIFY_PATH, "{\"code\":\"123456\"}", null);
         MvcTestResult resend = postJson(RESEND_PATH, null, null);
@@ -61,7 +61,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 올바른 코드를 보내면 200 ACTIVE를 응답하고 회원 상태와 인증 행이 바뀐다")
+    @DisplayName("올바른 코드를 보내면 200 ACTIVE를 응답하고 회원 상태와 인증 행이 바뀐다")
     void correctCodeActivatesMember() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -77,7 +77,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][TR-03] 인증에 성공하면 같은 세션으로 다시 로그인하지 않고 이메일 인증이 필요한 경로를 쓸 수 있다")
+    @DisplayName("인증에 성공하면 같은 세션으로 다시 로그인하지 않고 이메일 인증이 필요한 경로를 쓸 수 있다")
     void sessionGainsVerifiedAuthorityWithoutNewLogin() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -90,7 +90,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][TR-03] 다른 기기에서 인증한 뒤 이 세션이 내 정보를 조회하면 다시 로그인하지 않고 이메일 인증이 필요한 경로를 쓸 수 있다")
+    @DisplayName("다른 기기에서 인증한 뒤 이 세션이 내 정보를 조회하면 다시 로그인하지 않고 이메일 인증이 필요한 경로를 쓸 수 있다")
     void otherSessionGainsVerifiedAuthorityOnMeLookupWithoutNewLogin() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie otherSession = login(member);
@@ -108,7 +108,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][TR-03] 인증 API를 거치지 않고 인증된 회원의 세션도 내 정보를 조회하면 이메일 인증이 필요한 경로를 쓸 수 있다")
+    @DisplayName("인증 API를 거치지 않고 인증된 회원의 세션도 내 정보를 조회하면 이메일 인증이 필요한 경로를 쓸 수 있다")
     void sessionVerifiedElsewhereGainsAuthorityOnMeLookup() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -122,7 +122,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 코드가 틀리면 400 EMAIL_CODE_INVALID를 응답하고 세션은 인증 권한을 얻지 못한다")
+    @DisplayName("코드가 틀리면 400 EMAIL_CODE_INVALID를 응답하고 세션은 인증 권한을 얻지 못한다")
     void wrongCodeIsRejected() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -137,7 +137,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 코드 입력이 비어 있으면 400 INVALID_INPUT, 숫자 6자리가 아니면 400 EMAIL_CODE_INVALID를 응답한다")
+    @DisplayName("코드 입력이 비어 있으면 400 INVALID_INPUT, 숫자 6자리가 아니면 400 EMAIL_CODE_INVALID를 응답한다")
     void blankAndMalformedCodes() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -153,7 +153,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-01] 발급한 지 10분이 지난 코드는 400 EMAIL_CODE_EXPIRED를 응답한다")
+    @DisplayName("발급한 지 10분이 지난 코드는 400 EMAIL_CODE_EXPIRED를 응답한다")
     void expiredCodeIsRejected() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -168,7 +168,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-02] 코드를 5번 틀리면 이후에는 맞는 코드를 보내도 400 EMAIL_CODE_ATTEMPTS_EXCEEDED를 응답한다")
+    @DisplayName("코드를 5번 틀리면 이후에는 맞는 코드를 보내도 400 EMAIL_CODE_ATTEMPTS_EXCEEDED를 응답한다")
     void codeBecomesInvalidAfterFiveWrongAttempts() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -187,7 +187,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 이미 인증을 마친 회원이 코드 확인이나 재발송을 호출하면 409 EMAIL_ALREADY_VERIFIED를 응답한다")
+    @DisplayName("이미 인증을 마친 회원이 코드 확인이나 재발송을 호출하면 409 EMAIL_ALREADY_VERIFIED를 응답한다")
     void alreadyVerifiedMemberGetsConflict() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -204,7 +204,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 재발송하면 204를 응답하고 발송 요청 이벤트가 1건 생기며 이벤트에는 코드가 없다")
+    @DisplayName("재발송하면 204를 응답하고 발송 요청 이벤트가 1건 생기며 이벤트에는 코드가 없다")
     void resendRecordsOneEventWithoutCode() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -225,7 +225,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 재발송 요청 뒤 60초 안에 다시 재발송하면 429 EMAIL_RESEND_LIMITED와 Retry-After를 응답한다")
+    @DisplayName("재발송 요청 뒤 60초 안에 다시 재발송하면 429 EMAIL_RESEND_LIMITED와 Retry-After를 응답한다")
     void resendWithinIntervalIsLimited() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -240,7 +240,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 하루에 5번 발송한 뒤에는 간격이 지나도 429 EMAIL_RESEND_LIMITED를 응답하고 풀리는 시각까지 기다리게 한다")
+    @DisplayName("하루에 5번 발송한 뒤에는 간격이 지나도 429 EMAIL_RESEND_LIMITED를 응답하고 풀리는 시각까지 기다리게 한다")
     void resendAfterDailyLimitIsLimited() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -261,7 +261,7 @@ class EmailVerificationApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][ADR-002] CSRF 토큰 없이 코드 확인이나 재발송을 호출하면 403 ACCESS_DENIED를 응답한다")
+    @DisplayName("CSRF 토큰 없이 코드 확인이나 재발송을 호출하면 403 ACCESS_DENIED를 응답한다")
     void requestsWithoutCsrfTokenAreForbidden() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);

@@ -43,7 +43,7 @@ class AdminCommunityCommentIndexIntegrationTest {
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
-    @DisplayName("[F-29][CM-08] 관리자 댓글 검토 목록은 status 인덱스로 그 상태의 댓글만 읽고 표 전체를 훑지 않는다")
+    @DisplayName("관리자 댓글 검토 목록은 status 인덱스로 그 상태의 댓글만 읽고 표 전체를 훑지 않는다")
     void adminCommentListReadsOnlyThatStatusThroughStatusIndex() {
         // given
         long member = new ProgramApplyFixture(jdbc, memberRepository).saveMember();

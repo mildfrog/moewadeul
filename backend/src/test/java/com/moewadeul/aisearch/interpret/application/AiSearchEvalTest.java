@@ -7,7 +7,6 @@ import com.moewadeul.aisearch.interpret.domain.SpotQueryConditions;
 import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpretation;
 import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpretationException;
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.external.ExternalApiProperties;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,17 +42,14 @@ class AiSearchEvalTest {
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     @Test
-    @DisplayName("[F-27] 평가 문장 30개를 실제 OpenAI로 해석해 정확도를 출력한다")
+    @DisplayName("평가 문장 30개를 실제 OpenAI로 해석해 정확도를 출력한다")
     void evaluate() throws IOException {
         String apiKey = System.getenv("OPENAI_API_KEY");
         Assumptions.assumeTrue(apiKey != null && !apiKey.isBlank(), "OPENAI_API_KEY가 없어서 평가를 건너뛴다");
         OpenAiProperties properties = new OpenAiProperties(
                 "https://api.openai.com/v1", apiKey, "gpt-4.1-mini", Duration.ofSeconds(1), Duration.ofSeconds(5), 300);
         OpenAiSpotQueryInterpreter interpreter = new OpenAiSpotQueryInterpreter(
-                properties,
-                new ExternalApiProperties(10, Duration.ZERO),
-                jsonMapper,
-                new ExternalApiMetrics(new SimpleMeterRegistry()));
+                properties, jsonMapper, new ExternalApiMetrics(new SimpleMeterRegistry()));
 
         List<JsonNode> cases = loadCases();
         Map<String, Integer> fieldCorrect = new LinkedHashMap<>();

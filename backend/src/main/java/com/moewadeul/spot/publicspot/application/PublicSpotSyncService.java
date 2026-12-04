@@ -1,6 +1,5 @@
 package com.moewadeul.spot.publicspot.application;
 
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.spot.publicspot.domain.PublicSpotColumns;
 import com.moewadeul.spot.publicspot.domain.PublicSpotLocation;
 import com.moewadeul.spot.publicspot.domain.PublicSpotSetting;
@@ -27,6 +26,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class PublicSpotSyncService {
 
     private static final TypeReference<Map<String, String>> FACILITIES_TYPE = new TypeReference<>() {};

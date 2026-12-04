@@ -46,7 +46,7 @@ class SanctionConfirmConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[SN-10] 같은 회원에게 경고를 동시에 2번 확정하면 1건만 저장되고 나머지는 INVALID_INPUT이다")
+    @DisplayName("같은 회원에게 경고를 동시에 2번 확정하면 1건만 저장되고 나머지는 INVALID_INPUT이다")
     void sameLevelIsNotConfirmedTwice() throws Exception {
         // given
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);
@@ -72,7 +72,7 @@ class SanctionConfirmConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[SN-10][SN-12] 같은 회원에게 7일 정지가 계산된 상태에서 동시에 2번 확정해도 정지 제재는 1건이고 데드락이 없다")
+    @DisplayName("같은 회원에게 7일 정지가 계산된 상태에서 동시에 2번 확정해도 정지 제재는 1건이고 데드락이 없다")
     void concurrentSuspensionsAreSerialized() throws Exception {
         // given
         CompanionReviewFixture fixture = new CompanionReviewFixture(jdbc, memberRepository);

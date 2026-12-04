@@ -56,7 +56,7 @@ class AiInterpretControllerTest {
     private AiInterpretService aiInterpretService;
 
     @Test
-    @DisplayName("[F-27][AI-01] 읽어 낸 조건만 JSON에 담고, 없는 조건은 키를 빼며, unparsed는 항상 담는다")
+    @DisplayName("읽어 낸 조건만 JSON에 담고, 없는 조건은 키를 빼며, unparsed는 항상 담는다")
     void successOmitsAbsentConditions() {
         // given
         when(aiInterpretService.interpret(anyLong(), any()))
@@ -84,7 +84,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-01] 아무 조건도 못 읽으면 unparsed 빈 배열만 응답한다")
+    @DisplayName("아무 조건도 못 읽으면 unparsed 빈 배열만 응답한다")
     void emptyConditionsHaveOnlyUnparsed() {
         // given
         when(aiInterpretService.interpret(anyLong(), any())).thenReturn(EMPTY);
@@ -98,7 +98,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-01] 모든 조건을 읽으면 반경과 true인 플래그를 모두 담는다")
+    @DisplayName("모든 조건을 읽으면 반경과 true인 플래그를 모두 담는다")
     void successWithAllConditions() {
         // given
         when(aiInterpretService.interpret(anyLong(), any()))
@@ -125,7 +125,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-02] 앞뒤 공백을 뺀 길이가 100자인 문장은 받는다")
+    @DisplayName("앞뒤 공백을 뺀 길이가 100자인 문장은 받는다")
     void acceptsHundredCharactersAroundSpaces() {
         // given
         when(aiInterpretService.interpret(anyLong(), any())).thenReturn(EMPTY);
@@ -140,7 +140,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-02] 이모지는 한 글자로 세어 100개까지 받는다")
+    @DisplayName("이모지는 한 글자로 세어 100개까지 받는다")
     void countsEmojiAsOneCharacter() {
         // given
         when(aiInterpretService.interpret(anyLong(), any())).thenReturn(EMPTY);
@@ -156,7 +156,7 @@ class AiInterpretControllerTest {
     @ValueSource(
             strings = {"{\"query\":\"가\"}", "{\"query\":\"   가   \"}", "{\"query\":\"     \"}", "{}", "{\"query\":null}"
             })
-    @DisplayName("[F-27][AI-02] 공백을 뺀 길이가 2자 미만이거나 문장이 없으면 400 INVALID_INPUT과 query 필드 오류를 응답한다")
+    @DisplayName("공백을 뺀 길이가 2자 미만이거나 문장이 없으면 400 INVALID_INPUT과 query 필드 오류를 응답한다")
     void rejectsTooShortOrBlank(String body) {
         // when
         MvcTestResult result = send(verified(), body);
@@ -173,7 +173,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-02] 101자 문장은 400을 응답하고, 오류 응답에 입력한 문장을 되돌려 주지 않는다")
+    @DisplayName("101자 문장은 400을 응답하고, 오류 응답에 입력한 문장을 되돌려 주지 않는다")
     void rejectsTooLongWithoutEchoingInput() {
         // given
         String tooLong = SENTENCE + "가".repeat(101);
@@ -193,7 +193,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-01] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -210,7 +210,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-01][TR-03] 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberIsForbidden() {
         // when
         MvcTestResult result = send(unverified(), "{\"query\":\"" + SENTENCE + "\"}");
@@ -222,7 +222,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27] CSRF 토큰이 없으면 403을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰이 없으면 403을 응답하고 서비스를 부르지 않는다")
     void missingCsrfIsForbidden() {
         // when
         MvcTestResult result = mvc.post()
@@ -238,7 +238,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-03] 서비스가 한도 초과를 던지면 429 AI_SEARCH_LIMITED와 Retry-After를 응답한다")
+    @DisplayName("서비스가 한도 초과를 던지면 429 AI_SEARCH_LIMITED와 Retry-After를 응답한다")
     void limitedReturnsTooManyRequests() {
         // given
         when(aiInterpretService.interpret(anyLong(), any()))
@@ -254,7 +254,7 @@ class AiInterpretControllerTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-05][AI-09] 서비스가 이용 불가를 던지면 503 AI_SEARCH_UNAVAILABLE을 응답한다")
+    @DisplayName("서비스가 이용 불가를 던지면 503 AI_SEARCH_UNAVAILABLE을 응답한다")
     void unavailableReturnsServiceUnavailable() {
         // given
         when(aiInterpretService.interpret(anyLong(), any()))

@@ -59,8 +59,7 @@ class ProgramSanctionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-16][SN-14] 정지된 회원의 결제 대기 신청만 SANCTIONED로 취소하고, 확정 신청은 확인 요청 시각만 적으며, 이미 취소한 신청과 다른 회원의 신청은 건드리지 않는다")
+    @DisplayName("정지된 회원의 결제 대기 신청만 SANCTIONED로 취소하고, 확정 신청은 확인 요청 시각만 적으며, 이미 취소한 신청과 다른 회원의 신청은 건드리지 않는다")
     void cancelsPendingAndMarksConfirmedForReview() {
         // given
         long member = fixture.saveMember();
@@ -104,7 +103,7 @@ class ProgramSanctionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][SN-14][F-20] 취소로 돌아온 자리는 빈자리 알림 신청자에게 알리는 이벤트로 기록된다")
+    @DisplayName("취소로 돌아온 자리는 빈자리 알림 신청자에게 알리는 이벤트로 기록된다")
     void recordsSeatReleasedForVacancyAlertSubscriber() {
         long member = fixture.saveMember();
         long waiting = fixture.saveMember();
@@ -121,7 +120,7 @@ class ProgramSanctionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][SN-14][NFR-04] 정리를 두 번 실행해도 이벤트가 늘지 않고 처음 기록한 확인 요청 시각이 유지된다")
+    @DisplayName("정리를 두 번 실행해도 이벤트가 늘지 않고 처음 기록한 확인 요청 시각이 유지된다")
     void rerunChangesNothing() {
         long member = fixture.saveMember();
         long programA = fixture.saveProgram(3, false);
@@ -144,7 +143,7 @@ class ProgramSanctionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][SN-14] 정지를 확정하고 발행기가 돌면 결제 대기 신청이 취소되고 신청자의 알림함에 취소 알림이 생긴다")
+    @DisplayName("정지를 확정하고 발행기가 돌면 결제 대기 신청이 취소되고 신청자의 알림함에 취소 알림이 생긴다")
     void suspensionCancelsPendingApplicationThroughOutbox() {
         // given
         long admin = fixture.saveVerifiedMember();

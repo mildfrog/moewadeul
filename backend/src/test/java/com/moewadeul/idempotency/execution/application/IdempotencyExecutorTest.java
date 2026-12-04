@@ -37,45 +37,45 @@ class IdempotencyExecutorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "   "})
-    @DisplayName("[NFR-03] 키가 비어 있으면 IDEMPOTENCY_KEY_REQUIRED")
+    @DisplayName("키가 비어 있으면 IDEMPOTENCY_KEY_REQUIRED")
     void blankKeyIsRequired(String key) {
         assertKeyRejected(key, IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED);
     }
 
     @Test
-    @DisplayName("[NFR-03] 키가 null이면 IDEMPOTENCY_KEY_REQUIRED")
+    @DisplayName("키가 null이면 IDEMPOTENCY_KEY_REQUIRED")
     void nullKeyIsRequired() {
         assertKeyRejected(null, IdempotencyErrorCode.IDEMPOTENCY_KEY_REQUIRED);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"a b", "한글키", "key.with.dot", "key/slash", "key\n"})
-    @DisplayName("[NFR-03] 허용하지 않는 문자가 있으면 INVALID_INPUT")
+    @DisplayName("허용하지 않는 문자가 있으면 INVALID_INPUT")
     void invalidCharactersAreRejected(String key) {
         assertKeyRejected(key, CommonErrorCode.INVALID_INPUT);
     }
 
     @Test
-    @DisplayName("[NFR-03] 키가 65자면 INVALID_INPUT")
+    @DisplayName("키가 65자면 INVALID_INPUT")
     void tooLongKeyIsRejected() {
         assertKeyRejected("a".repeat(65), CommonErrorCode.INVALID_INPUT);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"a", "A-z_0", "12345678-1234-1234-1234-123456789012"})
-    @DisplayName("[NFR-03] 허용하는 키는 통과한다")
+    @DisplayName("허용하는 키는 통과한다")
     void validKeysPass(String key) {
         assertThat(execute(key, "POST /a", Map.of("x", 1))).isEqualTo("ok");
     }
 
     @Test
-    @DisplayName("[NFR-03] 64자 키는 통과한다")
+    @DisplayName("64자 키는 통과한다")
     void maxLengthKeyPasses() {
         assertThat(execute("a".repeat(64), "POST /a", null)).isEqualTo("ok");
     }
 
     @Test
-    @DisplayName("[NFR-03] 같은 입력이면 같은 요청 해시, operation이나 본문이 다르면 다른 해시")
+    @DisplayName("같은 입력이면 같은 요청 해시, operation이나 본문이 다르면 다른 해시")
     void requestHashDependsOnOperationAndPayload() {
         String base = hashOf("POST /a", Map.of("x", 1));
 
@@ -87,7 +87,7 @@ class IdempotencyExecutorTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 키가 잘못되면 선점을 시도하지 않는다")
+    @DisplayName("키가 잘못되면 선점을 시도하지 않는다")
     void invalidKeyDoesNotTouchRepository() {
         assertThatThrownBy(() -> execute("bad key", "POST /a", null)).isInstanceOf(BusinessException.class);
 
@@ -95,7 +95,7 @@ class IdempotencyExecutorTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 선점 전 검사가 거절하면 선점하지 않고 그 오류를 던진다")
+    @DisplayName("선점 전 검사가 거절하면 선점하지 않고 그 오류를 던진다")
     void rejectBeforeClaimSkipsClaim() {
         BusinessException rejected = new BusinessException(CommonErrorCode.NOT_FOUND);
 
@@ -113,7 +113,7 @@ class IdempotencyExecutorTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 키 형식 검사는 선점 전 검사보다 먼저다")
+    @DisplayName("키 형식 검사는 선점 전 검사보다 먼저다")
     void keyValidationPrecedesRejectBeforeClaim() {
         assertThatThrownBy(() -> executor.execute(
                         new IdempotentCommand(1L, null, "POST /a", null),

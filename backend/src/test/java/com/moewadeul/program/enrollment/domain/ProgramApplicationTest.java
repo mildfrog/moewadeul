@@ -29,7 +29,7 @@ class ProgramApplicationTest {
     private static final Instant REFUND_DEADLINE = NOW.plus(Duration.ofDays(4));
 
     @Test
-    @DisplayName("[F-16][SN-14] 결제 대기 신청은 제재로 취소되면 사유 SANCTIONED와 취소 시각이 기록된다")
+    @DisplayName("결제 대기 신청은 제재로 취소되면 사유 SANCTIONED와 취소 시각이 기록된다")
     void cancelsPendingBySanction() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
         Instant cancelAt = NOW.plus(Duration.ofMinutes(3));
@@ -43,7 +43,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[PV-02] 결제 대기 신청은 탈퇴로 취소되면 사유 WITHDRAWN이 기록되고, 제재나 탈퇴가 아닌 사유는 받지 않는다")
+    @DisplayName("결제 대기 신청은 탈퇴로 취소되면 사유 WITHDRAWN이 기록되고, 제재나 탈퇴가 아닌 사유는 받지 않는다")
     void cancelsPendingByWithdrawal() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
 
@@ -57,7 +57,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-16][SN-14] 결제 대기가 아닌 신청을 제재로 취소하면 PROGRAM_INVALID_STATE이고 신청은 바뀌지 않는다")
+    @DisplayName("결제 대기가 아닌 신청을 제재로 취소하면 PROGRAM_INVALID_STATE이고 신청은 바뀌지 않는다")
     void rejectsSanctionCancelOutsidePending() {
         for (ProgramApplicationStatus status : new ProgramApplicationStatus[] {
             ProgramApplicationStatus.CONFIRMED, ProgramApplicationStatus.CANCELED, ProgramApplicationStatus.EXPIRED
@@ -74,7 +74,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-04] 결제 기한 직전에 결제하면 확정되고 확정 시각이 기록된다")
+    @DisplayName("결제 기한 직전에 결제하면 확정되고 확정 시각이 기록된다")
     void confirmsJustBeforeDue() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
         Instant payAt = DUE.minusNanos(1_000);
@@ -87,7 +87,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-04] 결제 기한 정각에 결제하면 PROGRAM_PAYMENT_EXPIRED이고 신청은 바뀌지 않는다")
+    @DisplayName("결제 기한 정각에 결제하면 PROGRAM_PAYMENT_EXPIRED이고 신청은 바뀌지 않는다")
     void rejectsAtDueInstant() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
 
@@ -100,7 +100,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 만료된 신청은 PROGRAM_PAYMENT_EXPIRED, 확정·취소된 신청은 PROGRAM_INVALID_STATE로 결제를 거부한다")
+    @DisplayName("만료된 신청은 PROGRAM_PAYMENT_EXPIRED, 확정·취소된 신청은 PROGRAM_INVALID_STATE로 결제를 거부한다")
     void rejectsPaymentByState() {
         assertConfirmFails(ProgramApplicationStatus.EXPIRED, ProgramErrorCode.PROGRAM_PAYMENT_EXPIRED);
         assertConfirmFails(ProgramApplicationStatus.CONFIRMED, ProgramErrorCode.PROGRAM_INVALID_STATE);
@@ -108,7 +108,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 결제 대기 신청은 결제 기한이 지났어도 취소할 수 있고 환불 대상이 아니다")
+    @DisplayName("결제 대기 신청은 결제 기한이 지났어도 취소할 수 있고 환불 대상이 아니다")
     void cancelsPendingEvenAfterDue() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
         Instant cancelAt = DUE.plus(Duration.ofMinutes(5));
@@ -122,7 +122,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 확정 신청은 환불 기한 정각까지 취소할 수 있고 환불 대상이다")
+    @DisplayName("확정 신청은 환불 기한 정각까지 취소할 수 있고 환불 대상이다")
     void cancelsConfirmedAtRefundDeadline() {
         ProgramApplication application = application(ProgramApplicationStatus.CONFIRMED);
 
@@ -134,7 +134,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 확정 신청을 환불 기한 1초 뒤에 취소하면 PROGRAM_CANCEL_NOT_ALLOWED이고 신청은 바뀌지 않는다")
+    @DisplayName("확정 신청을 환불 기한 1초 뒤에 취소하면 PROGRAM_CANCEL_NOT_ALLOWED이고 신청은 바뀌지 않는다")
     void rejectsConfirmedCancelAfterRefundDeadline() {
         ProgramApplication application = application(ProgramApplicationStatus.CONFIRMED);
 
@@ -147,7 +147,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 이미 취소되거나 만료된 신청을 취소하면 PROGRAM_INVALID_STATE이다")
+    @DisplayName("이미 취소되거나 만료된 신청을 취소하면 PROGRAM_INVALID_STATE이다")
     void rejectsCancelOfFinishedApplication() {
         for (ProgramApplicationStatus status :
                 new ProgramApplicationStatus[] {ProgramApplicationStatus.CANCELED, ProgramApplicationStatus.EXPIRED}) {
@@ -172,7 +172,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-16] 신청한 회원이 아니면 requireAppliedBy가 ACCESS_DENIED다")
+    @DisplayName("신청한 회원이 아니면 requireAppliedBy가 ACCESS_DENIED다")
     void requireAppliedByRejectsOthers() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
 
@@ -185,7 +185,7 @@ class ProgramApplicationTest {
 
     @ParameterizedTest
     @EnumSource(ProgramApplicationStatus.class)
-    @DisplayName("[PG-03] 좌석은 확정 신청이 항상 차지하고, 결제 대기 신청은 결제 기한 전에만 차지하며, 취소·만료 신청은 차지하지 않는다")
+    @DisplayName("좌석은 확정 신청이 항상 차지하고, 결제 대기 신청은 결제 기한 전에만 차지하며, 취소·만료 신청은 차지하지 않는다")
     void holdsSeatByStatusAndPaymentDue(ProgramApplicationStatus status) {
         ProgramApplication application = application(status);
         boolean pending = status == ProgramApplicationStatus.PENDING_PAYMENT;
@@ -197,7 +197,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 결제를 확정하면 PROGRAM_APPLICATION_CONFIRMED 이벤트를 남긴다")
+    @DisplayName("결제를 확정하면 PROGRAM_APPLICATION_CONFIRMED 이벤트를 남긴다")
     void confirmPaymentRaisesConfirmedEvent() {
         ProgramApplication application = application(ProgramApplicationStatus.PENDING_PAYMENT);
 
@@ -207,7 +207,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 결제 대기 신청을 취소하면 환불 없음으로, 확정 신청을 취소하면 환불로 PROGRAM_APPLICATION_CANCELED 이벤트를 남긴다")
+    @DisplayName("결제 대기 신청을 취소하면 환불 없음으로, 확정 신청을 취소하면 환불로 PROGRAM_APPLICATION_CANCELED 이벤트를 남긴다")
     void cancelByMemberRaisesCanceledEventWithRefundFlag() {
         ProgramApplication pending = application(ProgramApplicationStatus.PENDING_PAYMENT);
         ProgramApplication confirmed = application(ProgramApplicationStatus.CONFIRMED);
@@ -222,7 +222,7 @@ class ProgramApplicationTest {
     }
 
     @Test
-    @DisplayName("[SN-14] 제재로 취소하면 취소 이벤트를 남기고, 탈퇴로 취소하면 알리지 않으므로 아무것도 남기지 않는다")
+    @DisplayName("제재로 취소하면 취소 이벤트를 남기고, 탈퇴로 취소하면 알리지 않으므로 아무것도 남기지 않는다")
     void cancelByMemberRemovalNotifiesOnlySanctioned() {
         ProgramApplication sanctioned = application(ProgramApplicationStatus.PENDING_PAYMENT);
         ProgramApplication withdrawn = application(ProgramApplicationStatus.PENDING_PAYMENT);

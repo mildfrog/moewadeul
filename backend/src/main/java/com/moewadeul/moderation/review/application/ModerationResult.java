@@ -1,6 +1,6 @@
 package com.moewadeul.moderation.review.application;
 
-import com.moewadeul.common.module.ModuleApi;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public record ModerationResult(long targetId, String status) {}

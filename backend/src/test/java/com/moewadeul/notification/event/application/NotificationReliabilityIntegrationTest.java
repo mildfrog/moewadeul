@@ -50,7 +50,7 @@ class NotificationReliabilityIntegrationTest {
     private NotificationEventHandler handler;
 
     @Autowired
-    private NotificationWriter writer;
+    private NotificationService service;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -62,7 +62,7 @@ class NotificationReliabilityIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-20][NFR-04] 같은 이벤트를 처리기가 두 번 처리해도 알림은 한 건이다")
+    @DisplayName("같은 이벤트를 처리기가 두 번 처리해도 알림은 한 건이다")
     void handlerCalledTwiceWithSameEventCreatesOneNotification() {
         // given
         long applicantId = memberFixture.save().getId();
@@ -80,7 +80,7 @@ class NotificationReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 발행을 마친 이벤트를 PENDING으로 되돌려 다시 발행해도 알림은 한 건이다")
+    @DisplayName("발행을 마친 이벤트를 PENDING으로 되돌려 다시 발행해도 알림은 한 건이다")
     void republishingPublishedEventCreatesOneNotification() {
         // given
         long applicantId = memberFixture.save().getId();
@@ -102,7 +102,7 @@ class NotificationReliabilityIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-20][NFR-04] 발행기 두 개가 동시에 발행해도 이벤트 20건은 알림 20건이 되고 중복 방지 키는 겹치지 않는다")
+    @DisplayName("발행기 두 개가 동시에 발행해도 이벤트 20건은 알림 20건이 되고 중복 방지 키는 겹치지 않는다")
     void twoPublishersCreateOneNotificationPerEvent() throws Exception {
         // given
         List<Long> applicantIds = new ArrayList<>();
@@ -147,7 +147,7 @@ class NotificationReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 원래 작업의 트랜잭션이 롤백되면 이벤트가 남지 않아 알림도 생기지 않는다")
+    @DisplayName("원래 작업의 트랜잭션이 롤백되면 이벤트가 남지 않아 알림도 생기지 않는다")
     void rolledBackOriginalWorkCreatesNoNotification() {
         // given
         long applicantId = memberFixture.save().getId();
@@ -165,7 +165,7 @@ class NotificationReliabilityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 알림을 저장하는 트랜잭션이 롤백되면 알림이 남지 않는다")
+    @DisplayName("알림을 저장하는 트랜잭션이 롤백되면 알림이 남지 않는다")
     void rolledBackWriteLeavesNoNotification() {
         // given
         long applicantId = memberFixture.save().getId();
@@ -173,7 +173,7 @@ class NotificationReliabilityIntegrationTest {
 
         // when
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
-                    writer.write(9002L, drafts);
+                    service.write(9002L, drafts);
                     throw new IllegalStateException("저장 뒤 실패");
                 }))
                 .isInstanceOf(IllegalStateException.class);

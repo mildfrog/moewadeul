@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class SpotGridCellsTest {
 
     @Test
-    @DisplayName("[F-03] 칸 크기 상한 이하인 격자 가운데 가장 큰 단계를 고르고, 상한과 같은 크기도 고른다")
+    @DisplayName("칸 크기 상한 이하인 격자 가운데 가장 큰 단계를 고르고, 상한과 같은 크기도 고른다")
     void choosesLargestGridLevelNotOverMaxCellSize() {
         // given
         // when
@@ -22,7 +22,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 칸 크기 상한이 아주 작으면 가장 작은 격자를, 아주 크면 가장 큰 격자를 고른다")
+    @DisplayName("칸 크기 상한이 아주 작으면 가장 작은 격자를, 아주 크면 가장 큰 격자를 고른다")
     void clampsGridLevelToSmallestAndLargest() {
         // when
         SpotGridCells tiny = SpotGridCells.covering(37.5, 127.0, 37.501, 127.001, 0.00005);
@@ -34,7 +34,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 읽을 칸 범위는 영역에 걸친 격자 칸보다 양쪽으로 한 칸씩 넓다")
+    @DisplayName("읽을 칸 범위는 영역에 걸친 격자 칸보다 양쪽으로 한 칸씩 넓다")
     void coversAreaWithOneCellMarginOnEachSide() {
         // given
         // when
@@ -47,7 +47,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 고정 격자는 중심이 영역 안인 칸이 400개 이하인 가장 작은 단계를 고른다")
+    @DisplayName("고정 격자는 중심이 영역 안인 칸이 400개 이하인 가장 작은 단계를 고른다")
     void fixedClusterCellsChoosesSmallestLevelWithinMaxCells() {
         // given
         // when
@@ -61,7 +61,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 고정 격자는 칸이 정확히 400개인 단계도 고른다")
+    @DisplayName("고정 격자는 칸이 정확히 400개인 단계도 고른다")
     void fixedClusterCellsAllowsExactlyMaxCells() {
         // given
         double south = 0.5 * 0.0025;
@@ -81,7 +81,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 가장 큰 단계로도 칸이 400개를 넘으면 고정 격자를 고르지 않는다")
+    @DisplayName("가장 큰 단계로도 칸이 400개를 넘으면 고정 격자를 고르지 않는다")
     void fixedClusterCellsIsEmptyWhenEvenLargestLevelExceedsMaxCells() {
         // given
         // when / then
@@ -95,7 +95,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 고정 격자의 행과 열은 중심이 영역 안인 칸만 정확히 가리킨다")
+    @DisplayName("고정 격자의 행과 열은 중심이 영역 안인 칸만 정확히 가리킨다")
     void fixedClusterCellsCoverExactlyCellsWithCenterInside() {
         // given
         // when
@@ -113,7 +113,7 @@ class SpotGridCellsTest {
     }
 
     @Test
-    @DisplayName("[F-03] 영역 안에 칸 중심이 하나도 없으면 빈 범위를 돌려준다")
+    @DisplayName("영역 안에 칸 중심이 하나도 없으면 빈 범위를 돌려준다")
     void fixedClusterCellsIsEmptyRangeWhenNoCenterInside() {
         // given
         // when

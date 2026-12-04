@@ -1,9 +1,9 @@
 package com.moewadeul.outbox.event.domain;
 
-import com.moewadeul.common.module.ModuleApi;
 import java.util.Set;
+import org.springframework.modulith.NamedInterface;
 
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public interface OutboxEventHandler {
 
     Set<String> eventTypes();

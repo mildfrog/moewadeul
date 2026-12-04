@@ -51,7 +51,7 @@ class SpotClosureSqlParityIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[F-03] 휴장 제외 조회는 SpotClosedNow가 오늘 휴장이라고 보는 장소만 정확히 뺀다")
+    @DisplayName("휴장 제외 조회는 SpotClosedNow가 오늘 휴장이라고 보는 장소만 정확히 뺀다")
     void hideClosedQueriesExcludeExactlySpotsClosedToday() {
         // given
         Map<Long, ClosureCase> cases = insertEveryCase();
@@ -91,7 +91,7 @@ class SpotClosureSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-03] 어떤 날이든 휴장일 수 있는 공공 장소는 closure_candidate가 TRUE다")
+    @DisplayName("어떤 날이든 휴장일 수 있는 공공 장소는 closure_candidate가 TRUE다")
     void everySpotClosedOnSomeDateIsClosureCandidate() {
         // given
         Map<Long, ClosureCase> cases = insertEveryCase();

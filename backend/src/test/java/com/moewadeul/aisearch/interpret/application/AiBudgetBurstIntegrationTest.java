@@ -66,7 +66,7 @@ class AiBudgetBurstIntegrationTest {
     private JsonMapper jsonMapper;
 
     @Test
-    @DisplayName("[F-27][AI-04] 한도에 거의 닿았을 때 50건이 몰리면, 넘친 금액은 OpenAI까지 간 호출 수만큼이고 그 뒤 요청은 OpenAI를 부르지 않는다")
+    @DisplayName("한도에 거의 닿았을 때 50건이 몰리면, 넘친 금액은 OpenAI까지 간 호출 수만큼이고 그 뒤 요청은 OpenAI를 부르지 않는다")
     void burstOverrunIsBoundedByInFlightCalls() throws Exception {
         // given
         insertUsage(memberFixture.save().getId(), inputTokensLeavingHalfACallOfBudget());

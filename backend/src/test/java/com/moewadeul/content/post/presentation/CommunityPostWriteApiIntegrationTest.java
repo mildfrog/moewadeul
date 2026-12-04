@@ -51,7 +51,7 @@ class CommunityPostWriteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 인증 회원이 글을 쓰면 201이고, 비로그인 사용자의 목록 맨 앞과 상세에 그 글이 보인다")
+    @DisplayName("인증 회원이 글을 쓰면 201이고, 비로그인 사용자의 목록 맨 앞과 상세에 그 글이 보인다")
     void writeThenListAndDetailAsAnonymous() {
         // given
         long spotId = fixture.insertSpot("능선 끝 평지", "ACTIVE");
@@ -92,7 +92,7 @@ class CommunityPostWriteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][NFR-03] 같은 Idempotency-Key로 글을 두 번 쓰면 글은 하나만 만들고, 두 번째에도 처음 postId를 응답한다")
+    @DisplayName("같은 Idempotency-Key로 글을 두 번 쓰면 글은 하나만 만들고, 두 번째에도 처음 postId를 응답한다")
     void sameKeyWritesOnePost() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -111,7 +111,7 @@ class CommunityPostWriteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-02] 숨겨졌거나 없는 장소를 연결해 글을 쓰면 400 INVALID_INPUT이고 글은 저장되지 않는다")
+    @DisplayName("숨겨졌거나 없는 장소를 연결해 글을 쓰면 400 INVALID_INPUT이고 글은 저장되지 않는다")
     void writeWithHiddenOrMissingSpotIsRejected() {
         // given
         long hidden = fixture.insertSpot("숨김 장소", "HIDDEN");
@@ -131,7 +131,7 @@ class CommunityPostWriteApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][TR-03] 비로그인 쓰기는 401, 이메일 인증 전 회원의 쓰기는 403 MEMBER_NOT_VERIFIED이고 글은 저장되지 않는다")
+    @DisplayName("비로그인 쓰기는 401, 이메일 인증 전 회원의 쓰기는 403 MEMBER_NOT_VERIFIED이고 글은 저장되지 않는다")
     void writeRequiresVerifiedMember() {
         // given
         String body = "{\"title\":\"제목\",\"content\":\"본문\"}";

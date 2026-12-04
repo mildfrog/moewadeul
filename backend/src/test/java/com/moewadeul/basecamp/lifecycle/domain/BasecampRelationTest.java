@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class BasecampRelationTest {
 
     @Test
-    @DisplayName("[F-12] 비로그인 요청자와 관계없는 회원은 NONE이다")
+    @DisplayName("비로그인 요청자와 관계없는 회원은 NONE이다")
     void anonymousAndOutsiderAreNone() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -24,7 +24,7 @@ class BasecampRelationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 캠프 리더는 LEADER, 승인된 멤버는 MEMBER, 대기 중인 신청자는 APPLICANT다")
+    @DisplayName("캠프 리더는 LEADER, 승인된 멤버는 MEMBER, 대기 중인 신청자는 APPLICANT다")
     void leaderMemberAndApplicant() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -34,7 +34,7 @@ class BasecampRelationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 탈퇴·강퇴된 멤버와 거절·취소된 신청자는 NONE이다")
+    @DisplayName("탈퇴·강퇴된 멤버와 거절·취소된 신청자는 NONE이다")
     void leftKickedRejectedAndCanceledAreNone() {
         // given
         Basecamp basecamp = aBasecamp().capacity(6).openOnly();
@@ -52,7 +52,7 @@ class BasecampRelationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 신청을 스스로 취소한 회원은 NONE이다")
+    @DisplayName("신청을 스스로 취소한 회원은 NONE이다")
     void canceledApplicantIsNone() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);

@@ -50,7 +50,7 @@ class CommunityImageControllerTest {
     private CommunityImageUploadService communityImageUploadService;
 
     @Test
-    @DisplayName("[F-29][CM-06] 이미지 업로드 URL을 발급하면 201과 imageId, uploadUrl, PUT, 서명한 헤더, 만료 시각을 응답한다")
+    @DisplayName("이미지 업로드 URL을 발급하면 201과 imageId, uploadUrl, PUT, 서명한 헤더, 만료 시각을 응답한다")
     void issuesUploadUrl() {
         // given
         when(communityImageUploadService.issue(MEMBER_ID, new ImageUploadCommand("image/jpeg", 2483011L, null)))
@@ -78,7 +78,7 @@ class CommunityImageControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 썸네일 크기를 보내면 서비스에 넘기고, 응답에 썸네일 업로드 URL과 서명한 헤더를 더 담는다")
+    @DisplayName("썸네일 크기를 보내면 서비스에 넘기고, 응답에 썸네일 업로드 URL과 서명한 헤더를 더 담는다")
     void issuesThumbnailUploadUrl() {
         // given
         when(communityImageUploadService.issue(MEMBER_ID, new ImageUploadCommand("image/png", 2483011L, 48000L)))
@@ -119,7 +119,7 @@ class CommunityImageControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(longs = {1L, 262144L})
-    @DisplayName("[F-29][CM-06] 썸네일 크기는 1바이트와 상한인 262144바이트(256KB)를 받는다")
+    @DisplayName("썸네일 크기는 1바이트와 상한인 262144바이트(256KB)를 받는다")
     void acceptsThumbnailSizeBoundaries(long thumbnailSizeBytes) {
         // given
         when(communityImageUploadService.issue(anyLong(), any()))
@@ -140,7 +140,7 @@ class CommunityImageControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"{\"sizeBytes\":1000}", "{\"contentType\":\"image/png\"}"})
-    @DisplayName("[F-29][CM-06] 형식이나 크기가 없으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("형식이나 크기가 없으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void rejectsMissingValue(String body) {
         // when
         MvcTestResult result = send(IMAGES, verified(), body);
@@ -153,7 +153,7 @@ class CommunityImageControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"image/jpeg", "image/png", "image/webp"})
-    @DisplayName("[F-29][CM-06] JPEG, PNG, WebP는 받고, 크기 상한인 5242880바이트도 받는다")
+    @DisplayName("JPEG, PNG, WebP는 받고, 크기 상한인 5242880바이트도 받는다")
     void acceptsAllowedTypesAndMaximumSize(String contentType) {
         // given
         when(communityImageUploadService.issue(anyLong(), any()))
@@ -169,7 +169,7 @@ class CommunityImageControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 로그인하지 않으면 401, 이메일 인증 전이면 403 MEMBER_NOT_VERIFIED를 응답하고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않으면 401, 이메일 인증 전이면 403 MEMBER_NOT_VERIFIED를 응답하고 서비스를 부르지 않는다")
     void requiresVerifiedMember() {
         // when
         MvcTestResult anonymous = mvc.post()

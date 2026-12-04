@@ -53,7 +53,7 @@ class LoginSessionRaceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 비밀번호를 비교하는 사이에 재설정이 끝나면, 그 로그인 요청은 401이고 세션을 남기지 않는다")
+    @DisplayName("비밀번호를 비교하는 사이에 재설정이 끝나면, 그 로그인 요청은 401이고 세션을 남기지 않는다")
     void loginOverlappingPasswordResetLeavesNoSession() throws Exception {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -74,7 +74,7 @@ class LoginSessionRaceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-12] 비밀번호를 비교하는 사이에 이용 정지가 확정되면, 그 로그인 요청은 403이고 세션을 남기지 않는다")
+    @DisplayName("비밀번호를 비교하는 사이에 이용 정지가 확정되면, 그 로그인 요청은 403이고 세션을 남기지 않는다")
     void loginOverlappingSuspensionLeavesNoSession() throws Exception {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
         ExecutorService executor = Executors.newSingleThreadExecutor();

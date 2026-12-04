@@ -13,7 +13,7 @@ class CompanionReviewTest {
     private static final Instant NOW = Instant.parse("2026-10-05T03:00:00Z");
 
     @Test
-    @DisplayName("[RV-04] 후기를 만들면 작성자, 상대, 다시 동행 여부, 태그, 코멘트, 작성 시각을 담는다")
+    @DisplayName("후기를 만들면 작성자, 상대, 다시 동행 여부, 태그, 코멘트, 작성 시각을 담는다")
     void writeKeepsValues() {
         CompanionReview review = CompanionReview.write(
                 3L,
@@ -36,7 +36,7 @@ class CompanionReviewTest {
     }
 
     @Test
-    @DisplayName("[RV-04] 같은 태그를 두 번 넘겨도 한 번만 담고, 태그가 null이거나 비어도 만든다")
+    @DisplayName("같은 태그를 두 번 넘겨도 한 번만 담고, 태그가 null이거나 비어도 만든다")
     void duplicateTagsAreStoredOnce() {
         CompanionReview duplicated = CompanionReview.write(
                 3L, 10L, 11L, false, List.of(CompanionReviewTag.LATE, CompanionReviewTag.LATE), null, NOW);
@@ -47,7 +47,7 @@ class CompanionReviewTest {
     }
 
     @Test
-    @DisplayName("[RV-04] 태그 목록은 밖에서 고칠 수 없는 읽기 전용이고, 고치려 해도 후기의 태그는 그대로다")
+    @DisplayName("태그 목록은 밖에서 고칠 수 없는 읽기 전용이고, 고치려 해도 후기의 태그는 그대로다")
     void tagsAreUnmodifiable() {
         CompanionReview review =
                 CompanionReview.write(3L, 10L, 11L, true, List.of(CompanionReviewTag.ON_TIME), null, NOW);
@@ -59,7 +59,7 @@ class CompanionReviewTest {
     }
 
     @Test
-    @DisplayName("[RV-04] 공백뿐인 코멘트는 없는 것으로 저장하고, 300자는 받고 301자는 거부한다")
+    @DisplayName("공백뿐인 코멘트는 없는 것으로 저장하고, 300자는 받고 301자는 거부한다")
     void commentIsNormalizedAndBounded() {
         CompanionReview blank = CompanionReview.write(3L, 10L, 11L, true, List.of(), "   ", NOW);
         CompanionReview atLimit = CompanionReview.write(3L, 10L, 11L, true, List.of(), "가".repeat(300), NOW);
@@ -71,7 +71,7 @@ class CompanionReviewTest {
     }
 
     @Test
-    @DisplayName("[RV-01] 자기 자신에게 쓰는 후기와 시각이 없는 후기는 만들 수 없다")
+    @DisplayName("자기 자신에게 쓰는 후기와 시각이 없는 후기는 만들 수 없다")
     void rejectsSelfReviewAndNullTime() {
         assertThatThrownBy(() -> CompanionReview.write(3L, 10L, 10L, true, List.of(), null, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -80,7 +80,7 @@ class CompanionReviewTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 후기를 숨기면 숨긴 시각이 남고, 이미 숨긴 후기는 처음 숨긴 시각을 그대로 둔다")
+    @DisplayName("후기를 숨기면 숨긴 시각이 남고, 이미 숨긴 후기는 처음 숨긴 시각을 그대로 둔다")
     void hideKeepsFirstHiddenTime() {
         CompanionReview review = CompanionReview.write(3L, 10L, 11L, true, List.of(), "코멘트", NOW);
         Instant later = NOW.plusSeconds(60);

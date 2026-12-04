@@ -39,7 +39,7 @@ class NotificationMailIndexIntegrationTest {
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
-    @DisplayName("[F-20][NFR-04] 메일 발송 작업은 (email_status, email_bulk, id) 인덱스로 한 줄의 대기 메일을 id 순서대로 정렬 없이 읽는다")
+    @DisplayName("메일 발송 작업은 (email_status, email_bulk, id) 인덱스로 한 줄의 대기 메일을 id 순서대로 정렬 없이 읽는다")
     void mailPickReadsLaneInIdOrderThroughStatusBulkIndex() {
         // given
         List<Long> members = new ArrayList<>();

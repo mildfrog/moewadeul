@@ -10,8 +10,6 @@ import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpretationException;
 import com.moewadeul.aisearch.interpret.domain.SpotQueryInterpreter;
 import com.moewadeul.aisearch.interpret.domain.TokenUsage;
 import com.moewadeul.common.external.ExternalApiMetrics;
-import com.moewadeul.common.external.ExternalApiProperties;
-import com.moewadeul.common.external.ExternalCallLimit;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.UnknownHostException;
@@ -30,6 +28,8 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.ConcurrencyLimit.ThrottlePolicy;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.client.ResourceAccessException;
@@ -40,6 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
+@ConcurrencyLimit(limitString = "${moewadeul.external-api.max-concurrent-calls}", policy = ThrottlePolicy.REJECT)
 class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
 
     private static final String API = "openai";
@@ -63,17 +64,11 @@ class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
     private final OpenAiProperties properties;
     private final JsonMapper jsonMapper;
     private final ExternalApiMetrics metrics;
-    private final ExternalCallLimit callLimit;
 
-    public OpenAiSpotQueryInterpreter(
-            OpenAiProperties properties,
-            ExternalApiProperties externalApiProperties,
-            JsonMapper jsonMapper,
-            ExternalApiMetrics metrics) {
+    public OpenAiSpotQueryInterpreter(OpenAiProperties properties, JsonMapper jsonMapper, ExternalApiMetrics metrics) {
         this.properties = properties;
         this.jsonMapper = jsonMapper;
         this.metrics = metrics;
-        this.callLimit = new ExternalCallLimit(API, externalApiProperties.maxConcurrentCalls(), metrics);
         this.restClient = createRestClient(properties);
     }
 
@@ -83,9 +78,7 @@ class OpenAiSpotQueryInterpreter implements SpotQueryInterpreter {
             throw fail("OpenAI 키가 설정되지 않았다");
         }
         try {
-            return callLimit.call(
-                    () -> metrics.record(API, OPERATION, () -> interpretOnce(query)),
-                    () -> fail("동시 호출 수가 한도에 닿아 호출하지 않았다"));
+            return metrics.record(API, OPERATION, () -> interpretOnce(query));
         } catch (SpotQueryInterpretationException e) {
             log.warn("AI 검색 문장 해석이 실패했다. reason={}", e.getMessage());
             throw e;

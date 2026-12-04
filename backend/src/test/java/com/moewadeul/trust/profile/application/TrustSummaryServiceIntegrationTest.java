@@ -45,7 +45,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 완료 동행 3회, 공개된 후기 5건 중 4건이 다시 동행이면 단계 2다")
+    @DisplayName("완료 동행 3회, 공개된 후기 5건 중 4건이 다시 동행이면 단계 2다")
     void completedThreeAndRejoinEightyPercentIsLevelTwo() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -59,7 +59,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 완료 동행이 2회뿐이면 후기가 좋아도 단계 1이다")
+    @DisplayName("완료 동행이 2회뿐이면 후기가 좋아도 단계 1이다")
     void twoCompletedCompanionsIsLevelOne() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         for (int i = 0; i < 2; i++) {
@@ -74,7 +74,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 공개 전 후기, 숨긴 후기, 완료되지 않은 베이스캠프, LEFT 멤버 행은 세지 않는다")
+    @DisplayName("공개 전 후기, 숨긴 후기, 완료되지 않은 베이스캠프, LEFT 멤버 행은 세지 않는다")
     void doesNotCountUnrevealedHiddenNotCompletedOrLeft() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -101,7 +101,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[RV-03][TR-01] 작성 기한이 남아 있어도 반대 방향 후기가 있으면 그 후기는 센다")
+    @DisplayName("작성 기한이 남아 있어도 반대 방향 후기가 있으면 그 후기는 센다")
     void countsReviewWhenReverseReviewExists() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_WITHIN_REVIEW_DEADLINE);
@@ -119,7 +119,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-21] 최근 180일 임박 탈퇴가 3회면 다른 조건을 채워도 단계 1이다. 정각 180일 전 기록도 센다")
+    @DisplayName("최근 180일 임박 탈퇴가 3회면 다른 조건을 채워도 단계 1이다. 정각 180일 전 기록도 센다")
     void threeRecentEarlyLeavesIsLevelOne() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -132,7 +132,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-21] 180일보다 1마이크로초 앞선 임박 탈퇴는 세지 않아서 2회가 되고 단계 2를 유지한다")
+    @DisplayName("180일보다 1마이크로초 앞선 임박 탈퇴는 세지 않아서 2회가 되고 단계 2를 유지한다")
     void earlyLeaveJustBeforeBoundaryIsNotCounted() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -145,7 +145,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-21] 임박 탈퇴로 표시되지 않은 탈퇴 기록은 세지 않는다")
+    @DisplayName("임박 탈퇴로 표시되지 않은 탈퇴 기록은 세지 않는다")
     void ordinaryLeaveIsNotEarlyLeave() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         for (int i = 0; i < 3; i++) {
@@ -157,7 +157,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][SN-10] 최근 180일 안에 시작한 경고가 있으면 다른 조건을 채워도 단계 1이고, 정각 180일 전 경고도 센다")
+    @DisplayName("최근 180일 안에 시작한 경고가 있으면 다른 조건을 채워도 단계 1이고, 정각 180일 전 경고도 센다")
     void recentWarningKeepsLevelOne() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -169,7 +169,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][SN-10] 180일보다 1마이크로초 앞선 제재, 처분 취소된 제재, 임시 정지는 단계에 영향이 없다")
+    @DisplayName("180일보다 1마이크로초 앞선 제재, 처분 취소된 제재, 임시 정지는 단계에 영향이 없다")
     void oldRevokedAndTemporarySanctionsDoNotMatter() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -182,7 +182,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][SN-10] 조기 종료한 제재도 시작한 지 180일이 안 됐으면 단계 2에서 뺀다")
+    @DisplayName("조기 종료한 제재도 시작한 지 180일이 안 됐으면 단계 2에서 뺀다")
     void endedEarlySanctionStillCountsWithinPeriod() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -193,7 +193,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-01][SN-10] 기간이 끝난 제재도 시작한 지 180일이 안 됐으면 단계 2에서 뺀다")
+    @DisplayName("기간이 끝난 제재도 시작한 지 180일이 안 됐으면 단계 2에서 뺀다")
     void expiredSanctionStillCountsWithinPeriod() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);
@@ -203,7 +203,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 대표 태그는 공개된 후기의 태그만 세어 많은 순서로 3개, 같은 횟수는 선언 순서로 고른다")
+    @DisplayName("대표 태그는 공개된 후기의 태그만 세어 많은 순서로 3개, 같은 횟수는 선언 순서로 고른다")
     void topTagsCountOnlyRevealedReviews() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         long basecampId = fixture.saveBasecamp("COMPLETED", COMPLETED_PAST_REVIEW_DEADLINE);
@@ -246,7 +246,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-15] 공개된 후기가 없으면 대표 태그는 빈 목록이다")
+    @DisplayName("공개된 후기가 없으면 대표 태그는 빈 목록이다")
     void noTagsGivesEmptyList() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
 
@@ -280,7 +280,7 @@ class TrustSummaryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-02] 단계 2 회원은 제재가 확정되면 그 즉시 단계 1이 되고, 처분을 취소하면 다시 단계 2로 계산한다")
+    @DisplayName("단계 2 회원은 제재가 확정되면 그 즉시 단계 1이 되고, 처분을 취소하면 다시 단계 2로 계산한다")
     void trustLevelIsRecalculatedFromConditionsRightAfterSanction() {
         long member = fixture.saveVerifiedMember(TestSequence.nickname());
         makeQualified(member);

@@ -80,34 +80,9 @@ class MapperTableAccessTest {
             entry("outbox_event", "outbox"),
             entry("admin_audit_log", "admin"));
 
-    private static final Map<String, Set<String>> CROSS_MODULE_READS = Map.ofEntries(
-            entry("basecamp", Set.of("member", "spot")),
-            entry("content", Set.of("member", "spot")),
-            entry("member", Set.of("outbox_event")),
-            entry("notification", Set.of("member")),
-            entry("program", Set.of("member")),
-            entry("spot", Set.of("member")),
-            entry(
-                    "spotdetail",
-                    Set.of(
-                            "spot",
-                            "public_spot_detail",
-                            "bakji_detail",
-                            "bakji_confirmation",
-                            "protected_area",
-                            "basecamp",
-                            "basecamp_member",
-                            "program",
-                            "program_application",
-                            "review_image",
-                            "spot_review",
-                            "solo_trip",
-                            "sync_job_run",
-                            "member")),
-            entry("trip", Set.of("member", "spot")),
-            entry("trust", Set.of("basecamp", "basecamp_application", "basecamp_member", "member")));
-
     private static final Path FIXTURE_ROOT = Path.of("src/test/resources/fixtures/mapper-table-access");
+    private static final Map<String, Set<String>> FIXTURE_ALLOWED =
+            Map.of("content", Set.of("member"), "trip", Set.of("member", "spot"));
 
     private static final Set<String> STATEMENTS = Set.of("select", "insert", "update", "delete");
     private static final Pattern NAMESPACE_MODULE = Pattern.compile("^com\\.moewadeul\\.(\\w+)\\.");
@@ -128,41 +103,26 @@ class MapperTableAccessTest {
             Pattern.compile("(?:\\s+(?:AS\\s+)?[a-z_][a-z0-9_]*)?\\s*,", Pattern.CASE_INSENSITIVE);
 
     @Test
-    @DisplayName("[ADR-005] 매퍼 SQL은 자기 모듈이 소유했거나 허용된 교차 읽기 테이블만 건드린다")
+    @DisplayName("매퍼 SQL은 소유 목록에 있는 표만, 쉼표 조인 없이 쓰고, 쓰기는 자기 모듈의 표에만, 다른 모듈의 표 읽기는 그 모듈에 의존할 수 있을 때만 한다")
     void mapperSqlTouchesOnlyAllowedTables() throws Exception {
-        Scan scan = scan(MAIN_MAPPER_ROOT);
+        Scan scan = scan(MAIN_MAPPER_ROOT, ModuleDependencies.allowed());
 
         assertThat(scan.statementCount()).as("검사한 매퍼 문장").isPositive();
         assertThat(scan.violations()).as("매퍼 테이블 접근 위반").isEmpty();
-        assertThat(scan.crossReads()).as("교차 읽기 허용 표와 실제 교차 읽기").isEqualTo(CROSS_MODULE_READS);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 다른 모듈의 표를 읽는 방향은 코드 의존 방향과 같다(읽는 모듈이 소유 모듈에 의존할 수 있다)")
-    void crossModuleReadsFollowModuleDependencies() {
-        List<String> reversed = new ArrayList<>();
-        CROSS_MODULE_READS.forEach((module, tables) -> tables.forEach(table -> {
-            String owner = TABLE_OWNERS.get(table);
-            if (!ArchitectureRules.ALLOWED_DEPENDENCIES
-                    .getOrDefault(module, Set.of())
-                    .contains(owner)) {
-                reversed.add(module + " -> " + table + " (소유: " + owner + ")");
-            }
-        }));
-        assertThat(reversed).as("코드 의존이 허용되지 않은 모듈의 표를 읽는다").isEmpty();
     }
 
     @Test
     @DisplayName("include한 조각의 테이블은 include한 문장의 모듈로 세고, 조각만 있는 파일은 판정하지 않는다")
     void fragmentTablesCountForIncludingModule() throws Exception {
-        assertThat(scan(FIXTURE_ROOT.resolve("fragment-module")).violations())
+        assertThat(scan(FIXTURE_ROOT.resolve("fragment-module"), FIXTURE_ALLOWED)
+                        .violations())
                 .containsExactly("aisearch/AiSearchProbeMapper.xml#lockMember: aisearch -> member (소유: member)");
     }
 
     @Test
     @DisplayName("include의 property로 넘긴 테이블 이름을 치환해 판정하고, 값이 없으면 실패한다")
     void tablePropertiesAreSubstituted() throws Exception {
-        assertThat(scan(FIXTURE_ROOT.resolve("table-property")).violations())
+        assertThat(scan(FIXTURE_ROOT.resolve("table-property"), FIXTURE_ALLOWED).violations())
                 .containsExactlyInAnyOrder(
                         "notification/NotificationProbeMapper.xml#readOther: notification -> sanction (소유: trust)",
                         "notification/NotificationProbeMapper.xml#deleteOther: notification -> sanction"
@@ -172,9 +132,19 @@ class MapperTableAccessTest {
     }
 
     @Test
+    @DisplayName("소유 목록에 없는 표는 읽기든 쓰기든 실패한다")
+    void unknownTablesAreRejected() throws Exception {
+        assertThat(scan(FIXTURE_ROOT.resolve("unknown-table"), FIXTURE_ALLOWED).violations())
+                .containsExactlyInAnyOrder(
+                        "trip/TripProbeMapper.xml#readUnknown: 알 수 없는 테이블 -> ghost_trip",
+                        "trip/TripProbeMapper.xml#writeUnknown: 알 수 없는 테이블 -> ghost_log");
+    }
+
+    @Test
     @DisplayName("INSERT IGNORE INTO와 REPLACE INTO도 쓰기로 판정한다")
     void insertVariantsAreWrites() throws Exception {
-        assertThat(scan(FIXTURE_ROOT.resolve("insert-variants")).violations())
+        assertThat(scan(FIXTURE_ROOT.resolve("insert-variants"), FIXTURE_ALLOWED)
+                        .violations())
                 .containsExactlyInAnyOrder(
                         "trip/TripProbeMapper.xml#insertIgnore: trip -> basecamp (쓰기는 소유 모듈만 가능, 소유: basecamp)",
                         "trip/TripProbeMapper.xml#replace: trip -> program (쓰기는 소유 모듈만 가능, 소유: program)");
@@ -183,18 +153,18 @@ class MapperTableAccessTest {
     @Test
     @DisplayName("FROM·JOIN 뒤 테이블이나 파생 테이블 다음의 쉼표 조인은 뒤 테이블을 놓치므로 실패한다")
     void commaJoinIsRejected() throws Exception {
-        assertThat(scan(FIXTURE_ROOT.resolve("comma-join")).violations())
+        assertThat(scan(FIXTURE_ROOT.resolve("comma-join"), FIXTURE_ALLOWED).violations())
                 .containsExactlyInAnyOrder(
                         "trip/TripProbeMapper.xml#commaJoin: 쉼표 조인 대신 JOIN을 쓴다",
                         "trip/TripProbeMapper.xml#joinComma: 쉼표 조인 대신 JOIN을 쓴다",
                         "trip/TripProbeMapper.xml#derivedComma: 쉼표 조인 대신 JOIN을 쓴다");
     }
 
-    private record Scan(int statementCount, List<String> violations, Map<String, Set<String>> crossReads) {}
+    private record Scan(int statementCount, List<String> violations) {}
 
     private record MapperFile(String file, String namespace, Element root) {}
 
-    private static Scan scan(Path root) throws Exception {
+    private static Scan scan(Path root, Map<String, Set<String>> allowed) throws Exception {
         List<MapperFile> mappers = load(root);
         Map<String, Element> fragments = new HashMap<>();
         for (MapperFile mapper : mappers) {
@@ -205,7 +175,6 @@ class MapperTableAccessTest {
 
         int statementCount = 0;
         Set<String> violations = new LinkedHashSet<>();
-        Map<String, Set<String>> crossReads = new HashMap<>();
         for (MapperFile mapper : mappers) {
             Matcher moduleMatcher = NAMESPACE_MODULE.matcher(mapper.namespace());
             if (!moduleMatcher.find()) {
@@ -218,14 +187,14 @@ class MapperTableAccessTest {
                 StringBuilder sql = new StringBuilder();
                 expand(statement, Map.of(), mapper.namespace(), fragments, sql);
                 String where = mapper.file() + "#" + statement.getAttribute("id");
-                check(sql.toString(), where, module, violations, crossReads);
+                check(sql.toString(), where, module, allowed, violations);
             }
         }
-        return new Scan(statementCount, List.copyOf(violations), crossReads);
+        return new Scan(statementCount, List.copyOf(violations));
     }
 
     private static void check(
-            String sql, String where, String module, Set<String> violations, Map<String, Set<String>> crossReads) {
+            String sql, String where, String module, Map<String, Set<String>> allowed, Set<String> violations) {
         Matcher unresolved = UNRESOLVED_TABLE.matcher(sql);
         while (unresolved.find()) {
             violations.add(where + ": 테이블 자리의 " + unresolved.group(1) + " 값을 찾지 못했다");
@@ -260,9 +229,7 @@ class MapperTableAccessTest {
             if (owner == null) {
                 violations.add(where + ": 알 수 없는 테이블 -> " + table);
             } else if (!owner.equals(module)) {
-                if (CROSS_MODULE_READS.getOrDefault(module, Set.of()).contains(table)) {
-                    crossReads.computeIfAbsent(module, key -> new HashSet<>()).add(table);
-                } else {
+                if (!allowed.getOrDefault(module, Set.of()).contains(owner)) {
                     violations.add(where + ": " + module + " -> " + table + " (소유: " + owner + ")");
                 }
             }

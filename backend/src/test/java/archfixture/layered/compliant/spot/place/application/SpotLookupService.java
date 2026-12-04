@@ -1,8 +1,5 @@
 package archfixture.layered.compliant.spot.place.application;
 
-import archfixture.layered.compliant.common.module.ModuleApi;
-
-@ModuleApi
 public class SpotLookupService {
 
     public SpotSummary find(long id) {

@@ -45,7 +45,7 @@ class ProgramPhaseSqlParityIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18] 목록의 단계 필터는 신청 창 경계마다 ProgramPhase.of가 그 단계라고 보는 행사만 돌려준다")
+    @DisplayName("목록의 단계 필터는 신청 창 경계마다 ProgramPhase.of가 그 단계라고 보는 행사만 돌려준다")
     void listFilterAgreesWithProgramPhase() {
         // given
         Map<Long, ProgramCase> cases = insertEveryBoundary();

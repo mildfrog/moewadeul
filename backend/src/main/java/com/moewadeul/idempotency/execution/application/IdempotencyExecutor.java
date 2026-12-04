@@ -3,7 +3,6 @@ package com.moewadeul.idempotency.execution.application;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.UniqueViolations;
-import com.moewadeul.common.module.ModuleApi;
 import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.idempotency.execution.domain.IdempotencyErrorCode;
 import com.moewadeul.idempotency.execution.domain.IdempotencyRecord;
@@ -20,6 +19,7 @@ import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -29,7 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-@ModuleApi
+@NamedInterface(name = "api", propagate = false)
 public class IdempotencyExecutor {
 
     private static final String PRIMARY_KEY = "PRIMARY";

@@ -17,7 +17,7 @@ class ForestStandardMatcherTest {
     private static final List<PublicSpotLocation> NONE = List.of();
 
     @Test
-    @DisplayName("[F-06] 100m 안의 행을 한 휴양림으로 묶고, 기준일이 가장 늦은 행을 대표로 삼는다")
+    @DisplayName("100m 안의 행을 한 휴양림으로 묶고, 기준일이 가장 늦은 행을 대표로 삼는다")
     void groupsRowsWithin100MetersAndPicksLatestAsRepresentative() {
         // given
         List<ForestStandardRecord> records = List.of(
@@ -37,7 +37,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기준일이 같으면 파일에서 먼저 나온 행을 대표로 삼는다")
+    @DisplayName("기준일이 같으면 파일에서 먼저 나온 행을 대표로 삼는다")
     void picksFirstRowWhenSourceDatesTie() {
         // given
         List<ForestStandardRecord> records =
@@ -51,7 +51,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 100m보다 떨어진 행은 같은 이름이어도 따로 둔다")
+    @DisplayName("100m보다 떨어진 행은 같은 이름이어도 따로 둔다")
     void keepsRowsApartWhenFartherThan100Meters() {
         // given
         List<ForestStandardRecord> records = List.of(
@@ -66,7 +66,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 숙박가능여부가 Y가 아닌 행과 위경도를 읽지 못하는 행은 빼고 각각 센다")
+    @DisplayName("숙박가능여부가 Y가 아닌 행과 위경도를 읽지 못하는 행은 빼고 각각 센다")
     void excludesNoLodgingAndInvalidRows() {
         // given
         List<ForestStandardRecord> records = List.of(
@@ -86,7 +86,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 국립 휴양림과 100m 안이면 이름이 달라도 국립과 겹친 것으로 보고 뺀다")
+    @DisplayName("국립 휴양림과 100m 안이면 이름이 달라도 국립과 겹친 것으로 보고 뺀다")
     void skipsForestWithin100MetersOfNational() {
         // given
         List<ForestStandardRecord> records = List.of(row("전혀 다른 이름", "Y", LAT, LNG, "2026-09-01"));
@@ -102,7 +102,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름 핵심이 같거나 서로 포함하고 1.5km 안이면 국립과 겹친 것으로 보고 뺀다")
+    @DisplayName("이름 핵심이 같거나 서로 포함하고 1.5km 안이면 국립과 겹친 것으로 보고 뺀다")
     void skipsForestWithSameNameCoreWithin1500Meters() {
         // given
         List<ForestStandardRecord> records = List.of(row("유명 휴양림(도립)", "Y", metersNorth(1_000), LNG, "2026-09-01"));
@@ -117,7 +117,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름이 같아도 1.5km보다 멀면 국립과 겹친 것으로 보지 않고 둔다")
+    @DisplayName("이름이 같아도 1.5km보다 멀면 국립과 겹친 것으로 보지 않고 둔다")
     void keepsForestWithSameNameButFarFromNational() {
         // given
         List<ForestStandardRecord> records = List.of(row("유명산 휴양림", "Y", metersNorth(3_000), LNG, "2026-09-01"));
@@ -132,7 +132,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름 핵심이 2자 미만이면 이름으로는 겹침을 판정하지 않는다")
+    @DisplayName("이름 핵심이 2자 미만이면 이름으로는 겹침을 판정하지 않는다")
     void doesNotCompareNamesShorterThanTwoCharacters() {
         // given
         List<ForestStandardRecord> records = List.of(row("숲 휴양림", "Y", metersNorth(1_000), LNG, "2026-09-01"));
@@ -146,7 +146,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 묶음의 대표가 아닌 행이 국립과 겹쳐도 묶음 전체를 뺀다")
+    @DisplayName("묶음의 대표가 아닌 행이 국립과 겹쳐도 묶음 전체를 뺀다")
     void skipsGroupWhenAnyRowOverlapsNational() {
         // given
         List<ForestStandardRecord> records = List.of(
@@ -162,7 +162,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름을 바꿔도 100m 안의 기존 장소가 있으면 그 외부 ID를 이어 쓴다")
+    @DisplayName("이름을 바꿔도 100m 안의 기존 장소가 있으면 그 외부 ID를 이어 쓴다")
     void reusesExternalIdAfterRename() {
         // given
         List<ForestStandardRecord> records = List.of(row("새 이름 휴양림", "Y", LAT, LNG, "2026-09-01"));
@@ -176,7 +176,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표를 200m 고쳐도 이름 핵심이 같은 기존 장소가 있으면 그 외부 ID를 이어 쓴다")
+    @DisplayName("좌표를 200m 고쳐도 이름 핵심이 같은 기존 장소가 있으면 그 외부 ID를 이어 쓴다")
     void reusesExternalIdAfterCoordinateFixWithSameName() {
         // given
         List<ForestStandardRecord> records = List.of(row("가나 자연휴양림", "Y", metersNorth(220), LNG, "2026-09-01"));
@@ -190,7 +190,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 100m보다 멀고 이름 핵심도 다른 기존 장소와는 이어 쓰지 않고 새 외부 ID를 만든다")
+    @DisplayName("100m보다 멀고 이름 핵심도 다른 기존 장소와는 이어 쓰지 않고 새 외부 ID를 만든다")
     void createsNewExternalIdWhenExistingIsFarAndDifferentName() {
         // given
         List<ForestStandardRecord> records = List.of(row("가나 자연휴양림", "Y", metersNorth(220), LNG, "2026-09-01"));
@@ -208,7 +208,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기존 장소 하나를 두 휴양림이 다투면 더 가까운 휴양림만 그 외부 ID를 가져간다")
+    @DisplayName("기존 장소 하나를 두 휴양림이 다투면 더 가까운 휴양림만 그 외부 ID를 가져간다")
     void givesExistingLocationToNearestForestOnly() {
         // given
         List<ForestStandardRecord> records = List.of(
@@ -225,7 +225,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 새 외부 ID는 RF-와 해시 24자이고, 같은 입력이면 늘 같으며 이름 핵심이나 좌표가 다르면 달라진다")
+    @DisplayName("새 외부 ID는 RF-와 해시 24자이고, 같은 입력이면 늘 같으며 이름 핵심이나 좌표가 다르면 달라진다")
     void newExternalIdIsDeterministic() {
         // given
         List<ForestStandardRecord> records = List.of(row("가나 자연휴양림", "Y", LAT, LNG, "2026-09-01"));
@@ -250,7 +250,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 새 외부 ID가 이어 붙이지 못한 기존 장소의 외부 ID와 겹치면 -2를 붙인다")
+    @DisplayName("새 외부 ID가 이어 붙이지 못한 기존 장소의 외부 ID와 겹치면 -2를 붙인다")
     void addsSuffixWhenNewIdCollidesWithUnmatchedExistingId() {
         // given
         List<ForestStandardRecord> records = List.of(row("가나 자연휴양림", "Y", LAT, LNG, "2026-09-01"));
@@ -266,7 +266,7 @@ class ForestStandardMatcherTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름 핵심은 괄호 내용, 공백, 국립, 자연휴양림, 휴양림을 지운 문자열이다")
+    @DisplayName("이름 핵심은 괄호 내용, 공백, 국립, 자연휴양림, 휴양림을 지운 문자열이다")
     void nameCoreRemovesDecorations() {
         assertThat(ForestStandardMatcher.nameCore("국립 유명산 자연휴양림")).isEqualTo("유명산");
         assertThat(ForestStandardMatcher.nameCore("유명산휴양림(경기도 가평군)")).isEqualTo("유명산");

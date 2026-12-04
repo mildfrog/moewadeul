@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.mysql.MySQLContainer;
@@ -67,7 +68,7 @@ class ProgramApplicationLockerIntegrationTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[F-19] 기본 격리 수준 트랜잭션에서 신청을 잠그려 하면 낡은 스냅숏을 보기 전에 거부한다")
+    @DisplayName("기본 격리 수준 트랜잭션에서 신청을 잠그려 하면 낡은 스냅숏을 보기 전에 거부한다")
     void lockRejectsRepeatableRead() {
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);
         long programId = fixture.saveProgram(5, false);
@@ -75,12 +76,11 @@ class ProgramApplicationLockerIntegrationTest {
 
         assertThatThrownBy(
                         () -> new TransactionTemplate(transactionManager).execute(status -> locker.lock(applicationId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
     }
 
     @Test
-    @DisplayName("[F-19] 멱등 결제 트랜잭션은 행사 행을 기다리는 사이 커밋된 신청을 잠근 뒤의 일반 읽기로 본다")
+    @DisplayName("멱등 결제 트랜잭션은 행사 행을 기다리는 사이 커밋된 신청을 잠근 뒤의 일반 읽기로 본다")
     void idempotentPaymentTransactionSeesCommitsMadeWhileWaiting() throws Exception {
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);
         long programId = fixture.saveProgram(5, false);
@@ -114,7 +114,7 @@ class ProgramApplicationLockerIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19] 결제 선점이 서버 중단으로 버려진 뒤 5분 지나 다시 보낸 결제도 READ COMMITTED로 돌아 신청을 확정한다")
+    @DisplayName("결제 선점이 서버 중단으로 버려진 뒤 5분 지나 다시 보낸 결제도 READ COMMITTED로 돌아 신청을 확정한다")
     void paymentThatTakesOverAbandonedClaimRunsReadCommitted() {
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);
         long programId = fixture.saveProgram(5, false);

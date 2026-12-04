@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class ReportTypeTest {
 
     @Test
-    @DisplayName("[SN-01] 회원 신고 유형 6개는 MEMBER 종류이고, INAPPROPRIATE_REVIEW만 REVIEW 종류다")
+    @DisplayName("회원 신고 유형 6개는 MEMBER 종류이고, INAPPROPRIATE_REVIEW만 REVIEW 종류다")
     void kindOfEachType() {
         List<ReportType> memberTypes = Arrays.stream(ReportType.values())
                 .filter(type -> type != ReportType.INAPPROPRIATE_REVIEW)
@@ -21,14 +21,14 @@ class ReportTypeTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 성희롱·위협만 긴급 유형이다")
+    @DisplayName("성희롱·위협만 긴급 유형이다")
     void onlyHarassmentOrThreatIsUrgent() {
         assertThat(Arrays.stream(ReportType.values()).filter(ReportType::isUrgent))
                 .containsExactly(ReportType.HARASSMENT_OR_THREAT);
     }
 
     @Test
-    @DisplayName("[SF-02][SN-05] 우선순위는 성희롱·위협이 금전 요구보다 높고, 금전 요구는 나머지 모든 유형보다 높다")
+    @DisplayName("우선순위는 성희롱·위협이 금전 요구보다 높고, 금전 요구는 나머지 모든 유형보다 높다")
     void priorityOrdersUrgentThenMoneyRequestThenRest() {
         List<ReportType> rest = Arrays.stream(ReportType.values())
                 .filter(type -> type != ReportType.HARASSMENT_OR_THREAT && type != ReportType.MONEY_REQUEST)

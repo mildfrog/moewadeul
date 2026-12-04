@@ -10,7 +10,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,13 +35,10 @@ class LogPersonalDataTest {
     // demoIdentityKey는 데모 본인 확인에서 CI를 만드는 입력이라 CI와 같이 다룬다
     private static final List<String> DEMO_IDENTITY_KEY = List.of("demo", "identity", "key");
 
-    // "파일#인자 식" → 넘겨도 되는 이유. 오탐이 생기면 여기에 이유와 함께 적는다.
-    private static final Map<String, String> EXEMPTIONS = Map.of();
-
     private record Scan(int callCount, List<String> violations) {}
 
     @Test
-    @DisplayName("[NFR-07] 로그 호출에 이메일·전화번호·연계정보 값을 넘기지 않는다")
+    @DisplayName("로그 호출에 이메일·전화번호·연계정보 값을 넘기지 않는다")
     void logCallsDoNotReceivePersonalData() throws IOException {
         Scan scan = scan(MAIN_SOURCE_ROOT);
 
@@ -51,14 +47,14 @@ class LogPersonalDataTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] 가입 서비스가 command.email()을 로그에 넘기면 실패한다")
+    @DisplayName("가입 서비스가 command.email()을 로그에 넘기면 실패한다")
     void signupEmailLogFails() throws IOException {
         assertThat(scan(FIXTURE_ROOT.resolve("signup")).violations())
                 .containsExactly("MemberSignupService.java.txt:7: log 호출에 개인정보 인자를 넘긴다: command.email()");
     }
 
     @Test
-    @DisplayName("[NFR-07] 연계정보·그 해시·전화번호·메일 수신자를 넘기면 실패한다")
+    @DisplayName("연계정보·그 해시·전화번호·메일 수신자를 넘기면 실패한다")
     void otherPersonalDataLogFails() throws IOException {
         assertThat(scan(FIXTURE_ROOT.resolve("personal")).violations())
                 .containsExactlyInAnyOrder(
@@ -72,7 +68,7 @@ class LogPersonalDataTest {
     }
 
     @Test
-    @DisplayName("[NFR-07] 문구에 email이 있어도 넘기는 값이 개인정보가 아니면 통과한다")
+    @DisplayName("문구에 email이 있어도 넘기는 값이 개인정보가 아니면 통과한다")
     void messageWordsAreNotChecked() throws IOException {
         Scan scan = scan(FIXTURE_ROOT.resolve("harmless"));
 
@@ -103,9 +99,6 @@ class LogPersonalDataTest {
                         continue;
                     }
                     String expression = argument.replaceAll("\\s+", " ");
-                    if (EXEMPTIONS.containsKey(file + "#" + expression)) {
-                        continue;
-                    }
                     int start = range[0] + (code.substring(range[0], range[1]).indexOf(argument));
                     violations.add(file + ":" + lineOf(code, start) + ": log 호출에 개인정보 인자를 넘긴다: " + expression);
                 }

@@ -44,7 +44,7 @@ class AdminSanctionControllerTest {
     private SanctionLiftService sanctionLiftService;
 
     @Test
-    @DisplayName("[F-21] 로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
     void anonymousIsUnauthorized() {
         MvcTestResult lift = mvc.post().uri(SANCTIONS + "/3/lift").with(csrf()).exchange();
 
@@ -54,7 +54,7 @@ class AdminSanctionControllerTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 아닌 회원이 관리자 API를 부르면 403 ACCESS_DENIED이다")
+    @DisplayName("관리자가 아닌 회원이 관리자 API를 부르면 403 ACCESS_DENIED이다")
     void userIsForbidden() {
         MvcTestResult lift = post(member("USER"), SANCTIONS + "/3/lift", null);
 
@@ -64,7 +64,7 @@ class AdminSanctionControllerTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 제재 해제는 사유를 서비스에 넘기고 제재 ID와 상태를 응답하며, 적용 중이 아니면 409 SANCTION_INVALID_STATE이다")
+    @DisplayName("제재 해제는 사유를 서비스에 넘기고 제재 ID와 상태를 응답하며, 적용 중이 아니면 409 SANCTION_INVALID_STATE이다")
     void liftReturnsStatusOrConflict() {
         when(sanctionLiftService.lift(3L, SanctionLiftReason.END_EARLY, ADMIN_ID))
                 .thenReturn(new SanctionLiftResult(3L, "ENDED_EARLY"));
@@ -86,7 +86,7 @@ class AdminSanctionControllerTest {
     }
 
     @Test
-    @DisplayName("[SN-15] 제재 해제 사유가 없거나 비어 있으면 400 INVALID_INPUT이다")
+    @DisplayName("제재 해제 사유가 없거나 비어 있으면 400 INVALID_INPUT이다")
     void liftRejectsMissingReason() {
         MvcTestResult noBody = post(admin(), SANCTIONS + "/3/lift", null);
         MvcTestResult emptyBody = post(admin(), SANCTIONS + "/3/lift", "{}");

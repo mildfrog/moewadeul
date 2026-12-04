@@ -86,7 +86,7 @@ class BasecampLifecycleControllerTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
-    @DisplayName("[F-12] 베이스캠프를 열면 201과 basecampId·status를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("베이스캠프를 열면 201과 basecampId·status를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void openReturnsCreated() {
         // given
         when(basecampOpenService.open(eq(MEMBER_ID), any()))
@@ -106,7 +106,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 합류 조건을 보내면 그대로 서비스에 넘긴다")
+    @DisplayName("합류 조건을 보내면 그대로 서비스에 넘긴다")
     void joinConditionIsPassedToService() {
         // given
         when(basecampOpenService.open(eq(MEMBER_ID), any()))
@@ -125,7 +125,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 제목이 100자이면 받고, 101자이면 title 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("제목이 100자이면 받고, 101자이면 title 필드 오류로 400 INVALID_INPUT을 응답한다")
     void titleLengthBoundary() {
         // given
         when(basecampOpenService.open(eq(MEMBER_ID), any()))
@@ -148,7 +148,7 @@ class BasecampLifecycleControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("bodiesWithMissingRequiredValue")
-    @DisplayName("[F-12] 필수 값이 없거나 비어 있으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("필수 값이 없거나 비어 있으면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void openRejectsMissingRequiredValue(String description, String requestBody) {
         // when
         MvcTestResult result = post(verified(), requestBody);
@@ -202,7 +202,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 로그인하지 않은 사용자가 열면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 열면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousIsUnauthorized() {
         // when
         MvcTestResult result = mvc.post()
@@ -219,7 +219,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][TR-03] 이메일 인증 전의 회원이 열면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증 전의 회원이 열면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberIsForbidden() {
         // when
         MvcTestResult result = post(unverified(), VALID_BODY);
@@ -231,7 +231,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] CSRF 토큰 없이 열면 403을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 열면 403을 응답하고 서비스를 부르지 않는다")
     void missingCsrfIsForbidden() {
         // when
         MvcTestResult result = mvc.post()
@@ -248,7 +248,7 @@ class BasecampLifecycleControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("serviceErrors")
-    @DisplayName("[F-12] 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
+    @DisplayName("서비스가 던진 오류는 코드와 상태 그대로 응답한다")
     void serviceErrorsAreMapped(BusinessException error, HttpStatus status) {
         // given
         when(basecampOpenService.open(eq(MEMBER_ID), any())).thenThrow(error);
@@ -277,7 +277,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-12] 마감·재개·확정·취소는 200과 basecampId·status를 응답하고, 경로의 ID와 로그인한 회원 ID를 서비스에 넘긴다")
+    @DisplayName("마감·재개·확정·취소는 200과 basecampId·status를 응답하고, 경로의 ID와 로그인한 회원 ID를 서비스에 넘긴다")
     void transitionsReturnStatus() {
         // given
         when(basecampTransitionService.close(77L, MEMBER_ID))
@@ -304,7 +304,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14] 연락 수단을 등록하면 200과 basecampId·status를 응답하고, 연락 수단을 서비스에 넘긴다")
+    @DisplayName("연락 수단을 등록하면 200과 basecampId·status를 응답하고, 연락 수단을 서비스에 넘긴다")
     void registerContactReturnsStatus() {
         // given
         when(basecampEditService.registerContact(77L, MEMBER_ID, CONTACT_URL))
@@ -319,7 +319,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14] 수정하면 200과 basecampId·status를 응답하고, 보낸 필드만 서비스에 넘긴다")
+    @DisplayName("수정하면 200과 basecampId·status를 응답하고, 보낸 필드만 서비스에 넘긴다")
     void reviseReturnsStatus() {
         // given
         when(basecampEditService.revise(eq(77L), eq(MEMBER_ID), any()))
@@ -337,7 +337,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14] 로그인하지 않은 사용자는 수동 전이·연락 수단·수정이 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
+    @DisplayName("로그인하지 않은 사용자는 수동 전이·연락 수단·수정이 401이고, 이메일 인증 전의 회원은 403 MEMBER_NOT_VERIFIED다")
     void manualEndpointsRequireVerifiedLogin() {
         for (String[] endpoint : manualEndpoints()) {
             // when
@@ -353,7 +353,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14] CSRF 토큰 없이 수동 전이·연락 수단·수정을 요청하면 403이다")
+    @DisplayName("CSRF 토큰 없이 수동 전이·연락 수단·수정을 요청하면 403이다")
     void manualEndpointsRequireCsrf() {
         for (String[] endpoint : manualEndpoints()) {
             // when
@@ -367,7 +367,7 @@ class BasecampLifecycleControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidContactBodies")
-    @DisplayName("[F-14] 연락 수단이 없거나 공백이거나 255자를 넘거나 https URL이 아니면 400 INVALID_INPUT이고 fieldErrors가 있다")
+    @DisplayName("연락 수단이 없거나 공백이거나 255자를 넘거나 https URL이 아니면 400 INVALID_INPUT이고 fieldErrors가 있다")
     void registerContactRejectsInvalidContact(String body) {
         // when
         MvcTestResult result = send("PUT", BASECAMP + "/contact", verified(), true, body);
@@ -399,7 +399,7 @@ class BasecampLifecycleControllerTest {
                 "{\"description\":\"\"}",
                 "{\"title\":\"가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나다라마바사아자차카타파하\"}"
             })
-    @DisplayName("[F-14] 수정할 필드를 하나도 보내지 않았거나 제목·설명이 비었거나 너무 길면 400 INVALID_INPUT이고 fieldErrors가 있다")
+    @DisplayName("수정할 필드를 하나도 보내지 않았거나 제목·설명이 비었거나 너무 길면 400 INVALID_INPUT이고 fieldErrors가 있다")
     void reviseRejectsInvalidBody(String body) {
         // when
         MvcTestResult result = send("PATCH", BASECAMP, verified(), true, body);
@@ -412,7 +412,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-14] 수동 전이·수정 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
+    @DisplayName("수동 전이·수정 서비스가 던진 오류는 코드와 상태 그대로 응답한다")
     void manualErrorsAreMapped() {
         // given
         when(basecampTransitionService.close(77L, MEMBER_ID))
@@ -482,7 +482,7 @@ class BasecampLifecycleControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-03] Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("Idempotency-Key 헤더가 없으면 400 IDEMPOTENCY_KEY_REQUIRED이고 서비스를 부르지 않는다")
     void openRequiresIdempotencyKey() {
         // when
         MvcTestResult result = mvc.post()
