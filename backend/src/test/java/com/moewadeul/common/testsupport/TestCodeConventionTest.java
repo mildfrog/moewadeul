@@ -70,19 +70,30 @@ class TestCodeConventionTest {
                 .withImportOption(new ImportOption.OnlyIncludeTests())
                 .importPackages("com.moewadeul");
 
+        assertThat(untaggedThreadStartingIntegrationTests(testClasses))
+                .as("CPU 경합에 타이밍이 흔들리지 않도록 @Tag(\"%s\")를 단다", CONCURRENCY_TAG)
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "ExecutorService 의존, 중첩 클래스의 Thread.ofVirtual 호출, new Thread 를 하는 통합 테스트를 찾고, 태그를 단 것과 통합 테스트가 아닌 것은 넘긴다")
+    void threadStartingIntegrationTestsAreFound() {
+        String root = "archfixture.concurrency";
+        assertThat(untaggedThreadStartingIntegrationTests(new ClassFileImporter().importPackages(root)))
+                .containsExactly(root + ".ExecutorProbe", root + ".NestedVirtualThreadProbe", root + ".NewThreadProbe");
+    }
+
+    static List<String> untaggedThreadStartingIntegrationTests(JavaClasses testClasses) {
         Map<String, List<JavaClass>> byTopLevel = testClasses.stream()
                 .collect(Collectors.groupingBy(c -> c.getName().split("\\$")[0], TreeMap::new, Collectors.toList()));
-        List<String> untagged = byTopLevel.entrySet().stream()
+        return byTopLevel.entrySet().stream()
                 .filter(e -> testClasses.contain(e.getKey()))
                 .filter(e -> testClasses.get(e.getKey()).isMetaAnnotatedWith(IntegrationTest.class))
                 .filter(e -> e.getValue().stream().anyMatch(TestCodeConventionTest::startsThreads))
                 .filter(e -> !isTaggedConcurrency(testClasses.get(e.getKey())))
                 .map(Map.Entry::getKey)
                 .toList();
-
-        assertThat(untagged)
-                .as("CPU 경합에 타이밍이 흔들리지 않도록 @Tag(\"%s\")를 단다", CONCURRENCY_TAG)
-                .isEmpty();
     }
 
     private static boolean startsThreads(JavaClass testClass) {
