@@ -1,14 +1,14 @@
 package com.moewadeul.content.memory.application;
 
 import com.moewadeul.common.storage.ImageStorage;
-import com.moewadeul.content.image.domain.ImageAttachments;
+import com.moewadeul.content.image.application.ImageAttachmentService;
 import com.moewadeul.content.memory.domain.MemoryImage;
 import com.moewadeul.content.memory.domain.MemoryImageRepository;
 import java.time.Clock;
 import org.springframework.stereotype.Component;
 
 @Component
-class MemoryImageAttachments extends ImageAttachments<MemoryImage> {
+class MemoryImageAttachments extends ImageAttachmentService<MemoryImage> {
 
     MemoryImageAttachments(MemoryImageRepository memoryImageRepository, ImageStorage imageStorage, Clock clock) {
         super(MemoryImage.KIND, memoryImageRepository, imageStorage, clock);

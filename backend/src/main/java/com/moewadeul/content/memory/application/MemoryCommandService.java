@@ -4,7 +4,7 @@ import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.transaction.OutsideTransaction;
-import com.moewadeul.content.image.domain.ImageAttachments;
+import com.moewadeul.content.image.application.ImageAttachmentService;
 import com.moewadeul.content.memory.domain.Memory;
 import com.moewadeul.content.memory.domain.MemoryDetails;
 import com.moewadeul.content.memory.domain.MemoryRepository;
@@ -53,7 +53,8 @@ public class MemoryCommandService {
         if (imageIds.present()) {
             loadOwnMemory(memberId, memoryId);
             if (imageIds.value() == null) {
-                throw new InvalidFieldException(ImageAttachments.FIELD, "imageIds는 비울 수 없어요. 사진을 모두 떼려면 빈 배열을 보내 주세요.");
+                throw new InvalidFieldException(
+                        ImageAttachmentService.FIELD, "imageIds는 비울 수 없어요. 사진을 모두 떼려면 빈 배열을 보내 주세요.");
             }
             memoryImageAttachments.precheck(memberId, memoryId, imageIds.value());
         }

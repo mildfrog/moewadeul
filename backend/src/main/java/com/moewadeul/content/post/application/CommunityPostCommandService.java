@@ -5,7 +5,7 @@ import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.patch.PatchField;
 import com.moewadeul.common.transaction.OutsideTransaction;
-import com.moewadeul.content.image.domain.ImageAttachments;
+import com.moewadeul.content.image.application.ImageAttachmentService;
 import com.moewadeul.content.post.domain.CommunityPost;
 import com.moewadeul.content.post.domain.CommunityPostRepository;
 import com.moewadeul.spot.place.application.ActiveSpotChecker;
@@ -56,7 +56,7 @@ public class CommunityPostCommandService {
             loadOwnActivePost(memberId, postId);
             if (imageIds.value() == null) {
                 throw new InvalidFieldException(
-                        ImageAttachments.FIELD, "imageIds는 비울 수 없어요. 이미지를 모두 떼려면 빈 배열을 보내 주세요.");
+                        ImageAttachmentService.FIELD, "imageIds는 비울 수 없어요. 이미지를 모두 떼려면 빈 배열을 보내 주세요.");
             }
             communityImageAttachments.precheck(memberId, postId, imageIds.value());
         }

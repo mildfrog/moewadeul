@@ -1,6 +1,5 @@
 package com.moewadeul.outbox.event.application;
 
-import com.moewadeul.common.transaction.InsideTransaction;
 import com.moewadeul.outbox.event.domain.OutboxEvent;
 import com.moewadeul.outbox.event.domain.OutboxEventDraft;
 import com.moewadeul.outbox.event.domain.OutboxEventRepository;
@@ -12,6 +11,8 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -25,13 +26,14 @@ public class OutboxEventRecorder {
     private final JsonMapper jsonMapper;
     private final Clock clock;
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void record(String eventType, String aggregateType, long aggregateId, Object payload) {
         recordDeferred(eventType, aggregateType, aggregateId, payload, Duration.ZERO);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void recordDeferred(
             String eventType, String aggregateType, long aggregateId, Object payload, Duration delay) {
-        InsideTransaction.require("outbox 이벤트는 원래 작업과 같은 트랜잭션에서 기록해야 한다.");
         Instant now = Instant.now(clock);
         Instant lockedUntil = delay.isZero() ? null : now.plus(delay);
         String payloadJson = toJson(payload);
@@ -48,6 +50,7 @@ public class OutboxEventRecorder {
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void recordAll(List<OutboxEventDraft> events) {
         events.forEach(event -> record(event.eventType(), event.aggregateType(), event.aggregateId(), event.payload()));
     }
