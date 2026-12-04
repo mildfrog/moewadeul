@@ -32,6 +32,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import org.hibernate.boot.model.naming.Identifier;
+import org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -159,17 +161,20 @@ class MapperEnumLiteralTest {
         }
     }
 
-    // 프로젝트는 물리 네이밍 전략을 따로 두지 않아, Spring Boot 기본(camelCase → snake_case)이 적용된다.
+    // 프로젝트는 물리 네이밍 전략을 따로 두지 않아, Spring Boot 기본인 Hibernate 스네이크 케이스 전략이 적용된다.
+    private static final PhysicalNamingStrategySnakeCaseImpl NAMING = new PhysicalNamingStrategySnakeCaseImpl();
+
     private static String columnName(Field field) {
         Column column = field.getAnnotation(Column.class);
         if (column != null && !column.name().isEmpty()) {
             return column.name();
         }
-        return field.getName().replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase();
+        return NAMING.toPhysicalColumnName(Identifier.toIdentifier(field.getName()), null)
+                .getText();
     }
 
     @Test
-    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수이고, 엔티티 없는 표는 enum 열 목록에 올라 있다")
+    @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수이고, 엔티티 없는 표의 열과 리터럴을 비교하면 그 표가 enum 열 목록에 올라 있다")
     void mapperLiteralsAreConstantsOfTheOwningEnum() throws Exception {
         Report report = scanMappers();
 
