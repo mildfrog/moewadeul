@@ -23,10 +23,10 @@ class GateSelectionTest(unittest.TestCase):
     def test_백엔드_테스트만_바뀌면_단위_테스트만_돈다(self):
         self.assertEqual(list(selected(["backend/src/test/java/com/moewadeul/spot/XTest.java"])), ["backend-unit"])
 
-    def test_모듈마다_tests_인자가_붙고_api가_바뀌면_권한_커버리지가_붙는다(self):
+    def test_모듈마다_tests_인자가_붙고_presentation이_바뀌면_권한_커버리지가_붙는다(self):
         files = [
-            "backend/src/main/java/com/moewadeul/spot/api/SpotController.java",
-            "backend/src/main/java/com/moewadeul/review/service/ReviewService.java",
+            "backend/src/main/java/com/moewadeul/spot/place/presentation/SpotController.java",
+            "backend/src/main/java/com/moewadeul/review/post/application/ReviewService.java",
         ]
         command = selected(files)["backend-integration"]
         self.assertEqual(
@@ -47,8 +47,8 @@ class GateSelectionTest(unittest.TestCase):
             ],
         )
 
-    def test_api가_안_바뀌면_권한_커버리지는_빠진다(self):
-        command = selected(["backend/src/main/java/com/moewadeul/review/service/ReviewService.java"])["backend-integration"]
+    def test_presentation이_안_바뀌면_권한_커버리지는_빠진다(self):
+        command = selected(["backend/src/main/java/com/moewadeul/review/post/application/ReviewService.java"])["backend-integration"]
         self.assertNotIn("com.moewadeul.common.security.EndpointAuthorizationCoverageIntegrationTest", command)
 
     def test_모듈_밖_main_변경은_통합_테스트_전체를_돈다(self):

@@ -276,7 +276,9 @@ class ArchitectureRulesTest {
                 "spot.place.application.SpotService",
                 "spot.place.infrastructure.SpotJpaRepository",
                 "spot.place.application.SpotFinder",
-                "spot.place.infrastructure.SpotStore");
+                "spot.place.infrastructure.SpotStore",
+                "spot.place.application.SpotPager",
+                "spot.place.infrastructure.SpotPageStore");
         assertThatThrownBy(() -> Rule.APPLICATION_JPA_REPOSITORY.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r9.jpa"))
                 .hasMessageNotContaining("SpotReader");
     }
