@@ -103,7 +103,7 @@ class MapperTableAccessTest {
             Pattern.compile("(?:\\s+(?:AS\\s+)?[a-z_][a-z0-9_]*)?\\s*,", Pattern.CASE_INSENSITIVE);
 
     @Test
-    @DisplayName("매퍼 SQL은 자기 모듈이 소유한 표를 쓰고, 다른 모듈의 표는 그 모듈에 의존할 수 있을 때만 읽는다")
+    @DisplayName("매퍼 SQL은 소유 목록에 있는 표만, 쉼표 조인 없이 쓰고, 쓰기는 자기 모듈의 표에만, 다른 모듈의 표 읽기는 그 모듈에 의존할 수 있을 때만 한다")
     void mapperSqlTouchesOnlyAllowedTables() throws Exception {
         Scan scan = scan(MAIN_MAPPER_ROOT, ModuleDependencies.allowed());
 
