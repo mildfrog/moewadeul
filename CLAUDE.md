@@ -7,10 +7,11 @@
 - 최상위 패키지가 모듈이고, 모듈 안은 기능 패키지와 계층 패키지로 나눈다(`com.moewadeul.<모듈>.<기능>.<계층>`). 계층 패키지는 `presentation`·`application`·`domain`·`infrastructure` 넷이고, 모듈의 클래스는 모두 그중 하나에 둔다. `@Controller`·`@ControllerAdvice`는 presentation, `@Service`는 application, `@Entity`·`@Embeddable`·`@MappedSuperclass`와 애그리거트 저장소는 domain, `@Mapper`와 `@Repository`는 infrastructure에 둔다. 애그리거트 저장소는 Spring Data의 `Repository<엔티티, ID>`만 상속하고 호출하는 메서드만 선언한다(`@Query`·`@Lock`도 여기에 단다). `JpaRepository`·`CrudRepository`·`PagingAndSortingRepository`를 상속하면 메서드가 통째로 열리므로 infrastructure에 두고, application은 그런 저장소를 쓰지 않는다. 계층은 presentation → application → domain 방향으로만 의존하고, presentation은 저장소와 `common.storage`·`common.mail`을 직접 쓰지 않는다. `common`은 계층 패키지 없이 기술 단위(`security`·`error`·`storage` 등)로 나누고, DB 표를 가진 기능을 두지 않는다. 그런 기능은 모듈로 만든다(예: 감사 로그는 admin, outbox 기록은 outbox, 신고·검토는 moderation).
 - 같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다. 두 기능이 서로를 쓰게 되면 공통 부분을 아래 기능으로 내리거나, 둘을 함께 쓰는 일을 위 기능으로 올린다(예: program은 catalog ← enrollment ← query ← management). 아래 기능이 위 기능의 판단을 받아야 하면 아래 기능의 domain에 인터페이스를 두고 위 기능이 구현한다(예: trust.companion의 `TrustLevelGate`를 trust.profile의 `TrustSummaryService`가 구현). 순환은 `ArchitectureTest`가 예외 없이 막는다.
 - 모듈 경계는 Spring Modulith로 검사한다. 다른 모듈은 그 모듈이 `@NamedInterface(name = "api", propagate = false)`를 붙인 타입으로만 부른다. 중첩 타입도 따로 붙여야 열린다. 허용된 모듈 의존은 각 모듈 루트의 `package-info.java`에 `@ApplicationModule(allowedDependencies = {...})`로 적는다. 대상은 `"member :: api"`처럼 api를 지정하고, api 타입이 없어 표 읽기나 외래 키로만 의존하는 모듈은 이름만, `common`은 늘 `"common"`으로 적는다. 선언에 없는 의존이 필요하면 코드를 고치기 전에 이슈에 적고 멈춘다. 매퍼 SQL로 다른 모듈의 표를 읽는 것과 외래 키로 가리키는 것도 의존이다. 읽거나 가리키는 모듈이 그 모듈에 의존할 수 있을 때만 하고, `MapperTableAccessTest`와 `ForeignKeyDirectionIntegrationTest`가 검사한다. 여러 모듈의 표를 모아 보여 주는 화면 조회는 그 모듈들 위의 모듈에 둔다(예: 장소 상세는 spotdetail).
-- 관리자 API는 그 기능을 가진 모듈 안에 둔다. 관리자 응답에는 회원 이메일과 연락 수단을 넣지 않는다.
-- `@Transactional`은 application 계층 클래스에만 둔다. 트랜잭션은 기본으로 서비스 메서드의 `@Transactional`로 연다. 해시 계산·외부 호출·건마다 커밋하는 반복처럼 트랜잭션 밖에서 해야 할 일이 있으면, 그 메서드는 `OutsideTransaction.require`로 밖임을 확인하고 같은 서비스 안에서 `TransactionTemplate`으로 필요한 구간만 감싼다. 트랜잭션을 여는 일만 맡는 클래스를 따로 두지 않는다.
+- 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보를 넣지 않는다.
+- `@Transactional`은 application 계층 클래스에만 둔다. 트랜잭션은 기본으로 서비스 메서드의 `@Transactional`로 연다. 해시 계산·외부 호출·건마다 커밋하는 반복처럼 트랜잭션 밖에서 해야 할 일이 있으면, 그 메서드는 `OutsideTransaction.require`로 밖임을 확인하고 같은 서비스 안에서 `TransactionTemplate`으로 필요한 구간만 감싼다.
 - `@Scheduled` 메서드와 `ScheduledTaskRegistrar`로 등록한 작업은 `ScheduledJobRunner`를 거친다. 현재 시각은 주입한 `Clock`으로만 얻는다.
-- 이 규칙들은 `ArchitectureTest`가 CI에서 검사한다. 모듈 경계는 `ApplicationModules.verify()`, 나머지는 ArchUnit 규칙이다.
+- 스캔되는 빈은 이름이 겹치지 않게 하고, JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다.
+- 이 절의 규칙은 `backend/src/test/java/com/moewadeul/common/architecture/` 아래 테스트가 CI에서 검사한다. 모듈 경계는 `ApplicationModules.verify()`, 계층·배치·순환은 ArchUnit, 표 읽기와 외래 키는 매퍼·스키마 검사가 본다.
 
 ## 보안
 
@@ -23,6 +24,7 @@
 - 스키마 변경은 `backend/src/main/resources/db/migration/`에 새 Flyway 파일로만 한다. 이미 있는 마이그레이션은 고치지 않는다. 번호는 가장 큰 번호 다음이다.
 - MySQL은 외래 키가 자동으로 만든 인덱스를, 같은 열로 시작하는 새 인덱스가 생기면 스스로 지운다. 그 인덱스를 다시 `DROP INDEX`하지 않는다. AI가 이 DROP을 넣어 마이그레이션과 통합 테스트가 실패한 적이 있다(PR #696, `V58__community_comment_post_status_index.sql`).
 - 인덱스나 쿼리를 바꾸면 `EXPLAIN`으로 쓰는 인덱스를 확인하는 통합 테스트를 함께 둔다.
+- 매퍼의 `${}`는 공용 `<sql>` 조각 안에서 include의 글자 property로만 쓴다. enum 열과 비교하는 문자열은 그 enum의 상수로만 쓴다.
 
 ## 테스트와 검증
 
@@ -33,7 +35,7 @@
 - 프론트엔드는 `cd frontend && npm ci && npm run build && npm run lint && npm test && npm run format:check`.
 - 구조 규칙(모듈·기능·계층 배치와 의존)에는 기존 위반을 봐주는 동결 기록이나 예외 표를 두지 않는다. 규칙을 새로 만들면 위반을 먼저 모두 고친다. 개인정보 규칙처럼 이름만으로 판정할 수 없는 필드를 받아 주는 예외는 이유와 함께 표에 적고, 쓰이지 않는 항목이 남으면 실패하게 둔다(예: `ADMIN_RESPONSE_EXEMPTIONS`).
 - 동시성 문제를 고칠 때는 고치기 전에 실패하는 통합 테스트를 먼저 커밋하고, 고친 뒤 통과하는 순서로 쌓는다.
-- 테스트의 `@DisplayName`에는 기능·정책 ID를 앞에 붙인다(예: `[NFR-07]`).
+- 테스트에서 CSRF 토큰은 `TestCsrf.csrf()`로 넣는다. 테스트의 JDK 프록시는 빈의 인터페이스를 모두 감싸지 않고 고른 도메인 포트만 감싼다(`TestCodeConventionTest`).
 - 화면 흐름 검증은 `.claude/skills/verify-moewadeul/`, 부하 측정은 `backend/load-test/README.md`를 따른다.
 
 ## PR
