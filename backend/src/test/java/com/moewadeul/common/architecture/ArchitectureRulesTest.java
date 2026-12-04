@@ -349,7 +349,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언끼리의 순환을 찾는다")
+    @DisplayName("[ADR-005] 허용 의존 선언은 Modulith 모델에서 모듈 → 대상 모듈 표로 읽고, 선언이 없는 모듈과 선언끼리의 순환을 찾는다")
     void moduleDependenciesReadDeclarationsAndFindCycles() {
         ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
 
@@ -357,6 +357,7 @@ class ArchitectureRulesTest {
                 .containsEntry("spot", Set.of("member", "common"))
                 .containsEntry("weather", Set.of())
                 .containsEntry("common", Set.of());
+        assertThat(ModuleDependencies.undeclared(modules)).containsExactly("billing");
         assertThat(ModuleDependencies.cycle(Map.of("a", Set.of("b"), "b", Set.of("a"))))
                 .hasValueSatisfying(cycle -> assertThat(cycle).contains("a").contains("b"));
     }
