@@ -10,14 +10,9 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
-import com.tngtech.archunit.core.domain.JavaParameterizedType;
-import com.tngtech.archunit.core.domain.JavaType;
-import com.tngtech.archunit.core.domain.JavaTypeVariable;
-import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -25,8 +20,6 @@ import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -355,41 +348,10 @@ public final class ArchitectureRules {
     }
 
     private static Set<JavaClass> signatureTypes(JavaMethod method) {
-        List<JavaType> signature = new ArrayList<>(method.getParameterTypes());
-        signature.add(method.getReturnType());
-        signature.addAll(method.getThrowsClause().getTypes());
-        Set<JavaClass> types = new LinkedHashSet<>();
-        Set<JavaType> visited = new HashSet<>();
-        signature.forEach(type -> collectSignatureTypes(type, types, visited));
+        Set<JavaClass> types = new LinkedHashSet<>(method.getAllInvolvedRawTypes());
+        types.addAll(method.getThrowsClause().getTypes());
+        types.removeIf(type -> type.isArray() || type.isPrimitive());
         return types;
-    }
-
-    private static void collectSignatureTypes(JavaType type, Set<JavaClass> types, Set<JavaType> visited) {
-        if (!visited.add(type)) {
-            return;
-        }
-        switch (type) {
-            case JavaParameterizedType parameterized -> {
-                collectSignatureTypes(parameterized.toErasure(), types, visited);
-                parameterized
-                        .getActualTypeArguments()
-                        .forEach(argument -> collectSignatureTypes(argument, types, visited));
-            }
-            case JavaWildcardType wildcard -> {
-                wildcard.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-                wildcard.getLowerBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-            }
-            case JavaTypeVariable<?> variable ->
-                variable.getUpperBounds().forEach(bound -> collectSignatureTypes(bound, types, visited));
-            case JavaGenericArrayType array -> collectSignatureTypes(array.getComponentType(), types, visited);
-            case JavaClass javaClass -> {
-                JavaClass base = javaClass.isArray() ? javaClass.getBaseComponentType() : javaClass;
-                if (!base.isPrimitive()) {
-                    types.add(base);
-                }
-            }
-            default -> {}
-        }
     }
 
     private static boolean isAccessibleEverywhere(JavaClass javaClass) {
