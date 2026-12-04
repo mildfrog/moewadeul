@@ -3,6 +3,7 @@ package com.moewadeul.weather.forecast.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.io.IOException;
@@ -28,12 +29,9 @@ class ExternalWaitThreadBudgetTest {
     @DisplayName("동시 호출 한도를 둔 외부 API의 대기 스레드와 날씨 캐시 대기 수를 모두 더해도 운영 Tomcat 스레드에 DB만 쓰는 요청의 몫이 남는다")
     void externalWaitsLeaveRoomForDbOnlyRequests() throws IOException {
         PropertyResolver prod = prodProperties();
-        List<ConcurrencyLimit> limits = new ClassFileImporter()
-                .withImportOption(new ImportOption.DoNotIncludeTests()).importPackages("com.moewadeul").stream()
-                        .filter(javaClass -> !javaClass.isAnnotation())
-                        .map(JavaClass::reflect)
-                        .flatMap(ExternalWaitThreadBudgetTest::concurrencyLimits)
-                        .toList();
+        List<ConcurrencyLimit> limits = limitsIn(new ClassFileImporter()
+                .withImportOption(new ImportOption.DoNotIncludeTests())
+                .importPackages("com.moewadeul"));
         int externalWaits = WeatherCaches.MAX_WAITERS
                 + limits.stream()
                         .mapToInt(limit -> Integer.parseInt(prod.resolveRequiredPlaceholders(limit.limitString())))
@@ -46,6 +44,22 @@ class ExternalWaitThreadBudgetTest {
                         "외부 대기 %d개에 DB만 쓰는 요청 몫 %d개를 더한 만큼 application-prod.yml의 server.tomcat.threads.max를 올린다",
                         externalWaits, DB_ONLY_REQUEST_THREADS)
                 .isGreaterThanOrEqualTo(DB_ONLY_REQUEST_THREADS);
+    }
+
+    @Test
+    @DisplayName("클래스에 단 한도는 메서드 한도와 상관없이 한 번, 메서드에 단 한도는 하나씩, 합성 애너테이션으로 단 한도도 세고 애너테이션 선언 자체는 세지 않는다")
+    void limitsAreCollectedOncePerDeclaration() {
+        assertThat(limitsIn(new ClassFileImporter().importPackages("archfixture.concurrencylimit")))
+                .extracting(ConcurrencyLimit::limitString)
+                .containsExactlyInAnyOrder("3", "2", "5", "4");
+    }
+
+    static List<ConcurrencyLimit> limitsIn(JavaClasses classes) {
+        return classes.stream()
+                .filter(javaClass -> !javaClass.isAnnotation())
+                .map(JavaClass::reflect)
+                .flatMap(ExternalWaitThreadBudgetTest::concurrencyLimits)
+                .toList();
     }
 
     // 클래스에 단 한도는 그 클래스의 메서드가 함께 쓰므로 한 번만 센다.
