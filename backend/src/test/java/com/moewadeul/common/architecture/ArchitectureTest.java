@@ -32,9 +32,16 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
-    void classesSitInLayerPackagesMatchingTheirRole() {
-        ArchitectureRules.layerPlacementRule(ROOT_PACKAGE).check(productionClasses);
+    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+    void classesSitInLayerPackages() {
+        ArchitectureRules.layerPackagesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName(
+            "[ADR-005] @Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소는 infrastructure 에 둔다")
+    void classesSitInLayerOfTheirRole() {
+        ArchitectureRules.layerRolesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -87,27 +94,16 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 계층은 presentation·application·infrastructure 계층에 의존하지 않는다")
-    void domainDoesNotDependOnApiOrInfra() {
-        ArchitectureRules.domainIndependenceRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] presentation 계층은 영속 계층을 직접 쓰지 않는다")
-    void apiDoesNotUsePersistenceDirectly() {
-        ArchitectureRules.apiPersistenceRule(ROOT_PACKAGE).check(productionClasses);
+    @DisplayName(
+            "[ADR-005] 계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
+    void layersDependOnlyInDirection() {
+        ArchitectureRules.layerDependenciesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
     @DisplayName("[ADR-009] application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] presentation 계층은 common.storage·common.mail 을 직접 쓰지 않는다")
-    void apiDoesNotUseExternalAdaptersDirectly() {
-        ArchitectureRules.apiExternalAdapterRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -123,15 +119,9 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-012] @Scheduled 메서드는 모두 ScheduledJobRunner를 거친다")
-    void scheduledMethodsRunThroughJobRunner() {
+    @DisplayName("[ADR-012] @Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
+    void scheduledWorkRunsThroughJobRunner() {
         ArchitectureRules.scheduledJobsRunThroughRunnerRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-012] ScheduledTaskRegistrar 로 작업을 등록하는 클래스는 ScheduledJobRunner를 거친다")
-    void registrarTasksRunThroughJobRunner() {
-        ArchitectureRules.scheduledTaskRegistrarUsesRunnerRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test

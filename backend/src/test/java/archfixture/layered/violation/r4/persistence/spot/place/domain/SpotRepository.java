@@ -1,3 +1,7 @@
 package archfixture.layered.violation.r4.persistence.spot.place.domain;
 
-public interface SpotRepository {}
+import org.springframework.data.repository.NoRepositoryBean;
+import org.springframework.data.repository.Repository;
+
+@NoRepositoryBean
+public interface SpotRepository extends Repository<Object, Long> {}

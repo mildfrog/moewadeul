@@ -1,5 +1,6 @@
-package com.moewadeul.publicdata.gocamping.domain;
+package com.moewadeul.publicdata.gocamping.application;
 
+import com.moewadeul.publicdata.gocamping.domain.GoCampingRecord;
 import com.moewadeul.spot.publicspot.application.PublicSpotCommand;
 import com.moewadeul.spot.publicspot.domain.PublicSpotOperatingStatus;
 import com.moewadeul.spot.publicspot.domain.PublicSpotSetting;

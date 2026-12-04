@@ -1,4 +1,4 @@
-package archfixture.layered.violation.r12.registrar.spot.place.domain;
+package archfixture.layered.violation.r7.bypass.spot.place.domain;
 
 import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 

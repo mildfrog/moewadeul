@@ -1,7 +1,7 @@
-package archfixture.layered.violation.r4.common.spot.place.domain;
+package archfixture.layered.violation.r0.roles.spot.place.infrastructure;
 
 import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.repository.Repository;
 
 @NoRepositoryBean
-public interface SpotPhotoStore extends Repository<Object, Long> {}
+interface SpotStore extends Repository<Object, Long> {}

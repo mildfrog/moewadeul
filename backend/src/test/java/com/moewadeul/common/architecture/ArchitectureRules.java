@@ -1,6 +1,10 @@
 package com.moewadeul.common.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
@@ -16,6 +20,7 @@ import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.core.domain.properties.CanBeAnnotated;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvent;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
@@ -43,26 +48,11 @@ public final class ArchitectureRules {
     private static final String PACKAGE_INFO = "package-info";
 
     private static final String APPLICATION = "application";
-    private static final String API = "presentation";
+    private static final String PRESENTATION = "presentation";
     private static final String DOMAIN = "domain";
-    private static final String INFRA = "infrastructure";
-    private static final Set<String> LAYERS = Set.of(API, APPLICATION, DOMAIN, INFRA);
-
-    private static final List<String> API_ANNOTATIONS = List.of(
-            "org.springframework.stereotype.Controller",
-            "org.springframework.web.bind.annotation.ControllerAdvice",
-            "org.springframework.web.bind.annotation.RequestMapping");
-    private static final List<String> INFRA_ANNOTATIONS =
-            List.of("org.apache.ibatis.annotations.Mapper", "org.springframework.stereotype.Repository");
-    private static final List<String> DOMAIN_ANNOTATIONS =
-            List.of("jakarta.persistence.Entity", "jakarta.persistence.Embeddable");
-    private static final List<String> APPLICATION_ANNOTATIONS = List.of("org.springframework.stereotype.Service");
-    private static final List<String> INFRA_SUFFIXES = List.of("JpaRepository", "Row", "Client", "Adapter", "Mapper");
-    private static final List<String> API_SUFFIXES = List.of("Request", "Response");
-    private static final List<String> APPLICATION_SUFFIXES =
-            List.of("Service", "Command", "Result", "Scheduler", "Item", "Summary", "View", "Query");
-    private static final String COMPONENT = "org.springframework.stereotype.Component";
-
+    private static final String INFRASTRUCTURE = "infrastructure";
+    private static final List<String> LAYER_NAMES = List.of(PRESENTATION, APPLICATION, DOMAIN, INFRASTRUCTURE);
+    private static final List<String> EXTERNAL_ADAPTER_PACKAGES = List.of("storage", "mail");
     private static final String SCHEDULED = "org.springframework.scheduling.annotation.Scheduled";
     private static final String SCHEDULES = "org.springframework.scheduling.annotation.Schedules";
     private static final String SCHEDULED_JOB_RUNNER = "com.moewadeul.common.scheduling.ScheduledJobRunner";
@@ -91,61 +81,99 @@ public final class ArchitectureRules {
             "org.springframework.data.repository.CrudRepository",
             "org.springframework.data.repository.PagingAndSortingRepository");
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
-    private static final List<String> EXTERNAL_ADAPTER_PACKAGES = List.of("storage", "mail");
-    private static final List<String> PERSISTENCE_NAME_SUFFIXES = List.of("Repository", "Mapper");
     private static final List<String> TRANSACTIONAL_TYPES =
             List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
 
     private ArchitectureRules() {}
 
-    /** 다른 계층 규칙은 계층을 패키지 이름으로 읽어서, 계층 패키지 밖의 클래스는 이 규칙만 잡는다. */
-    public static ArchRule layerPlacementRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(sitInLayerPackageMatchingRole(scope))
-                .as("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
+    public static ArchRule layerPackagesRule(String rootPackage) {
+        return classes()
+                .that(inModules(rootPackage))
+                .and()
+                .doNotHaveSimpleName(PACKAGE_INFO)
+                .should()
+                .resideInAnyPackage(LAYER_NAMES.stream()
+                        .map(layer -> layerPackage(rootPackage, layer))
+                        .toArray(String[]::new))
+                .as("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+                .allowEmptyShould(true);
+    }
+
+    public static ArchRule layerRolesRule(String rootPackage) {
+        return CompositeArchRule.of(inLayer(
+                        rootPackage,
+                        PRESENTATION,
+                        annotatedWithAny(
+                                "org.springframework.stereotype.Controller",
+                                "org.springframework.web.bind.annotation.ControllerAdvice")))
+                .and(inLayer(rootPackage, APPLICATION, annotatedWithAny("org.springframework.stereotype.Service")))
+                .and(inLayer(
+                        rootPackage,
+                        DOMAIN,
+                        annotatedWithAny(
+                                ENTITY, "jakarta.persistence.Embeddable", "jakarta.persistence.MappedSuperclass")))
+                .and(inLayer(
+                        rootPackage,
+                        DOMAIN,
+                        DescribedPredicate.describe(
+                                "are aggregate repositories", ArchitectureRules::isAggregateRepository)))
+                .and(inLayer(
+                        rootPackage,
+                        INFRASTRUCTURE,
+                        annotatedWithAny(MYBATIS_MAPPER, "org.springframework.stereotype.Repository")))
+                .and(inLayer(
+                        rootPackage,
+                        INFRASTRUCTURE,
+                        DescribedPredicate.describe("open all repository methods", ArchitectureRules::opensAllMethods)))
+                .as(
+                        "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와"
+                                + " 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를"
+                                + " 상속한 저장소는 infrastructure 에 둔다");
+    }
+
+    public static ArchRule layerDependenciesRule(String rootPackage) {
+        DescribedPredicate<JavaClass> inDomain = resideInAPackage(layerPackage(rootPackage, DOMAIN) + "..");
+        DescribedPredicate<JavaClass> repository = DescribedPredicate.and(
+                inDomain,
+                DescribedPredicate.describe("are Spring Data repositories", ArchitectureRules::isAggregateRepository));
+        return layeredArchitecture()
+                .consideringOnlyDependenciesInLayers()
+                .layer("Presentation")
+                .definedBy(layerPackage(rootPackage, PRESENTATION) + "..")
+                .layer("Application")
+                .definedBy(layerPackage(rootPackage, APPLICATION) + "..")
+                .layer("Repository")
+                .definedBy(repository)
+                .layer("Domain")
+                .definedBy(DescribedPredicate.and(inDomain, DescribedPredicate.not(repository)))
+                .layer("Infrastructure")
+                .definedBy(layerPackage(rootPackage, INFRASTRUCTURE) + "..")
+                .layer("ExternalAdapter")
+                .definedBy(EXTERNAL_ADAPTER_PACKAGES.stream()
+                        .map(name -> rootPackage + "." + COMMON + "." + name + "..")
+                        .toArray(String[]::new))
+                .whereLayer("Presentation")
+                .mayNotBeAccessedByAnyLayer()
+                .whereLayer("Application")
+                .mayOnlyBeAccessedByLayers("Presentation", "Infrastructure")
+                .whereLayer("Repository")
+                .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure")
+                .whereLayer("Infrastructure")
+                .mayOnlyBeAccessedByLayers("Application")
+                .whereLayer("ExternalAdapter")
+                .mayOnlyBeAccessedByLayers("Application", "Domain", "Infrastructure")
+                .as(
+                        "계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
     public static ArchRule featureCycleRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(FeatureCycles.notFormCycles(scope::featureOf))
-                .as("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule domainIndependenceRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(noDependency(
-                        scope,
-                        "keep domain independent of presentation, application and infrastructure",
-                        (source, dep) -> {
-                            if (!DOMAIN.equals(source.sourceLayer())) {
-                                return Optional.empty();
-                            }
-                            return scope.locate(dep.getTargetClass())
-                                    .filter(t -> t.module().equals(source.module()) || COMMON.equals(t.module()))
-                                    .filter(t -> API.equals(t.layer())
-                                            || APPLICATION.equals(t.layer())
-                                            || INFRA.equals(t.layer()))
-                                    .map(t -> "domain 은(는) " + t.module() + " 의 " + t.layer() + " 에 의존할 수 없다");
-                        }))
-                .as("domain 계층은 presentation·application·infrastructure 계층에 의존하지 않는다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule apiPersistenceRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(noDependency(scope, "keep presentation away from persistence", (source, dep) -> {
-                    if (!API.equals(source.sourceLayer())) {
-                        return Optional.empty();
-                    }
-                    return persistenceReason(scope, dep.getTargetClass());
-                }))
-                .as("presentation 계층은 영속 계층을 직접 쓰지 않는다")
+        return slices().matching(rootPackage + ".(*).(*)..")
+                .namingSlices("$1.$2")
+                .that(DescribedPredicate.describe(
+                        "are module features", slice -> !slice.getDescription().startsWith(COMMON + ".")))
+                .should()
+                .beFreeOfCycles()
                 .allowEmptyShould(true);
     }
 
@@ -153,7 +181,7 @@ public final class ArchitectureRules {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
                 .should(noDependency(scope, "keep application away from JpaRepository", (source, dep) -> {
-                    if (!APPLICATION.equals(source.sourceLayer())) {
+                    if (!APPLICATION.equals(source.layer())) {
                         return Optional.empty();
                     }
                     JavaClass target = dep.getTargetClass();
@@ -163,24 +191,6 @@ public final class ArchitectureRules {
                     return Optional.empty();
                 }))
                 .as("application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule apiExternalAdapterRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(noDependency(scope, "keep presentation away from external adapters", (source, dep) -> {
-                    if (!API.equals(source.sourceLayer())) {
-                        return Optional.empty();
-                    }
-                    String packageName = dep.getTargetClass().getPackageName();
-                    return EXTERNAL_ADAPTER_PACKAGES.stream()
-                            .map(name -> rootPackage + "." + COMMON + "." + name)
-                            .filter(prefix -> packageName.equals(prefix) || packageName.startsWith(prefix + "."))
-                            .findFirst()
-                            .map(prefix -> "presentation 은(는) " + prefix + " 패키지를 쓸 수 없다(application 결과로 받는다)");
-                }))
-                .as("presentation 계층은 common.storage·common.mail 을 직접 쓰지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -206,16 +216,8 @@ public final class ArchitectureRules {
     public static ArchRule scheduledJobsRunThroughRunnerRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
-                .should(scheduledMethodsUseJobRunner())
-                .as("@Scheduled 메서드는 ScheduledJobRunner 를 거쳐 실패 수를 센다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule scheduledTaskRegistrarUsesRunnerRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(registrarTasksUseJobRunner())
-                .as("ScheduledTaskRegistrar 로 작업을 등록하는 클래스는 ScheduledJobRunner 를 거쳐 실패 수를 센다")
+                .should(scheduledWorkUsesJobRunner())
+                .as("@Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
                 .allowEmptyShould(true);
     }
 
@@ -231,7 +233,7 @@ public final class ArchitectureRules {
                         }
                     }
                 })
-                .as("common 은 DB 표를 갖지 않는다(엔티티·JPA 저장소·MyBatis 매퍼가 없다)")
+                .as("common 은 DB 표를 갖지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -253,7 +255,7 @@ public final class ArchitectureRules {
                         "are not ClockConfig",
                         javaClass -> !javaClass.getName().equals(rootPackage + "." + CLOCK_CONFIG)))
                 .should(notReadSystemClock())
-                .as("운영 코드는 주입받은 Clock 으로만 시각을 읽는다(ClockConfig 만 시스템 시계를 만든다)")
+                .as("운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
                 .allowEmptyShould(true);
     }
 
@@ -266,27 +268,8 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(AdminResponseRules.exposeNoPersonalContact(
                         javaClass -> scope.locate(javaClass).isPresent(), exemptions))
-                .as("관리자 API 응답에는 이메일·전화번호·연락 수단·연계정보 필드를 두지 않고, 필드를 알 수 없는 타입도 두지 않는다")
+                .as("관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
                 .allowEmptyShould(true);
-    }
-
-    private static Optional<String> persistenceReason(Scope scope, JavaClass target) {
-        Optional<Location> location = scope.locate(target);
-        if (location.isPresent() && INFRA.equals(location.get().layer())) {
-            return Optional.of("presentation 은(는) infrastructure 계층의 클래스를 쓸 수 없다");
-        }
-        if (location.isPresent() && hasPersistenceName(target)) {
-            return Optional.of("presentation 은(는) Repository·Mapper 클래스를 쓸 수 없다");
-        }
-        if (target.isAssignableTo(SPRING_DATA_REPOSITORY)) {
-            return Optional.of("presentation 은(는) Spring Data 리포지토리를 쓸 수 없다");
-        }
-        return Optional.empty();
-    }
-
-    private static boolean hasPersistenceName(JavaClass target) {
-        return PERSISTENCE_NAME_SUFFIXES.stream()
-                .anyMatch(suffix -> target.getSimpleName().endsWith(suffix));
     }
 
     private static ArchCondition<JavaClass> noDependency(Scope scope, String description, DependencyJudge judge) {
@@ -306,69 +289,35 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> sitInLayerPackageMatchingRole(Scope scope) {
-        return new ArchCondition<>("sit in a layer package that matches the class role") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                Optional<Location> location = scope.locate(item);
-                if (location.isEmpty()
-                        || location.get().shared()
-                        || item.getSimpleName().equals(PACKAGE_INFO)) {
-                    return;
-                }
-                String layer = location.get().layer();
-                String role = roleLayer(topLevelOf(item));
-                if (!LAYERS.contains(layer)) {
-                    events.add(SimpleConditionEvent.violated(
-                            item,
-                            "계층 패키지(presentation·application·domain·infrastructure) 밖에 있다: " + item.getName()
-                                    + " (역할로는 " + role + ")"));
-                } else if (!layer.equals(role)) {
-                    events.add(SimpleConditionEvent.violated(
-                            item, "역할은 " + role + " 인데 " + layer + " 패키지에 있다: " + item.getName()));
-                }
-            }
-        };
-    }
-
-    private static ArchCondition<JavaClass> scheduledMethodsUseJobRunner() {
-        return new ArchCondition<>("call ScheduledJobRunner from every @Scheduled method") {
+    private static ArchCondition<JavaClass> scheduledWorkUsesJobRunner() {
+        return new ArchCondition<>("call ScheduledJobRunner from every scheduled job") {
             @Override
             public void check(JavaClass item, ConditionEvents events) {
                 for (JavaMethod method : item.getMethods()) {
                     boolean scheduled = method.isAnnotatedWith(SCHEDULED) || method.isAnnotatedWith(SCHEDULES);
-                    boolean viaRunner = method.getMethodCallsFromSelf().stream()
-                            .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_JOB_RUNNER)
-                                    && JOB_RUNNER_ENTRY_METHODS.contains(call.getName()));
-                    if (scheduled && !viaRunner) {
+                    if (scheduled && !callsJobRunner(method.getMethodCallsFromSelf())) {
                         events.add(SimpleConditionEvent.violated(
                                 method,
                                 "@Scheduled 메서드가 ScheduledJobRunner 를 거치지 않아 실패가 moewadeul.scheduled.job.failures 에 잡히지 않는다: "
                                         + method.getFullName()));
                     }
                 }
-            }
-        };
-    }
-
-    private static ArchCondition<JavaClass> registrarTasksUseJobRunner() {
-        return new ArchCondition<>(
-                "call ScheduledJobRunner from every class registering tasks on ScheduledTaskRegistrar") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
                 boolean registers = item.getMethodCallsFromSelf().stream()
                         .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR)
                                 && call.getName().startsWith("add")
                                 && call.getName().endsWith("Task"));
-                boolean viaRunner = item.getMethodCallsFromSelf().stream()
-                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_JOB_RUNNER)
-                                && JOB_RUNNER_ENTRY_METHODS.contains(call.getName()));
-                if (registers && !viaRunner) {
+                if (registers && !callsJobRunner(item.getMethodCallsFromSelf())) {
                     events.add(SimpleConditionEvent.violated(
                             item,
                             "ScheduledTaskRegistrar 로 등록한 작업이 ScheduledJobRunner 를 거치지 않아 실패가 moewadeul.scheduled.job.failures 에 잡히지 않는다: "
                                     + item.getName()));
                 }
+            }
+
+            private boolean callsJobRunner(Set<JavaMethodCall> calls) {
+                return calls.stream()
+                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_JOB_RUNNER)
+                                && JOB_RUNNER_ENTRY_METHODS.contains(call.getName()));
             }
         };
     }
@@ -482,15 +431,7 @@ public final class ArchitectureRules {
     }
 
     private static boolean opensAllMethods(JavaClass type) {
-        return SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
-    }
-
-    private static JavaClass topLevelOf(JavaClass javaClass) {
-        JavaClass top = javaClass;
-        while (top.getEnclosingClass().isPresent()) {
-            top = top.getEnclosingClass().get();
-        }
-        return top;
+        return type.isInterface() && SPRING_DATA_OPEN_REPOSITORIES.stream().anyMatch(type::isAssignableTo);
     }
 
     private static ArchCondition<JavaClass> transactionalOnlyInApplication(Scope scope) {
@@ -528,72 +469,43 @@ public final class ArchitectureRules {
         Optional<String> violation(Location source, Dependency dependency);
     }
 
+    private static String layerPackage(String rootPackage, String layer) {
+        return rootPackage + ".*.*." + layer;
+    }
+
+    private static DescribedPredicate<JavaClass> inModules(String rootPackage) {
+        return resideInAPackage(rootPackage + ".*..").and(resideOutsideOfPackage(rootPackage + "." + COMMON + ".."));
+    }
+
+    private static ArchRule inLayer(String rootPackage, String layer, DescribedPredicate<JavaClass> role) {
+        return classes()
+                .that(inModules(rootPackage))
+                .and(role)
+                .should()
+                .resideInAPackage(layerPackage(rootPackage, layer))
+                .allowEmptyShould(true);
+    }
+
+    private static DescribedPredicate<JavaClass> annotatedWithAny(String... annotations) {
+        return DescribedPredicate.describe(
+                "are annotated with " + String.join(", ", annotations),
+                javaClass -> hasAnyAnnotation(javaClass, List.of(annotations)));
+    }
+
+    private static boolean isAggregateRepository(JavaClass type) {
+        return type.isInterface() && type.isAssignableTo(SPRING_DATA_REPOSITORY) && !opensAllMethods(type);
+    }
+
     private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
         return annotations.stream()
                 .anyMatch(annotation -> type.isAnnotatedWith(annotation) || type.isMetaAnnotatedWith(annotation));
     }
 
-    private static boolean hasAnySuffix(JavaClass type, List<String> suffixes) {
-        return suffixes.stream().anyMatch(suffix -> type.getSimpleName().endsWith(suffix));
-    }
-
-    /**
-     * 클래스가 어느 계층 패키지에 있어야 하는지 정하는 표다. 계층 패키지가 없는 common 은 이 표로 계층을 읽는다. 애너테이션을 이름보다 먼저 보고,
-     * 어디에도 맞지 않으면 규칙이 가장 엄한 domain 으로 본다. Spring Data 저장소는 쓰는 메서드만 고른 Repository 상속이면 애그리거트 저장소라 domain 이고,
-     * CrudRepository·PagingAndSortingRepository·JpaRepository 처럼 메서드를 통째로 여는 상속이면 infrastructure 다.
-     */
-    private static String roleLayer(JavaClass type) {
-        if (hasAnyAnnotation(type, API_ANNOTATIONS)) {
-            return API;
-        }
-        if (hasAnyAnnotation(type, INFRA_ANNOTATIONS) || opensAllMethods(type)) {
-            return INFRA;
-        }
-        if (type.isAssignableTo(SPRING_DATA_REPOSITORY)) {
-            return DOMAIN;
-        }
-        if (hasAnyAnnotation(type, DOMAIN_ANNOTATIONS)) {
-            return DOMAIN;
-        }
-        if (hasAnyAnnotation(type, APPLICATION_ANNOTATIONS)) {
-            return APPLICATION;
-        }
-        if (hasAnySuffix(type, INFRA_SUFFIXES)) {
-            return INFRA;
-        }
-        if (hasAnySuffix(type, API_SUFFIXES)) {
-            return API;
-        }
-        if (hasAnySuffix(type, APPLICATION_SUFFIXES)) {
-            return APPLICATION;
-        }
-        if (hasAnyAnnotation(type, List.of(COMPONENT))) {
-            return APPLICATION;
-        }
-        return DOMAIN;
-    }
-
-    /**
-     * common 은 모든 모듈이 함께 쓰는 공유 커널이다. 도착점으로는 역할로 읽어서 모듈의 domain·presentation 이 common 의 바깥 역할에 기대지 못하게
-     * 하고, 출발점으로는 계층 규칙에서 뺀다. 기록기처럼 application 과 infra 가 한 클래스에 섞인 기술 부품이 많기 때문이다.
-     * 대신 common 에는 @Transactional 을 두지 못하고(isApplication), 모듈의 포트를 구현하면 어댑터로 본다(isAdapter).
-     */
+    /** common 은 계층 패키지가 없어 계층을 비워 두고, @Transactional 은 어느 쪽에서도 application 의 것만 인정한다. */
     private record Location(String module, String layer) {
 
-        boolean shared() {
-            return COMMON.equals(module);
-        }
-
-        String sourceLayer() {
-            return shared() ? "" : layer;
-        }
-
         boolean isApplication() {
-            return !shared() && APPLICATION.equals(layer);
-        }
-
-        boolean isAdapter() {
-            return shared() || INFRA.equals(layer);
+            return !COMMON.equals(module) && APPLICATION.equals(layer);
         }
     }
 
@@ -607,25 +519,8 @@ public final class ArchitectureRules {
             }
             String[] segments = packageName.substring(prefix.length()).split("\\.");
             String module = segments[0];
-            if (COMMON.equals(module)) {
-                return Optional.of(new Location(module, roleLayer(topLevelOf(javaClass))));
-            }
-            String layer = segments.length == 3 ? segments[2] : "";
+            String layer = !COMMON.equals(module) && segments.length == 3 ? segments[2] : "";
             return Optional.of(new Location(module, layer));
-        }
-
-        /** 모듈 클래스가 속한 <모듈>.<기능>이다. common 과 기능 패키지 밖의 클래스는 비어 있다. */
-        Optional<String> featureOf(JavaClass javaClass) {
-            String prefix = rootPackage + ".";
-            String packageName = javaClass.getPackageName();
-            if (!packageName.startsWith(prefix)) {
-                return Optional.empty();
-            }
-            String[] segments = packageName.substring(prefix.length()).split("\\.");
-            if (COMMON.equals(segments[0]) || segments.length < 2) {
-                return Optional.empty();
-            }
-            return Optional.of(segments[0] + "." + segments[1]);
         }
 
         GivenClassesConjunction moduleClasses() {

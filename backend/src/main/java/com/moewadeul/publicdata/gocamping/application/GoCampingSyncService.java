@@ -5,7 +5,6 @@ import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.publicdata.gocamping.domain.GoCampingPage;
 import com.moewadeul.publicdata.gocamping.domain.GoCampingProperties;
 import com.moewadeul.publicdata.gocamping.domain.GoCampingRecord;
-import com.moewadeul.publicdata.gocamping.domain.GoCampingRecordConverter;
 import com.moewadeul.publicdata.gocamping.domain.GoCampingSyncProperties;
 import com.moewadeul.publicdata.gocamping.infrastructure.GoCampingClient;
 import com.moewadeul.publicdata.job.application.SyncJobRunService;
