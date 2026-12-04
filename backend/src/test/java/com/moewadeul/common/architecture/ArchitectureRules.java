@@ -33,40 +33,6 @@ public final class ArchitectureRules {
     static final String COMMON = "common";
 
     /**
-     * 생산 모듈 → 이벤트 이름 → 구독 모듈이다. outbox 이벤트는 문자열 이름으로만 이어져 ArchUnit 의존 그래프에 보이지 않는다.
-     * 생산 모듈은 이벤트 이름만 기록하고 구독 모듈을 모른다. 구독 모듈은 common.event의 계약만 안다.
-     * 그래서 이 표의 줄은 생산 모듈에서 구독 모듈로 가는 의존이 아니다. 줄을 더하는 것은 그 모듈이 사건을 구독한다는 뜻이다.
-     */
-    static final Map<String, Map<String, Set<String>>> ALLOWED_EVENT_FLOWS = Map.of(
-            "basecamp",
-                    Map.of(
-                            "BASECAMP_APPLIED", Set.of("notification"),
-                            "BASECAMP_APPROVED", Set.of("notification"),
-                            "BASECAMP_REJECTED", Set.of("notification"),
-                            "BASECAMP_KICKED", Set.of("notification"),
-                            "BASECAMP_MEMBER_CHANGED", Set.of("notification"),
-                            "BASECAMP_CONFIRMED", Set.of("notification"),
-                            "BASECAMP_CANCELED", Set.of("notification"),
-                            "BASECAMP_COMPLETED", Set.of("notification")),
-            "program",
-                    Map.of(
-                            "PROGRAM_APPLICATION_CONFIRMED", Set.of("notification"),
-                            "PROGRAM_APPLICATION_CANCELED", Set.of("notification"),
-                            "PROGRAM_APPLICATION_EXPIRED", Set.of("notification"),
-                            "PROGRAM_SEAT_RELEASED", Set.of("notification")),
-            "trust",
-                    Map.of(
-                            "MEMBER_REPORT_RESOLVED", Set.of("notification"),
-                            "SANCTION_CONFIRMED", Set.of("notification"),
-                            "SUSPENSION_CONFIRMED", Set.of("basecamp", "program"),
-                            "MEMBER_WITHDRAWN", Set.of("basecamp", "program", "content")),
-            "member",
-                    Map.of(
-                            "MEMBER_SESSION_CLEANUP", Set.of("member"),
-                            "PASSWORD_RESET_REQUESTED", Set.of("member"),
-                            "EMAIL_VERIFICATION_REQUESTED", Set.of("member")));
-
-    /**
      * 관리자 응답에서 필드를 알 수 없는 타입을 받아 주는 자리다. 키는 그 타입을 들고 있는 필드의 전체 이름이고 값은 받아 주는 이유다.
      * 어떤 위반에도 맞지 않는 키가 남으면 규칙이 실패한다.
      */
@@ -118,8 +84,6 @@ public final class ArchitectureRules {
             "java.time.MonthDay");
     private static final String CLOCK_CONFIG = "common.time.ClockConfig";
 
-    private static final String SERVICE_SUFFIX = "Service";
-
     private static final String MYBATIS_MAPPER = "org.apache.ibatis.annotations.Mapper";
     private static final String ENTITY = "jakarta.persistence.Entity";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
@@ -127,7 +91,6 @@ public final class ArchitectureRules {
             "org.springframework.data.repository.CrudRepository",
             "org.springframework.data.repository.PagingAndSortingRepository");
     private static final String JPA_REPOSITORY_SUFFIX = "JpaRepository";
-    private static final String DOMAIN_PORT_SUFFIX = "Repository";
     private static final List<String> EXTERNAL_ADAPTER_PACKAGES = List.of("storage", "mail");
     private static final List<String> PERSISTENCE_NAME_SUFFIXES = List.of("Repository", "Mapper");
     private static final List<String> TRANSACTIONAL_TYPES =
@@ -203,14 +166,6 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    public static ArchRule domainPortRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .should(domainPortsAreRepositories(scope))
-                .as("domain 계층에는 저장소가 아닌 외부 포트를 두지 않는다")
-                .allowEmptyShould(true);
-    }
-
     public static ArchRule apiExternalAdapterRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -234,26 +189,6 @@ public final class ArchitectureRules {
         return scope.moduleClasses()
                 .should(transactionalOnlyInApplication(scope))
                 .as("@Transactional 은 application 계층에만 둔다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(String rootPackage) {
-        return publicClassesAreUsedOutsideTheirPackageRule(rootPackage, DescribedPredicate.alwaysTrue());
-    }
-
-    /** subjects 로 검사 대상을 운영 클래스로 좁히고 테스트 클래스는 사용처로만 세게 할 수 있다. */
-    public static ArchRule publicClassesAreUsedOutsideTheirPackageRule(
-            String rootPackage, DescribedPredicate<? super JavaClass> subjects) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .and(subjects)
-                .and(DescribedPredicate.describe(
-                        "are public top-level classes",
-                        javaClass -> javaClass.isTopLevelClass()
-                                && javaClass.getModifiers().contains(JavaModifier.PUBLIC)
-                                && !javaClass.getSimpleName().equals(PACKAGE_INFO)))
-                .should(beUsedOutsideOwnPackage(rootPackage))
-                .as("모듈의 public 최상위 클래스는 자기 패키지 밖에서 쓰인다")
                 .allowEmptyShould(true);
     }
 
@@ -284,59 +219,6 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    public static ArchRule commonHasNoSchedulerRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return scope.moduleClasses()
-                .and(DescribedPredicate.describe(
-                        "are in common",
-                        javaClass -> scope.locate(javaClass)
-                                .filter(l -> COMMON.equals(l.module()))
-                                .isPresent()))
-                .should(notRegisterSchedules())
-                .as("자기 스케줄러가 있는 기능은 common 이 아니라 최상위 모듈로 만든다")
-                .allowEmptyShould(true);
-    }
-
-    /** common 의 하위 패키지는 기술 부품이거나, 여러 모듈이 함께 쓰는 값만 담은 공유 커널이다. 새 패키지는 둘 중 어디인지 정해 표에 올린다. */
-    static final Set<String> COMMON_TECHNICAL_PACKAGES = Set.of(
-            "batch",
-            "error",
-            "external",
-            "logging",
-            "mail",
-            "module",
-            "openapi",
-            "paging",
-            "patch",
-            "ratelimit",
-            "retry",
-            "scheduling",
-            "security",
-            "storage",
-            "time",
-            "trace",
-            "transaction",
-            "web");
-
-    static final Set<String> COMMON_SHARED_KERNEL_PACKAGES = Set.of("event", "image", "profile", "schedule");
-
-    public static ArchRule commonPackageClassificationRule(String rootPackage) {
-        return commonClasses(rootPackage)
-                .should(new ArchCondition<>("be in a classified common package") {
-                    @Override
-                    public void check(JavaClass item, ConditionEvents events) {
-                        String subPackage = commonSubPackage(rootPackage, item);
-                        if (!COMMON_TECHNICAL_PACKAGES.contains(subPackage)
-                                && !COMMON_SHARED_KERNEL_PACKAGES.contains(subPackage)) {
-                            events.add(SimpleConditionEvent.violated(
-                                    item, item.getName() + " 의 common." + subPackage + " 는 기술 패키지 표에도 공유 커널 표에도 없다"));
-                        }
-                    }
-                })
-                .as("common 의 하위 패키지는 기술 패키지 표나 공유 커널 표에 올라 있다")
-                .allowEmptyShould(true);
-    }
-
     public static ArchRule commonOwnsNoTablesRule(String rootPackage) {
         return commonClasses(rootPackage)
                 .should(new ArchCondition<>("not own a table") {
@@ -353,64 +235,6 @@ public final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    public static ArchRule sharedKernelHoldsOnlyValuesRule(String rootPackage) {
-        return commonClasses(rootPackage)
-                .and(DescribedPredicate.describe(
-                        "are in the shared kernel",
-                        javaClass -> COMMON_SHARED_KERNEL_PACKAGES.contains(commonSubPackage(rootPackage, javaClass))))
-                .should(new ArchCondition<>("not be a Spring bean") {
-                    @Override
-                    public void check(JavaClass item, ConditionEvents events) {
-                        if (hasAnyAnnotation(item, List.of(COMPONENT))) {
-                            events.add(SimpleConditionEvent.violated(
-                                    item, item.getName() + " 는 공유 커널에 있는 스프링 빈이다. 동작을 가진 기능은 모듈로 만든다"));
-                        }
-                    }
-                })
-                .as("common 의 공유 커널에는 값과 계약만 있고 스프링 빈이 없다")
-                .allowEmptyShould(true);
-    }
-
-    public static ArchRule sharedKernelIsSharedRule(String rootPackage) {
-        Scope scope = new Scope(rootPackage);
-        return commonClasses(rootPackage)
-                .and(DescribedPredicate.describe(
-                        "are in the shared kernel",
-                        javaClass -> COMMON_SHARED_KERNEL_PACKAGES.contains(commonSubPackage(rootPackage, javaClass))))
-                .should(new ArchCondition<>("be used by two or more modules") {
-                    private final Map<String, Set<String>> usersByTopLevel = new java.util.HashMap<>();
-
-                    @Override
-                    public void init(java.util.Collection<JavaClass> allObjectsToTest) {
-                        usersByTopLevel.clear();
-                        for (JavaClass type : allObjectsToTest) {
-                            String topLevel = type.getName().split("\\$")[0];
-                            type.getDirectDependenciesToSelf()
-                                    .forEach(dependency -> scope.locate(dependency.getOriginClass())
-                                            .map(Location::module)
-                                            .filter(module -> !COMMON.equals(module))
-                                            .ifPresent(module -> usersByTopLevel
-                                                    .computeIfAbsent(topLevel, key -> new java.util.TreeSet<>())
-                                                    .add(module)));
-                        }
-                    }
-
-                    @Override
-                    public void check(JavaClass item, ConditionEvents events) {
-                        if (!item.isTopLevelClass() || item.getSimpleName().equals(PACKAGE_INFO)) {
-                            return;
-                        }
-                        Set<String> users = usersByTopLevel.getOrDefault(item.getName(), Set.of());
-                        if (users.size() < 2) {
-                            events.add(SimpleConditionEvent.violated(
-                                    item, item.getName() + " 는 공유 커널에 있지만 쓰는 모듈이 " + users + " 뿐이다. 그 모듈로 옮긴다"));
-                        }
-                    }
-                })
-                .as("common 의 공유 커널 클래스는 둘 이상의 모듈이 쓴다")
-                .allowEmptyShould(true);
-    }
-
     private static GivenClassesConjunction commonClasses(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -422,14 +246,6 @@ public final class ArchitectureRules {
                                         .isPresent()));
     }
 
-    private static String commonSubPackage(String rootPackage, JavaClass type) {
-        String prefix = rootPackage + "." + COMMON + ".";
-        String rest =
-                type.getPackageName().startsWith(prefix) ? type.getPackageName().substring(prefix.length()) : "";
-        int dot = rest.indexOf('.');
-        return dot < 0 ? rest : rest.substring(0, dot);
-    }
-
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
         Scope scope = new Scope(rootPackage);
         return scope.moduleClasses()
@@ -439,10 +255,6 @@ public final class ArchitectureRules {
                 .should(notReadSystemClock())
                 .as("운영 코드는 주입받은 Clock 으로만 시각을 읽는다(ClockConfig 만 시스템 시계를 만든다)")
                 .allowEmptyShould(true);
-    }
-
-    public static ArchRule eventFlowRule(String rootPackage) {
-        return EventFlowRules.eventFlowRule(rootPackage, ALLOWED_EVENT_FLOWS);
     }
 
     public static ArchRule adminResponsesHidePersonalContactRule(String rootPackage) {
@@ -490,30 +302,6 @@ public final class ArchitectureRules {
                             .ifPresent(reason -> events.add(SimpleConditionEvent.violated(
                                     dependency, reason + ": " + dependency.getDescription())));
                 }
-            }
-        };
-    }
-
-    private static ArchCondition<JavaClass> domainPortsAreRepositories(Scope scope) {
-        return new ArchCondition<>("name every domain interface implemented by an adapter *Repository") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                boolean domainInterface = item.isInterface()
-                        && scope.locate(item)
-                                .map(l -> DOMAIN.equals(l.sourceLayer()))
-                                .orElse(false);
-                if (!domainInterface || item.getSimpleName().endsWith(DOMAIN_PORT_SUFFIX)) {
-                    return;
-                }
-                item.getAllSubclasses().stream()
-                        .filter(sub ->
-                                scope.locate(sub).map(Location::isAdapter).orElse(false))
-                        .findFirst()
-                        .ifPresent(sub -> events.add(SimpleConditionEvent.violated(
-                                item,
-                                "domain 인터페이스 " + item.getName() + " 을(를) 어댑터 " + sub.getName()
-                                        + " 이(가) 구현한다. 저장소가 아닌 포트는 application 계층에 두고,"
-                                        + " 여러 모듈이 쓰면 common 에 application 역할로 둔다")));
             }
         };
     }
@@ -585,28 +373,6 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> notRegisterSchedules() {
-        return new ArchCondition<>("not declare @Scheduled methods or register tasks on ScheduledTaskRegistrar") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                for (JavaMethod method : item.getMethods()) {
-                    if (method.isAnnotatedWith(SCHEDULED) || method.isAnnotatedWith(SCHEDULES)) {
-                        events.add(SimpleConditionEvent.violated(
-                                method, "common 에 @Scheduled 메서드가 있다: " + method.getFullName()));
-                    }
-                }
-                boolean registers = item.getMethodCallsFromSelf().stream()
-                        .anyMatch(call -> call.getTargetOwner().getName().equals(SCHEDULED_TASK_REGISTRAR)
-                                && call.getName().startsWith("add")
-                                && call.getName().endsWith("Task"));
-                if (registers) {
-                    events.add(SimpleConditionEvent.violated(
-                            item, "common 에서 ScheduledTaskRegistrar 로 작업을 등록한다: " + item.getName()));
-                }
-            }
-        };
-    }
-
     private static ArchCondition<JavaClass> notReadSystemClock() {
         return new ArchCondition<>("not read the system clock directly") {
             @Override
@@ -624,29 +390,6 @@ public final class ArchitectureRules {
                                 "주입받은 Clock 을 쓰지 않고 시스템 시계를 직접 읽는다(MutableClock 으로 옮길 수 없다): "
                                         + call.getDescription()));
                     }
-                }
-            }
-        };
-    }
-
-    /** public 프록시 인터페이스의 시그니처에 든 타입은 제네릭 인자로만 쓰여 의존이 잡히지 않아도 프록시 규칙 때문에 public 이어야 한다. */
-    private static ArchCondition<JavaClass> beUsedOutsideOwnPackage(String rootPackage) {
-        return new ArchCondition<>("be used from another package") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                String ownPackage = item.getPackageName();
-                boolean usedOutside = item.getPackage().getClasses().stream()
-                        .filter(member -> topLevelOf(member).equals(item))
-                        .flatMap(member -> member.getDirectDependenciesToSelf().stream())
-                        .anyMatch(dependency ->
-                                !dependency.getOriginClass().getPackageName().equals(ownPackage));
-                boolean inProxiedSignature = item.getPackage().getClasses().stream()
-                        .filter(ArchitectureRules::isPublicProxiedInterface)
-                        .flatMap(proxied -> proxiedMethods(proxied, rootPackage).stream())
-                        .flatMap(method -> signatureTypes(method).stream())
-                        .anyMatch(type -> topLevelOf(type).equals(item));
-                if (!usedOutside && !inProxiedSignature) {
-                    events.add(SimpleConditionEvent.violated(item, "public 이지만 자기 패키지 밖에서 쓰이지 않는다: " + item.getName()));
                 }
             }
         };

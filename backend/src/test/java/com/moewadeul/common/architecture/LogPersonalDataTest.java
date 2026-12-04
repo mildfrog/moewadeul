@@ -10,7 +10,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,9 +34,6 @@ class LogPersonalDataTest {
     private static final Set<String> PERSONAL_WORDS = Set.of("email", "phone", "ci", "connecting");
     // demoIdentityKey는 데모 본인 확인에서 CI를 만드는 입력이라 CI와 같이 다룬다
     private static final List<String> DEMO_IDENTITY_KEY = List.of("demo", "identity", "key");
-
-    // "파일#인자 식" → 넘겨도 되는 이유. 오탐이 생기면 여기에 이유와 함께 적는다.
-    private static final Map<String, String> EXEMPTIONS = Map.of();
 
     private record Scan(int callCount, List<String> violations) {}
 
@@ -103,9 +99,6 @@ class LogPersonalDataTest {
                         continue;
                     }
                     String expression = argument.replaceAll("\\s+", " ");
-                    if (EXEMPTIONS.containsKey(file + "#" + expression)) {
-                        continue;
-                    }
                     int start = range[0] + (code.substring(range[0], range[1]).indexOf(argument));
                     violations.add(file + ":" + lineOf(code, start) + ": log 호출에 개인정보 인자를 넘긴다: " + expression);
                 }

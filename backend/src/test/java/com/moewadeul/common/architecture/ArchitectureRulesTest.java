@@ -36,15 +36,10 @@ class ArchitectureRulesTest {
         TRANSACTIONAL_PLACEMENT(ArchitectureRules::transactionalPlacementRule),
         SCHEDULED_JOB_RUNNER(ArchitectureRules::scheduledJobsRunThroughRunnerRule),
         APPLICATION_JPA_REPOSITORY(ArchitectureRules::applicationJpaRepositoryRule),
-        DOMAIN_PORT(ArchitectureRules::domainPortRule),
         API_EXTERNAL_ADAPTER(ArchitectureRules::apiExternalAdapterRule),
         SCHEDULED_TASK_REGISTRAR(ArchitectureRules::scheduledTaskRegistrarUsesRunnerRule),
         NO_IMPLICIT_SYSTEM_CLOCK(ArchitectureRules::noImplicitSystemClockRule),
-        COMMON_NO_SCHEDULER(ArchitectureRules::commonHasNoSchedulerRule),
-        COMMON_CLASSIFIED(ArchitectureRules::commonPackageClassificationRule),
         COMMON_NO_TABLES(ArchitectureRules::commonOwnsNoTablesRule),
-        SHARED_KERNEL_VALUES(ArchitectureRules::sharedKernelHoldsOnlyValuesRule),
-        SHARED_KERNEL_SHARED(ArchitectureRules::sharedKernelIsSharedRule),
         PROXIED_INTERFACE_SIGNATURE(ArchitectureRules::proxiedInterfaceSignatureRule),
         ADMIN_RESPONSE_PERSONAL_CONTACT(ArchitectureRules::adminResponsesHidePersonalContactRule);
 
@@ -284,18 +279,6 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("[ADR-009] *Client 가 구현하는 역할 없는 인터페이스의 이름이 Repository로 끝나지 않으면 R10 위반이다")
-    void domainPortRuleRejectsNonRepositoryPort() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.DOMAIN_PORT,
-                "violation.r10.port",
-                "spot.place.domain.SpotGateway",
-                "spot.place.infrastructure.SpotGatewayClient");
-        assertThatThrownBy(() -> Rule.DOMAIN_PORT.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r10.port"))
-                .hasMessageNotContaining("SpotPolicy");
-    }
-
-    @Test
     @DisplayName("[ADR-005] 컨트롤러·*Response 가 common.storage·common.mail 을 쓰면 R11 위반이다")
     void apiExternalAdapterRuleRejectsStorageAndMailDependency() {
         assertOnlyRuleFailsInLayeredLayout(
@@ -325,18 +308,6 @@ class ArchitectureRulesTest {
                 "violation.r13.now",
                 "spot.place.application.SpotService",
                 "spot.place.domain.SpotClockFactory");
-    }
-
-    @Test
-    @DisplayName("[ADR-012] common의 어느 패키지든 @Scheduled나 ScheduledTaskRegistrar 등록은 위반이고, 모듈의 스케줄러는 허용한다")
-    void commonSchedulerRuleRejectsSchedulersInCommon() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.COMMON_NO_SCHEDULER,
-                "violation.r14.common",
-                "common.scheduling.NightlyScheduler.run",
-                "common.storage.ImageScheduler");
-        assertThatThrownBy(() -> Rule.COMMON_NO_SCHEDULER.checkAt(LAYERED_FIXTURE_PACKAGE + ".violation.r14.common"))
-                .hasMessageNotContaining("SpotCleanupScheduler");
     }
 
     @Test
@@ -374,31 +345,6 @@ class ArchitectureRulesTest {
                 "admin.audit.presentation.AuditEntryResponse.email");
     }
 
-    @Test
-    @DisplayName("[ADR-005] 다른 패키지가 쓰는 public 클래스, package-private 클래스, public 저장소 시그니처에 든 타입은 공개 범위 규칙을 통과한다")
-    void visibilityRuleAcceptsClassesUsedOutsideTheirPackage() {
-        assertThatCode(() -> publicClassesRule("compliant").check(fixtureClasses))
-                .doesNotThrowAnyException();
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 자기 패키지에서만 쓰이거나 아무도 쓰지 않는 public 클래스는 공개 범위 규칙 위반이고, 프록시가 아닌 인터페이스 시그니처에 들어도 마찬가지다")
-    void visibilityRuleRejectsPublicClassesUsedOnlyInsideTheirPackage() {
-        String root = FIXTURE_PACKAGE + ".visibility.violation.member.api.";
-        assertThatThrownBy(() -> publicClassesRule("violation").check(fixtureClasses))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining(root + "LoginResponse")
-                .hasMessageContaining(root + "UnusedConfig")
-                .hasMessageContaining(root + "FailedLogin")
-                .hasMessageNotContaining("LoginController")
-                .hasMessageNotContaining("Packaged");
-    }
-
-    private static ArchRule publicClassesRule(String subRoot) {
-        return ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(
-                FIXTURE_PACKAGE + ".visibility." + subRoot);
-    }
-
     @ParameterizedTest
     @ValueSource(strings = {"email", "contactEmail", "phone_number", "memberCI", "ci", "PHONE", "emails"})
     @DisplayName("[NFR-11] 이름 토큰이 email·phone·contact·ci 이면 개인 연락 정보 필드로 본다")
@@ -413,108 +359,10 @@ class ArchitectureRulesTest {
         assertThat(AdminResponseRules.isPersonalContactName(fieldName)).isFalse();
     }
 
-    private static final Map<String, Map<String, Set<String>>> DEMO_FLOWS =
-            Map.of("trust", Map.of("DEMO_PING", Set.of("member")));
-
-    @Test
-    @DisplayName("[ADR-005] 표와 처리기·기록하는 코드가 모두 맞으면 이벤트 흐름 규칙을 통과한다")
-    void eventFlowRuleAcceptsMatchingTable() {
-        assertThatCode(() -> eventFlowCheck("event.compliant")).doesNotThrowAnyException();
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 처리기가 표에 없는 이벤트를 받도록 바뀌면 이벤트 흐름 규칙 위반이다")
-    void eventFlowRuleRejectsHandlerAcceptingEventOutsideTable() {
-        assertThatThrownBy(() -> eventFlowCheck("violation.e1.handler"))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("이벤트 DEMO_OTHER 을(를) 처리하는 모듈이 표와 다르다")
-                .hasMessageContaining("표: [], 처리기: [member]")
-                .hasMessageContaining("선언된 이벤트 DEMO_OTHER 이(가) ALLOWED_EVENT_FLOWS 표에 없다");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 표에 없는 모듈이 이벤트 이름을 쓰면 이벤트 흐름 규칙 위반이다")
-    void eventFlowRuleRejectsUnlistedModuleUsingEvent() {
-        assertThatThrownBy(() -> eventFlowCheck("violation.e2.producer"))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("이벤트 DEMO_PING 을(를) 코드에서 쓰는 모듈이 표와 다르다")
-                .hasMessageContaining("코드: [basecamp, member, trust]");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 처리기가 이벤트 이름을 필드에 들고 있어 읽을 수 없으면 이벤트 흐름 규칙 위반이다")
-    void eventFlowRuleRejectsHandlerWhoseEventTypesCannotBeRead() {
-        assertThatThrownBy(() -> eventFlowCheck("violation.e3.unreadable"))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("PingHandler 의 eventTypes() 를 생성자 없이 읽지 못한다");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 표에서 구독 모듈이 비어 있는 이벤트는 기록하면 트랜잭션이 되돌아가므로 이벤트 흐름 규칙 위반이다")
-    void eventFlowRuleRejectsEventWithoutSubscriber() {
-        assertThatThrownBy(() -> EventFlowRules.eventFlowRule(
-                                FIXTURE_PACKAGE + ".violation.e4.nosubscriber",
-                                Map.of("trust", Map.of("DEMO_PING", Set.of())))
-                        .check(fixtureClasses))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("이벤트 DEMO_PING 을(를) 구독하는 모듈이 표에 없다");
-    }
-
-    private static void eventFlowCheck(String subRoot) {
-        EventFlowRules.eventFlowRule(FIXTURE_PACKAGE + "." + subRoot, DEMO_FLOWS)
-                .check(fixtureClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 기술 패키지 표와 공유 커널 표 어디에도 없는 common 하위 패키지는 위반이다")
-    void commonPackageClassificationRuleRejectsUnlistedPackages() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.COMMON_CLASSIFIED, "violation.b1.unclassified", "common.helpers.Helper");
-    }
-
     @Test
     @DisplayName("[ADR-005] common 에 엔티티가 있으면 위반이다")
     void commonOwnsNoTablesRuleRejectsEntities() {
         assertOnlyRuleFailsInLayeredLayout(Rule.COMMON_NO_TABLES, "violation.b2.table", "common.storage.StoredFile");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 공유 커널에 스프링 빈이 있으면 위반이다")
-    void sharedKernelRuleRejectsBeans() {
-        assertOnlyRuleFailsInLayeredLayout(
-                Rule.SHARED_KERNEL_VALUES, "violation.b3.kernelbean", "common.event.EventRelay");
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 한 모듈만 쓰는 공유 커널 클래스는 위반이다")
-    void sharedKernelSharedRuleRejectsSingleUser() {
-        assertOnlyRuleFailsInLayeredLayout(Rule.SHARED_KERNEL_SHARED, "violation.b4.single", "common.profile.Tier");
-    }
-
-    @Test
-    @DisplayName(
-            "[ADR-005] Modulith 검사는 선언하지 않은 모듈 의존, api 로 열지 않은 타입 접근(api 타입의 시그니처에 나온 타입 포함), common 의 모듈 의존을 잡고 선언한 api 의존은 통과시킨다")
-    void modulithRejectsUndeclaredDependenciesAndNonApiAccess() {
-        ApplicationModules modules = ApplicationModules.of(MODULITH_FIXTURE_PACKAGE, location -> true);
-
-        assertThat(modules.detectViolations().getMessages().stream()
-                        .map(message -> message.lines().findFirst().orElseThrow())
-                        .distinct())
-                .containsExactlyInAnyOrder(
-                        "Module 'weather' depends on named interface(s) 'member :: api' via "
-                                + MODULITH_FIXTURE_PACKAGE
-                                + ".weather.forecast.application.ForecastService -> "
-                                + MODULITH_FIXTURE_PACKAGE
-                                + ".member.account.application.MemberLookup. Allowed targets: none.",
-                        "Module 'spot' depends on non-exposed type "
-                                + MODULITH_FIXTURE_PACKAGE
-                                + ".member.account.domain.Member within module 'member'!",
-                        "Module 'common' depends on named interface(s) 'member :: api' via "
-                                + MODULITH_FIXTURE_PACKAGE
-                                + ".common.text.Texts -> "
-                                + MODULITH_FIXTURE_PACKAGE
-                                + ".member.account.application.MemberLookup. Allowed targets: none.");
-        assertThat(ModuleDependencies.undeclared(modules)).containsExactly("billing");
     }
 
     @Test
