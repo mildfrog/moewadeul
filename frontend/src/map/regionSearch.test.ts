@@ -11,7 +11,7 @@ function address(overrides: AddressItem): AddressItem {
   return { address_name: '이름', x: '128.7', y: '36.5', ...overrides };
 }
 
-describe('[F-30] 지역 검색', () => {
+describe('지역 검색', () => {
   let addressResult: { items: AddressItem[]; status: string };
   let placeResult: { items: Record<string, string>[]; status: string };
   let addressKeywords: string[];

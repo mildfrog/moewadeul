@@ -70,7 +70,7 @@ describe('베이스캠프 상세의 안전 안내', () => {
   });
 
   it.each(['RECRUITING', 'CLOSED', 'CONFIRMED', 'COMPLETED', 'CANCELED'])(
-    '[SF-01] %s 상태에서도 플랫폼 밖 송금 요구를 신고하라는 안내가 보인다',
+    '%s 상태에서도 플랫폼 밖 송금 요구를 신고하라는 안내가 보인다',
     async (status) => {
       await mount(status);
 
@@ -78,7 +78,7 @@ describe('베이스캠프 상세의 안전 안내', () => {
     },
   );
 
-  it('[F-14][SF-04] 확정 베이스캠프에는 안전 수칙 세 가지가 보인다', async () => {
+  it('확정 베이스캠프에는 안전 수칙 세 가지가 보인다', async () => {
     await mount('CONFIRMED');
 
     expect(container.textContent).toContain('출발 전 안전 수칙');
@@ -87,7 +87,7 @@ describe('베이스캠프 상세의 안전 안내', () => {
     expect(container.textContent).toContain('야영한 자리에는 흔적을 남기지 마세요.');
   });
 
-  it('[SF-04] 모집 중에는 확정 안전 수칙을 보여 주지 않는다', async () => {
+  it('모집 중에는 확정 안전 수칙을 보여 주지 않는다', async () => {
     await mount('RECRUITING');
 
     expect(container.textContent).not.toContain('출발 전 안전 수칙');

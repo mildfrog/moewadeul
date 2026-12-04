@@ -10,7 +10,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 describe('글쓰기 화면의 커뮤니티 안내', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('[F-29][CM-10] 동행은 베이스캠프에서 구하고 금전 요구는 신고하라는 안내가 보인다', async () => {
+  it('동행은 베이스캠프에서 구하고 금전 요구는 신고하라는 안내가 보인다', async () => {
     notifySignedOut();
     vi.stubGlobal(
       'fetch',
