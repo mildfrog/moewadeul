@@ -283,13 +283,14 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("now()·Clock.system*을 부르면 위반이다")
+    @DisplayName("now()·Clock.system*·System.currentTimeMillis()를 부르면 위반이다")
     void noImplicitSystemClockRuleRejectsDirectSystemClockRead() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.NO_IMPLICIT_SYSTEM_CLOCK,
                 "violation.clock.now",
                 "spot.place.application.SpotService",
-                "spot.place.domain.SpotClockFactory");
+                "spot.place.domain.SpotClockFactory",
+                "spot.place.domain.SpotStopwatch");
     }
 
     @Test
