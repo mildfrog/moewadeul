@@ -1,6 +1,7 @@
 package com.moewadeul.common.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.moewadeul.spot.park.domain.ProtectedAreaSource;
 import com.moewadeul.spot.park.domain.ProtectedAreaType;
@@ -176,7 +177,7 @@ class MapperEnumLiteralTest {
     @Test
     @DisplayName("매퍼 SQL이 enum 열과 비교하는 문자열 리터럴은 소유 enum의 상수이고, 엔티티 없는 표의 열과 리터럴을 비교하면 그 표가 enum 열 목록에 올라 있다")
     void mapperLiteralsAreConstantsOfTheOwningEnum() throws Exception {
-        Report report = scanMappers();
+        Report report = scanMappers("classpath*:mapper/**/*.xml");
 
         printSummary(report);
 
@@ -188,13 +189,28 @@ class MapperEnumLiteralTest {
                 .isEmpty();
     }
 
-    private static Report scanMappers() throws IOException, ParserConfigurationException, SAXException {
+    @Test
+    @DisplayName("include 조각과 IN 목록, 힌트가 있어도 enum 상수가 아닌 리터럴을 찾고, 엔티티도 목록도 없는 표의 열 비교를 따로 모은다")
+    void fixtureMismatchesAndUnlistedTablesAreFound() throws Exception {
+        Report report = scanMappers("classpath*:fixtures/mapper-enum-literal/mapper/**/*.xml");
+
+        assertThat(report.mismatches)
+                .extracting(Finding::statementId, Finding::literal)
+                .containsExactlyInAnyOrder(
+                        tuple("wrongLiteralThroughInclude", "CAMPGROUND"), tuple("wrongLiteralInList", "GLAMPING"));
+        assertThat(report.unclassifiedByReason.get(UNLISTED_TABLE))
+                .extracting(Finding::statementId)
+                .containsExactly("unlistedTable");
+    }
+
+    private static Report scanMappers(String locationPattern)
+            throws IOException, ParserConfigurationException, SAXException {
         Report report = new Report();
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
         factory.setCoalescing(true);
 
-        Resource[] resources = new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/**/*.xml");
+        Resource[] resources = new PathMatchingResourcePatternResolver().getResources(locationPattern);
         assertThat(resources).as("mapper XML을 찾지 못했다").isNotEmpty();
 
         Map<String, Element> fragments = new LinkedHashMap<>();
