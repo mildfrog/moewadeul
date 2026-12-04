@@ -49,7 +49,7 @@ class TestCodeConventionTest {
     }
 
     @Test
-    @DisplayName("테스트 코드는 Class.getInterfaces() 로 빈의 인터페이스를 모두 감싸는 프록시를 만들지 않는다")
+    @DisplayName("테스트 코드는 빈의 인터페이스를 모두 감싸는 프록시를 막기 위해 Class.getInterfaces() 를 부르지 않는다")
     void testProxiesDoNotWrapEveryInterfaceOfBean() {
         JavaClasses testClasses = new ClassFileImporter()
                 .withImportOption(new ImportOption.OnlyIncludeTests())
