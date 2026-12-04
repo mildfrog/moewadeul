@@ -154,7 +154,7 @@ class ArchitectureRulesTest {
 
     @Test
     @DisplayName(
-            "컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나 저장소가 상속한 인터페이스와 다른 계층에 있으면 위반이다")
+            "컨트롤러·@ControllerAdvice 가 presentation 밖에, @Service 가 application 밖에, @Entity 가 domain 밖에, 매퍼·@Repository 가 infrastructure 밖에 있거나, 필요한 메서드만 선언한 저장소가 domain 밖에, 메서드를 통째로 여는 저장소가 infrastructure 밖에 있으면 위반이다")
     void layerRolesRuleRejectsClassesInWrongLayer() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.LAYER_ROLES,
@@ -319,7 +319,7 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    @DisplayName("/api/admin 응답에 email 필드가 있으면 위반이다")
+    @DisplayName("계층 패키지 배치의 관리자 모듈에서도 /api/admin 응답의 email 필드를 찾고, 다른 규칙은 그 배치를 통과시킨다")
     void adminResponseRuleRejectsPersonalContactFieldsInLayeredModule() {
         assertOnlyRuleFailsInLayeredLayout(
                 Rule.ADMIN_RESPONSE_PERSONAL_CONTACT,

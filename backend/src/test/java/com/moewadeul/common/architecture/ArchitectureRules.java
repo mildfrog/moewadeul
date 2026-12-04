@@ -83,9 +83,9 @@ public final class ArchitectureRules {
             List.of("org.springframework.transaction.annotation.Transactional", "jakarta.transaction.Transactional");
 
     static final String LAYER_DEPENDENCIES =
-            "presentation 은 어느 계층도 쓰지 않고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓴다."
-                    + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓰지 않는다";
-    static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
+            "presentation 은 어느 계층도 쓸 수 없고, application 은 presentation·infrastructure 만, infrastructure 는 application 만 쓸 수 있다."
+                    + " domain 의 Spring Data 저장소와 common.storage·common.mail 은 presentation 이 쓸 수 없다";
+    static final String FEATURE_CYCLES = "기능 패키지(<모듈>.<기능>, common 제외)는 모듈 안팎을 가리지 않고 서로 순환해서 의존하지 않는다";
 
     private ArchitectureRules() {}
 
@@ -251,11 +251,14 @@ public final class ArchitectureRules {
     }
 
     public static ArchRule noImplicitSystemClockRule(String rootPackage) {
-        return inRoot(rootPackage)
-                .and(DescribedPredicate.describe(
-                        "are not ClockConfig",
-                        javaClass -> !javaClass.getName().equals(rootPackage + "." + CLOCK_CONFIG)))
-                .should(notReadSystemClock())
+        return noClasses()
+                .that()
+                .resideInAPackage(rootPackage + "..")
+                .and()
+                .doNotHaveFullyQualifiedName(rootPackage + "." + CLOCK_CONFIG)
+                .should()
+                .callMethodWhere(DescribedPredicate.describe(
+                        "read the system clock instead of the injected Clock", ArchitectureRules::readsSystemClock))
                 .as("운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
                 .allowEmptyShould(true);
     }
@@ -305,26 +308,13 @@ public final class ArchitectureRules {
         };
     }
 
-    private static ArchCondition<JavaClass> notReadSystemClock() {
-        return new ArchCondition<>("not read the system clock directly") {
-            @Override
-            public void check(JavaClass item, ConditionEvents events) {
-                for (JavaMethodCall call : item.getMethodCallsFromSelf()) {
-                    String owner = call.getTargetOwner().getName();
-                    boolean implicitNow = call.getName().equals("now")
-                            && TIME_TYPES_WITH_NOW.contains(owner)
-                            && !call.getTarget().getRawParameterTypes().stream()
-                                    .anyMatch(type -> type.getName().equals(CLOCK));
-                    boolean systemClock = owner.equals(CLOCK) && call.getName().startsWith("system");
-                    if (implicitNow || systemClock) {
-                        events.add(SimpleConditionEvent.violated(
-                                call,
-                                "주입받은 Clock 을 쓰지 않고 시스템 시계를 직접 읽는다(MutableClock 으로 옮길 수 없다): "
-                                        + call.getDescription()));
-                    }
-                }
-            }
-        };
+    private static boolean readsSystemClock(JavaMethodCall call) {
+        String owner = call.getTargetOwner().getName();
+        boolean implicitNow = call.getName().equals("now")
+                && TIME_TYPES_WITH_NOW.contains(owner)
+                && call.getTarget().getRawParameterTypes().stream()
+                        .noneMatch(type -> type.getName().equals(CLOCK));
+        return implicitNow || (owner.equals(CLOCK) && call.getName().startsWith("system"));
     }
 
     /**
@@ -418,8 +408,7 @@ public final class ArchitectureRules {
     }
 
     private static boolean isTransactional(CanBeAnnotated element) {
-        return TRANSACTIONAL_TYPES.stream()
-                .anyMatch(type -> element.isAnnotatedWith(type) || element.isMetaAnnotatedWith(type));
+        return TRANSACTIONAL_TYPES.stream().anyMatch(type -> element.isMetaAnnotatedWith(type));
     }
 
     private static GivenClassesConjunction inRoot(String rootPackage) {
@@ -454,7 +443,6 @@ public final class ArchitectureRules {
     }
 
     private static boolean hasAnyAnnotation(JavaClass type, List<String> annotations) {
-        return annotations.stream()
-                .anyMatch(annotation -> type.isAnnotatedWith(annotation) || type.isMetaAnnotatedWith(annotation));
+        return annotations.stream().anyMatch(type::isMetaAnnotatedWith);
     }
 }
