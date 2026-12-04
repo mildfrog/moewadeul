@@ -32,7 +32,7 @@ class NotificationEventHandlerTest {
             });
 
     @Test
-    @DisplayName("[F-20] 알림으로 처리하는 이벤트와 메일 수신 설정 대상 이벤트는 같다")
+    @DisplayName("알림으로 처리하는 이벤트와 메일 수신 설정 대상 이벤트는 같다")
     void handlesExactlyEmailConfigurableEvents() {
         assertThat(handler.eventTypes()).containsExactlyInAnyOrderElementsOf(NotificationEventTypes.EMAIL_CONFIGURABLE);
     }
@@ -54,7 +54,7 @@ class NotificationEventHandlerTest {
             PROGRAM_APPLICATION_EXPIRED   | {"memberId": 2, "programId": 3, "applicationId": 1}
             PROGRAM_SEAT_RELEASED         | {"memberIds": [4, 5], "programId": 3}
             """)
-    @DisplayName("[F-20] 저장된 이벤트를 처리하면 그 이벤트 종류의 알림을 이벤트 ID로 저장한다")
+    @DisplayName("저장된 이벤트를 처리하면 그 이벤트 종류의 알림을 이벤트 ID로 저장한다")
     void writesNotificationsOfTheEventType(String eventType, String payload) {
         // when
         handler.handle(message(eventType, payload));
@@ -69,7 +69,7 @@ class NotificationEventHandlerTest {
             null          | BASECAMP_KICKED 이벤트 payload가 비어 있습니다. eventId=77
             {"memberId":  | BASECAMP_KICKED 이벤트 payload를 읽을 수 없습니다. eventId=77
             """)
-    @DisplayName("[NFR-04] payload가 비었거나 읽을 수 없으면 알림을 저장하지 않고 이벤트 이름과 ID를 담아 실패한다")
+    @DisplayName("payload가 비었거나 읽을 수 없으면 알림을 저장하지 않고 이벤트 이름과 ID를 담아 실패한다")
     void rejectsUnreadablePayload(String payload, String error) {
         assertThatThrownBy(() -> handler.handle(message("BASECAMP_KICKED", payload)))
                 .isInstanceOf(IllegalArgumentException.class)

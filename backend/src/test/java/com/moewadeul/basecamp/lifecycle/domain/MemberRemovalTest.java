@@ -23,7 +23,7 @@ class MemberRemovalTest {
     private static final Instant LATER = BasecampBuilder.NOW.plus(Duration.ofHours(1));
 
     @Test
-    @DisplayName("[SN-13] 캠프 리더가 제재를 받으면 베이스캠프를 LEADER_SANCTIONED로 취소하고 대기 신청을 만료시킨다")
+    @DisplayName("캠프 리더가 제재를 받으면 베이스캠프를 LEADER_SANCTIONED로 취소하고 대기 신청을 만료시킨다")
     void leaderSanctionedCancelsBasecamp() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -38,7 +38,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 확정된 베이스캠프의 캠프 리더가 제재를 받아도 취소한다")
+    @DisplayName("확정된 베이스캠프의 캠프 리더가 제재를 받아도 취소한다")
     void leaderOfConfirmedBasecampIsCanceled() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.CONFIRMED);
 
@@ -49,7 +49,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 멤버가 제재를 받으면 LEFT가 되고, 임박 탈퇴 시간대여도 임박 탈퇴로 세지 않는다")
+    @DisplayName("멤버가 제재를 받으면 LEFT가 되고, 임박 탈퇴 시간대여도 임박 탈퇴로 세지 않는다")
     void sanctionedMemberLeavesWithoutEarlyLeave() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.CONFIRMED);
         Instant withinWindow = DEFAULT_START_DATE.atStartOfDay(KoreaTime.ZONE).toInstant();
@@ -65,7 +65,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 정원이 차서 자동 마감된 베이스캠프에서 멤버가 빠지면 모집을 다시 연다")
+    @DisplayName("정원이 차서 자동 마감된 베이스캠프에서 멤버가 빠지면 모집을 다시 연다")
     void autoClosedBasecampReopens() {
         Basecamp basecamp = aBasecamp().autoClosed();
         assertThat(basecamp.getStatus()).isEqualTo(BasecampStatus.CLOSED);
@@ -78,7 +78,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 대기 중인 신청자가 제재를 받으면 신청이 CANCELED가 되고 멤버는 그대로다")
+    @DisplayName("대기 중인 신청자가 제재를 받으면 신청이 CANCELED가 되고 멤버는 그대로다")
     void pendingApplicantApplicationIsCanceled() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -91,7 +91,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 이미 빠진 멤버나 상관없는 회원에게는 아무것도 바꾸지 않고, 두 번째 호출도 변화가 없다")
+    @DisplayName("이미 빠진 멤버나 상관없는 회원에게는 아무것도 바꾸지 않고, 두 번째 호출도 변화가 없다")
     void idempotentForAlreadyRemovedOrUnrelated() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
         basecamp.removeMember(MEMBER_ID, RemovalCause.SANCTION, LATER);
@@ -106,7 +106,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 취소됐거나 완료된 베이스캠프는 리더든 멤버든 바꾸지 않는다")
+    @DisplayName("취소됐거나 완료된 베이스캠프는 리더든 멤버든 바꾸지 않는다")
     void finishedBasecampIsUntouched() {
         Basecamp canceled = aBasecamp().inState(BasecampStatus.CANCELED);
         Basecamp completed = aBasecamp().inState(BasecampStatus.COMPLETED);
@@ -121,7 +121,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[F-12][PV-02] 캠프 리더가 탈퇴하면 베이스캠프를 LEADER_WITHDRAWN으로 취소하고 대기 신청을 만료시킨다")
+    @DisplayName("캠프 리더가 탈퇴하면 베이스캠프를 LEADER_WITHDRAWN으로 취소하고 대기 신청을 만료시킨다")
     void leaderWithdrawnCancelsBasecamp() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -134,7 +134,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[PV-02] 멤버가 탈퇴하면 LEFT가 되고 임박 탈퇴로 세지 않으며, 자동 마감한 베이스캠프는 다시 모집한다")
+    @DisplayName("멤버가 탈퇴하면 LEFT가 되고 임박 탈퇴로 세지 않으며, 자동 마감한 베이스캠프는 다시 모집한다")
     void withdrawnMemberLeavesWithoutEarlyLeave() {
         Basecamp confirmed = aBasecamp().inState(BasecampStatus.CONFIRMED);
         Instant withinWindow = DEFAULT_START_DATE.atStartOfDay(KoreaTime.ZONE).toInstant();
@@ -151,7 +151,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[PV-02] 대기 중인 신청자가 탈퇴하면 신청이 CANCELED가 되고, 끝난 베이스캠프는 바꾸지 않는다")
+    @DisplayName("대기 중인 신청자가 탈퇴하면 신청이 CANCELED가 되고, 끝난 베이스캠프는 바꾸지 않는다")
     void withdrawnApplicantIsCanceledAndFinishedUntouched() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
         Basecamp canceled = aBasecamp().inState(BasecampStatus.CANCELED);
@@ -166,7 +166,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 캠프 리더가 빠져 베이스캠프가 취소되면 BASECAMP_CANCELED 이벤트 하나만 남기고, 알릴 대상에서 캠프 리더는 뺀다")
+    @DisplayName("캠프 리더가 빠져 베이스캠프가 취소되면 BASECAMP_CANCELED 이벤트 하나만 남기고, 알릴 대상에서 캠프 리더는 뺀다")
     void leaderRemovalRaisesOnlyCanceledEventWithoutLeader() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
 
@@ -181,7 +181,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 멤버가 빠지면 BASECAMP_MEMBER_CHANGED 이벤트 하나만 남기고, 남은 멤버에는 캠프 리더도 들어간다")
+    @DisplayName("멤버가 빠지면 BASECAMP_MEMBER_CHANGED 이벤트 하나만 남기고, 남은 멤버에는 캠프 리더도 들어간다")
     void memberRemovalRaisesOnlyMemberChangedEventWithLeader() {
         Basecamp basecamp = aBasecamp().autoClosed();
 
@@ -196,7 +196,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 한 번에 두 멤버를 정리하고 이벤트를 함께 꺼내도, 각 이벤트의 남은 멤버는 그 전이 직후의 상태다")
+    @DisplayName("한 번에 두 멤버를 정리하고 이벤트를 함께 꺼내도, 각 이벤트의 남은 멤버는 그 전이 직후의 상태다")
     void eventsKeepMembersAtEachTransition() {
         Basecamp basecamp = aBasecamp().autoClosed();
 
@@ -211,7 +211,7 @@ class MemberRemovalTest {
     }
 
     @Test
-    @DisplayName("[SN-13] 대기 중인 신청자를 정리하거나 정리할 대상이 없으면 이벤트를 남기지 않는다")
+    @DisplayName("대기 중인 신청자를 정리하거나 정리할 대상이 없으면 이벤트를 남기지 않는다")
     void pendingApplicantAndNothingRaiseNoEvent() {
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
         Basecamp canceled = aBasecamp().inState(BasecampStatus.CANCELED);

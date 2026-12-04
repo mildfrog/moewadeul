@@ -71,7 +71,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-04] 반경 안의 장소만 가까운 순서로 찾고, 거리를 km로 함께 돌려준다")
+    @DisplayName("반경 안의 장소만 가까운 순서로 찾고, 거리를 km로 함께 돌려준다")
     void findsOnlySpotsInsideRadiusOrderedByDistance() {
         // given
         long southId = insertSpot("CAMPSITE", "남쪽 8km 야영장", SOUTH_8_KM);
@@ -103,7 +103,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 동서남북 반경 경계 근처의 장소는 모두 찾고, 경계 바로 밖의 장소는 뺀다")
+    @DisplayName("동서남북 반경 경계 근처의 장소는 모두 찾고, 경계 바로 밖의 장소는 뺀다")
     void includesSpotsNearRadiusInEveryDirectionAndExcludesSpotJustOutside() {
         // given
         long northId = insertSpot("CAMPSITE", "북쪽 경계 근처", NORTH_9_8_KM);
@@ -122,7 +122,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 중심과 장소의 위도·경도를 서로 바꿔 읽지 않는다")
+    @DisplayName("중심과 장소의 위도·경도를 서로 바꿔 읽지 않는다")
     void doesNotSwapLatitudeAndLongitude() {
         // given
         Coordinate center = new Coordinate(37.5, 37.6);
@@ -140,7 +140,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 숨김, 검토 대기, 삭제 상태의 장소는 반경 검색에 나오지 않는다")
+    @DisplayName("숨김, 검토 대기, 삭제 상태의 장소는 반경 검색에 나오지 않는다")
     void excludesSpotsThatAreNotActive() {
         // given
         long activeId = insertSpot("CAMPSITE", "ACTIVE", false, NORTH_2_KM);
@@ -156,7 +156,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 유형을 지정하면 그 유형의 장소만 찾고, 지정하지 않으면 모든 유형을 찾는다")
+    @DisplayName("유형을 지정하면 그 유형의 장소만 찾고, 지정하지 않으면 모든 유형을 찾는다")
     void filtersByTypesOnlyWhenTypesAreGiven() {
         // given
         long campsiteId = insertSpot("CAMPSITE", "야영장", NORTH_2_KM);
@@ -174,7 +174,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 입지를 지정하면 그 입지가 하나라도 맞는 야영장만 찾고, 지정하지 않으면 모두 찾는다")
+    @DisplayName("입지를 지정하면 그 입지가 하나라도 맞는 야영장만 찾고, 지정하지 않으면 모두 찾는다")
     void filtersBySettingsOnlyWhenSettingsAreGiven() {
         // given
         long valleyId = insertCampsiteWithSettings("계곡 야영장", NORTH_2_KM, "VALLEY");
@@ -200,7 +200,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 공원 경계 경고가 붙은 장소는 경고 표시와 함께 나오고, 경고 제외를 켜면 빠진다")
+    @DisplayName("공원 경계 경고가 붙은 장소는 경고 표시와 함께 나오고, 경고 제외를 켜면 빠진다")
     void reportsParkWarningAndExcludesWarnedSpotsOnRequest() {
         // given
         long warnedId = insertSpot("BAKJI", "ACTIVE", true, NORTH_2_KM);
@@ -219,7 +219,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 물·화장실 필터는 해당 시설이 있는 박지만 남기고, 야영장과 휴양림은 시설과 상관없이 남긴다")
+    @DisplayName("물·화장실 필터는 해당 시설이 있는 박지만 남기고, 야영장과 휴양림은 시설과 상관없이 남긴다")
     void facilityFiltersApplyOnlyToBakji() {
         // given
         long reporterId =
@@ -254,7 +254,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 휴장 중인 야영장도 반경 검색에서 빼지 않고 휴장으로 표시하며, 박지는 휴장으로 보지 않는다")
+    @DisplayName("휴장 중인 야영장도 반경 검색에서 빼지 않고 휴장으로 표시하며, 박지는 휴장으로 보지 않는다")
     void keepsClosedSpotsAndMarksThemClosed() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -277,7 +277,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-31] 반경 검색도 휴장 제외를 켜면 휴장 중인 장소를 빼고, 박지와 운영 중인 장소는 남긴다")
+    @DisplayName("반경 검색도 휴장 제외를 켜면 휴장 중인 장소를 빼고, 박지와 운영 중인 장소는 남긴다")
     void hideClosedExcludesClosedSpotsFromNearby() {
         // given
         clock.setInstant(Instant.parse("2026-10-31T15:30:00Z"));
@@ -300,7 +300,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 페이지 크기 2로 장소 3곳을 나누면 첫 페이지에 가까운 두 곳, 다음 페이지에 먼 한 곳이 나오고, 거리가 같으면 ID 순서다")
+    @DisplayName("페이지 크기 2로 장소 3곳을 나누면 첫 페이지에 가까운 두 곳, 다음 페이지에 먼 한 곳이 나오고, 거리가 같으면 ID 순서다")
     void pagesByDistanceThenId() {
         // given
         long farId = insertSpot("CAMPSITE", "먼 야영장", SOUTH_8_KM);
@@ -324,7 +324,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 가까운 장소가 한 페이지보다 적으면 서버가 반경을 넓혀 요청한 반경 끝의 장소까지 거리순으로 찾는다")
+    @DisplayName("가까운 장소가 한 페이지보다 적으면 서버가 반경을 넓혀 요청한 반경 끝의 장소까지 거리순으로 찾는다")
     void findsFarSpotsInOrderWhenFewSpotsAreNearby() {
         // given
         long nearId = insertSpot("CAMPSITE", "북쪽 0.5km 야영장", new Coordinate(37.5710, 126.978));
@@ -341,7 +341,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 페이지를 넘겨 읽은 결과를 이으면 반경 안 장소 전체를 거리순으로 한 번씩 읽은 것과 같다")
+    @DisplayName("페이지를 넘겨 읽은 결과를 이으면 반경 안 장소 전체를 거리순으로 한 번씩 읽은 것과 같다")
     void pagesAcrossExpandingRadiusMatchFullDistanceOrder() {
         // given
         List<Long> expected = new ArrayList<>();
@@ -366,7 +366,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 유형 조건에 맞는 장소가 가까이 없으면, 서버가 조건을 건 채로 반경을 넓혀 먼 곳의 맞는 장소를 찾는다")
+    @DisplayName("유형 조건에 맞는 장소가 가까이 없으면, 서버가 조건을 건 채로 반경을 넓혀 먼 곳의 맞는 장소를 찾는다")
     void expandsRadiusWithFiltersApplied() {
         // given
         for (int i = 0; i < 25; i++) {
@@ -383,7 +383,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 응답 거리는 MySQL ST_Distance_Sphere가 계산한 구면 거리와 같다")
+    @DisplayName("응답 거리는 MySQL ST_Distance_Sphere가 계산한 구면 거리와 같다")
     void distanceMatchesMySqlSphereDistance() {
         // given
         List<Long> ids = List.of(
@@ -409,7 +409,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경 50km는 허용해서 49km 떨어진 장소를 찾는다")
+    @DisplayName("반경 50km는 허용해서 49km 떨어진 장소를 찾는다")
     void allowsMaximumRadius() {
         // given
         long farId = insertSpot("CAMPSITE", "북쪽 49km 야영장", new Coordinate(38.0072, 126.978));
@@ -425,7 +425,7 @@ class SpotNearbyQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경이 50km를 넘으면 검색 조건을 만들 때 SPOT_RADIUS_TOO_LARGE로 거부한다")
+    @DisplayName("반경이 50km를 넘으면 검색 조건을 만들 때 SPOT_RADIUS_TOO_LARGE로 거부한다")
     void rejectsRadiusOverMaximum() {
         assertThatThrownBy(() -> query(CENTER, 50.1))
                 .isInstanceOfSatisfying(

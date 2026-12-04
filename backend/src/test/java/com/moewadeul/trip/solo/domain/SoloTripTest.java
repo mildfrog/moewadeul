@@ -25,7 +25,7 @@ class SoloTripTest {
 
     @ParameterizedTest(name = "출발 {0}일 뒤, {1}박")
     @CsvSource({"1, 1", "60, 1", "1, 3", "30, 2"})
-    @DisplayName("[F-23][ST-02] 출발일이 내일부터 60일 안이고 1~3박이면 일정을 만든다")
+    @DisplayName("출발일이 내일부터 60일 안이고 1~3박이면 일정을 만든다")
     void registersScheduleInRange(int daysUntilStart, int nights) {
         // given
         LocalDate start = TODAY.plusDays(daysUntilStart);
@@ -43,7 +43,7 @@ class SoloTripTest {
 
     @ParameterizedTest(name = "출발 {0}일 뒤, {1}박")
     @CsvSource({"0, 1", "-1, 1", "61, 1", "1, 0", "1, 4", "1, -1"})
-    @DisplayName("[F-23][ST-02] 오늘 이전 출발, 61일 뒤 출발, 0박, 4박이면 SOLO_TRIP_SCHEDULE_INVALID로 거부한다")
+    @DisplayName("오늘 이전 출발, 61일 뒤 출발, 0박, 4박이면 SOLO_TRIP_SCHEDULE_INVALID로 거부한다")
     void rejectsScheduleOutOfRange(int daysUntilStart, int nights) {
         // given
         LocalDate start = TODAY.plusDays(daysUntilStart);
@@ -54,14 +54,14 @@ class SoloTripTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-02] 출발일이나 종료일이 없으면 SOLO_TRIP_SCHEDULE_INVALID로 거부한다")
+    @DisplayName("출발일이나 종료일이 없으면 SOLO_TRIP_SCHEDULE_INVALID로 거부한다")
     void rejectsMissingDates() {
         assertRejected(() -> register(null, TODAY.plusDays(2), List.of()), TripErrorCode.SOLO_TRIP_SCHEDULE_INVALID);
         assertRejected(() -> register(TODAY.plusDays(1), null, List.of()), TripErrorCode.SOLO_TRIP_SCHEDULE_INVALID);
     }
 
     @Test
-    @DisplayName("[F-23][ST-03] 진행 예정 일정이 이미 3개면 겹치지 않아도 SOLO_TRIP_LIMIT로 거부한다")
+    @DisplayName("진행 예정 일정이 이미 3개면 겹치지 않아도 SOLO_TRIP_LIMIT로 거부한다")
     void rejectsFourthUpcomingTrip() {
         // given
         List<SoloTrip> upcoming = List.of(
@@ -75,7 +75,7 @@ class SoloTripTest {
 
     @ParameterizedTest(name = "{0}~{1}")
     @CsvSource({"2026-11-08, 2026-11-10", "2026-11-06, 2026-11-08", "2026-11-07, 2026-11-09", "2026-11-06, 2026-11-09"})
-    @DisplayName("[F-23][ST-03] 11/7~11/9 일정과 밤이 하루라도 겹치면 SOLO_TRIP_OVERLAP으로 거부한다")
+    @DisplayName("11/7~11/9 일정과 밤이 하루라도 겹치면 SOLO_TRIP_OVERLAP으로 거부한다")
     void rejectsOverlappingNights(LocalDate start, LocalDate end) {
         // given
         List<SoloTrip> upcoming = List.of(trip("2026-11-07", "2026-11-09"));
@@ -86,7 +86,7 @@ class SoloTripTest {
 
     @ParameterizedTest(name = "{0}~{1}")
     @CsvSource({"2026-11-09, 2026-11-10", "2026-11-05, 2026-11-07"})
-    @DisplayName("[F-23][ST-03] 앞 일정의 종료일에 출발하거나 출발일에 끝나는 일정은 밤이 겹치지 않아 만든다")
+    @DisplayName("앞 일정의 종료일에 출발하거나 출발일에 끝나는 일정은 밤이 겹치지 않아 만든다")
     void allowsAdjacentTrips(LocalDate start, LocalDate end) {
         // given
         List<SoloTrip> upcoming = List.of(trip("2026-11-07", "2026-11-09"));
@@ -99,7 +99,7 @@ class SoloTripTest {
     }
 
     @Test
-    @DisplayName("[F-23][ST-05] 등록한 회원이 아니면 requireRegisteredBy가 ACCESS_DENIED다")
+    @DisplayName("등록한 회원이 아니면 requireRegisteredBy가 ACCESS_DENIED다")
     void requireRegisteredByRejectsOthers() {
         SoloTrip trip = trip("2026-11-07", "2026-11-09");
 

@@ -58,7 +58,7 @@ class ProgramCatalogControllerTest {
     private ProgramQueryService programQueryService;
 
     @Test
-    @DisplayName("[F-17] 로그인하지 않아도 행사 목록을 조회하고, status와 page를 서비스에 넘긴다")
+    @DisplayName("로그인하지 않아도 행사 목록을 조회하고, status와 page를 서비스에 넘긴다")
     void anonymousCanListPrograms() {
         ProgramSummary summary = new ProgramSummary(
                 9L, "가을 백패킹", "설악산 입구", null, AT, AT, AT, AT, 200, 150, 30000, true, ProgramPhase.OPEN);
@@ -86,7 +86,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청이 열릴 행사가 없으면 목록 응답에 nextApplyOpenAt 키가 없다")
+    @DisplayName("신청이 열릴 행사가 없으면 목록 응답에 nextApplyOpenAt 키가 없다")
     void listOmitsNextApplyOpenAtWhenNoUpcomingProgram() {
         when(programQueryService.list(any(ProgramListQuery.class)))
                 .thenReturn(new ProgramPageView(new PageSlice<>(List.of(), 0, 20, false), null));
@@ -98,7 +98,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 목록의 status가 UPCOMING, OPEN, CLOSED가 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("목록의 status가 UPCOMING, OPEN, CLOSED가 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
     void listRejectsInvalidParameters() {
         for (String[] param :
                 new String[][] {{"status", "CANCELED"}, {"status", "open"}, {"size", "51"}, {"page", "-1"}}) {
@@ -111,7 +111,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 목록의 status가 허용 값이 아니면 statusValid 필드에 허용 값 안내를 담아 400으로 응답한다")
+    @DisplayName("목록의 status가 허용 값이 아니면 statusValid 필드에 허용 값 안내를 담아 400으로 응답한다")
     void listReportsAllowedStatusesInFieldError() {
         MvcTestResult result =
                 mvc.get().uri("/api/programs").param("status", "CANCELED").exchange();
@@ -125,7 +125,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 내 행사 신청 목록의 status가 허용 값이 아니면 statusValid 필드에 허용 값 안내를 담아 400으로 응답한다")
+    @DisplayName("내 행사 신청 목록의 status가 허용 값이 아니면 statusValid 필드에 허용 값 안내를 담아 400으로 응답한다")
     void listMineReportsAllowedStatusesInFieldError() {
         MvcTestResult result = mvc.get()
                 .uri("/api/me/program-applications")
@@ -142,7 +142,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 비로그인 요청자의 상세 응답에는 myApplication 필드가 없다")
+    @DisplayName("비로그인 요청자의 상세 응답에는 myApplication 필드가 없다")
     void anonymousDetailOmitsMyApplication() {
         when(programQueryService.detail(9L, null)).thenReturn(detail(null));
 
@@ -156,7 +156,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-07] 로그인한 회원의 상세 응답에는 빈자리 알림 신청 여부가 true나 false로 담긴다")
+    @DisplayName("로그인한 회원의 상세 응답에는 빈자리 알림 신청 여부가 true나 false로 담긴다")
     void memberDetailIncludesVacancyAlertSubscribed() {
         when(programQueryService.detail(eq(9L), eq(4L))).thenReturn(detail(null, true));
         when(programQueryService.detail(eq(9L), eq(5L))).thenReturn(detail(null, false));
@@ -177,7 +177,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청이 있는 회원의 상세 응답에는 myApplication이 있고, 로그인한 회원 ID로 서비스를 부른다")
+    @DisplayName("신청이 있는 회원의 상세 응답에는 myApplication이 있고, 로그인한 회원 ID로 서비스를 부른다")
     void memberDetailIncludesMyApplication() {
         when(programQueryService.detail(eq(9L), eq(4L)))
                 .thenReturn(detail(new ProgramDetail.MyApplication(70L, "PENDING_PAYMENT", AT)));
@@ -197,7 +197,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 없는 행사의 상세는 404 NOT_FOUND이다")
+    @DisplayName("없는 행사의 상세는 404 NOT_FOUND이다")
     void missingProgramIsNotFound() {
         when(programQueryService.detail(404L, null)).thenThrow(new BusinessException(CommonErrorCode.NOT_FOUND));
 
@@ -208,7 +208,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 내 행사 신청 목록은 로그인한 회원 ID와 조회 조건으로 서비스를 부르고, 시각과 사유가 없는 필드는 null로 응답한다")
+    @DisplayName("내 행사 신청 목록은 로그인한 회원 ID와 조회 조건으로 서비스를 부르고, 시각과 사유가 없는 필드는 null로 응답한다")
     void listMineReturnsPage() {
         MyProgramApplicationItem item = new MyProgramApplicationItem(
                 31L,
@@ -246,7 +246,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 내 행사 신청 목록의 status가 허용 값이 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("내 행사 신청 목록의 status가 허용 값이 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
     void listMineRejectsInvalidParameters() {
         for (String[] param :
                 new String[][] {{"status", "OPEN"}, {"status", "confirmed"}, {"size", "51"}, {"page", "-1"}}) {
@@ -263,7 +263,7 @@ class ProgramCatalogControllerTest {
     }
 
     @Test
-    @DisplayName("[F-18] 로그인하지 않고 내 행사 신청 목록을 조회하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 내 행사 신청 목록을 조회하면 401 AUTHENTICATION_REQUIRED이다")
     void listMineRequiresLogin() {
         MvcTestResult result = mvc.get().uri("/api/me/program-applications").exchange();
 

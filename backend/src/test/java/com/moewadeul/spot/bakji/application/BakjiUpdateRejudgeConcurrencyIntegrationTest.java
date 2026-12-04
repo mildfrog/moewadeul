@@ -97,7 +97,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06][F-07][BC-04] 이름만 고치는 박지 수정이 재판정과 겹쳐도, 재판정이 새로 붙인 공원 경계 경고가 남는다")
+    @DisplayName("이름만 고치는 박지 수정이 재판정과 겹쳐도, 재판정이 새로 붙인 공원 경계 경고가 남는다")
     void renameDuringRejudgeKeepsNewWarning() throws Exception {
         long spotId = report(INSIDE_LNG);
         pauseUpdateAfterReadingSpot();
@@ -113,7 +113,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06][F-07][BC-04] 재판정이 좌표를 읽은 뒤 박지를 공원 경계 안으로 옮기면, 옮긴 좌표의 경고가 남는다")
+    @DisplayName("재판정이 좌표를 읽은 뒤 박지를 공원 경계 안으로 옮기면, 옮긴 좌표의 경고가 남는다")
     void moveIntoAreaDuringRejudgeKeepsWarning() throws Exception {
         long areaId = protectedAreaFixture.insert(aProtectedArea().name("오대산").longLatBoundary(AREA_LONG_LAT_WKT));
         long spotId = report(OUTSIDE_LNG);
@@ -130,7 +130,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-07][F-21] 이름만 고치는 박지 수정이 관리자 숨김과 겹치면, 박지는 숨김 상태로 남고 수정은 NOT_FOUND로 거부된다")
+    @DisplayName("이름만 고치는 박지 수정이 관리자 숨김과 겹치면, 박지는 숨김 상태로 남고 수정은 NOT_FOUND로 거부된다")
     void renameDuringHideKeepsHidden() throws Exception {
         long spotId = report(OUTSIDE_LNG);
         long adminId = memberRepository.saveAndFlush(aMember().build()).getId();
@@ -149,7 +149,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-07][F-21] 설명만 고치는 박지 수정이 관리자 숨김과 겹치면, 박지는 숨김 상태로 남고 수정은 NOT_FOUND로 거부된다")
+    @DisplayName("설명만 고치는 박지 수정이 관리자 숨김과 겹치면, 박지는 숨김 상태로 남고 수정은 NOT_FOUND로 거부된다")
     void describeDuringHideKeepsHiddenAndRejectsUpdate() throws Exception {
         long spotId = report(OUTSIDE_LNG);
         long adminId = memberRepository.saveAndFlush(aMember().build()).getId();
@@ -168,7 +168,7 @@ class BakjiUpdateRejudgeConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-07][F-08] 설명만 고치는 박지 수정이 다섯 번째 신고와 겹치면, 박지는 검토 대기로 남고 수정은 NOT_FOUND로 거부된다")
+    @DisplayName("설명만 고치는 박지 수정이 다섯 번째 신고와 겹치면, 박지는 검토 대기로 남고 수정은 NOT_FOUND로 거부된다")
     void describeDuringFifthReportKeepsPendingReviewAndRejectsUpdate() throws Exception {
         long spotId = report(OUTSIDE_LNG);
         for (int i = 0; i < 4; i++) {

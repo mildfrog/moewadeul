@@ -16,7 +16,7 @@ class MemoryImageTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"image/jpeg", "image/png", "image/webp"})
-    @DisplayName("[F-33][MM-05] JPEG·PNG·WebP는 기록에 붙지 않은 사진으로 만든다")
+    @DisplayName("JPEG·PNG·WebP는 기록에 붙지 않은 사진으로 만든다")
     void issuesAllowedTypes(String contentType) {
         MemoryImage image = MemoryImage.issue(1L, "memory/1/a", contentType, 100, NOW);
 
@@ -26,7 +26,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] GIF와 0바이트, 5MB를 1바이트 넘는 사진은 만들지 않는다")
+    @DisplayName("GIF와 0바이트, 5MB를 1바이트 넘는 사진은 만들지 않는다")
     void rejectsDisallowedTypeAndSize() {
         assertThatThrownBy(() -> MemoryImage.issue(1L, "k", "image/gif", 100, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -38,7 +38,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 기록에 붙이면 기록 안 순서를 기록하고, 10번째(순서 9)까지만 붙인다")
+    @DisplayName("기록에 붙이면 기록 안 순서를 기록하고, 10번째(순서 9)까지만 붙인다")
     void attachesUpToTenthOrder() {
         MemoryImage image = MemoryImage.issue(1L, "k", "image/png", 100, NOW);
 
@@ -51,7 +51,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 기록에서 떼면 붙지 않은 상태로 돌아간다")
+    @DisplayName("기록에서 떼면 붙지 않은 상태로 돌아간다")
     void detachReturnsToUnattached() {
         MemoryImage image = MemoryImage.issue(1L, "k", "image/png", 100, NOW);
         image.attachTo(7L, 0);
@@ -63,7 +63,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일 크기는 1바이트부터 256KB(262144바이트)까지 허용한다")
+    @DisplayName("썸네일 크기는 1바이트부터 256KB(262144바이트)까지 허용한다")
     void thumbnailSizeBoundaries() {
         assertThat(MemoryImage.isAllowedThumbnailSize(0)).isFalse();
         assertThat(MemoryImage.isAllowedThumbnailSize(1)).isTrue();
@@ -76,7 +76,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일과 함께 만든 사진은 썸네일 키와 크기를 갖고, 썸네일 없이 만든 사진은 둘 다 없다")
+    @DisplayName("썸네일과 함께 만든 사진은 썸네일 키와 크기를 갖고, 썸네일 없이 만든 사진은 둘 다 없다")
     void issuesWithOrWithoutThumbnail() {
         // when
         MemoryImage smallest = withThumbnail("memory/7/key_thumb.jpg", 1);
@@ -94,7 +94,7 @@ class MemoryImageTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-05] 썸네일 키가 비었으면 만들지 않는다")
+    @DisplayName("썸네일 키가 비었으면 만들지 않는다")
     void rejectsBlankThumbnailKey() {
         assertThatThrownBy(() -> withThumbnail(" ", 100)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> withThumbnail(null, 100)).isInstanceOf(IllegalArgumentException.class);

@@ -22,7 +22,7 @@ class RowLockWritePermitsTest {
     private final RowLockWritePermits permits = new RowLockWritePermits(registry, properties);
 
     @Test
-    @DisplayName("[NFR-09] 허가가 모두 쓰이는 동안 호출은 RESOURCE_BUSY로 거절되고, 거절 수와 사용 수 지표에 그대로 나온다")
+    @DisplayName("허가가 모두 쓰이는 동안 호출은 RESOURCE_BUSY로 거절되고, 거절 수와 사용 수 지표에 그대로 나온다")
     void rejectionAndInUseAreVisibleInMetrics() throws Exception {
         // given
         int held = properties.maxConcurrentWrites();
@@ -59,7 +59,7 @@ class RowLockWritePermitsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 허가를 바로 얻으면 거절 수는 늘지 않고 대기 시간만 acquired로 기록된다")
+    @DisplayName("허가를 바로 얻으면 거절 수는 늘지 않고 대기 시간만 acquired로 기록된다")
     void acquiredCallDoesNotCountAsRejected() {
         // when
         String result = permits.call(() -> "ok");
@@ -73,7 +73,7 @@ class RowLockWritePermitsTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 허가를 기다리다 끊기면 거절로 세고 인터럽트 표시는 남긴다")
+    @DisplayName("허가를 기다리다 끊기면 거절로 세고 인터럽트 표시는 남긴다")
     void interruptedWaitCountsAsRejected() {
         // given
         Thread.currentThread().interrupt();

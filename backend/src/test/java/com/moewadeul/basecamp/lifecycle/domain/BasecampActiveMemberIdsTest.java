@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class BasecampActiveMemberIdsTest {
 
     @Test
-    @DisplayName("[F-14][BC-12] ACTIVE 멤버의 ID는 캠프 리더를 포함해 합류한 순서로 나오고, 대기 신청자는 들어가지 않는다")
+    @DisplayName("ACTIVE 멤버의 ID는 캠프 리더를 포함해 합류한 순서로 나오고, 대기 신청자는 들어가지 않는다")
     void activeMemberIdsIncludeLeaderAndSkipApplicants() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);
@@ -25,7 +25,7 @@ class BasecampActiveMemberIdsTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-12] 탈퇴한 멤버의 ID는 ACTIVE 멤버 ID에서 빠진다")
+    @DisplayName("탈퇴한 멤버의 ID는 ACTIVE 멤버 ID에서 빠진다")
     void leftMemberIsExcluded() {
         // given
         Basecamp basecamp = aBasecamp().inState(BasecampStatus.RECRUITING);

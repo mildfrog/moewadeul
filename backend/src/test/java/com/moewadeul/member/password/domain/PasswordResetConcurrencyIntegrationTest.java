@@ -52,7 +52,7 @@ class PasswordResetConcurrencyIntegrationTest {
     private MutableClock clock;
 
     @RepeatedTest(5)
-    @DisplayName("[PW-02] 같은 토큰으로 서로 다른 새 비밀번호를 동시에 10번 확인하면 1건만 성공하고 나머지는 PASSWORD_RESET_TOKEN_INVALID")
+    @DisplayName("같은 토큰으로 서로 다른 새 비밀번호를 동시에 10번 확인하면 1건만 성공하고 나머지는 PASSWORD_RESET_TOKEN_INVALID")
     void onlyOneConfirmSucceedsForConcurrentUse() throws Exception {
         // given
         Member member = memberRepository.saveAndFlush(MemberBuilder.aMember()

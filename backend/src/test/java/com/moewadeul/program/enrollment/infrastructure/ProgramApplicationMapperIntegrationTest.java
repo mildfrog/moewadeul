@@ -40,7 +40,7 @@ class ProgramApplicationMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-02] 자리가 있으면 insertIfSeatAvailable이 1을 돌려주고 신청 ID를 채우며, 정원이 차면 0을 돌려주고 행을 넣지 않는다")
+    @DisplayName("자리가 있으면 insertIfSeatAvailable이 1을 돌려주고 신청 ID를 채우며, 정원이 차면 0을 돌려주고 행을 넣지 않는다")
     void insertIfSeatAvailableReturnsAffectedRows() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -60,7 +60,7 @@ class ProgramApplicationMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-02] 취소·만료된 신청은 정원을 차지하지 않고, 확정 신청은 차지한다")
+    @DisplayName("취소·만료된 신청은 정원을 차지하지 않고, 확정 신청은 차지한다")
     void onlyPendingPaymentAndConfirmedOccupySeats() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -76,7 +76,7 @@ class ProgramApplicationMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] existsActive는 결제 대기·확정 신청만 true이다")
+    @DisplayName("existsActive는 결제 대기·확정 신청만 true이다")
     void existsActiveChecksActiveStatuses() {
         // given
         long programId = fixture.saveProgram(5, false);
@@ -99,7 +99,7 @@ class ProgramApplicationMapperIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 같은 회원의 활성 신청 두 건을 직접 넣으면 UNIQUE 위반이고, 취소된 신청은 여러 건이어도 허용한다")
+    @DisplayName("같은 회원의 활성 신청 두 건을 직접 넣으면 UNIQUE 위반이고, 취소된 신청은 여러 건이어도 허용한다")
     void uniqueConstraintAllowsOnlyOneActiveApplication() {
         // given
         long programId = fixture.saveProgram(5, false);

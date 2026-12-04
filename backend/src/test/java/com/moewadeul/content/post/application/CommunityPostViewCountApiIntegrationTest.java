@@ -48,7 +48,7 @@ class CommunityPostViewCountApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-11] 비회원과 다른 회원이 상세를 열 때마다 조회수가 1씩 오르고, DB에 더한 뒤에는 목록에도 같은 값이 보인다")
+    @DisplayName("비회원과 다른 회원이 상세를 열 때마다 조회수가 1씩 오르고, DB에 더한 뒤에는 목록에도 같은 값이 보인다")
     void detailByOthersIncrementsViewCount() {
         // given
         Cookie author = fixture.verifiedSession(fixture.saveMember(null));
@@ -76,7 +76,7 @@ class CommunityPostViewCountApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-11] 작성자가 자기 글을 열거나 고쳐도 조회수는 그대로다")
+    @DisplayName("작성자가 자기 글을 열거나 고쳐도 조회수는 그대로다")
     void authorViewDoesNotCount() {
         // given
         Cookie author = fixture.verifiedSession(fixture.saveMember(null));
@@ -94,7 +94,7 @@ class CommunityPostViewCountApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-11] 404가 되는 글(삭제·숨김·검토 대기)은 상세를 열어도 조회수를 세지 않는다")
+    @DisplayName("404가 되는 글(삭제·숨김·검토 대기)은 상세를 열어도 조회수를 세지 않는다")
     void hiddenOrDeletedPostIsNotCounted() {
         // given
         Cookie author = fixture.verifiedSession(fixture.saveMember(null));

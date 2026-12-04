@@ -8,7 +8,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 describe('지도 첫 방문 안내', () => {
   beforeEach(() => window.localStorage.clear());
 
-  it('[SF-06] 첫 방문에 관할 기관 확인 안내를 보여 주고, 확인하면 다시 보여 주지 않는다', async () => {
+  it('첫 방문에 관할 기관 확인 안내를 보여 주고, 확인하면 다시 보여 주지 않는다', async () => {
     const container = document.createElement('div');
     const root = createRoot(container);
     await act(async () => root.render(<MapSafetyNotice />));

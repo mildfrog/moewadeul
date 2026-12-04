@@ -84,7 +84,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 업로드 URL은 버킷의 서울 리전 주소이고 content-type과 content-length를 서명 헤더에 넣으며 체크섬 파라미터가 없다")
+    @DisplayName("업로드 URL은 버킷의 서울 리전 주소이고 content-type과 content-length를 서명 헤더에 넣으며 체크섬 파라미터가 없다")
     void presignUploadSignsContentTypeAndLength() {
         // given
         Instant before = Instant.now();
@@ -111,7 +111,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 조회 URL은 서명을 담고 객체 키를 경로로 가리키며, 서명 유효 시간은 조회 유효 시간에 서명 구간을 더한 값이다")
+    @DisplayName("조회 URL은 서명을 담고 객체 키를 경로로 가리키며, 서명 유효 시간은 조회 유효 시간에 서명 구간을 더한 값이다")
     void presignViewContainsSignature() {
         // when
         String url = storage.presignView(KEY);
@@ -122,7 +122,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 같은 객체의 조회 URL을 서명 구간 안에 다시 받으면 같은 URL이고, 브라우저가 캐시하도록 Cache-Control이 서명에 들어간다")
+    @DisplayName("같은 객체의 조회 URL을 서명 구간 안에 다시 받으면 같은 URL이고, 브라우저가 캐시하도록 Cache-Control이 서명에 들어간다")
     void presignViewReturnsSameUrlWithinInterval() throws InterruptedException {
         // when
         String first = storage.presignView(KEY);
@@ -136,7 +136,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] S3가 시간 안에 답하지 않으면 503 IMAGE_STORAGE_UNAVAILABLE로 끝낸다")
+    @DisplayName("S3가 시간 안에 답하지 않으면 503 IMAGE_STORAGE_UNAVAILABLE로 끝낸다")
     void findObjectSizeMapsClientTimeoutTo503() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -153,7 +153,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 파일이 있으면 HEAD 호출을 성공으로 잰다")
+    @DisplayName("파일이 있으면 HEAD 호출을 성공으로 잰다")
     void findObjectSizeRecordsSuccess() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -169,7 +169,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 파일이 없으면 빈 값을 돌려준다")
+    @DisplayName("파일이 없으면 빈 값을 돌려준다")
     void findObjectSizeReturnsEmptyWhenMissing() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -182,7 +182,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] S3가 5xx로 답하면 500이 아니라 503 IMAGE_STORAGE_UNAVAILABLE로 끝낸다")
+    @DisplayName("S3가 5xx로 답하면 500이 아니라 503 IMAGE_STORAGE_UNAVAILABLE로 끝낸다")
     void findObjectSizeMapsServerErrorTo503() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -200,7 +200,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] S3가 권한 없음 같은 4xx로 답하면 설정 결함이라 S3 예외를 그대로 던진다")
+    @DisplayName("S3가 권한 없음 같은 4xx로 답하면 설정 결함이라 S3 예외를 그대로 던진다")
     void findObjectSizeKeepsClientErrorAsIs() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -213,7 +213,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[NFR-05] 동시에 확인하는 수가 한도에 닿으면 S3를 부르지 않고 동시 호출 한도 초과로 거부한다")
+    @DisplayName("동시에 확인하는 수가 한도에 닿으면 S3를 부르지 않고 동시 호출 한도 초과로 거부한다")
     void findObjectSizeRejectsWhenLimitReached() throws Exception {
         // given
         CountDownLatch entered = new CountDownLatch(1);
@@ -243,7 +243,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-33] 지울 키가 없으면 S3를 부르지 않는다")
+    @DisplayName("지울 키가 없으면 S3를 부르지 않는다")
     void deleteWithNoKeysDoesNotCallS3() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -254,7 +254,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-33] 키가 1,000개를 넘으면 1,000개씩 나눠 지우고, 모두 지웠으면 빈 집합을 돌려준다")
+    @DisplayName("키가 1,000개를 넘으면 1,000개씩 나눠 지우고, 모두 지웠으면 빈 집합을 돌려준다")
     void deleteSplitsIntoChunksOfThousand() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -285,7 +285,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-33] S3가 키별 오류를 돌려주면 그 키만 지우지 못한 것으로 돌려준다")
+    @DisplayName("S3가 키별 오류를 돌려주면 그 키만 지우지 못한 것으로 돌려준다")
     void deleteReturnsKeysWithPerKeyErrors() {
         // given
         S3Client s3Client = mock(S3Client.class);
@@ -300,7 +300,7 @@ class S3ImageStorageTest {
     }
 
     @Test
-    @DisplayName("[F-33] 한 묶음을 부르다 예외가 나면 그 묶음의 키 전부를 지우지 못한 것으로 보고 다음 묶음을 계속 지운다")
+    @DisplayName("한 묶음을 부르다 예외가 나면 그 묶음의 키 전부를 지우지 못한 것으로 보고 다음 묶음을 계속 지운다")
     void deleteFailsWholeChunkOnExceptionAndContinues() {
         // given
         S3Client s3Client = mock(S3Client.class);

@@ -18,7 +18,7 @@ class NotificationLabelsDriftTest {
     private static final Pattern LABEL_KEY = Pattern.compile("^ {2}([A-Z_]+):", Pattern.MULTILINE);
 
     @Test
-    @DisplayName("[F-20][PG-07] 화면 알림 설정의 종류 목록은 서버가 메일 설정을 받는 종류와 같다")
+    @DisplayName("화면 알림 설정의 종류 목록은 서버가 메일 설정을 받는 종류와 같다")
     void webLabelsMatchEmailConfigurableTypes() throws IOException {
         Set<String> webTypes = webLabelKeys();
 

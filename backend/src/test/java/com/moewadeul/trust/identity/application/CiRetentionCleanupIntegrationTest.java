@@ -38,7 +38,7 @@ class CiRetentionCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-11][PV-05] 보관 기한이 지난 행은 지우고, 기한이 아직 안 된 행과 기한이 없는 행(탈퇴하지 않은 회원)은 남긴다")
+    @DisplayName("보관 기한이 지난 행은 지우고, 기한이 아직 안 된 행과 기한이 없는 행(탈퇴하지 않은 회원)은 남긴다")
     void deletesOnlyRowsPastRetention() {
         Instant now = clock.instant();
         long past = insertRow(now.minus(ONE_SECOND));
@@ -54,7 +54,7 @@ class CiRetentionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-05] 보관 기한이 정확히 지금인 행도 지운다")
+    @DisplayName("보관 기한이 정확히 지금인 행도 지운다")
     void deletesRowWhoseRetentionEndsNow() {
         long exact = insertRow(clock.instant());
 
@@ -65,7 +65,7 @@ class CiRetentionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-05] 시계가 움직여 보관 기한에 닿으면 그때부터 삭제 대상이 된다")
+    @DisplayName("시계가 움직여 보관 기한에 닿으면 그때부터 삭제 대상이 된다")
     void rowBecomesDeletableWhenClockReachesRetention() {
         long id = insertRow(clock.instant().plus(Duration.ofDays(30)));
 
@@ -79,7 +79,7 @@ class CiRetentionCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11][PV-05] 한 번에 지우는 상한보다 대상이 많아도 모두 지운다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 지운다")
     void deletesAllExpiredRowsBeyondBatchSize() {
         int total = CiRetentionCleanupService.BATCH_SIZE + 1;
         for (int i = 0; i < total; i++) {

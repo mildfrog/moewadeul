@@ -61,7 +61,7 @@ class WithdrawalProgramCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-02] 탈퇴하고 발행기가 돌면 결제 대기 신청은 WITHDRAWN으로 취소되고, 자리 반환 이벤트는 남기지만 신청자 취소 알림 이벤트는 남기지 않는다")
+    @DisplayName("탈퇴하고 발행기가 돌면 결제 대기 신청은 WITHDRAWN으로 취소되고, 자리 반환 이벤트는 남기지만 신청자 취소 알림 이벤트는 남기지 않는다")
     void cancelsPendingWithoutApplicantNotification() {
         long member = saveMemberWithPassword();
         long waiting = fixture.saveMember();
@@ -96,7 +96,7 @@ class WithdrawalProgramCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-14][PG-07] 탈퇴하면 빈자리 알림 신청이 모두 지워져서, 정리로 자리가 돌아오거나 다른 신청이 취소돼도 탈퇴한 회원은 알림 대상이 아니다")
+    @DisplayName("탈퇴하면 빈자리 알림 신청이 모두 지워져서, 정리로 자리가 돌아오거나 다른 신청이 취소돼도 탈퇴한 회원은 알림 대상이 아니다")
     void withdrawalRemovesVacancyAlerts() {
         long member = saveMemberWithPassword();
         long waiting = fixture.saveMember();
@@ -130,7 +130,7 @@ class WithdrawalProgramCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][NFR-04] 같은 정리를 다시 실행해도 이벤트가 늘지 않고 처음 기록한 취소·확인 요청 시각이 유지된다")
+    @DisplayName("같은 정리를 다시 실행해도 이벤트가 늘지 않고 처음 기록한 취소·확인 요청 시각이 유지된다")
     void rerunChangesNothing() {
         long member = saveMemberWithPassword();
         long waiting = fixture.saveMember();

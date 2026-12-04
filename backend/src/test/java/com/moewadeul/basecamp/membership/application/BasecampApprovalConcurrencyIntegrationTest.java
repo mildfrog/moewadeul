@@ -58,7 +58,7 @@ class BasecampApprovalConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-13][BC-08] 남은 자리 1개에 서로 다른 신청 2건을 동시에 승인하면 1건만 성공하고, ACTIVE 멤버는 정원과 같으며 자동 마감된다")
+    @DisplayName("남은 자리 1개에 서로 다른 신청 2건을 동시에 승인하면 1건만 성공하고, ACTIVE 멤버는 정원과 같으며 자동 마감된다")
     void onlyOneOfTwoConcurrentApprovalsSucceedsForLastSeat() throws Exception {
         // given
         Scenario scenario = saveScenario(3, 2);
@@ -75,7 +75,7 @@ class BasecampApprovalConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-13][BC-08] 남은 자리 2개에 신청 5건을 동시에 승인하면 2건만 성공하고 ACTIVE 멤버는 정원을 넘지 않는다")
+    @DisplayName("남은 자리 2개에 신청 5건을 동시에 승인하면 2건만 성공하고 ACTIVE 멤버는 정원을 넘지 않는다")
     void approvalsNeverExceedCapacityUnderManyConcurrentApprovals() throws Exception {
         // given
         Scenario scenario = saveScenario(4, 5);
@@ -91,8 +91,7 @@ class BasecampApprovalConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName(
-            "[F-13][BC-08] 캠프 리더의 마감과 승인이 동시에 오면 정원을 넘지 않고, 신청 상태와 멤버 행이 일치하며, 마감이 먼저면 승인은 BASECAMP_INVALID_STATE이고 신청은 대기로 남는다")
+    @DisplayName("캠프 리더의 마감과 승인이 동시에 오면 정원을 넘지 않고, 신청 상태와 멤버 행이 일치하며, 마감이 먼저면 승인은 BASECAMP_INVALID_STATE이고 신청은 대기로 남는다")
     void closeAndApprovalAreSerialized() throws Exception {
         // given
         Scenario scenario = saveScenario(4, 1);
@@ -124,8 +123,7 @@ class BasecampApprovalConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(10)
-    @DisplayName(
-            "[F-13] 날짜가 겹치는 두 베이스캠프의 캠프 리더가 같은 신청자를 동시에 승인하면 1건만 성공하고 나머지는 BASECAMP_DATE_CONFLICT이며 ACTIVE 멤버 행은 1개다")
+    @DisplayName("날짜가 겹치는 두 베이스캠프의 캠프 리더가 같은 신청자를 동시에 승인하면 1건만 성공하고 나머지는 BASECAMP_DATE_CONFLICT이며 ACTIVE 멤버 행은 1개다")
     void onlyOneOfTwoOverlappingApprovalsOfSameApplicantSucceeds() throws Exception {
         // given
         long applicantId = saveVerifiedMember();

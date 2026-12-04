@@ -71,14 +71,14 @@ class ProgramSeatReleaseSnapshotIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-16][F-20] 제재 정리가 행사 행 잠금을 기다리는 동안 다른 신청이 마지막 자리를 채우면, 기한 지난 신청을 취소해도 빈자리 알림을 내지 않는다")
+    @DisplayName("제재 정리가 행사 행 잠금을 기다리는 동안 다른 신청이 마지막 자리를 채우면, 기한 지난 신청을 취소해도 빈자리 알림을 내지 않는다")
     void sanctionCleanupSeesSeatTakenWhileWaiting() throws Exception {
         assertNoSeatReleasedWhenSeatTakenDuringWait(
                 () -> cleanupService.cleanUp(overdueMemberId, ProgramCancelReason.SANCTIONED));
     }
 
     @Test
-    @DisplayName("[F-19][F-20] 회원 취소가 행사 행 잠금을 기다리는 동안 다른 신청이 마지막 자리를 채우면, 기한 지난 신청을 취소해도 빈자리 알림을 내지 않는다")
+    @DisplayName("회원 취소가 행사 행 잠금을 기다리는 동안 다른 신청이 마지막 자리를 채우면, 기한 지난 신청을 취소해도 빈자리 알림을 내지 않는다")
     void memberCancelSeesSeatTakenWhileWaiting() throws Exception {
         assertNoSeatReleasedWhenSeatTakenDuringWait(() -> paymentService.cancel(overdueMemberId, overdueApplicationId));
     }

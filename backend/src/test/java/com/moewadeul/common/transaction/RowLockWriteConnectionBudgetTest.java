@@ -19,7 +19,7 @@ class RowLockWriteConnectionBudgetTest {
     private static final int READ_CONNECTIONS = 4;
 
     @Test
-    @DisplayName("[NFR-05] 행 잠금 쓰기 허가를 모두 써도 운영 커넥션 풀에 읽기 요청 몫이 남는다")
+    @DisplayName("행 잠금 쓰기 허가를 모두 써도 운영 커넥션 풀에 읽기 요청 몫이 남는다")
     void rowLockWritesLeaveConnectionsForReads() throws IOException {
         Binder binder = prodBinder();
         int maxConcurrentWrites = binder.bindOrCreate("moewadeul.row-lock-writes", RowLockWritesProperties.class)

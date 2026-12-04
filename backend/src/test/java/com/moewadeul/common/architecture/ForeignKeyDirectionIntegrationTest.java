@@ -20,7 +20,7 @@ class ForeignKeyDirectionIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[ADR-005] 표 소유 목록은 실제 스키마의 표와 같다")
+    @DisplayName("표 소유 목록은 실제 스키마의 표와 같다")
     void tableOwnersMatchSchema() {
         List<String> tables = jdbc.queryForList(
                 "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
@@ -34,7 +34,7 @@ class ForeignKeyDirectionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 다른 모듈의 표를 가리키는 외래 키는 코드 의존 방향과 같다")
+    @DisplayName("다른 모듈의 표를 가리키는 외래 키는 코드 의존 방향과 같다")
     void foreignKeysFollowModuleDependencies() {
         List<String> foreignKeys = jdbc.query(
                 "SELECT TABLE_NAME, REFERENCED_TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE"

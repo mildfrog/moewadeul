@@ -54,7 +54,7 @@ class MyPasswordControllerTest {
     private LoginSessionManager loginSessionManager;
 
     @Test
-    @DisplayName("[F-32][PW-07] 이메일 인증 전인 회원이 올바른 요청을 보내면 204이고, 현재 세션 ID를 넘겨 서비스를 부른 뒤 세션 ID를 재발급한다")
+    @DisplayName("이메일 인증 전인 회원이 올바른 요청을 보내면 204이고, 현재 세션 ID를 넘겨 서비스를 부른 뒤 세션 ID를 재발급한다")
     void changesPassword() {
         Instant changedAt = Instant.parse("2026-10-05T03:00:00.123456Z");
         when(passwordChangeService.change(any())).thenReturn(changedAt);
@@ -75,7 +75,7 @@ class MyPasswordControllerTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 새 비밀번호 확인이 다르면 400 INVALID_INPUT이고 fieldErrors에 newPasswordConfirm이 있다")
+    @DisplayName("새 비밀번호 확인이 다르면 400 INVALID_INPUT이고 fieldErrors에 newPasswordConfirm이 있다")
     void confirmMismatchIsInvalidInput() {
         MvcTestResult result = put(
                 "{\"currentPassword\":\"Current-pass1\",\"newPassword\":\"Changed-pass1\",\"newPasswordConfirm\":\"Other-pass1\"}",
@@ -88,7 +88,7 @@ class MyPasswordControllerTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 필드가 비어 있거나 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("필드가 비어 있거나 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void blankFieldsAreInvalidInput() {
         List<String> bodies = List.of(
                 "{\"currentPassword\":\"\",\"newPassword\":\"Changed-pass1\",\"newPasswordConfirm\":\"Changed-pass1\"}",
@@ -105,7 +105,7 @@ class MyPasswordControllerTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
     void anonymousIsUnauthorized() {
         MvcTestResult result = mvc.put()
                 .uri(PATH)
@@ -120,7 +120,7 @@ class MyPasswordControllerTest {
     }
 
     @Test
-    @DisplayName("[F-32][PW-07] CSRF 토큰 없이 요청하면 403이고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 요청하면 403이고 서비스를 부르지 않는다")
     void missingCsrfTokenIsForbidden() {
         MvcTestResult result = mvc.put()
                 .uri(PATH)

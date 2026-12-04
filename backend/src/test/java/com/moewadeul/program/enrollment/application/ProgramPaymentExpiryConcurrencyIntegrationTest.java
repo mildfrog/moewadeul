@@ -60,7 +60,7 @@ class ProgramPaymentExpiryConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(10)
-    @DisplayName("[F-19][PG-05] 기한 직전의 결제와 기한이 지난 뒤의 만료가 동시에 일어나면 (확정, 결제 1건) 또는 (만료, 결제 0건) 중 정확히 하나로 끝난다")
+    @DisplayName("기한 직전의 결제와 기한이 지난 뒤의 만료가 동시에 일어나면 (확정, 결제 1건) 또는 (만료, 결제 0건) 중 정확히 하나로 끝난다")
     void payAndExpireEndWithExactlyOneOutcome() throws Exception {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -99,7 +99,7 @@ class ProgramPaymentExpiryConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-05] 만료 작업 두 곳이 동시에 돌아도 모든 신청이 한 번씩만 만료되고 이벤트도 신청마다 1건이다")
+    @DisplayName("만료 작업 두 곳이 동시에 돌아도 모든 신청이 한 번씩만 만료되고 이벤트도 신청마다 1건이다")
     void twoExpiryRunsExpireEachApplicationOnce() throws Exception {
         // given
         long programId = fixture.saveProgram(APPLICATIONS, false);

@@ -81,7 +81,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SN-05] 신고 상세는 기각된 신고의 임시 정지를 제재 이력에서 빼고, 조치한 신고의 임시 정지는 보여 준다")
+    @DisplayName("신고 상세는 기각된 신고의 임시 정지를 제재 이력에서 빼고, 조치한 신고의 임시 정지는 보여 준다")
     void detailHidesTemporarySuspensionOfDismissedReport() {
         long dismissedTarget = fixture.saveVerifiedMember(TestSequence.nickname());
         long dismissedReport = api.urgentReport(dismissedTarget);
@@ -104,7 +104,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SN-05] 기각된 임시 정지는 REVOKED가 되고 제재 이력의 임시 정지 항목이 없다")
+    @DisplayName("기각된 임시 정지는 REVOKED가 되고 제재 이력의 임시 정지 항목이 없다")
     void dismissedTemporarySuspensionIsNotInHistory() {
         long dismissedTarget = fixture.saveVerifiedMember(TestSequence.nickname());
         long reportId = api.urgentReport(dismissedTarget);
@@ -119,7 +119,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SN-05][PV-05] 72시간이 지나 만료된 임시 정지의 신고를 기각해도 REVOKED가 되어, 탈퇴할 때 제재 이력으로 세지 않고 CI 해시를 30일만 남긴다")
+    @DisplayName("72시간이 지나 만료된 임시 정지의 신고를 기각해도 REVOKED가 되어, 탈퇴할 때 제재 이력으로 세지 않고 CI 해시를 30일만 남긴다")
     void dismissingAfterTemporarySuspensionExpiredLiftsItAndKeepsCiForThirtyDays() {
         long dismissedTarget = fixture.saveVerifiedMember(TestSequence.nickname());
         long reportId = api.urgentReport(dismissedTarget);
@@ -141,7 +141,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 긴급 신고를 기각하면 임시 정지가 REVOKED가 되고 미인증 회원은 UNVERIFIED로 돌아가며 다음 제재 단계는 1단계다")
+    @DisplayName("긴급 신고를 기각하면 임시 정지가 REVOKED가 되고 미인증 회원은 UNVERIFIED로 돌아가며 다음 제재 단계는 1단계다")
     void dismissUrgentReportReleasesUnverifiedMember() {
         long reportId = api.urgentReport(api.targetId);
         assertThat(api.memberStatus(api.targetId)).isEqualTo("SUSPENDED");
@@ -168,7 +168,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 이메일 인증을 마친 회원은 긴급 신고가 기각되면 ACTIVE로 돌아간다")
+    @DisplayName("이메일 인증을 마친 회원은 긴급 신고가 기각되면 ACTIVE로 돌아간다")
     void dismissUrgentReportReleasesVerifiedMemberToActive() {
         jdbc.update("UPDATE member SET email_verified_at = NOW(6), status = 'ACTIVE' WHERE id = ?", api.targetId);
         long reportId = api.urgentReport(api.targetId);
@@ -180,7 +180,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 같은 대상의 긴급 신고 2건 중 나중 신고를 기각하면 정지는 유지되고 종료 시각은 남은 임시 정지로 줄어든다")
+    @DisplayName("같은 대상의 긴급 신고 2건 중 나중 신고를 기각하면 정지는 유지되고 종료 시각은 남은 임시 정지로 줄어든다")
     void dismissOneOfTwoUrgentReportsKeepsSuspension() {
         long first = api.urgentReport(api.targetId);
         Instant firstEnd = sanctionEnd(first);
@@ -198,7 +198,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 확정된 영구 정지가 남은 회원은 긴급 신고를 기각해도 정지를 유지한다")
+    @DisplayName("확정된 영구 정지가 남은 회원은 긴급 신고를 기각해도 정지를 유지한다")
     void dismissKeepsConfirmedSuspension() {
         sanctionFixture.confirm(api.targetId, api.adminId, SanctionType.PERMANENT, "심각한 위반");
         long reportId = api.urgentReport(api.targetId);
@@ -212,7 +212,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 긴급이 아닌 신고를 기각하면 대상 회원의 상태를 건드리지 않는다")
+    @DisplayName("긴급이 아닌 신고를 기각하면 대상 회원의 상태를 건드리지 않는다")
     void dismissNonUrgentReportLeavesMemberAlone() {
         sanctionFixture.confirm(api.targetId, api.adminId, SanctionType.PERMANENT, "반복");
         String statusBefore = api.memberStatus(api.targetId);
@@ -227,7 +227,7 @@ class AdminReportDismissApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 신청만 한 신고자의 긴급 신고는 임시 정지가 없어서, 기각해도 대상 회원의 상태를 건드리지 않고 기각된다")
+    @DisplayName("신청만 한 신고자의 긴급 신고는 임시 정지가 없어서, 기각해도 대상 회원의 상태를 건드리지 않고 기각된다")
     void dismissUrgentReportWithoutSuspension() {
         long applicant = fixture.saveVerifiedMember(TestSequence.nickname());
         long newBasecamp = fixture.saveBasecamp("COMPLETED", BASE);

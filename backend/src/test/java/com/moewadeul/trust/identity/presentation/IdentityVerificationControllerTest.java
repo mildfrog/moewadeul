@@ -54,7 +54,7 @@ class IdentityVerificationControllerTest {
     private IdentityVerificationService identityVerificationService;
 
     @Test
-    @DisplayName("[F-11] 인증 회원이 본인확인하면 200과 결과를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("인증 회원이 본인확인하면 200과 결과를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void verifiedMemberGetsResult() {
         // given
         when(identityVerificationService.verify(eq(MEMBER_ID), any()))
@@ -74,7 +74,7 @@ class IdentityVerificationControllerTest {
     }
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전인 회원은 403 MEMBER_NOT_VERIFIED이고 서비스를 부르지 않는다")
+    @DisplayName("이메일 인증 전인 회원은 403 MEMBER_NOT_VERIFIED이고 서비스를 부르지 않는다")
     void unverifiedMemberIsForbidden() {
         MvcTestResult result = post(unverified(), VALID_BODY);
 
@@ -108,7 +108,7 @@ class IdentityVerificationControllerTest {
                 "{\"birthYear\":1995,\"gender\":\"OTHER\",\"demoIdentityKey\":\"demo-1\"}",
                 "{\"birthYear\":\"abc\",\"gender\":\"FEMALE\",\"demoIdentityKey\":\"demo-1\"}"
             })
-    @DisplayName("[F-11] 필드가 빠졌거나 허용 값 밖이면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("필드가 빠졌거나 허용 값 밖이면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void invalidBodyIsBadRequest(String body) {
         MvcTestResult result = post(verified(), body);
 
@@ -130,7 +130,7 @@ class IdentityVerificationControllerTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 서비스가 던진 IDENTITY_ALREADY_VERIFIED와 IDENTITY_CI_DUPLICATED를 409로 응답한다")
+    @DisplayName("서비스가 던진 IDENTITY_ALREADY_VERIFIED와 IDENTITY_CI_DUPLICATED를 409로 응답한다")
     void conflictsAreMappedTo409() {
         when(identityVerificationService.verify(eq(MEMBER_ID), any()))
                 .thenThrow(new BusinessException(IdentityErrorCode.IDENTITY_ALREADY_VERIFIED))

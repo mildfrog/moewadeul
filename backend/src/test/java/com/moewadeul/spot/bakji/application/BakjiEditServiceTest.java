@@ -40,7 +40,7 @@ class BakjiEditServiceTest {
     private final BakjiEditService editService = new BakjiEditService(commandService);
 
     @Test
-    @DisplayName("[F-07][BC-04] 박지 수정이 낙관적 잠금 충돌로 한 번 실패하면 서비스가 다시 적용해 결과를 돌려준다")
+    @DisplayName("박지 수정이 낙관적 잠금 충돌로 한 번 실패하면 서비스가 다시 적용해 결과를 돌려준다")
     void updateRetriesOnceAfterConflict() {
         // given
         when(commandService.update(MEMBER_ID, SPOT_ID, RENAME))
@@ -56,7 +56,7 @@ class BakjiEditServiceTest {
     }
 
     @Test
-    @DisplayName("[F-07][BC-04] 다시 적용해도 충돌하면 BAKJI_CONCURRENTLY_MODIFIED로 거부하고 세 번째는 시도하지 않는다")
+    @DisplayName("다시 적용해도 충돌하면 BAKJI_CONCURRENTLY_MODIFIED로 거부하고 세 번째는 시도하지 않는다")
     void updateGivesUpAfterSecondConflict() {
         // given
         when(commandService.update(MEMBER_ID, SPOT_ID, RENAME)).thenThrow(conflict(), conflict());
@@ -70,7 +70,7 @@ class BakjiEditServiceTest {
     }
 
     @Test
-    @DisplayName("[F-07] 다시 읽은 박지가 그 사이 숨겨졌으면 다시 적용할 때의 거부를 그대로 돌려준다")
+    @DisplayName("다시 읽은 박지가 그 사이 숨겨졌으면 다시 적용할 때의 거부를 그대로 돌려준다")
     void updatePassesThroughRejectionOnRetry() {
         // given
         BusinessException notFound = new BusinessException(CommonErrorCode.NOT_FOUND);
@@ -83,7 +83,7 @@ class BakjiEditServiceTest {
     }
 
     @Test
-    @DisplayName("[F-07] 박지 삭제도 충돌로 한 번 실패하면 다시 적용하고, 두 번째도 충돌하면 BAKJI_CONCURRENTLY_MODIFIED다")
+    @DisplayName("박지 삭제도 충돌로 한 번 실패하면 다시 적용하고, 두 번째도 충돌하면 BAKJI_CONCURRENTLY_MODIFIED다")
     void deleteRetriesOnceThenGivesUp() {
         // given
         doThrow(conflict()).doNothing().when(commandService).delete(MEMBER_ID, SPOT_ID);

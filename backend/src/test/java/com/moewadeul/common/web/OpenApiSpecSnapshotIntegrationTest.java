@@ -34,7 +34,7 @@ class OpenApiSpecSnapshotIntegrationTest {
     private MockMvc mvc;
 
     @Test
-    @DisplayName("[NFR-DX] /v3/api-docs 응답이 frontend/openapi.json과 같다")
+    @DisplayName("/v3/api-docs 응답이 frontend/openapi.json과 같다")
     void apiDocsMatchesCommittedSnapshot() throws Exception {
         String body =
                 mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);

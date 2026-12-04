@@ -52,7 +52,7 @@ class CiRetentionCleanupIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] CI 보관 만료 정리는 ci_retained_until 인덱스로 기한이 지난 행만 읽고 지운다")
+    @DisplayName("CI 보관 만료 정리는 ci_retained_until 인덱스로 기한이 지난 행만 읽고 지운다")
     void ciRetentionCleanupUsesRetainedUntilIndex() {
         // given
         List<Object[]> rows = new ArrayList<>();

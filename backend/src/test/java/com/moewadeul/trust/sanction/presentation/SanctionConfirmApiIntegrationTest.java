@@ -71,7 +71,7 @@ class SanctionConfirmApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-12][SN-13] 정지를 확정하면 기존 세션의 다음 요청은 401이고, 발행기가 돌면 리더인 베이스캠프는 취소되고 멤버인 베이스캠프에서는 빠진다")
+    @DisplayName("정지를 확정하면 기존 세션의 다음 요청은 401이고, 발행기가 돌면 리더인 베이스캠프는 취소되고 멤버인 베이스캠프에서는 빠진다")
     void suspensionInvalidatesSessionAndCleansUpBasecamps() {
         Cookie session = login(targetId);
         Cookie secondSession = login(targetId);
@@ -125,7 +125,7 @@ class SanctionConfirmApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 경고는 세션을 지우지 않고 베이스캠프도 건드리지 않으며, 정리 이벤트 없이 제재 알림 이벤트만 처리한다")
+    @DisplayName("경고는 세션을 지우지 않고 베이스캠프도 건드리지 않으며, 정리 이벤트 없이 제재 알림 이벤트만 처리한다")
     void warningKeepsSessionAndBasecamps() {
         Cookie session = login(targetId);
         long ledBasecamp = ledBasecamp(targetId);

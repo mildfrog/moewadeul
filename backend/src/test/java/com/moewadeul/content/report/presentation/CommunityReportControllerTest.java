@@ -62,7 +62,7 @@ class CommunityReportControllerTest {
     private CommunityReportService communityReportService;
 
     @Test
-    @DisplayName("[F-29][CM-07] 인증 회원이 글을 신고하면 로그인한 회원 ID로 서비스를 부르고 본문 없이 201을 응답한다")
+    @DisplayName("인증 회원이 글을 신고하면 로그인한 회원 ID로 서비스를 부르고 본문 없이 201을 응답한다")
     void reportPostReturnsCreated() {
         // when
         MvcTestResult result = send(POST_REPORTS, verified(), "{\"reason\":\"SPAM\",\"content\":\"광고입니다\"}");
@@ -75,7 +75,7 @@ class CommunityReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 인증 회원이 댓글을 신고하면 content 없이도 서비스를 부르고 본문 없이 201을 응답한다")
+    @DisplayName("인증 회원이 댓글을 신고하면 content 없이도 서비스를 부르고 본문 없이 201을 응답한다")
     void reportCommentReturnsCreated() {
         // when
         MvcTestResult result = send(COMMENT_REPORTS, verified(), "{\"reason\":\"ABUSE\"}");
@@ -88,7 +88,7 @@ class CommunityReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] reason이 없거나 content가 1001자이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("reason이 없거나 content가 1001자이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void invalidBodyIsBadRequest() {
         // when
         MvcTestResult noReason = send(POST_REPORTS, verified(), "{\"content\":\"내용\"}");
@@ -104,7 +104,7 @@ class CommunityReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED, 이메일 인증 전이면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED, 이메일 인증 전이면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void requiresVerifiedMember() {
         // when
         MvcTestResult anonymous = mvc.post()
@@ -124,7 +124,7 @@ class CommunityReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 서비스가 던진 COMMUNITY_ALREADY_REPORTED는 409로, NOT_FOUND는 404로 응답한다")
+    @DisplayName("서비스가 던진 COMMUNITY_ALREADY_REPORTED는 409로, NOT_FOUND는 404로 응답한다")
     void mapsServiceErrors() {
         // given
         doThrow(new BusinessException(CommunityErrorCode.COMMUNITY_ALREADY_REPORTED))
@@ -146,7 +146,7 @@ class CommunityReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07] 모르는 reason은 서비스를 부르지 않고 reason 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("모르는 reason은 서비스를 부르지 않고 reason 필드 오류로 400 INVALID_INPUT을 응답한다")
     void unknownReasonIsFieldError() {
         // when
         MvcTestResult result = send(POST_REPORTS, verified(), "{\"reason\":\"UNKNOWN\"}");
@@ -164,7 +164,7 @@ class CommunityReportControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{\"reason\":0}", "{\"reason\":\"5\"}"})
-    @DisplayName("[F-29][CM-07] reason을 숫자로 보내면 enum 순서로 받지 않고 reason 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("reason을 숫자로 보내면 enum 순서로 받지 않고 reason 필드 오류로 400 INVALID_INPUT을 응답한다")
     void numericReasonIsFieldError(String body) {
         // when
         MvcTestResult result = send(POST_REPORTS, verified(), body);

@@ -35,7 +35,7 @@ class ProgramDetailVacancyAlertIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-07] 상세는 로그인한 회원이 빈자리 알림을 신청했으면 true, 신청하지 않았으면 false이고 비로그인이면 null이다")
+    @DisplayName("상세는 로그인한 회원이 빈자리 알림을 신청했으면 true, 신청하지 않았으면 false이고 비로그인이면 null이다")
     void detailReportsVacancyAlertSubscription() {
         long programId = fixture.saveProgram(2, false);
         fixture.fillSeats(programId, 2);

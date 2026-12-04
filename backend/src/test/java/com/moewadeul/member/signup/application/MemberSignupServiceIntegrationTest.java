@@ -52,7 +52,7 @@ class MemberSignupServiceIntegrationTest {
     JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-01] 유효한 입력이면 UNVERIFIED USER 회원이 시계 시각으로 저장된다")
+    @DisplayName("유효한 입력이면 UNVERIFIED USER 회원이 시계 시각으로 저장된다")
     void signUpStoresUnverifiedUser() {
         // given
         String email = TestSequence.email();
@@ -72,7 +72,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP의 인증 메일 발송 요청이 한 시간에 20건이면 가입은 SIGNUP_LIMITED이고 회원도 발송 요청도 만들지 않는다")
+    @DisplayName("같은 IP의 인증 메일 발송 요청이 한 시간에 20건이면 가입은 SIGNUP_LIMITED이고 회원도 발송 요청도 만들지 않는다")
     void signupIsRejectedWhenIpReachedHourlyLimit() {
         // given
         for (int signedUp = 0; signedUp < 20; signedUp++) {
@@ -97,7 +97,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP의 가입 요청이 19건이면 20번째 가입은 받는다")
+    @DisplayName("같은 IP의 가입 요청이 19건이면 20번째 가입은 받는다")
     void signupIsAcceptedWhenIpIsOneBelowHourlyLimit() {
         // given
         for (int signedUp = 0; signedUp < 19; signedUp++) {
@@ -114,7 +114,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 이미 쓰인 이메일로 가입을 20번 시도하면 그다음 가입은 중복이든 새 이메일이든 SIGNUP_LIMITED다")
+    @DisplayName("같은 IP에서 이미 쓰인 이메일로 가입을 20번 시도하면 그다음 가입은 중복이든 새 이메일이든 SIGNUP_LIMITED다")
     void duplicateEmailAttemptsCountTowardIpLimit() {
         // given
         String taken = TestSequence.email();
@@ -139,7 +139,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 이미 쓰인 닉네임으로 가입을 20번 시도해도 그다음 가입은 SIGNUP_LIMITED다")
+    @DisplayName("같은 IP에서 이미 쓰인 닉네임으로 가입을 20번 시도해도 그다음 가입은 SIGNUP_LIMITED다")
     void duplicateNicknameAttemptsCountTowardIpLimit() {
         // given
         String taken = nickname();
@@ -158,7 +158,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] ASCII가 아닌 글자가 든 이메일은 가입 서비스에서 거부하고 회원을 만들지 않는다")
+    @DisplayName("ASCII가 아닌 글자가 든 이메일은 가입 서비스에서 거부하고 회원을 만들지 않는다")
     void nonAsciiEmailIsRejected() {
         // when & then
         assertThatThrownBy(() -> memberSignupService.signUp(
@@ -168,7 +168,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 비밀번호는 BCrypt 해시로 저장된다")
+    @DisplayName("비밀번호는 BCrypt 해시로 저장된다")
     void passwordIsStoredAsBcryptHash() {
         // when
         SignupResult result = memberSignupService.signUp(
@@ -183,7 +183,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-06] 이메일은 소문자로 저장되고 대소문자만 다른 이메일은 중복이다")
+    @DisplayName("이메일은 소문자로 저장되고 대소문자만 다른 이메일은 중복이다")
     void emailIsLowercasedAndDuplicateIgnoresCase() {
         // given
         SignupResult first = memberSignupService.signUp(
@@ -202,7 +202,7 @@ class MemberSignupServiceIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {" ", "\u00A0", "\u3164", "\u200B"})
-    @DisplayName("[F-01] 있는 닉네임 뒤에 공백이나 보이지 않는 문자를 붙여 같아 보이게 해도 INVALID_INPUT이고 회원이 만들어지지 않는다")
+    @DisplayName("있는 닉네임 뒤에 공백이나 보이지 않는 문자를 붙여 같아 보이게 해도 INVALID_INPUT이고 회원이 만들어지지 않는다")
     void lookAlikeNicknameIsRejected(String invisibleSuffix) {
         // given
         String nickname = nickname();
@@ -219,7 +219,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 닉네임이 중복이면 MEMBER_NICKNAME_DUPLICATED")
+    @DisplayName("닉네임이 중복이면 MEMBER_NICKNAME_DUPLICATED")
     void duplicateNicknameIsRejected() {
         // given
         String nickname = nickname();
@@ -235,7 +235,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-04] 차단 목록 도메인과 그 하위 도메인 이메일은 거부되고, 목록에 없는 도메인은 통과한다")
+    @DisplayName("차단 목록 도메인과 그 하위 도메인 이메일은 거부되고, 목록에 없는 도메인은 통과한다")
     void disposableEmailDomainIsRejected() {
         // given
         disposableEmailDomainRepository.save(DisposableEmailDomain.of(
@@ -251,7 +251,7 @@ class MemberSignupServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PW-01] 비밀번호 정책을 어기면 MEMBER_PASSWORD_POLICY이고 회원이 만들어지지 않는다")
+    @DisplayName("비밀번호 정책을 어기면 MEMBER_PASSWORD_POLICY이고 회원이 만들어지지 않는다")
     void passwordPolicyViolationIsRejected() {
         // given
         SignupCommand command = new SignupCommand(TestSequence.email(), "Passw0r!x", nickname(), REQUEST_IP);

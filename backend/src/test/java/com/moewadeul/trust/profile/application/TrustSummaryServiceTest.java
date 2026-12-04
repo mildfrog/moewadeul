@@ -54,7 +54,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 본인확인한 미성년은 단계 0이고 동행 기록을 조회하지 않는다")
+    @DisplayName("본인확인한 미성년은 단계 0이고 동행 기록을 조회하지 않는다")
     void minorDoesNotQueryCompanionRecord() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2008)));
 
@@ -65,7 +65,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01][BC-21] 본인확인한 성인이 동행 기록으로 단계 2 조건을 채우면 단계 2다")
+    @DisplayName("본인확인한 성인이 동행 기록으로 단계 2 조건을 채우면 단계 2다")
     void adultMeetingConditionIsLevelTwo() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
         stubRecord(new TrustRecordRow(3, 5, 4, 2, false));
@@ -79,7 +79,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01][SN-10] 최근 180일 안에 확정 제재가 있으면 다른 조건을 채워도 단계 1이다")
+    @DisplayName("최근 180일 안에 확정 제재가 있으면 다른 조건을 채워도 단계 1이다")
     void recentSanctionKeepsLevelOne() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
         stubRecord(new TrustRecordRow(3, 5, 4, 0, true));
@@ -89,7 +89,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01][RV-03] 기록 조회는 지금 - 14일을 공개 기준으로, 지금 - 180일을 임박 탈퇴 기준으로 넘긴다")
+    @DisplayName("기록 조회는 지금 - 14일을 공개 기준으로, 지금 - 180일을 임박 탈퇴 기준으로 넘긴다")
     void passesCutoffsToMapper() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
         stubRecord(NO_RECORD);
@@ -101,7 +101,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-03] 본인확인을 마친 성인은 신뢰 단계 1이고, 미성년은 본인확인은 마쳤어도 단계 0이다")
+    @DisplayName("본인확인을 마친 성인은 신뢰 단계 1이고, 미성년은 본인확인은 마쳤어도 단계 0이다")
     void adultIsLevelOneAndMinorIsLevelZero() {
         stubRecord(NO_RECORD);
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
@@ -113,7 +113,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-03] 한국 시각으로 해가 바뀌는 순간(UTC 12월 31일 15시)에 2008년생이 성인이 된다")
+    @DisplayName("한국 시각으로 해가 바뀌는 순간(UTC 12월 31일 15시)에 2008년생이 성인이 된다")
     void yearBoundaryFollowsKoreaTime() {
         stubRecord(NO_RECORD);
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
@@ -124,7 +124,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 상세는 성인이면 본인확인 연령대·성별을, 미성년이면 성별만 내고 다시 동행 비율은 null이다")
+    @DisplayName("상세는 성인이면 본인확인 연령대·성별을, 미성년이면 성별만 내고 다시 동행 비율은 null이다")
     void detailExposesVerifiedValues() {
         stubRecord(NO_RECORD);
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
@@ -151,7 +151,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 본인확인 기록이 없으면 상세는 단계 0이고 본인확인 값이 없다")
+    @DisplayName("본인확인 기록이 없으면 상세는 단계 0이고 본인확인 값이 없다")
     void detailWithoutRecord() {
         stubRecord(NO_RECORD);
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.empty());
@@ -164,7 +164,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[PV-01][TR-01] 탈퇴해서 출생연도·성별을 지운 본인확인 기록이면 상세는 오류 없이 단계 0이고 연령대·성별이 없다")
+    @DisplayName("탈퇴해서 출생연도·성별을 지운 본인확인 기록이면 상세는 오류 없이 단계 0이고 연령대·성별이 없다")
     void detailOfWithdrawnRecordHasNoVerifiedValues() {
         // given
         stubRecord(NO_RECORD);
@@ -182,7 +182,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01][F-15] 상세는 동행 기록으로 단계 2를 판정하고 완료 동행·비율·임박 탈퇴·대표 태그를 채운다")
+    @DisplayName("상세는 동행 기록으로 단계 2를 판정하고 완료 동행·비율·임박 탈퇴·대표 태그를 채운다")
     void detailFillsCompanionRecord() {
         when(repository.findByMemberId(MEMBER_ID)).thenReturn(Optional.of(recordBornIn(2007)));
         stubRecord(new TrustRecordRow(4, 5, 4, 1, false));
@@ -209,7 +209,7 @@ class TrustSummaryServiceTest {
     }
 
     @Test
-    @DisplayName("[TR-01] 요구 단계 바로 아래인 회원은 TRUST_LEVEL_INSUFFICIENT이고, 요구 단계인 회원은 통과한다")
+    @DisplayName("요구 단계 바로 아래인 회원은 TRUST_LEVEL_INSUFFICIENT이고, 요구 단계인 회원은 통과한다")
     void requireLevelRejectsBelowMinimumOnly() {
         TrustSummaryService service = serviceAt("2026-10-05T03:00:00Z");
 

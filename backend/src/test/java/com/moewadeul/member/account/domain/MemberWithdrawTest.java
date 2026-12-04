@@ -24,7 +24,7 @@ class MemberWithdrawTest {
     private static final Instant LATER = NOW.plus(Duration.ofMinutes(5));
 
     @Test
-    @DisplayName("[F-01][PV-01][PV-02][PV-03] 탈퇴하면 이메일·비밀번호 해시·자기 신고 값을 지우고 닉네임을 탈퇴회원_{id}로 바꾼다")
+    @DisplayName("탈퇴하면 이메일·비밀번호 해시·자기 신고 값을 지우고 닉네임을 탈퇴회원_{id}로 바꾼다")
     void withdrawErasesPersonalData() {
         Member member = savedMember(12L);
         member.changeSelfAgeGroup(AgeGroup.TWENTIES, NOW);
@@ -43,7 +43,7 @@ class MemberWithdrawTest {
     }
 
     @Test
-    @DisplayName("[PV-01] 이미 탈퇴한 회원에게 다시 탈퇴를 호출해도 탈퇴 시각이 바뀌지 않는다")
+    @DisplayName("이미 탈퇴한 회원에게 다시 탈퇴를 호출해도 탈퇴 시각이 바뀌지 않는다")
     void withdrawTwiceKeepsFirstWithdrawnAt() {
         Member member = savedMember(12L);
         member.withdraw(LATER);
@@ -64,7 +64,7 @@ class MemberWithdrawTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"탈퇴회원_1", "탈퇴회원_12", "탈퇴회원_0123456789", "탈퇴회원_", "탈퇴회원_abc", "탈퇴회원_1a"})
-    @DisplayName("[PV-02] 탈퇴회원_로 시작하는 닉네임은 가입과 닉네임 변경에서 입력 오류다")
+    @DisplayName("탈퇴회원_로 시작하는 닉네임은 가입과 닉네임 변경에서 입력 오류다")
     void reservedNicknameIsRejected(String nickname) {
         Member member = savedMember(1L);
 
@@ -81,7 +81,7 @@ class MemberWithdrawTest {
                 "탈퇴회원＿123",
                 "탈퇴회원_〡〢〣"
             })
-    @DisplayName("[PV-02] 전각·조합형·호환 문자로 쓴 탈퇴회원_ 닉네임도 가입과 닉네임 변경에서 입력 오류다")
+    @DisplayName("전각·조합형·호환 문자로 쓴 탈퇴회원_ 닉네임도 가입과 닉네임 변경에서 입력 오류다")
     void reservedNicknameWrittenWithLookalikeCharactersIsRejected(String nickname) {
         Member member = savedMember(1L);
 
@@ -92,13 +92,13 @@ class MemberWithdrawTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"탈퇴회원", "내탈퇴회원_1", "탈퇴회원 1", "탈퇴회원1", "탈퇴한산악인"})
-    @DisplayName("[PV-02] 탈퇴회원_로 시작하지 않는 비슷한 닉네임은 쓸 수 있다")
+    @DisplayName("탈퇴회원_로 시작하지 않는 비슷한 닉네임은 쓸 수 있다")
     void similarNicknameIsAllowed(String nickname) {
         assertThat(Member.isValidNickname(nickname)).isTrue();
     }
 
     @Test
-    @DisplayName("[PV-01] 탈퇴한 회원만 isWithdrawn이 참이다")
+    @DisplayName("탈퇴한 회원만 isWithdrawn이 참이다")
     void isWithdrawnOnlyAfterWithdraw() {
         Member member = savedMember(12L);
         assertThat(member.isWithdrawn()).isFalse();
@@ -111,7 +111,7 @@ class MemberWithdrawTest {
     }
 
     @Test
-    @DisplayName("[PV-01] 비밀번호 인증은 탈퇴하지 않았고 비밀번호 해시가 있는 회원만 할 수 있다")
+    @DisplayName("비밀번호 인증은 탈퇴하지 않았고 비밀번호 해시가 있는 회원만 할 수 있다")
     void canAuthenticateWithPasswordNeedsLiveMemberWithHash() {
         Member member = savedMember(12L);
         assertThat(member.canAuthenticateWithPassword()).isTrue();

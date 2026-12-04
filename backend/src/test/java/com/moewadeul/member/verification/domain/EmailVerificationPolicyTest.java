@@ -16,13 +16,13 @@ class EmailVerificationPolicyTest {
     private static final Instant NOW = MutableClock.DEFAULT_INSTANT;
 
     @Test
-    @DisplayName("[F-01][EV-03] 발송 이력이 없으면 재발송할 수 있다")
+    @DisplayName("발송 이력이 없으면 재발송할 수 있다")
     void noHistoryAllowsResend() {
         assertThat(EmailVerificationPolicy.resendBlockedFor(history(), NOW)).isEmpty();
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 직전 발송 후 59초에는 1초 더 기다려야 하고 60초가 지나면 재발송할 수 있다")
+    @DisplayName("직전 발송 후 59초에는 1초 더 기다려야 하고 60초가 지나면 재발송할 수 있다")
     void resendIntervalBoundaryIsSixtySeconds() {
         // given
         ResendHistory at59Seconds =
@@ -38,7 +38,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 24시간 안에 4건까지는 재발송할 수 있고 5건이면 막는다")
+    @DisplayName("24시간 안에 4건까지는 재발송할 수 있고 5건이면 막는다")
     void dailyLimitBlocksAtFiveSends() {
         // given
         Instant oldest = NOW.minus(Duration.ofHours(10));
@@ -54,7 +54,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 하루 한도에 걸린 뒤 가장 오래된 발송이 24시간 지나는 순간 풀린다")
+    @DisplayName("하루 한도에 걸린 뒤 가장 오래된 발송이 24시간 지나는 순간 풀린다")
     void dailyLimitIsReleasedWhenOldestSendIsTwentyFourHoursOld() {
         // given
         Instant lastSentAt = NOW.minus(Duration.ofHours(1));
@@ -73,7 +73,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 같은 IP에서 1시간 안에 19건까지는 재발송할 수 있고 20건이면 막는다")
+    @DisplayName("같은 IP에서 1시간 안에 19건까지는 재발송할 수 있고 20건이면 막는다")
     void ipLimitBlocksAtTwentySends() {
         // given
         Instant oldest = NOW.minus(Duration.ofMinutes(40));
@@ -86,7 +86,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] IP 한도에 걸린 뒤 가장 오래된 발송이 1시간 지나는 순간 풀린다")
+    @DisplayName("IP 한도에 걸린 뒤 가장 오래된 발송이 1시간 지나는 순간 풀린다")
     void ipLimitIsReleasedWhenOldestSendIsOneHourOld() {
         // given
         ResendHistory justBefore = new HistoryBuilder()
@@ -101,7 +101,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 처리하지 않은 발송 요청이 있으면 직전 발송이 오래전이어도 60초 동안 막는다")
+    @DisplayName("처리하지 않은 발송 요청이 있으면 직전 발송이 오래전이어도 60초 동안 막는다")
     void pendingSendRequestBlocksForResendInterval() {
         // given
         ResendHistory noPreviousSend = new HistoryBuilder().sendPending(true).build();
@@ -118,7 +118,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 막은 이유가 여럿이면 풀리기까지 가장 긴 시간을 돌려준다")
+    @DisplayName("막은 이유가 여럿이면 풀리기까지 가장 긴 시간을 돌려준다")
     void returnsLongestRemainingTimeWhenSeveralReasonsApply() {
         // given
         ResendHistory history = new HistoryBuilder()
@@ -136,7 +136,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 직전 발송 간격이 가장 길면 그 시간을 돌려준다")
+    @DisplayName("직전 발송 간격이 가장 길면 그 시간을 돌려준다")
     void returnsIntervalRemainingWhenItIsTheLongest() {
         // given
         ResendHistory history = new HistoryBuilder()
@@ -150,7 +150,7 @@ class EmailVerificationPolicyTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 발송 횟수와 가장 오래된 발송 시각이 서로 맞지 않는 이력은 만들 수 없다")
+    @DisplayName("발송 횟수와 가장 오래된 발송 시각이 서로 맞지 않는 이력은 만들 수 없다")
     void inconsistentHistoryIsRejected() {
         assertThatThrownBy(() -> new ResendHistory(null, 0, NOW, 0, null, false))
                 .isInstanceOf(IllegalArgumentException.class);

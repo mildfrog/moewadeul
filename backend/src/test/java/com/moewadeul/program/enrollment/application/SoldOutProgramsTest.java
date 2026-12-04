@@ -22,7 +22,7 @@ class SoldOutProgramsTest {
     private final SoldOutPrograms soldOut = new SoldOutPrograms();
 
     @Test
-    @DisplayName("[F-18] 매진 표시는 TTL 동안만 자리 없는 회원을 거절하고, 자리를 쥔 회원은 거절하지 않는다")
+    @DisplayName("매진 표시는 TTL 동안만 자리 없는 회원을 거절하고, 자리를 쥔 회원은 거절하지 않는다")
     void markRejectsOutsidersUntilTtl() {
         // given
         soldOut.mark(read(() -> List.of(HOLDER)), CLOSES_LATER, NOW);
@@ -40,7 +40,7 @@ class SoldOutProgramsTest {
     }
 
     @Test
-    @DisplayName("[F-18] 신청 마감이 TTL보다 먼저 오면 마감 시각에 표시가 끝나 마감 뒤 신청은 원래 검사를 받는다")
+    @DisplayName("신청 마감이 TTL보다 먼저 오면 마감 시각에 표시가 끝나 마감 뒤 신청은 원래 검사를 받는다")
     void markEndsAtApplyClose() {
         // given
         Instant closesAt = NOW.plusMillis(300);
@@ -52,7 +52,7 @@ class SoldOutProgramsTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] 자리 차지 회원을 읽는 사이 같은 행사에 커밋된 신청이 있으면 표시하지 않는다. 읽은 목록에 그 회원이 빠졌을 수 있다")
+    @DisplayName("자리 차지 회원을 읽는 사이 같은 행사에 커밋된 신청이 있으면 표시하지 않는다. 읽은 목록에 그 회원이 빠졌을 수 있다")
     void admissionDuringReadSkipsMark() {
         // given
         SoldOutPrograms.SeatHolders holders = read(() -> {
@@ -70,7 +70,7 @@ class SoldOutProgramsTest {
     }
 
     @Test
-    @DisplayName("[F-18] 읽는 사이 다른 행사에 커밋된 신청은 이 행사의 표시를 막지 않는다")
+    @DisplayName("읽는 사이 다른 행사에 커밋된 신청은 이 행사의 표시를 막지 않는다")
     void admissionToOtherProgramKeepsMark() {
         // given
         SoldOutPrograms.SeatHolders holders = read(() -> {
@@ -87,7 +87,7 @@ class SoldOutProgramsTest {
     }
 
     @Test
-    @DisplayName("[F-18][NFR-03] 표시가 있는 동안 자리를 얻는 회원은 커밋 직전부터 거절되지 않고, 롤백되면 다시 거절된다")
+    @DisplayName("표시가 있는 동안 자리를 얻는 회원은 커밋 직전부터 거절되지 않고, 롤백되면 다시 거절된다")
     void committingMemberIsNeverRejected() {
         // given
         soldOut.mark(read(() -> List.of(HOLDER)), CLOSES_LATER, NOW);
@@ -106,7 +106,7 @@ class SoldOutProgramsTest {
     }
 
     @Test
-    @DisplayName("[F-18][PG-03] 자리가 비면 표시가 바로 사라지고, 비기 전에 읽은 목록으로는 표시를 다시 세우지 않는다")
+    @DisplayName("자리가 비면 표시가 바로 사라지고, 비기 전에 읽은 목록으로는 표시를 다시 세우지 않는다")
     void releaseDropsMarkAndStaleRead() {
         // given
         soldOut.mark(read(() -> List.of(HOLDER)), CLOSES_LATER, NOW);

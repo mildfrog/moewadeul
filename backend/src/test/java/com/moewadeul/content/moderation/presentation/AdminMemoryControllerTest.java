@@ -60,7 +60,7 @@ class AdminMemoryControllerTest {
     private MemoryModerationService moderationService;
 
     @Test
-    @DisplayName("[F-33][MM-11] 로그인하지 않으면 401, 관리자가 아닌 회원이 추억 기록 검토 API를 부르면 403 ACCESS_DENIED이다")
+    @DisplayName("로그인하지 않으면 401, 관리자가 아닌 회원이 추억 기록 검토 API를 부르면 403 ACCESS_DENIED이다")
     void requireAdmin() {
         // when
         MvcTestResult anonymous = mvc.get().uri(BASE).exchange();
@@ -78,7 +78,7 @@ class AdminMemoryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 검토 목록은 대략 좌표, 사진, 사유별 신고 수, 최근 신고를 담아 응답하고 글이 없으면 content 필드를 뺀다")
+    @DisplayName("검토 목록은 대략 좌표, 사진, 사유별 신고 수, 최근 신고를 담아 응답하고 글이 없으면 content 필드를 뺀다")
     void listReturnsItems() {
         // given
         AdminMemorySummary summary = new AdminMemorySummary(
@@ -127,7 +127,7 @@ class AdminMemoryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] page가 음수이거나 size가 1~50을 벗어나면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("page가 음수이거나 size가 1~50을 벗어나면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void invalidPagingIsBadRequest() {
         for (String query : List.of("?page=-1", "?size=0", "?size=51")) {
             // when
@@ -141,7 +141,7 @@ class AdminMemoryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 숨김과 복구는 로그인한 관리자 ID로 서비스를 부르고 처리 뒤 상태를 응답한다")
+    @DisplayName("숨김과 복구는 로그인한 관리자 ID로 서비스를 부르고 처리 뒤 상태를 응답한다")
     void hideAndRestoreCallServiceWithAdminId() {
         // given
         when(moderationService.hide(9L, ADMIN_ID)).thenReturn(new ModerationResult(9L, "HIDDEN"));
@@ -160,7 +160,7 @@ class AdminMemoryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-11] 서비스가 던진 NOT_FOUND는 404로, MEMORY_INVALID_STATE는 409로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND는 404로, MEMORY_INVALID_STATE는 409로 응답한다")
     void mapsServiceErrors() {
         // given
         when(moderationService.hide(anyLong(), eq(ADMIN_ID)))

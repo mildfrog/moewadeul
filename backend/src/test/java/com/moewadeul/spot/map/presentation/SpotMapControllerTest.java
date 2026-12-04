@@ -56,7 +56,7 @@ class SpotMapControllerTest {
     private SpotNearbyQueryService spotNearbyQueryService;
 
     @Test
-    @DisplayName("[F-03] 로그인하지 않은 사용자가 영역을 조회하면 200과 함께 마커 7개 필드와 빈 묶음 배열을 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 영역을 조회하면 200과 함께 마커 7개 필드와 빈 묶음 배열을 응답한다")
     void anonymousAreaQueryReturnsMarkers() {
         // given
         SpotMarker bakji = new SpotMarker(101L, SpotType.BAKJI, "능선 끝 평지", 37.71, 128.75, true, false);
@@ -82,7 +82,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03] 장소가 500개를 넘어 묶음으로 조회되면 빈 마커 배열과 묶음마다 평균 좌표와 장소 수를 응답한다")
+    @DisplayName("장소가 500개를 넘어 묶음으로 조회되면 빈 마커 배열과 묶음마다 평균 좌표와 장소 수를 응답한다")
     void areaQueryReturnsClusters() {
         // given
         SpotCluster north = new SpotCluster(37.91, 127.33, 42L);
@@ -106,7 +106,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03][F-31] 쉼표로 구분한 유형과 필터 값, 휴장 제외를 조회 조건으로 바꿔 서비스에 넘긴다")
+    @DisplayName("쉼표로 구분한 유형과 필터 값, 휴장 제외를 조회 조건으로 바꿔 서비스에 넘긴다")
     void filtersAreParsedIntoQuery() {
         // given
         whenServiceReturnsEmpty();
@@ -136,7 +136,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03] 같은 이름으로 여러 번 보낸 유형도 모두 조회 조건에 넣는다")
+    @DisplayName("같은 이름으로 여러 번 보낸 유형도 모두 조회 조건에 넣는다")
     void repeatedTypesAreParsedIntoQuery() {
         // given
         whenServiceReturnsEmpty();
@@ -153,7 +153,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03] 유형과 필터를 주지 않으면 모든 유형을 필터 없이 조회한다")
+    @DisplayName("유형과 필터를 주지 않으면 모든 유형을 필터 없이 조회한다")
     void omittedFiltersDefaultToAllTypesWithoutFilters() {
         // given
         whenServiceReturnsEmpty();
@@ -168,7 +168,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03] 위도·경도 양 끝 값과 확대 수준 1·14는 받는다")
+    @DisplayName("위도·경도 양 끝 값과 확대 수준 1·14는 받는다")
     void boundaryValuesAreAccepted() {
         // given
         whenServiceReturnsEmpty();
@@ -186,7 +186,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"swLat", "swLng", "neLat", "neLng", "zoom"})
-    @DisplayName("[F-03] 영역 좌표나 확대 수준이 빠지면 그 필드 오류로 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("영역 좌표나 확대 수준이 빠지면 그 필드 오류로 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void missingRequiredParameterReturnsFieldError(String name) {
         // given
         Map<String, String> params = validParams();
@@ -211,7 +211,7 @@ class SpotMapControllerTest {
         "zoom, 1.5",
         "swLat, abc"
     })
-    @DisplayName("[F-03] 위도·경도·확대 수준이 범위를 벗어나거나 숫자가 아니면 그 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("위도·경도·확대 수준이 범위를 벗어나거나 숫자가 아니면 그 필드 오류로 400 INVALID_INPUT을 응답한다")
     void outOfRangeParameterReturnsFieldError(String name, String value) {
         // given
         Map<String, String> params = validParams();
@@ -231,7 +231,7 @@ class SpotMapControllerTest {
         "37, 128, 38, 128, longitudeOrdered",
         "37, 128.5, 38, 128, longitudeOrdered"
     })
-    @DisplayName("[F-03] 남서쪽 위도·경도가 북동쪽 값보다 작지 않으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("남서쪽 위도·경도가 북동쪽 값보다 작지 않으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void southWestNotBelowNorthEastReturnsFieldError(
             String swLat, String swLng, String neLat, String neLng, String field) {
         // when
@@ -243,7 +243,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @CsvSource({"-90, 127, 90, 127.000001", "37, 127, 37.01, 128", "37, 127, 37.5, 132.01", "37, 127, 47.01, 128"})
-    @DisplayName("[F-03][NFR-03] 긴 변이 짧은 변의 10배를 넘는 가늘고 긴 영역이면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("긴 변이 짧은 변의 10배를 넘는 가늘고 긴 영역이면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void tooNarrowAreaReturnsFieldError(String swLat, String swLng, String neLat, String neLng) {
         // when
         MvcTestResult result = get(params(swLat, swLng, neLat, neLng, "7"));
@@ -253,7 +253,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-03][NFR-03] 긴 변이 짧은 변의 정확히 10배인 영역은 가로로 길든 세로로 길든 받는다")
+    @DisplayName("긴 변이 짧은 변의 정확히 10배인 영역은 가로로 길든 세로로 길든 받는다")
     void areaWithSideRatioOfTenIsAccepted() {
         // given
         whenServiceReturnsEmpty();
@@ -268,7 +268,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-31] 쉼표로 구분한 입지를 영역 조회 조건에 넣는다")
+    @DisplayName("쉼표로 구분한 입지를 영역 조회 조건에 넣는다")
     void settingsAreParsedIntoAreaQuery() {
         // given
         whenServiceReturnsEmpty();
@@ -286,7 +286,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"SEA", "valley", "VALLEY,,BEACH"})
-    @DisplayName("[F-31] 모르는 입지나 빈 입지가 있으면 400 INVALID_INPUT을 응답하고 영역 조회를 하지 않는다")
+    @DisplayName("모르는 입지나 빈 입지가 있으면 400 INVALID_INPUT을 응답하고 영역 조회를 하지 않는다")
     void unknownSettingReturnsInvalidInput(String settings) {
         // given
         Map<String, String> params = validParams();
@@ -307,7 +307,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-31] 쉼표로 구분한 입지를 반경 검색 조건에 넣는다")
+    @DisplayName("쉼표로 구분한 입지를 반경 검색 조건에 넣는다")
     void settingsAreParsedIntoNearbyQuery() {
         // given
         whenNearbyServiceReturnsEmpty();
@@ -325,7 +325,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"SEA", "valley", "VALLEY,,BEACH"})
-    @DisplayName("[F-31] 모르는 입지나 빈 입지가 있으면 반경 검색도 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("모르는 입지나 빈 입지가 있으면 반경 검색도 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void unknownSettingReturnsInvalidInputForNearby(String settings) {
         // given
         Map<String, String> params = validNearbyParams();
@@ -347,7 +347,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"UNKNOWN", "campsite", "CAMPSITE,PARK", "CAMPSITE,,FOREST"})
-    @DisplayName("[F-03] 모르는 유형이나 빈 유형이 있으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("모르는 유형이나 빈 유형이 있으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void unknownTypeReturnsInvalidInput(String types) {
         // given
         Map<String, String> params = validParams();
@@ -368,7 +368,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04] 로그인하지 않은 사용자가 CSRF 토큰 없이 반경 검색을 하면 200과 함께 장소 8개 필드와 페이지 정보를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 CSRF 토큰 없이 반경 검색을 하면 200과 함께 장소 8개 필드와 페이지 정보를 응답한다")
     void anonymousNearbyQueryReturnsPage() {
         // given
         SpotNearbyItem campsite =
@@ -398,7 +398,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04] 중심 좌표와 반경만 주면 모든 유형을 필터 없이 첫 페이지 20개로 조회한다")
+    @DisplayName("중심 좌표와 반경만 주면 모든 유형을 필터 없이 첫 페이지 20개로 조회한다")
     void omittedNearbyOptionsUseDefaults() {
         // given
         whenNearbyServiceReturnsEmpty();
@@ -414,7 +414,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04][F-31] 쉼표로 구분한 유형, 필터 값, 휴장 제외, 페이지 번호와 크기를 조회 조건으로 바꿔 서비스에 넘긴다")
+    @DisplayName("쉼표로 구분한 유형, 필터 값, 휴장 제외, 페이지 번호와 크기를 조회 조건으로 바꿔 서비스에 넘긴다")
     void nearbyFiltersAndPagingAreParsedIntoQuery() {
         // given
         whenNearbyServiceReturnsEmpty();
@@ -447,7 +447,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04] 같은 이름으로 여러 번 보낸 유형도 모두 반경 검색 조건에 넣는다")
+    @DisplayName("같은 이름으로 여러 번 보낸 유형도 모두 반경 검색 조건에 넣는다")
     void repeatedTypesAreParsedIntoNearbyQuery() {
         // given
         whenNearbyServiceReturnsEmpty();
@@ -464,7 +464,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경이 정확히 50km이면 받는다")
+    @DisplayName("반경이 정확히 50km이면 받는다")
     void radiusOfFiftyKmIsAccepted() {
         // given
         whenNearbyServiceReturnsEmpty();
@@ -480,7 +480,7 @@ class SpotMapControllerTest {
     }
 
     @Test
-    @DisplayName("[F-04] 반경이 50km를 넘으면 400 SPOT_RADIUS_TOO_LARGE를 응답하고 조회하지 않는다")
+    @DisplayName("반경이 50km를 넘으면 400 SPOT_RADIUS_TOO_LARGE를 응답하고 조회하지 않는다")
     void radiusOverFiftyKmReturnsRadiusTooLarge() {
         // given
         Map<String, String> params = validNearbyParams();
@@ -497,7 +497,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"lat", "lng", "radiusKm"})
-    @DisplayName("[F-04] 중심 좌표나 반경이 빠지면 그 필드 오류로 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("중심 좌표나 반경이 빠지면 그 필드 오류로 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void missingNearbyParameterReturnsFieldError(String name) {
         // given
         Map<String, String> params = validNearbyParams();
@@ -525,7 +525,7 @@ class SpotMapControllerTest {
         "size, 0",
         "size, 51"
     })
-    @DisplayName("[F-04] 반경·좌표·페이지 값이 범위를 벗어나거나 숫자가 아니면 그 필드 오류로 400 INVALID_INPUT을 응답한다")
+    @DisplayName("반경·좌표·페이지 값이 범위를 벗어나거나 숫자가 아니면 그 필드 오류로 400 INVALID_INPUT을 응답한다")
     void outOfRangeNearbyParameterReturnsFieldError(String name, String value) {
         // given
         Map<String, String> params = validNearbyParams();
@@ -540,7 +540,7 @@ class SpotMapControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"UNKNOWN", "campsite", "CAMPSITE,PARK", "CAMPSITE,,FOREST"})
-    @DisplayName("[F-04] 반경 검색에 모르는 유형이나 빈 유형이 있으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
+    @DisplayName("반경 검색에 모르는 유형이나 빈 유형이 있으면 400 INVALID_INPUT을 응답하고 조회하지 않는다")
     void unknownTypeReturnsInvalidInputForNearby(String types) {
         // given
         Map<String, String> params = validNearbyParams();

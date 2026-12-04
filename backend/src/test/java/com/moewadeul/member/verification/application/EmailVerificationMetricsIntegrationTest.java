@@ -33,7 +33,7 @@ class EmailVerificationMetricsIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    @DisplayName("[NFR-09] 맞는 코드로 이메일 인증을 마치면 인증 완료 수가 1 오르고, 틀린 코드는 세지 않는다")
+    @DisplayName("맞는 코드로 이메일 인증을 마치면 인증 완료 수가 1 오르고, 틀린 코드는 세지 않는다")
     void countsOnlySuccessfulEmailVerification() {
         // given
         long memberId = signUp(TestSequence.email()).memberId();

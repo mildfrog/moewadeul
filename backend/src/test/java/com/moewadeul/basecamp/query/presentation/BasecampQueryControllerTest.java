@@ -77,7 +77,7 @@ class BasecampQueryControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidSearchParameters")
-    @DisplayName("[F-12][F-31] 검색 파라미터가 어긋나면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("검색 파라미터가 어긋나면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void searchRejectsInvalidParameters(String description, String query) {
         // when
         MvcTestResult result = mvc.get().uri(BASECAMPS + "?" + query).exchange();
@@ -115,7 +115,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 반경 50km와 출발일 범위를 보내면 받아서 기본값(page 0, size 20)과 함께 서비스에 넘긴다")
+    @DisplayName("반경 50km와 출발일 범위를 보내면 받아서 기본값(page 0, size 20)과 함께 서비스에 넘긴다")
     void searchPassesRadiusQueryWithDefaults() {
         // given
         when(basecampSearchService.search(any(), any())).thenReturn(new PageSlice<>(List.of(), 0, 20, false));
@@ -146,7 +146,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 지도 영역을 보내면 영역 조건으로 서비스에 넘기고, 로그인한 회원의 ID를 함께 넘긴다")
+    @DisplayName("지도 영역을 보내면 영역 조건으로 서비스에 넘기고, 로그인한 회원의 ID를 함께 넘긴다")
     void searchPassesAreaQueryWithViewerId() {
         // given
         when(basecampSearchService.search(any(), any())).thenReturn(new PageSlice<>(List.of(), 1, 50, false));
@@ -177,7 +177,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-31] 상세 조건(장소 유형, 박 수, 최소 신뢰 단계 상한, 연령 제한 없음, 동성만 아님)을 받아서 서비스에 넘긴다")
+    @DisplayName("상세 조건(장소 유형, 박 수, 최소 신뢰 단계 상한, 연령 제한 없음, 동성만 아님)을 받아서 서비스에 넘긴다")
     void searchPassesDetailConditions() {
         // given
         when(basecampSearchService.search(any(), any())).thenReturn(new PageSlice<>(List.of(), 0, 20, false));
@@ -209,7 +209,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11] 비로그인 검색 응답에는 canApply와 unmetReasons 필드가 없다")
+    @DisplayName("비로그인 검색 응답에는 canApply와 unmetReasons 필드가 없다")
     void anonymousSearchOmitsEligibilityFields() {
         // given
         when(basecampSearchService.search(any(), any()))
@@ -233,7 +233,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 로그인한 검색 응답에는 canApply와 unmetReasons가 있다")
+    @DisplayName("로그인한 검색 응답에는 canApply와 unmetReasons가 있다")
     void loggedInSearchIncludesEligibilityFields() {
         // given
         JoinEligibility unmet =
@@ -263,7 +263,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11] 비로그인 상세 응답은 멤버를 닉네임과 역할만 담고 myRelation이 NONE이며, 연락 수단·신뢰 정보 필드가 없다")
+    @DisplayName("비로그인 상세 응답은 멤버를 닉네임과 역할만 담고 myRelation이 NONE이며, 연락 수단·신뢰 정보 필드가 없다")
     void anonymousDetailShowsOnlyNicknames() {
         // given
         when(basecampDetailQueryService.find(any(), eq(77L))).thenReturn(detail(BasecampRelation.NONE, null));
@@ -288,7 +288,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11] 로그인한 상세 응답은 멤버의 프로필 요약을 담고, 연락 수단이 없으면 contactInfo 필드를 뺀다")
+    @DisplayName("로그인한 상세 응답은 멤버의 프로필 요약을 담고, 연락 수단이 없으면 contactInfo 필드를 뺀다")
     void loggedInDetailShowsProfileAndOmitsMissingContact() {
         // given
         when(basecampDetailQueryService.find(any(), eq(77L))).thenReturn(detail(BasecampRelation.NONE, null));
@@ -316,7 +316,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 서비스가 신청 자격을 주면 로그인한 상세 응답에 canApply와 unmetReasons가 있고, 주지 않으면 필드가 없다")
+    @DisplayName("서비스가 신청 자격을 주면 로그인한 상세 응답에 canApply와 unmetReasons가 있고, 주지 않으면 필드가 없다")
     void loggedInDetailIncludesEligibilityOnlyWhenServiceGivesIt() {
         // given
         when(basecampDetailQueryService.find(any(), eq(77L)))
@@ -337,7 +337,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-23] 서비스가 연락 수단을 주면 로그인한 상세 응답에 contactInfo가 있다")
+    @DisplayName("서비스가 연락 수단을 주면 로그인한 상세 응답에 contactInfo가 있다")
     void loggedInDetailIncludesContactWhenServiceGivesIt() {
         // given
         when(basecampDetailQueryService.find(any(), eq(77L)))
@@ -353,7 +353,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-09] 서비스가 장소 요약을 주지 않으면 비로그인·로그인 상세 응답 모두 spot 필드를 뺀다")
+    @DisplayName("서비스가 장소 요약을 주지 않으면 비로그인·로그인 상세 응답 모두 spot 필드를 뺀다")
     void detailOmitsSpotWhenServiceGivesNone() {
         // given
         when(basecampDetailQueryService.find(any(), eq(77L)))
@@ -373,7 +373,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-12] 없는 베이스캠프를 조회하면 404 NOT_FOUND이고, 숫자가 아닌 ID는 400 INVALID_INPUT이다")
+    @DisplayName("없는 베이스캠프를 조회하면 404 NOT_FOUND이고, 숫자가 아닌 ID는 400 INVALID_INPUT이다")
     void detailNotFoundAndInvalidId() {
         // given
         when(basecampDetailQueryService.find(any(), eq(404L)))
@@ -391,7 +391,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 내 베이스캠프의 relation과 status를 생략하면 거르지 않고, page는 0, size는 20으로 서비스를 부른다")
+    @DisplayName("내 베이스캠프의 relation과 status를 생략하면 거르지 않고, page는 0, size는 20으로 서비스를 부른다")
     void listMineUsesDefaults() {
         // given
         when(myBasecampListService.list(eq(MEMBER_ID), any())).thenReturn(new PageSlice<>(List.of(), 0, 20, false));
@@ -408,7 +408,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 내 베이스캠프의 relation과 status를 보내면 그대로 서비스에 넘긴다")
+    @DisplayName("내 베이스캠프의 relation과 status를 보내면 그대로 서비스에 넘긴다")
     void listMinePassesFilters() {
         // given
         when(myBasecampListService.list(eq(MEMBER_ID), any())).thenReturn(new PageSlice<>(List.of(), 2, 5, false));
@@ -437,7 +437,7 @@ class BasecampQueryControllerTest {
                 "size=51",
                 "page=-1"
             })
-    @DisplayName("[F-13] 내 베이스캠프의 relation·status가 허용 값이 아니거나 page·size가 범위를 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("내 베이스캠프의 relation·status가 허용 값이 아니거나 page·size가 범위를 벗어나면 400 INVALID_INPUT이다")
     void listMineRejectsInvalidParameters(String query) {
         // when
         MvcTestResult result =
@@ -451,7 +451,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 내 베이스캠프의 relation이 틀리면 고를 수 있는 LEADER, MEMBER, APPLICANT만 알려 준다")
+    @DisplayName("내 베이스캠프의 relation이 틀리면 고를 수 있는 LEADER, MEMBER, APPLICANT만 알려 준다")
     void listMineNamesAllowedRelationValues() {
         // when
         MvcTestResult result = mvc.get()
@@ -469,7 +469,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 내 베이스캠프의 status를 enum으로 바꾸지 못하면 status 필드에 허용 값을 알려 준다")
+    @DisplayName("내 베이스캠프의 status를 enum으로 바꾸지 못하면 status 필드에 허용 값을 알려 준다")
     void listMineNamesAllowedStatusValues() {
         // when
         MvcTestResult result = mvc.get()
@@ -487,7 +487,7 @@ class BasecampQueryControllerTest {
     }
 
     @Test
-    @DisplayName("[F-13] 로그인하지 않고 내 베이스캠프를 조회하면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 내 베이스캠프를 조회하면 401 AUTHENTICATION_REQUIRED이다")
     void listMineRequiresLogin() {
         // when
         MvcTestResult result = mvc.get().uri(MY_BASECAMPS).exchange();

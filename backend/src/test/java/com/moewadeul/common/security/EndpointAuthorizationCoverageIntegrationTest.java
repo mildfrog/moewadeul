@@ -25,7 +25,7 @@ class EndpointAuthorizationCoverageIntegrationTest {
     private RequestMappingHandlerMapping handlerMapping;
 
     @Test
-    @DisplayName("[NFR-07][NFR-11] 컨트롤러의 모든 API 엔드포인트가 권한 표에 등급과 함께 들어 있다")
+    @DisplayName("컨트롤러의 모든 API 엔드포인트가 권한 표에 등급과 함께 들어 있다")
     void everyApiEndpointIsListedInAuthorizationMatrix() {
         List<Endpoint> listed = AuthorizationMatrix.all().toList();
 

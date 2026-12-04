@@ -31,7 +31,7 @@ class SpotPersistenceIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[F-07] 공원 경계 안으로 판정한 박지를 저장하면 경고, 경계 ID, 판정 시각이 spot 행에 남는다")
+    @DisplayName("공원 경계 안으로 판정한 박지를 저장하면 경고, 경계 ID, 판정 시각이 spot 행에 남는다")
     void savesBakjiJudgedInsideParkBoundary() {
         // given
         long protectedAreaId =
@@ -56,7 +56,7 @@ class SpotPersistenceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-07] 공원 경계 밖으로 판정한 박지를 저장하면 경고와 경계 ID는 비우고 판정 시각만 남긴다")
+    @DisplayName("공원 경계 밖으로 판정한 박지를 저장하면 경고와 경계 ID는 비우고 판정 시각만 남긴다")
     void savesBakjiJudgedOutsideParkBoundary() {
         // given
         Instant now = MutableClock.DEFAULT_INSTANT;

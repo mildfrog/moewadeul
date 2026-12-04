@@ -29,7 +29,7 @@ class MemberPartialUpdateIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[SN-04] 잠그지 않고 읽은 회원의 닉네임을 고쳐도 그 사이 다른 트랜잭션이 정한 정지 상태를 덮어쓰지 않는다")
+    @DisplayName("잠그지 않고 읽은 회원의 닉네임을 고쳐도 그 사이 다른 트랜잭션이 정한 정지 상태를 덮어쓰지 않는다")
     void unlockedNicknameChangeKeepsConcurrentSuspension() {
         long memberId = memberRepository
                 .save(aMember().email(TestSequence.email()).build())

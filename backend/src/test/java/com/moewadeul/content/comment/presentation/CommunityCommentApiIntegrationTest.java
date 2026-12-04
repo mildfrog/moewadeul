@@ -55,7 +55,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 댓글을 쓰고 그 댓글에 답글을 쓰면, 비로그인 사용자의 목록에서 답글이 부모 댓글 아래에 묶여 나온다")
+    @DisplayName("댓글을 쓰고 그 댓글에 답글을 쓰면, 비로그인 사용자의 목록에서 답글이 부모 댓글 아래에 묶여 나온다")
     void commentThenReplyIsNestedInList() {
         // given
         Member author = fixture.saveMember("새벽능선");
@@ -96,7 +96,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][NFR-03] 같은 Idempotency-Key로 댓글을 두 번 쓰면 댓글은 하나만 만들고, 두 번째에도 처음 응답을 그대로 돌려준다")
+    @DisplayName("같은 Idempotency-Key로 댓글을 두 번 쓰면 댓글은 하나만 만들고, 두 번째에도 처음 응답을 그대로 돌려준다")
     void sameKeyWritesOneComment() throws Exception {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember("새벽능선"));
@@ -117,7 +117,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 다른 글의 댓글, 없는 댓글 ID, ACTIVE가 아닌 댓글·답글에 답하면 400 INVALID_INPUT이고 저장되지 않는다")
+    @DisplayName("다른 글의 댓글, 없는 댓글 ID, ACTIVE가 아닌 댓글·답글에 답하면 400 INVALID_INPUT이고 저장되지 않는다")
     void invalidParentIsRejected() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -153,7 +153,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 답글에 답하면 같은 최상위 댓글 아래에 저장되고, 목록에서 그 답글에만 답한 회원의 replyTo가 나온다")
+    @DisplayName("답글에 답하면 같은 최상위 댓글 아래에 저장되고, 목록에서 그 답글에만 답한 회원의 replyTo가 나온다")
     void replyToReplyIsStoredUnderSameTopLevel() {
         // given
         Member author = fixture.saveMember("새벽능선");
@@ -207,7 +207,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 최상위 댓글이 지워지거나 숨겨져 자리만 남아도, 그 아래 ACTIVE 답글에는 답할 수 있다")
+    @DisplayName("최상위 댓글이 지워지거나 숨겨져 자리만 남아도, 그 아래 ACTIVE 답글에는 답할 수 있다")
     void replyToActiveReplyUnderInactiveTopLevelIsAllowed() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -240,7 +240,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04][PV-08] 답한 답글의 작성자가 탈퇴하면 replyTo에 익명 닉네임이 나오고, 답한 답글이 지워져도 replyTo는 남는다")
+    @DisplayName("답한 답글의 작성자가 탈퇴하면 replyTo에 익명 닉네임이 나오고, 답한 답글이 지워져도 replyTo는 남는다")
     void replyToFollowsTargetAuthorWithdrawalAndSurvivesTargetDeletion() throws Exception {
         // given
         Member target = fixture.saveMember("아침안개");
@@ -273,7 +273,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 답글이 달린 댓글을 지우면 내용은 지워지고 목록에 자리(commentId, deleted, replies)만 남으며 답글은 그대로 보인다")
+    @DisplayName("답글이 달린 댓글을 지우면 내용은 지워지고 목록에 자리(commentId, deleted, replies)만 남으며 답글은 그대로 보인다")
     void deletingCommentWithRepliesLeavesPlaceholder() {
         // given
         Member replier = fixture.saveMember("아침안개");
@@ -311,7 +311,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 답글이 없는 댓글을 지우면 행은 DELETED로 남지만 내용은 지워지고 목록에서 사라진다")
+    @DisplayName("답글이 없는 댓글을 지우면 행은 DELETED로 남지만 내용은 지워지고 목록에서 사라진다")
     void deletingCommentWithoutRepliesRemovesItFromList() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -333,7 +333,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 숨김 댓글도 삭제와 같은 규칙이다. 보이는 답글이 있으면 자리만 남고 author·content가 없으며, 없으면 목록에서 빠진다")
+    @DisplayName("숨김 댓글도 삭제와 같은 규칙이다. 보이는 답글이 있으면 자리만 남고 author·content가 없으며, 없으면 목록에서 빠진다")
     void hiddenCommentFollowsSameRules() throws Exception {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -365,7 +365,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 목록의 page·size와 hasNext는 최상위 댓글 단위이고, 답글 없는 숨김 댓글이 섞여도 틀리지 않는다")
+    @DisplayName("목록의 page·size와 hasNext는 최상위 댓글 단위이고, 답글 없는 숨김 댓글이 섞여도 틀리지 않는다")
     void pagingCountsVisibleTopLevelCommentsOnly() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -403,7 +403,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 답글 없는 숨김 댓글이 마지막에 있어도 다음 페이지가 있다고 하지 않는다")
+    @DisplayName("답글 없는 숨김 댓글이 마지막에 있어도 다음 페이지가 있다고 하지 않는다")
     void hasNextIsFalseWhenOnlyHiddenCommentRemains() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -422,7 +422,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 작성자가 댓글을 고치면 200과 고친 항목을 응답하고, 최상위 댓글이면 답글도 함께 담긴다")
+    @DisplayName("작성자가 댓글을 고치면 200과 고친 항목을 응답하고, 최상위 댓글이면 답글도 함께 담긴다")
     void authorRevisesComment() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -448,7 +448,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29] 수정에서 내용이 비었거나 1001자이면 400 INVALID_INPUT이고 내용은 그대로다")
+    @DisplayName("수정에서 내용이 비었거나 1001자이면 400 INVALID_INPUT이고 내용은 그대로다")
     void reviseRejectsInvalidContent() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -467,7 +467,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 다른 회원이 댓글을 고치거나 지우면 403 ACCESS_DENIED이고 댓글은 그대로다")
+    @DisplayName("다른 회원이 댓글을 고치거나 지우면 403 ACCESS_DENIED이고 댓글은 그대로다")
     void otherMemberCannotReviseOrDelete() {
         // given
         Cookie authorSession = fixture.verifiedSession(fixture.saveMember(null));
@@ -489,7 +489,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 지운 댓글이나 숨긴 댓글의 수정·삭제는 작성자에게도, 다른 회원에게도 404 NOT_FOUND다")
+    @DisplayName("지운 댓글이나 숨긴 댓글의 수정·삭제는 작성자에게도, 다른 회원에게도 404 NOT_FOUND다")
     void inactiveCommentIsNotFound() {
         // given
         Cookie authorSession = fixture.verifiedSession(fixture.saveMember(null));
@@ -520,7 +520,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 글을 지우거나 숨기면 그 글의 댓글 목록·작성은 404이고, 댓글 수정·삭제도 작성자에게 404다")
+    @DisplayName("글을 지우거나 숨기면 그 글의 댓글 목록·작성은 404이고, 댓글 수정·삭제도 작성자에게 404다")
     void commentsOfInactivePostAreNotFound() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -551,7 +551,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 글 목록과 상세의 commentCount는 ACTIVE인 댓글과 답글의 수다. 지우거나 숨기면 줄어든다")
+    @DisplayName("글 목록과 상세의 commentCount는 ACTIVE인 댓글과 답글의 수다. 지우거나 숨기면 줄어든다")
     void postCommentCountCountsActiveCommentsAndReplies() {
         // given
         Cookie session = fixture.verifiedSession(fixture.saveMember(null));
@@ -582,7 +582,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-09][PV-08] 작성자가 탈퇴하면 댓글에 탈퇴회원_{id}로 보이고, 응답 어디에도 이메일이 없다")
+    @DisplayName("작성자가 탈퇴하면 댓글에 탈퇴회원_{id}로 보이고, 응답 어디에도 이메일이 없다")
     void withdrawnAuthorShowsAnonymizedNicknameAndNoEmail() throws Exception {
         // given
         Member author = fixture.saveMember("새벽능선");
@@ -613,7 +613,7 @@ class CommunityCommentApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][TR-03] 비로그인 쓰기는 401, 이메일 인증 전 회원의 쓰기는 403 MEMBER_NOT_VERIFIED이고 댓글은 저장되지 않는다")
+    @DisplayName("비로그인 쓰기는 401, 이메일 인증 전 회원의 쓰기는 403 MEMBER_NOT_VERIFIED이고 댓글은 저장되지 않는다")
     void writeRequiresVerifiedMember() {
         // given
         Cookie authorSession = fixture.verifiedSession(fixture.saveMember(null));

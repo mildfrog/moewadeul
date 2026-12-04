@@ -39,7 +39,7 @@ class SpotMarkerCoveringIndexIntegrationTest {
     private SqlSessionFactory sqlSessionFactory;
 
     @Test
-    @DisplayName("[NFR-01] 마커 조회는 위도·경도 인덱스만 읽고 장소 본 행을 다시 읽지 않는다")
+    @DisplayName("마커 조회는 위도·경도 인덱스만 읽고 장소 본 행을 다시 읽지 않는다")
     void markerQueryReadsOnlyLatitudeLongitudeIndex() {
         // given
         List<NewSpot> spots = new ArrayList<>();

@@ -32,27 +32,27 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+    @DisplayName("모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
     void classesSitInLayerPackages() {
         ArchitectureRules.layerPackagesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
     @DisplayName(
-            "[ADR-005] @Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소는 infrastructure 에 둔다")
+            "@Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소는 infrastructure 에 둔다")
     void classesSitInLayerOfTheirRole() {
         ArchitectureRules.layerRolesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] 모듈은 package-info 에 선언한 모듈에만, 그 모듈이 api 이름의 @NamedInterface 로 연 타입으로만 의존하고 순환하지 않는다")
+    @DisplayName("모듈은 package-info 에 선언한 모듈에만, 그 모듈이 api 이름의 @NamedInterface 로 연 타입으로만 의존하고 순환하지 않는다")
     void modulesFollowDeclaredBoundaries() {
         ModuleDependencies.application().verify();
     }
 
     @Test
     @DisplayName(
-            "[ADR-005] @NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
+            "@NamedInterface 는 타입에만 이름 api 와 propagate = false 로 단다(package-info 에 달면 패키지 전체가, 기본값 true 는 시그니처에 나온 타입까지 열린다)")
     void namedInterfacesOpenOnlyAnnotatedTypes() {
         List<String> loose = productionClasses.stream()
                 .filter(javaClass -> javaClass.isAnnotatedWith(NamedInterface.class))
@@ -74,7 +74,7 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 모든 모듈은 package-info 에 허용 의존을 닫힌 목록으로 선언하고, common 만 OPEN 이며, 선언끼리 순환하지 않는다")
+    @DisplayName("모든 모듈은 package-info 에 허용 의존을 닫힌 목록으로 선언하고, common 만 OPEN 이며, 선언끼리 순환하지 않는다")
     void everyModuleDeclaresAcyclicAllowedDependencies() {
         assertThat(ModuleDependencies.undeclared(ModuleDependencies.application()))
                 .as("allowedDependencies 를 선언하지 않은 모듈")
@@ -88,56 +88,56 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
+    @DisplayName("같은 모듈 안의 기능 패키지는 서로 순환해서 의존하지 않는다")
     void featuresDoNotDependOnEachOtherInCycles() {
         ArchitectureRules.featureCycleRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
     @DisplayName(
-            "[ADR-005] 계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
+            "계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
     void layersDependOnlyInDirection() {
         ArchitectureRules.layerDependenciesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-009] application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
+    @DisplayName("application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] @Transactional 은 application 계층에만 둔다")
+    @DisplayName("@Transactional 은 application 계층에만 둔다")
     void transactionalIsOnlyInApplication() {
         ArchitectureRules.transactionalPlacementRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
+    @DisplayName("JDK 프록시가 구현하는 public 매퍼·저장소의 메서드 시그니처에는 public 타입만 쓴다")
     void proxiedInterfacesExposeOnlyPublicTypes() {
         ArchitectureRules.proxiedInterfaceSignatureRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-012] @Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
+    @DisplayName("@Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
     void scheduledWorkRunsThroughJobRunner() {
         ArchitectureRules.scheduledJobsRunThroughRunnerRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] 운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
+    @DisplayName("운영 코드는 ClockConfig 밖에서 시스템 시계를 직접 읽지 않는다")
     void productionCodeDoesNotReadSystemClock() {
         ArchitectureRules.noImplicitSystemClockRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[ADR-005] common 은 DB 표를 갖지 않는다")
+    @DisplayName("common 은 DB 표를 갖지 않는다")
     void commonOwnsNoTables() {
         ArchitectureRules.commonOwnsNoTablesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
-    @DisplayName("[NFR-11] 관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
+    @DisplayName("관리자 API 응답에는 회원의 이메일·연락 수단·연계정보 필드가 없다")
     void adminResponsesHaveNoPersonalContactFields() {
         ArchitectureRules.adminResponsesHidePersonalContactRule(
                         ROOT_PACKAGE, ArchitectureRules.ADMIN_RESPONSE_EXEMPTIONS)

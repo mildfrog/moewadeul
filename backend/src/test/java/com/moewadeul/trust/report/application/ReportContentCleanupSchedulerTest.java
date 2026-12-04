@@ -19,7 +19,7 @@ class ReportContentCleanupSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09][PV-07] 회원 신고·제재 내용 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("회원 신고·제재 내용 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void reportContentCleanup() {
         ReportContentCleanupService service = mock(ReportContentCleanupService.class);
         ReportContentCleanupScheduler scheduler = new ReportContentCleanupScheduler(service, runner);

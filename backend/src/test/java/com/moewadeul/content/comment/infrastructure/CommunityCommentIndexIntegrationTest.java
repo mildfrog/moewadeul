@@ -45,7 +45,7 @@ class CommunityCommentIndexIntegrationTest {
     private CommunityCommentRowFixture commentFixture;
 
     @Test
-    @DisplayName("[F-29][CM-01] 글 목록의 댓글 수는 (post_id, status) 인덱스만 읽고 센다")
+    @DisplayName("글 목록의 댓글 수는 (post_id, status) 인덱스만 읽고 센다")
     void activeCommentCountReadsOnlyPostStatusIndex() {
         // given
         long busy = seedPostsWithComments();
@@ -61,7 +61,7 @@ class CommunityCommentIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-04] 댓글 목록은 (post_id, parent_id) 인덱스로 글 한 건의 최상위 댓글을 id 순서대로 정렬 없이 읽는다")
+    @DisplayName("댓글 목록은 (post_id, parent_id) 인덱스로 글 한 건의 최상위 댓글을 id 순서대로 정렬 없이 읽는다")
     void topLevelCommentsAreReadInIdOrderThroughPostParentIndex() {
         // given
         long busy = seedPostsWithComments();

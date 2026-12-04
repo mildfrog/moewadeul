@@ -34,7 +34,7 @@ class ForwardedHeadersIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-02] 프록시가 X-Forwarded-For로 넘긴 실제 접속 IP를 로그인 기록에 남긴다")
+    @DisplayName("프록시가 X-Forwarded-For로 넘긴 실제 접속 IP를 로그인 기록에 남긴다")
     void loginHistoryRecordsForwardedClientIp() throws Exception {
         String email = TestSequence.email();
         String csrfToken = UUID.randomUUID().toString();

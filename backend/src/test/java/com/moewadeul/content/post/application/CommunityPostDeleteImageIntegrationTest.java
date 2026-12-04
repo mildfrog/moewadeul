@@ -62,7 +62,7 @@ class CommunityPostDeleteImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 작성자가 이미지가 붙은 글을 지우면 이미지가 글에서 떨어지고, 24시간이 지난 뒤 정리 작업이 지운다")
+    @DisplayName("작성자가 이미지가 붙은 글을 지우면 이미지가 글에서 떨어지고, 24시간이 지난 뒤 정리 작업이 지운다")
     void authorDeleteDetachesImagesForCleanup() {
         // given
         List<Long> imageIds = uploadedImages(2);
@@ -82,7 +82,7 @@ class CommunityPostDeleteImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 이미지 목록 교체를 트랜잭션 밖에서 부르면 거부하고 이미지를 글에 붙이지 않는다")
+    @DisplayName("이미지 목록 교체를 트랜잭션 밖에서 부르면 거부하고 이미지를 글에 붙이지 않는다")
     void replaceOutsideTransactionIsRejected() {
         // given
         List<Long> imageIds = uploadedImages(1);
@@ -95,7 +95,7 @@ class CommunityPostDeleteImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 작성자가 사진을 붙인 글들을 지워 떨어진 이미지가 15장이어도 다음 업로드 URL 발급은 막히지 않는다")
+    @DisplayName("작성자가 사진을 붙인 글들을 지워 떨어진 이미지가 15장이어도 다음 업로드 URL 발급은 막히지 않는다")
     void detachedImagesDoNotCountTowardUploadLimit() {
         // given
         int perPost = CommunityImage.KIND.maxPerParent();
@@ -113,7 +113,7 @@ class CommunityPostDeleteImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 관리자가 이미지가 붙은 글을 숨겨도 이미지는 글에 붙은 채로 남는다")
+    @DisplayName("관리자가 이미지가 붙은 글을 숨겨도 이미지는 글에 붙은 채로 남는다")
     void adminHideKeepsImagesAttached() {
         // given
         List<Long> imageIds = uploadedImages(2);

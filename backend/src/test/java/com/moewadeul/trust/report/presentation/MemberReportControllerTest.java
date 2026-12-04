@@ -64,7 +64,7 @@ class MemberReportControllerTest {
     private MemberReportService reportService;
 
     @Test
-    @DisplayName("[F-16][SN-01] 신고하면 201과 reportId, RECEIVED를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
+    @DisplayName("신고하면 201과 reportId, RECEIVED를 응답하고, 요청 값과 로그인한 회원의 ID를 서비스에 넘긴다")
     void reportReturnsCreated() {
         when(reportService.report(eq(MEMBER_ID), any())).thenReturn(55L);
 
@@ -79,7 +79,7 @@ class MemberReportControllerTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 후기 신고는 동행 후기 ID를 서비스에 넘긴다")
+    @DisplayName("후기 신고는 동행 후기 ID를 서비스에 넘긴다")
     void reviewReportPassesReviewId() {
         when(reportService.report(eq(MEMBER_ID), any())).thenReturn(1L);
 
@@ -110,7 +110,7 @@ class MemberReportControllerTest {
                 "{\"targetMemberId\":31,\"basecampId\":21,\"kind\":\"OTHER\",\"type\":\"NO_SHOW\",\"content\":\"내용\"}",
                 "{\"targetMemberId\":31,\"basecampId\":21,\"kind\":\"MEMBER\",\"type\":\"UNKNOWN\",\"content\":\"내용\"}"
             })
-    @DisplayName("[F-16] 필수 값이 없거나 양수가 아니거나 알 수 없는 종류·유형이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
+    @DisplayName("필수 값이 없거나 양수가 아니거나 알 수 없는 종류·유형이면 400 INVALID_INPUT을 응답하고 서비스를 부르지 않는다")
     void reportRejectsInvalidBody(String body) {
         MvcTestResult result = post(verified(), body);
 
@@ -120,7 +120,7 @@ class MemberReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-16] 내용은 1000자까지 받고 1001자부터 400 INVALID_INPUT이다")
+    @DisplayName("내용은 1000자까지 받고 1001자부터 400 INVALID_INPUT이다")
     void contentLengthBoundary() {
         when(reportService.report(eq(MEMBER_ID), any())).thenReturn(1L);
 
@@ -133,7 +133,7 @@ class MemberReportControllerTest {
     }
 
     @Test
-    @DisplayName("[F-16] 서비스가 던진 REPORT_NOT_ELIGIBLE은 403, REPORT_DUPLICATED는 409로 응답한다")
+    @DisplayName("서비스가 던진 REPORT_NOT_ELIGIBLE은 403, REPORT_DUPLICATED는 409로 응답한다")
     void mapsDomainErrors() {
         when(reportService.report(eq(MEMBER_ID), any()))
                 .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_NOT_ELIGIBLE))
@@ -149,7 +149,7 @@ class MemberReportControllerTest {
     }
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이고 로그인하지 않으면 401이다")
+    @DisplayName("이메일 인증 전 회원은 403 MEMBER_NOT_VERIFIED이고 로그인하지 않으면 401이다")
     void requiresVerifiedMember() {
         MvcTestResult unverified = post(unverified(), VALID_BODY);
         MvcTestResult anonymous = mvc.post()

@@ -90,7 +90,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 검토 대기 글은 작성자, 본문, 검토 전 신고 수, 사유별 수, 최근 신고 5건(최신순)과 함께 나오고 신고자는 없다")
+    @DisplayName("검토 대기 글은 작성자, 본문, 검토 전 신고 수, 사유별 수, 최근 신고 5건(최신순)과 함께 나오고 신고자는 없다")
     void listShowsPendingPostWithReports() {
         // given
         long pending = insertPost("PENDING_REVIEW", BASE);
@@ -142,7 +142,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 검토 대기 글과 숨긴 글은 붙은 사진을 표시 순서대로 함께 주고, 사진이 없는 글은 빈 배열이다")
+    @DisplayName("검토 대기 글과 숨긴 글은 붙은 사진을 표시 순서대로 함께 주고, 사진이 없는 글은 빈 배열이다")
     void listShowsPostImagesInDisplayOrder() {
         // given
         long pending = insertPost("PENDING_REVIEW", BASE);
@@ -166,7 +166,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 금전 요구·사기 신고가 있는 글이 먼저 나오고, 같은 묶음에서는 상태가 바뀐 시각이 이른 글부터 나오며, 페이지를 넘기면 hasNext를 알린다")
+    @DisplayName("금전 요구·사기 신고가 있는 글이 먼저 나오고, 같은 묶음에서는 상태가 바뀐 시각이 이른 글부터 나오며, 페이지를 넘기면 hasNext를 알린다")
     void listPutsMoneyScamFirstThenOldest() {
         // given
         long plainOld = insertPost("PENDING_REVIEW", BASE);
@@ -192,7 +192,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 숨김 목록은 가장 최근에 숨긴 글부터 나와서, 방금 숨긴 글과 댓글이 쌓인 숨김 뒤에도 첫 쪽 맨 앞에 있다")
+    @DisplayName("숨김 목록은 가장 최근에 숨긴 글부터 나와서, 방금 숨긴 글과 댓글이 쌓인 숨김 뒤에도 첫 쪽 맨 앞에 있다")
     void hiddenListShowsLatestFirst() {
         // given
         long postId = insertPost("ACTIVE", BASE);
@@ -222,7 +222,7 @@ class AdminCommunityReviewApiIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-29][CM-08] status=HIDDEN이면 숨긴 글만 나오고 신고가 없는 글도 사유별 수가 모두 0으로 보이며, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
+            "status=HIDDEN이면 숨긴 글만 나오고 신고가 없는 글도 사유별 수가 모두 0으로 보이며, 허용하지 않는 status와 범위를 벗어난 size는 400 INVALID_INPUT이다")
     void listFiltersByStatusAndValidatesInput() {
         // given
         long hidden = insertPost("HIDDEN", BASE);
@@ -246,7 +246,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 검토 대기 글을 숨기면 HIDDEN이 되어 상세가 404이고 감사 로그 한 줄이 남으며 detail에 글자가 없다")
+    @DisplayName("검토 대기 글을 숨기면 HIDDEN이 되어 상세가 404이고 감사 로그 한 줄이 남으며 detail에 글자가 없다")
     void hidePostWritesAuditLog() {
         // given
         long postId = insertPost("PENDING_REVIEW", BASE);
@@ -278,7 +278,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 신고가 없는 ACTIVE 글도 바로 숨길 수 있다")
+    @DisplayName("신고가 없는 ACTIVE 글도 바로 숨길 수 있다")
     void hideActivePostWithoutReports() {
         // given
         long postId = insertPost("ACTIVE", BASE);
@@ -292,7 +292,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 검토 대기 글을 복구하면 ACTIVE가 되어 상세가 200이고 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
+    @DisplayName("검토 대기 글을 복구하면 ACTIVE가 되어 상세가 200이고 검토 전 신고가 검토 완료로 표시되며 감사 로그에 건수가 남는다")
     void restorePostMarksReportsReviewed() {
         // given
         long postId = insertPost("PENDING_REVIEW", BASE);
@@ -322,7 +322,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-07][CM-08] 복구한 글은 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 되며, 이미 신고한 회원은 다시 신고할 수 없다")
+    @DisplayName("복구한 글은 새 신고 1건으로는 검토 대기가 되지 않고 새 신고 5건이면 되며, 이미 신고한 회원은 다시 신고할 수 없다")
     void afterRestoreOnlyNewReportsCount() {
         // given
         long postId = insertPost("PENDING_REVIEW", BASE);
@@ -358,7 +358,7 @@ class AdminCommunityReviewApiIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-29][CM-08] 없는 글과 작성자가 지운 글은 404 NOT_FOUND이고, 이미 숨긴 글 숨김과 ACTIVE 글 복구는 409 COMMUNITY_INVALID_STATE이며 감사 로그가 남지 않는다")
+            "없는 글과 작성자가 지운 글은 404 NOT_FOUND이고, 이미 숨긴 글 숨김과 ACTIVE 글 복구는 409 COMMUNITY_INVALID_STATE이며 감사 로그가 남지 않는다")
     void notFoundAndInvalidState() {
         // given
         long deleted = insertPost("DELETED", BASE);
@@ -386,7 +386,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 금전 요구·사기 신고가 있는 댓글이 먼저 나오고, 검토가 끝난 신고는 순서에도 신고 수에도 들지 않는다")
+    @DisplayName("금전 요구·사기 신고가 있는 댓글이 먼저 나오고, 검토가 끝난 신고는 순서에도 신고 수에도 들지 않는다")
     void commentListPutsMoneyScamFirstAndIgnoresReviewedReports() {
         // given
         long postId = insertPost("ACTIVE", BASE);
@@ -412,7 +412,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 검토가 끝난 금전 요구·사기 신고만 있는 글은 먼저 나오지 않고 신고 수에도 들지 않는다")
+    @DisplayName("검토가 끝난 금전 요구·사기 신고만 있는 글은 먼저 나오지 않고 신고 수에도 들지 않는다")
     void postListIgnoresReviewedMoneyScamReport() {
         // given
         long reviewedScam = insertPost("PENDING_REVIEW", BASE.plus(Duration.ofHours(1)));
@@ -430,7 +430,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 댓글 검토 목록은 글 ID와 작성자, 원문, 사유별 신고 수를 담고 지운 댓글이 아닌 숨긴 댓글도 원문을 준다")
+    @DisplayName("댓글 검토 목록은 글 ID와 작성자, 원문, 사유별 신고 수를 담고 지운 댓글이 아닌 숨긴 댓글도 원문을 준다")
     void commentListShowsReports() {
         // given
         long postId = insertPost("ACTIVE", BASE);
@@ -485,7 +485,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 댓글 검토 목록은 댓글이 달린 글의 상태를 함께 줘서, 화면이 공개 상세가 404인 글로 보내지 않게 한다")
+    @DisplayName("댓글 검토 목록은 댓글이 달린 글의 상태를 함께 줘서, 화면이 공개 상세가 404인 글로 보내지 않게 한다")
     void commentListCarriesPostStatus() {
         // given
         long activePost = insertPost("ACTIVE", BASE);
@@ -508,7 +508,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 댓글을 숨기면 내용은 그대로이고 복구하면 ACTIVE로 돌아오며 검토 전 신고가 검토 완료로 표시되고 감사 로그가 남는다")
+    @DisplayName("댓글을 숨기면 내용은 그대로이고 복구하면 ACTIVE로 돌아오며 검토 전 신고가 검토 완료로 표시되고 감사 로그가 남는다")
     void hideAndRestoreComment() {
         // given
         long postId = insertPost("ACTIVE", BASE);
@@ -550,7 +550,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 달린 글이 숨겨져 있어도 댓글 숨김은 되고, 없는 댓글과 지운 댓글은 404, 이미 숨긴 댓글 숨김은 409다")
+    @DisplayName("달린 글이 숨겨져 있어도 댓글 숨김은 되고, 없는 댓글과 지운 댓글은 404, 이미 숨긴 댓글 숨김은 409다")
     void commentModerationEdgeCases() {
         // given
         long hiddenPost = insertPost("HIDDEN", BASE);
@@ -574,7 +574,7 @@ class AdminCommunityReviewApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-08] 관리자가 아닌 회원은 목록, 숨김, 복구에서 403 ACCESS_DENIED이고 로그인하지 않으면 401이다")
+    @DisplayName("관리자가 아닌 회원은 목록, 숨김, 복구에서 403 ACCESS_DENIED이고 로그인하지 않으면 401이다")
     void requiresAdmin() {
         // given
         long postId = insertPost("PENDING_REVIEW", BASE);

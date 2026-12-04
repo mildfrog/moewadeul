@@ -34,7 +34,7 @@ class PrometheusScrapePoolExhaustionIntegrationTest {
     private MockMvcTester mvc;
 
     @Test
-    @DisplayName("[NFR-09] 커넥션 풀이 모두 쓰이는 중에도 /actuator/prometheus는 풀을 기다리지 않고 응답한다")
+    @DisplayName("커넥션 풀이 모두 쓰이는 중에도 /actuator/prometheus는 풀을 기다리지 않고 응답한다")
     void scrapeDoesNotWaitForConnectionPool() throws Exception {
         HikariDataSource pool = dataSource.unwrap(HikariDataSource.class);
         assertThat(pool.getConnectionTimeout()).isGreaterThan(TimeUnit.SECONDS.toMillis(SCRAPE_DEADLINE_SECONDS));

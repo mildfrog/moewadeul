@@ -20,7 +20,7 @@ class NotificationTemplatesTest {
     private static final long BASECAMP_ID = 30L;
 
     @Test
-    @DisplayName("[F-20] 합류 신청 이벤트는 캠프 리더에게만 알리고 링크는 베이스캠프 관리 화면이다")
+    @DisplayName("합류 신청 이벤트는 캠프 리더에게만 알리고 링크는 베이스캠프 관리 화면이다")
     void appliedNotifiesLeaderOnly() {
         // given
         BasecampEvents.AppliedPayload payload = new BasecampEvents.AppliedPayload(1L, 2L, 3L);
@@ -39,7 +39,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 합류 승인과 거절 이벤트는 신청자에게만 알린다")
+    @DisplayName("합류 승인과 거절 이벤트는 신청자에게만 알린다")
     void decisionNotifiesApplicantOnly() {
         // given
         BasecampEvents.DecisionPayload payload = new BasecampEvents.DecisionPayload(1L, 2L, BASECAMP_ID);
@@ -64,7 +64,7 @@ class NotificationTemplatesTest {
         "INAPPROPRIATE_BEHAVIOR, 부적절한 행동 때문에",
         "OTHER, 기타 이유로"
     })
-    @DisplayName("[F-20][BC-07] 내보내기 알림 본문에는 사유 이름에 맞는 한글 사유와 재신청 불가 안내가 들어간다")
+    @DisplayName("내보내기 알림 본문에는 사유 이름에 맞는 한글 사유와 재신청 불가 안내가 들어간다")
     void kickedBodyContainsReasonLabel(String reason, String label) {
         // given
         BasecampEvents.KickedPayload payload = new BasecampEvents.KickedPayload(BASECAMP_ID, 7L, reason);
@@ -83,7 +83,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 모르는 강퇴 사유 이름이면 예외를 던진다")
+    @DisplayName("모르는 강퇴 사유 이름이면 예외를 던진다")
     void unknownKickReasonThrows() {
         BasecampEvents.KickedPayload payload = new BasecampEvents.KickedPayload(BASECAMP_ID, 7L, "UNKNOWN");
 
@@ -91,7 +91,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20][SF-04] 베이스캠프 확정 알림은 멤버 전원에게 가고 안전 수칙을 한 건에 함께 담는다")
+    @DisplayName("베이스캠프 확정 알림은 멤버 전원에게 가고 안전 수칙을 한 건에 함께 담는다")
     void confirmedNotifiesAllMembersWithSafetyRules() {
         // given
         BasecampEvents.MembersPayload payload = new BasecampEvents.MembersPayload(BASECAMP_ID, List.of(1L, 2L, 3L));
@@ -115,7 +115,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 베이스캠프 취소와 멤버 변경 알림은 멤버 전원에게 가고 링크는 베이스캠프다")
+    @DisplayName("베이스캠프 취소와 멤버 변경 알림은 멤버 전원에게 가고 링크는 베이스캠프다")
     void canceledAndMemberChangedNotifyAllMembers() {
         // given
         BasecampEvents.MembersPayload payload = new BasecampEvents.MembersPayload(BASECAMP_ID, List.of(4L, 5L));
@@ -138,7 +138,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20][RV-02] 베이스캠프 완료 알림은 멤버 전원에게 가고 동행 후기 요청을 한 건에 함께 담는다")
+    @DisplayName("베이스캠프 완료 알림은 멤버 전원에게 가고 동행 후기 요청을 한 건에 함께 담는다")
     void completedAsksForCompanionReview() {
         // given
         BasecampEvents.MembersPayload payload = new BasecampEvents.MembersPayload(BASECAMP_ID, List.of(8L, 9L));
@@ -156,7 +156,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[EV-07][EV-09] 자동 처리가 만든 확정·취소 알림은 대량 메일이고, 메일은 출발일 0시(한국 시간)에 만료된다")
+    @DisplayName("자동 처리가 만든 확정·취소 알림은 대량 메일이고, 메일은 출발일 0시(한국 시간)에 만료된다")
     void automaticConfirmedAndCanceledAreBulkAndExpireAtDeparture() {
         // given
         LocalDate startDate = LocalDate.of(2026, 11, 18);
@@ -176,7 +176,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[EV-07][EV-09] 캠프 리더가 확정한 알림은 개별 메일이고 메일은 출발일 0시에 만료되며, 출발일이 없는 옛 이벤트는 기한이 없다")
+    @DisplayName("캠프 리더가 확정한 알림은 개별 메일이고 메일은 출발일 0시에 만료되며, 출발일이 없는 옛 이벤트는 기한이 없다")
     void manualConfirmedIsIndividualAndOldEventHasNoExpiry() {
         // given
         BasecampEvents.MembersPayload manual =
@@ -195,7 +195,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[EV-07] 자동 처리가 만든 완료 알림은 대량 메일이고 메일 기한은 없다")
+    @DisplayName("자동 처리가 만든 완료 알림은 대량 메일이고 메일 기한은 없다")
     void automaticCompletedIsBulkWithoutExpiry() {
         // given
         BasecampEvents.MembersPayload payload = new BasecampEvents.MembersPayload(BASECAMP_ID, List.of(8L), true, null);
@@ -209,7 +209,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 멤버가 없는 이벤트는 알림을 만들지 않는다")
+    @DisplayName("멤버가 없는 이벤트는 알림을 만들지 않는다")
     void emptyMembersMakeNoDrafts() {
         BasecampEvents.MembersPayload payload = new BasecampEvents.MembersPayload(BASECAMP_ID, List.of());
 
@@ -217,7 +217,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 신고 결과 알림은 신고자에게만 가고 조치와 기각 문구가 다르며 제재 내용이 없다")
+    @DisplayName("신고 결과 알림은 신고자에게만 가고 조치와 기각 문구가 다르며 제재 내용이 없다")
     void reportResolvedHasResultOnly() {
         // given
         TrustEvents.ReportResolvedPayload actioned = new TrustEvents.ReportResolvedPayload(1L, 6L, "ACTIONED");
@@ -242,7 +242,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 모르는 신고 결과 값이면 예외를 던진다")
+    @DisplayName("모르는 신고 결과 값이면 예외를 던진다")
     void unknownReportResultThrows() {
         TrustEvents.ReportResolvedPayload payload = new TrustEvents.ReportResolvedPayload(1L, 6L, "UNKNOWN");
 
@@ -251,7 +251,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 경고와 영구 정지 알림은 종료 시각 없이 종류에 맞는 문구를 쓴다")
+    @DisplayName("경고와 영구 정지 알림은 종료 시각 없이 종류에 맞는 문구를 쓴다")
     void warningAndPermanentSanctionBodies() {
         // given
         TrustEvents.SanctionConfirmedPayload warning =
@@ -276,7 +276,7 @@ class NotificationTemplatesTest {
 
     @ParameterizedTest
     @CsvSource({"SUSPEND_7D", "SUSPEND_30D"})
-    @DisplayName("[F-20] 기간 정지 알림은 종료 시각을 한국 시간 yyyy-MM-dd HH:mm으로 알린다")
+    @DisplayName("기간 정지 알림은 종료 시각을 한국 시간 yyyy-MM-dd HH:mm으로 알린다")
     void timedSuspensionBodyShowsEndInKoreanTime(String sanctionType) {
         // given
         TrustEvents.SanctionConfirmedPayload payload =
@@ -291,7 +291,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20] 기간 정지인데 종료 시각이 없거나 모르는 제재 종류이면 예외를 던진다")
+    @DisplayName("기간 정지인데 종료 시각이 없거나 모르는 제재 종류이면 예외를 던진다")
     void invalidSanctionPayloadThrows() {
         TrustEvents.SanctionConfirmedPayload noEndsAt =
                 new TrustEvents.SanctionConfirmedPayload(5L, 3L, "SUSPEND_7D", null);
@@ -305,7 +305,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20] 행사 신청 확정 알림은 신청자에게만 가고 링크는 행사 화면이다")
+    @DisplayName("행사 신청 확정 알림은 신청자에게만 가고 링크는 행사 화면이다")
     void programApplicationConfirmedNotifiesApplicant() {
         List<NotificationDraft> drafts =
                 NotificationTemplates.programApplicationConfirmed(new ProgramEvents.ApplicationPayload(1L, 2L, 9L));
@@ -323,7 +323,7 @@ class NotificationTemplatesTest {
         "PROGRAM_CANCELED, true, 행사가 취소돼 신청도 취소됐어요. 결제한 금액은 환불돼요., true",
         "SANCTIONED, false, 이용 제재로 행사 신청이 취소됐어요., false"
     })
-    @DisplayName("[F-19][F-20] 행사 신청 취소 알림 본문은 취소 사유로 나뉘고, 환불했으면 환불 문장이 붙고, 행사 취소로 생긴 것만 대량 메일이다")
+    @DisplayName("행사 신청 취소 알림 본문은 취소 사유로 나뉘고, 환불했으면 환불 문장이 붙고, 행사 취소로 생긴 것만 대량 메일이다")
     void programApplicationCanceledBodyDependsOnReasonAndRefund(
             String reason, boolean refunded, String body, boolean bulkEmail) {
         List<NotificationDraft> drafts = NotificationTemplates.programApplicationCanceled(
@@ -335,7 +335,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20] 모르는 행사 신청 취소 사유 이름이면 예외를 던진다")
+    @DisplayName("모르는 행사 신청 취소 사유 이름이면 예외를 던진다")
     void programApplicationCanceledRejectsUnknownReason() {
         assertThatThrownBy(() -> NotificationTemplates.programApplicationCanceled(
                         new ProgramEvents.CanceledPayload(1L, 2L, 9L, "UNKNOWN", false)))
@@ -343,7 +343,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-19][F-20][PG-05] 행사 신청 만료 알림은 신청자에게만 가고 링크는 행사 화면이다")
+    @DisplayName("행사 신청 만료 알림은 신청자에게만 가고 링크는 행사 화면이다")
     void programApplicationExpiredNotifiesApplicant() {
         List<NotificationDraft> drafts =
                 NotificationTemplates.programApplicationExpired(new ProgramEvents.ApplicationPayload(1L, 2L, 9L));
@@ -354,7 +354,7 @@ class NotificationTemplatesTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 빈자리 알림은 대상 회원마다 한 건씩 만들고 링크는 행사 화면이다")
+    @DisplayName("빈자리 알림은 대상 회원마다 한 건씩 만들고 링크는 행사 화면이다")
     void programSeatReleasedNotifiesEachMember() {
         List<NotificationDraft> drafts =
                 NotificationTemplates.programSeatReleased(new ProgramEvents.SeatReleasedPayload(9L, List.of(2L, 3L)));

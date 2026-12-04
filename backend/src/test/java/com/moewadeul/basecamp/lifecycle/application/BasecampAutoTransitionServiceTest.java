@@ -32,7 +32,7 @@ class BasecampAutoTransitionServiceTest {
             MutableClock.atDefaultInstant());
 
     @Test
-    @DisplayName("[NFR-09][BC-10] 베이스캠프 하나가 예외로 실패해도 나머지는 계속 처리하고, 예외로 실패한 수만 failed에 센다")
+    @DisplayName("베이스캠프 하나가 예외로 실패해도 나머지는 계속 처리하고, 예외로 실패한 수만 failed에 센다")
     void countsOnlyFailuresThatThrew() {
         // given
         when(mapper.selectDueForDepartureIds(any(), eq(0L), anyInt())).thenReturn(List.of(1L, 2L, 3L));
@@ -49,7 +49,7 @@ class BasecampAutoTransitionServiceTest {
     }
 
     @Test
-    @DisplayName("[NFR-09][BC-10] 완료 처리가 예외로 실패해도 출발 전날 처리는 이어서 하고, 두 단계의 실패 수를 합친다")
+    @DisplayName("완료 처리가 예외로 실패해도 출발 전날 처리는 이어서 하고, 두 단계의 실패 수를 합친다")
     void sumsFailuresOfBothSteps() {
         // given
         when(mapper.selectDueForCompletionIds(any(), eq(0L), anyInt())).thenReturn(List.of(1L));

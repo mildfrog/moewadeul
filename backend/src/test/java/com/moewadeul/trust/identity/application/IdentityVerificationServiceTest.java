@@ -52,7 +52,7 @@ class IdentityVerificationServiceTest {
     private final MemberWithdrawalService memberWithdrawalService = mock(MemberWithdrawalService.class);
 
     @Test
-    @DisplayName("[ID-03] 한국 시각 2025-12-31 23:59:59에는 2007년생이 미성년이고, 2026-01-01 0시에는 성인이다")
+    @DisplayName("한국 시각 2025-12-31 23:59:59에는 2007년생이 미성년이고, 2026-01-01 0시에는 성인이다")
     void adultJudgementFollowsKoreaYear() {
         // given
         stubSuccess(2007);
@@ -69,7 +69,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-01] 출생연도가 1900년보다 이르거나 올해(한국 시각)보다 늦으면 INVALID_INPUT이고 저장하지 않는다")
+    @DisplayName("출생연도가 1900년보다 이르거나 올해(한국 시각)보다 늦으면 INVALID_INPUT이고 저장하지 않는다")
     void rejectsOutOfRangeBirthYear() {
         IdentityVerificationService service = serviceAt("2026-10-05T03:00:00Z");
 
@@ -85,7 +85,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 이미 본인확인한 회원이면 CI가 중복이어도 IDENTITY_ALREADY_VERIFIED가 먼저다")
+    @DisplayName("이미 본인확인한 회원이면 CI가 중복이어도 IDENTITY_ALREADY_VERIFIED가 먼저다")
     void alreadyVerifiedBeatsCiDuplicated() {
         when(repository.existsByMemberId(MEMBER_ID)).thenReturn(true);
         when(repository.existsByCiHash(any())).thenReturn(true);
@@ -98,7 +98,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 같은 CI로 본인확인한 다른 계정이 있으면 IDENTITY_CI_DUPLICATED이고 저장하지 않는다")
+    @DisplayName("같은 CI로 본인확인한 다른 계정이 있으면 IDENTITY_CI_DUPLICATED이고 저장하지 않는다")
     void duplicatedCiIsRejected() {
         stubSuccess(1995);
         when(repository.existsByCiHash(CI_HASH)).thenReturn(true);
@@ -111,8 +111,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName(
-            "[ID-04] 저장하다 DB 교착 상태로 두 번 연달아 롤백돼도 본인확인 업체는 한 번만 부르고, 세 번째 실행의 사전 조회가 찾은 중복을 IDENTITY_CI_DUPLICATED로 거부한다")
+    @DisplayName("저장하다 DB 교착 상태로 두 번 연달아 롤백돼도 본인확인 업체는 한 번만 부르고, 세 번째 실행의 사전 조회가 찾은 중복을 IDENTITY_CI_DUPLICATED로 거부한다")
     void retriesAfterRepeatedDeadlockAndRejectsDuplicate() {
         // given
         stubProvider();
@@ -129,7 +128,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 세 번 모두 잠금을 얻지 못하면 더 시도하지 않고 그 예외를 던진다")
+    @DisplayName("세 번 모두 잠금을 얻지 못하면 더 시도하지 않고 그 예외를 던진다")
     void givesUpAfterThirdLockFailure() {
         // given
         stubProvider();
@@ -143,7 +142,7 @@ class IdentityVerificationServiceTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 교착 상태가 아닌 오류는 다시 실행하지 않는다")
+    @DisplayName("교착 상태가 아닌 오류는 다시 실행하지 않는다")
     void doesNotRetryOtherFailures() {
         // given
         stubProvider();

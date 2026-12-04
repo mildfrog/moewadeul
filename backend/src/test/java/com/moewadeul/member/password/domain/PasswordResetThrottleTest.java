@@ -27,7 +27,7 @@ class PasswordResetThrottleTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] open 직후에는 요청이 없고 구간이 그 시각에 시작한다")
+    @DisplayName("open 직후에는 요청이 없고 구간이 그 시각에 시작한다")
     void openStartsWithoutRequests() {
         // when
         PasswordResetThrottle throttle = openAt(START);
@@ -49,7 +49,7 @@ class PasswordResetThrottleTest {
         private final Rule rule = PasswordResetRequestPolicy.EMAIL;
 
         @Test
-        @DisplayName("[F-02][PW-05] 첫 요청은 통과하고 record가 횟수와 마지막 요청 시각을 남긴다")
+        @DisplayName("첫 요청은 통과하고 record가 횟수와 마지막 요청 시각을 남긴다")
         void firstRequestPasses() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -67,7 +67,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 이전 요청 59초 뒤는 막히고 남은 시간이 1초다")
+        @DisplayName("이전 요청 59초 뒤는 막히고 남은 시간이 1초다")
         void blockedBeforeMinInterval() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -81,7 +81,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 이전 요청 정확히 60초 뒤는 통과한다")
+        @DisplayName("이전 요청 정확히 60초 뒤는 통과한다")
         void passesExactlyAtMinInterval() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -92,7 +92,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 간격을 지키면 5번째까지 통과하고 6번째는 구간이 끝날 때까지 남은 시간만큼 막힌다")
+        @DisplayName("간격을 지키면 5번째까지 통과하고 6번째는 구간이 끝날 때까지 남은 시간만큼 막힌다")
         void sixthRequestIsBlockedUntilWindowEnds() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -108,7 +108,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 구간이 끝나기 1초 전에는 막히고 남은 시간이 1초다")
+        @DisplayName("구간이 끝나기 1초 전에는 막히고 남은 시간이 1초다")
         void blockedOneSecondBeforeWindowEnds() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -122,7 +122,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 구간이 끝나는 정각에는 통과하고, 세면 새 구간이 열려 횟수가 1이 된다")
+        @DisplayName("구간이 끝나는 정각에는 통과하고, 세면 새 구간이 열려 횟수가 1이 된다")
         void passesAtWindowEndAndOpensNewWindow() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -141,7 +141,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 간격만 막을 때는 간격이 남은 시간이다")
+        @DisplayName("간격만 막을 때는 간격이 남은 시간이다")
         void intervalIsReportedWhenOnlyIntervalBlocks() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -155,7 +155,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 간격과 한도가 둘 다 막는데 간격이 더 길면 간격의 남은 시간이다")
+        @DisplayName("간격과 한도가 둘 다 막는데 간격이 더 길면 간격의 남은 시간이다")
         void longerRemainingWinsWhenIntervalIsLonger() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -173,7 +173,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 간격과 한도가 둘 다 막는데 한도가 더 길면 한도의 남은 시간이다")
+        @DisplayName("간격과 한도가 둘 다 막는데 한도가 더 길면 한도의 남은 시간이다")
         void longerRemainingWinsWhenLimitIsLonger() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -187,7 +187,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 막힌 상태에서 record를 부르면 값을 싣지 않은 IllegalStateException이고 상태는 그대로다")
+        @DisplayName("막힌 상태에서 record를 부르면 값을 싣지 않은 IllegalStateException이고 상태는 그대로다")
         void recordWhileBlockedThrows() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -204,7 +204,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 한도로 막힌 상태에서도 record는 예외이고 횟수가 늘지 않는다")
+        @DisplayName("한도로 막힌 상태에서도 record는 예외이고 횟수가 늘지 않는다")
         void recordWhileLimitedThrows() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -223,7 +223,7 @@ class PasswordResetThrottleTest {
         private final Rule rule = PasswordResetRequestPolicy.IP;
 
         @Test
-        @DisplayName("[F-02][PW-05] 간격 없이 같은 시각에도 20번까지 통과한다")
+        @DisplayName("간격 없이 같은 시각에도 20번까지 통과한다")
         void twentyRequestsPassWithoutInterval() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -239,7 +239,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 21번째는 구간이 끝날 때까지 남은 시간만큼 막힌다")
+        @DisplayName("21번째는 구간이 끝날 때까지 남은 시간만큼 막힌다")
         void twentyFirstRequestIsBlocked() {
             // given
             PasswordResetThrottle throttle = openAt(START);
@@ -255,7 +255,7 @@ class PasswordResetThrottleTest {
         }
 
         @Test
-        @DisplayName("[F-02][PW-05] 구간 시작부터 정확히 1시간 뒤에는 풀리고 새 구간이 열린다")
+        @DisplayName("구간 시작부터 정확히 1시간 뒤에는 풀리고 새 구간이 열린다")
         void unblocksExactlyAtOneHour() {
             // given
             PasswordResetThrottle throttle = openAt(START);

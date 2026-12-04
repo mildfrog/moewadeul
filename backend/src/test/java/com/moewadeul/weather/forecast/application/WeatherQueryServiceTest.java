@@ -44,7 +44,7 @@ class WeatherQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 진행 중인 기상청 호출을 기다릴 자리가 없으면 예외 없이 날씨 없이 응답하고, 자리가 없었던 수만 따로 지표에 남긴다")
+    @DisplayName("진행 중인 기상청 호출을 기다릴 자리가 없으면 예외 없이 날씨 없이 응답하고, 자리가 없었던 수만 따로 지표에 남긴다")
     void returnsEmptyWithoutWaitingWhenNoWaiterSlotIsLeft() throws Exception {
         // given
         MeterRegistry meterRegistry = new SimpleMeterRegistry();
@@ -109,7 +109,7 @@ class WeatherQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 같은 예보를 기다리던 요청들이 한도 거부를 함께 받으면 거부는 한 번만 세고 날씨 없이 응답한 수는 요청마다 센다")
+    @DisplayName("같은 예보를 기다리던 요청들이 한도 거부를 함께 받으면 거부는 한 번만 세고 날씨 없이 응답한 수는 요청마다 센다")
     void countsRejectionOnceWhenWaitersShareIt() throws Exception {
         // given
         MeterRegistry meterRegistry = new SimpleMeterRegistry();
@@ -170,7 +170,7 @@ class WeatherQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청 동시 호출 한도에 닿아 거부되면 날씨 없이 응답하고, 거부한 수와 날씨 없이 응답한 수를 지표에 남긴다")
+    @DisplayName("기상청 동시 호출 한도에 닿아 거부되면 날씨 없이 응답하고, 거부한 수와 날씨 없이 응답한 수를 지표에 남긴다")
     void returnsEmptyWhenConcurrencyLimitRejects() {
         // given
         MeterRegistry meterRegistry = new SimpleMeterRegistry();

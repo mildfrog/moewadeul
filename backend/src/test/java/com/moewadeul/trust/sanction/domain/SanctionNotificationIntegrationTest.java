@@ -50,7 +50,7 @@ class SanctionNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][SN-10] 경고를 확정하고 이벤트를 발행하면 제재받은 회원의 알림함에 경고 알림이 생긴다")
+    @DisplayName("경고를 확정하고 이벤트를 발행하면 제재받은 회원의 알림함에 경고 알림이 생긴다")
     void warningNotifiesSanctionedMember() {
         // when
         confirm(SanctionType.WARNING);
@@ -69,7 +69,7 @@ class SanctionNotificationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][SN-10] 7일 정지를 확정하면 알림 본문에 한국 시간 종료 시각이 들어간다")
+    @DisplayName("7일 정지를 확정하면 알림 본문에 한국 시간 종료 시각이 들어간다")
     void suspensionNotificationShowsEndInKoreanTime() {
         // given
         confirm(SanctionType.WARNING);

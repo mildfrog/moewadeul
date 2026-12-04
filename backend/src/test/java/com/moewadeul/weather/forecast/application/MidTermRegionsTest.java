@@ -31,7 +31,7 @@ class MidTermRegionsTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("places")
-    @DisplayName("[F-09] 장소 좌표에서 가장 가까운 지점의 중기기온 구역과 소속 육상 구역을 고른다")
+    @DisplayName("장소 좌표에서 가장 가까운 지점의 중기기온 구역과 소속 육상 구역을 고른다")
     void picksNearestRegion(String place, double lat, double lng, String taRegId, String landRegId) {
         // when
         MidTermRegion region = regions.nearest(lat, lng);
@@ -42,7 +42,7 @@ class MidTermRegionsTest {
     }
 
     @Test
-    @DisplayName("[F-09] 구역 표는 중기기온 구역 코드가 겹치지 않고 육상 구역 코드는 11로 시작하는 8자리다")
+    @DisplayName("구역 표는 중기기온 구역 코드가 겹치지 않고 육상 구역 코드는 11로 시작하는 8자리다")
     void tableHasUniqueTaRegIdsAndValidLandRegIds() {
         // when
         var all = MidTermRegionTable.load();

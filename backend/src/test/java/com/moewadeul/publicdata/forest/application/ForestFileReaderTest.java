@@ -33,7 +33,7 @@ class ForestFileReaderTest {
     Path tempDir;
 
     @Test
-    @DisplayName("[F-06] BOM이 붙은 헤더에서 열 이름으로 위치를 찾고, 빈 줄을 건너뛰며 모든 데이터 행을 문자열 그대로 읽는다")
+    @DisplayName("BOM이 붙은 헤더에서 열 이름으로 위치를 찾고, 빈 줄을 건너뛰며 모든 데이터 행을 문자열 그대로 읽는다")
     void readsAllRowsByColumnNameAfterBom() throws IOException {
         // given
         Path file = write(
@@ -71,7 +71,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 헤더의 열 순서가 바뀌어도 열 이름으로 값을 찾는다")
+    @DisplayName("헤더의 열 순서가 바뀌어도 열 이름으로 값을 찾는다")
     void findsColumnsByNameWhenOrderChanges() throws IOException {
         // given
         Path file = write(
@@ -94,7 +94,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 이름 끝의 _YYYYMMDD.csv에서 기준일을 읽는다")
+    @DisplayName("파일 이름 끝의 _YYYYMMDD.csv에서 기준일을 읽는다")
     void readsSourceDateFromFileName() throws IOException {
         // given
         Path file = write("forest_20260901.csv", BOM + HEADER + "\n" + HWACHEON + "\n");
@@ -107,7 +107,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 한글과 공백이 든 실제 파일 이름에서도 기준일을 읽는다")
+    @DisplayName("한글과 공백이 든 실제 파일 이름에서도 기준일을 읽는다")
     void readsSourceDateFromActualFileName() throws IOException {
         // given
         Path file = write("산림청 국립자연휴양림관리소_국립자연휴양림 예약 정책_20260325.csv", BOM + HEADER + "\n" + HWACHEON + "\n");
@@ -121,7 +121,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 이름이 기준일로 끝나지 않으면 파일을 읽지 않고 거부한다")
+    @DisplayName("파일 이름이 기준일로 끝나지 않으면 파일을 읽지 않고 거부한다")
     void rejectsFileNameWithoutSourceDate() throws IOException {
         // given
         Path file = write("forest.csv", BOM + HEADER + "\n" + HWACHEON + "\n");
@@ -133,7 +133,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 이름의 기준일이 없는 날짜이면 거부한다")
+    @DisplayName("파일 이름의 기준일이 없는 날짜이면 거부한다")
     void rejectsFileNameWithInvalidDate() throws IOException {
         // given
         Path file = write("forest_20260230.csv", BOM + HEADER + "\n" + HWACHEON + "\n");
@@ -145,7 +145,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 헤더에 필요한 열이 없으면 거부한다")
+    @DisplayName("헤더에 필요한 열이 없으면 거부한다")
     void rejectsHeaderWithoutRequiredColumn() throws IOException {
         // given
         Path file = write(
@@ -160,7 +160,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 열 수가 헤더와 다른 줄이 있으면 일부만 돌려주지 않고 파일 전체를 거부한다")
+    @DisplayName("열 수가 헤더와 다른 줄이 있으면 일부만 돌려주지 않고 파일 전체를 거부한다")
     void rejectsLineWithDifferentColumnCount() throws IOException {
         // given
         Path file = write(
@@ -174,7 +174,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 따옴표가 든 줄이 있으면 열 수가 맞아도 파일 전체를 거부한다")
+    @DisplayName("따옴표가 든 줄이 있으면 열 수가 맞아도 파일 전체를 거부한다")
     void rejectsLineWithQuote() throws IOException {
         // given
         Path file =
@@ -187,7 +187,7 @@ class ForestFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일이 없으면 UncheckedIOException을 던진다")
+    @DisplayName("파일이 없으면 UncheckedIOException을 던진다")
     void throwsUncheckedIoExceptionWhenFileIsMissing() {
         // given
         Path file = tempDir.resolve("forest_20260325.csv");

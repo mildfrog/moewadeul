@@ -103,7 +103,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 설정이 없으면 기본값대로 메일을 한 통 보내고 보낸 시각을 기록한다")
+    @DisplayName("설정이 없으면 기본값대로 메일을 한 통 보내고 보낸 시각을 기록한다")
     void sendsMailByDefaultAndRecordsSentAt() {
         // given
         Member applicant = saveActiveMember();
@@ -122,7 +122,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 이메일을 끈 종류는 알림함에만 쌓이고 메일은 없으며, 다른 종류는 여전히 보낸다")
+    @DisplayName("이메일을 끈 종류는 알림함에만 쌓이고 메일은 없으며, 다른 종류는 여전히 보낸다")
     void turnedOffTypeIsInboxOnly() {
         // given
         Member applicant = saveActiveMember();
@@ -143,7 +143,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 받는 사람이 여럿인 이벤트에서 이메일을 끈 회원만 빼고 나머지에게 보낸다")
+    @DisplayName("받는 사람이 여럿인 이벤트에서 이메일을 끈 회원만 빼고 나머지에게 보낸다")
     void multiRecipientSkipsOnlyDisabledMember() {
         // given
         Member first = saveActiveMember();
@@ -163,7 +163,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 이메일 인증 전(UNVERIFIED) 회원에게는 알림만 만들고 메일은 보내지 않는다")
+    @DisplayName("이메일 인증 전(UNVERIFIED) 회원에게는 알림만 만들고 메일은 보내지 않는다")
     void unverifiedMemberGetsNoMail() {
         // given
         Member unverified = memberRepository.saveAndFlush(aMember().build());
@@ -178,7 +178,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 이메일 인증을 마친 정지(SUSPENDED) 회원에게는 제재 확정 알림 메일을 보낸다")
+    @DisplayName("이메일 인증을 마친 정지(SUSPENDED) 회원에게는 제재 확정 알림 메일을 보낸다")
     void verifiedSuspendedMemberGetsMail() {
         // given
         Member suspended = saveActiveMember();
@@ -194,7 +194,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 이메일 인증을 마치지 않은 정지(SUSPENDED) 회원에게는 알림만 만들고 메일은 보내지 않는다")
+    @DisplayName("이메일 인증을 마치지 않은 정지(SUSPENDED) 회원에게는 알림만 만들고 메일은 보내지 않는다")
     void unverifiedSuspendedMemberGetsNoMail() {
         // given
         Member suspended = memberRepository.saveAndFlush(aMember().build());
@@ -210,7 +210,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 이벤트를 발행할 때는 알림만 저장하고 메일은 보내지 않으며, 메일은 발송 작업이 보낸다")
+    @DisplayName("이벤트를 발행할 때는 알림만 저장하고 메일은 보내지 않으며, 메일은 발송 작업이 보낸다")
     void publishingStoresNotificationsWithoutSendingMail() {
         // given
         Member first = saveActiveMember();
@@ -238,7 +238,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 메일 한 통이 실패하면 그 알림만 재시도 간격 뒤에 다시 보내고, 받는 회원마다 메일은 한 통이다")
+    @DisplayName("메일 한 통이 실패하면 그 알림만 재시도 간격 뒤에 다시 보내고, 받는 회원마다 메일은 한 통이다")
     void failedSendIsRetriedOnlyForThatNotification() {
         // given
         Member first = saveActiveMember();
@@ -276,7 +276,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 재시도 한도만큼 실패한 메일은 FAILED로 두고 더 보내지 않는다")
+    @DisplayName("재시도 한도만큼 실패한 메일은 FAILED로 두고 더 보내지 않는다")
     void mailFailingUpToMaxAttemptsBecomesFailed() {
         // given
         Member applicant = saveActiveMember();
@@ -300,7 +300,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일이 실패할 때마다 다음 시도까지의 간격이 두 배로 늘고 상한에서 멈춘다")
+    @DisplayName("메일이 실패할 때마다 다음 시도까지의 간격이 두 배로 늘고 상한에서 멈춘다")
     void retryDelayDoublesOnEachFailureUpToMaxDelay() {
         // given
         int failures = properties.maxAttempts() - 1;
@@ -325,7 +325,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일 서버에 연결하지 못한 일시적인 실패는 한도를 넘어도 FAILED로 두지 않고, 서버가 돌아오면 보낸다")
+    @DisplayName("메일 서버에 연결하지 못한 일시적인 실패는 한도를 넘어도 FAILED로 두지 않고, 서버가 돌아오면 보낸다")
     void transientFailureIsRetriedBeyondMaxAttemptsUntilItIsSent() {
         // given
         int failures = properties.maxAttempts() + 2;
@@ -354,7 +354,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 일시적인 실패도 알림을 만든 지 일시 실패 재시도 기간(26시간)이 지났으면 FAILED로 굳히고, 기간 안의 알림은 PENDING으로 둔다")
+    @DisplayName("일시적인 실패도 알림을 만든 지 일시 실패 재시도 기간(26시간)이 지났으면 FAILED로 굳히고, 기간 안의 알림은 PENDING으로 둔다")
     void transientFailureBecomesFailedOnlyAfterRetryWindow() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
@@ -383,7 +383,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] Gmail 하루 한도(지난 24시간)에 막힌 알림 메일은 만든 지 24시간이 지나 한도가 풀릴 무렵 한 번 더 거부돼도 남아 있다가 다음 시도에 나간다")
+    @DisplayName("Gmail 하루 한도(지난 24시간)에 막힌 알림 메일은 만든 지 24시간이 지나 한도가 풀릴 무렵 한 번 더 거부돼도 남아 있다가 다음 시도에 나간다")
     void mailBlockedByDailyQuotaIsSentAfterQuotaLifts() {
         // given
         Member applicant = saveActiveMember();
@@ -405,7 +405,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-09] 출발일 0시(한국 시간)가 지나도록 보내지 못한 확정 메일은 보내지 않고 SKIPPED로 둔다")
+    @DisplayName("출발일 0시(한국 시간)가 지나도록 보내지 못한 확정 메일은 보내지 않고 SKIPPED로 둔다")
     void confirmedMailPastDepartureIsSkipped() {
         // given
         Member member = saveActiveMember();
@@ -423,7 +423,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-09] 출발일 0시 전이면 확정 메일을 보낸다")
+    @DisplayName("출발일 0시 전이면 확정 메일을 보낸다")
     void confirmedMailBeforeDepartureIsSent() {
         // given
         Member member = saveActiveMember();
@@ -439,7 +439,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-07] 자동 처리가 만든 확정 알림 메일은 대량으로, 캠프 리더가 확정한 알림 메일은 개별로 둔다")
+    @DisplayName("자동 처리가 만든 확정 알림 메일은 대량으로, 캠프 리더가 확정한 알림 메일은 개별로 둔다")
     void automaticConfirmedMailIsBulk() {
         // given
         Member auto = saveActiveMember();
@@ -461,7 +461,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 재시도 사이에 회원이 이메일을 끄면 남은 메일은 보내지 않고 SKIPPED로 둔다")
+    @DisplayName("재시도 사이에 회원이 이메일을 끄면 남은 메일은 보내지 않고 SKIPPED로 둔다")
     void settingChangedBetweenRetriesIsRespected() {
         // given
         Member applicant = saveActiveMember();
@@ -480,7 +480,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 앱이 죽어 임대만 남은 메일은 다시 뜰 때 풀려 바로 나가고, 실패해 재시도를 기다리는 메일의 간격은 그대로 둔다")
+    @DisplayName("앱이 죽어 임대만 남은 메일은 다시 뜰 때 풀려 바로 나가고, 실패해 재시도를 기다리는 메일의 간격은 그대로 둔다")
     void restartReleasesLeasesOfDeadRunButKeepsRetryDelay() {
         // given
         Member applicant = saveActiveMember();
@@ -506,7 +506,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 발송 작업이 집은 메일은 임대가 끝나기 전에는 다른 발송 작업이 다시 집지 않는다")
+    @DisplayName("발송 작업이 집은 메일은 임대가 끝나기 전에는 다른 발송 작업이 다시 집지 않는다")
     void claimedMailIsNotClaimedAgainBeforeLeaseEnds() {
         // given
         Member applicant = saveActiveMember();
@@ -530,7 +530,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 앱이 종료를 시작하면 발송 작업은 보내던 메일 한 통만 마치고 멈추고, 보내지 않은 메일은 임대를 풀어 다음 발송 작업이 바로 집는다")
+    @DisplayName("앱이 종료를 시작하면 발송 작업은 보내던 메일 한 통만 마치고 멈추고, 보내지 않은 메일은 임대를 풀어 다음 발송 작업이 바로 집는다")
     void stopsAfterCurrentMailOnShutdownAndReleasesLeaseOfUnsentMails() {
         // given
         List<Long> memberIds = new ArrayList<>();
@@ -570,7 +570,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 종료가 이미 시작됐으면 발송 작업은 메일을 집지 않아서 임대도 걸리지 않는다")
+    @DisplayName("종료가 이미 시작됐으면 발송 작업은 메일을 집지 않아서 임대도 걸리지 않는다")
     void doesNotClaimMailsAfterShutdownStarted() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
@@ -591,7 +591,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일은, 처음 집은 발송 작업이 임대를 풀려 해도 풀리지 않는다")
+    @DisplayName("임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일은, 처음 집은 발송 작업이 임대를 풀려 해도 풀리지 않는다")
     void releaseLeaseKeepsMailsThatAnotherSenderClaimedAgain() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
@@ -617,7 +617,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일에, 처음 집은 발송 작업이 발송 완료를 써도 PENDING으로 남고 다시 집은 작업의 임대가 유지된다")
+    @DisplayName("임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일에, 처음 집은 발송 작업이 발송 완료를 써도 PENDING으로 남고 다시 집은 작업의 임대가 유지된다")
     void staleLeaseHolderCannotMarkSent() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
@@ -638,7 +638,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일에, 처음 집은 발송 작업이 실패를 써도 시도 횟수와 임대가 바뀌지 않는다")
+    @DisplayName("임대가 끝난 뒤 다른 발송 작업이 다시 집은 메일에, 처음 집은 발송 작업이 실패를 써도 시도 횟수와 임대가 바뀌지 않는다")
     void staleLeaseHolderCannotMarkFailedAttempt() {
         // given
         recordApproved(saveActiveMember().getId(), 3L);
@@ -661,7 +661,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 빈자리 알림은 모두 알림함에 저장하고, 메일은 알림을 먼저 신청한 순서로 받을 수 있는 회원 50명까지만 보낸다")
+    @DisplayName("빈자리 알림은 모두 알림함에 저장하고, 메일은 알림을 먼저 신청한 순서로 받을 수 있는 회원 50명까지만 보낸다")
     void seatReleasedMailIsLimitedToFirstFiftyDeliverableMembers() {
         // given
         List<Member> members = new ArrayList<>();
@@ -695,7 +695,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][NFR-04] 발송 작업 두 개가 동시에 보내도 알림마다 메일은 한 통이다")
+    @DisplayName("발송 작업 두 개가 동시에 보내도 알림마다 메일은 한 통이다")
     void twoSendersSendEachMailOnce() throws Exception {
         // given
         List<Long> memberIds = new ArrayList<>();
@@ -735,7 +735,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 행사 취소로 생긴 취소 메일이 밀려 있어도 회원 한 명의 신청 취소와 빈자리 메일이 먼저 나간다")
+    @DisplayName("행사 취소로 생긴 취소 메일이 밀려 있어도 회원 한 명의 신청 취소와 빈자리 메일이 먼저 나간다")
     void individualMailOvertakesProgramCancelBacklog() {
         // given
         List<Long> applicants = saveActiveMembers(properties.batchSize() + 1);
@@ -760,7 +760,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 최근 24시간에 보낸 알림 메일이 상한(300통)에 닿으면 남은 자리만큼만 보내고, 나머지는 알림함에 두고 보내기를 미룬다")
+    @DisplayName("최근 24시간에 보낸 알림 메일이 상한(300통)에 닿으면 남은 자리만큼만 보내고, 나머지는 알림함에 두고 보내기를 미룬다")
     void mailsBeyondDailyLimitStayPendingWhileInboxKeepsAll() {
         // given
         int remaining = 3;
@@ -789,7 +789,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 상한 때문에 미룬 알림 메일은 이미 보낸 메일이 24시간 기간에서 빠지면 알림 순서대로 나간다")
+    @DisplayName("상한 때문에 미룬 알림 메일은 이미 보낸 메일이 24시간 기간에서 빠지면 알림 순서대로 나간다")
     void deferredMailsGoOutWhenSentMailsLeaveTheWindow() {
         // given
         List<Long> memberIds = saveActiveMembers(5);
@@ -819,7 +819,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 기간(24시간) 밖에서 보낸 알림 메일은 상한에 세지 않는다")
+    @DisplayName("기간(24시간) 밖에서 보낸 알림 메일은 상한에 세지 않는다")
     void mailsSentBeforeTheWindowDoNotCountTowardLimit() {
         // given
         List<Long> memberIds = saveActiveMembers(5);
@@ -839,7 +839,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 대량 메일은 합계 250통에서 미뤄지고 개별 메일은 바로 나간다")
+    @DisplayName("대량 메일은 합계 250통에서 미뤄지고 개별 메일은 바로 나간다")
     void bulkMailStopsAtBulkLimitWhileIndividualMailGoesOut() {
         // given
         List<Long> applicants = saveActiveMembers(3);
@@ -862,7 +862,7 @@ class NotificationMailIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][EV-07] 합계가 300통이면 개별 메일도 미뤄진다")
+    @DisplayName("합계가 300통이면 개별 메일도 미뤄진다")
     void individualMailIsDeferredAtTotalLimit() {
         // given
         Member member = saveActiveMember();

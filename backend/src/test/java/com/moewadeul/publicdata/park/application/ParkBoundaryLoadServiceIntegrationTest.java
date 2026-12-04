@@ -51,7 +51,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     Path tempDir;
 
     @Test
-    @DisplayName("[F-06] 공원 경계 파일을 처음 적재하면 공원마다 경계 하나를 KDPA 출처, 구분, 파일 기준일과 함께 저장한다")
+    @DisplayName("공원 경계 파일을 처음 적재하면 공원마다 경계 하나를 KDPA 출처, 구분, 파일 기준일과 함께 저장한다")
     void firstLoadStoresOneBoundaryPerParkWithSourceAndSourceDate() throws IOException {
         // when
         ParkBoundaryLoadResult result =
@@ -74,7 +74,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일의 (경도 위도) 좌표를 경계의 경도와 위도로 저장해서, 경계 안의 점만 포함한다고 판정한다")
+    @DisplayName("파일의 (경도 위도) 좌표를 경계의 경도와 위도로 저장해서, 경계 안의 점만 포함한다고 판정한다")
     void storesBoundaryInLongitudeLatitudeOrder() throws IOException {
         // when
         parkBoundaryLoadService.load(fixture(FIXTURE));
@@ -93,7 +93,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] POLYGON으로 적힌 경계도 MULTIPOLYGON으로 저장한다")
+    @DisplayName("POLYGON으로 적힌 경계도 MULTIPOLYGON으로 저장한다")
     void storesPolygonRowAsMultiPolygon() throws IOException {
         // when
         parkBoundaryLoadService.load(fixture(FIXTURE));
@@ -107,7 +107,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 파일을 다시 적재하면 공원 수는 그대로이고, 같은 행의 경계를 다시 써서 갱신한 것으로 센다")
+    @DisplayName("같은 파일을 다시 적재하면 공원 수는 그대로이고, 같은 행의 경계를 다시 써서 갱신한 것으로 센다")
     void reloadingSameFileKeepsOneRowPerPark() throws IOException {
         // given
         parkBoundaryLoadService.load(fixture(FIXTURE));
@@ -126,7 +126,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기준일이 다른 파일을 적재하면 있는 공원의 경계와 기준일을 바꾸고, 새 공원을 더하고, 파일에서 빠진 공원은 남긴다")
+    @DisplayName("기준일이 다른 파일을 적재하면 있는 공원의 경계와 기준일을 바꾸고, 새 공원을 더하고, 파일에서 빠진 공원은 남긴다")
     void loadingNewerFileUpdatesExistingInsertsNewAndKeepsMissing() throws IOException {
         // given
         parkBoundaryLoadService.load(fixture(FIXTURE));
@@ -151,7 +151,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일이 없으면 예외를 다시 던지고 실행 기록을 실패로 남긴다")
+    @DisplayName("파일이 없으면 예외를 다시 던지고 실행 기록을 실패로 남긴다")
     void missingFileFailsRunAndRethrows() {
         // given
         Path missing = tempDir.resolve("parks_20251231.tsv");
@@ -167,7 +167,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 형식이 깨진 줄이 있으면 공원을 하나도 저장하지 않고, 줄 번호를 실패 기록에 남긴다")
+    @DisplayName("형식이 깨진 줄이 있으면 공원을 하나도 저장하지 않고, 줄 번호를 실패 기록에 남긴다")
     void invalidFileFailsRunWithoutStoringAnyPark() throws IOException {
         // given
         String content =
@@ -184,7 +184,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
+    @DisplayName("파일 경로가 설정되지 않았으면 예외를 다시 던지고 설정 키를 실패 기록에 남긴다")
     void missingFilePathFailsRunWithPropertyName() {
         // when, then
         assertThatThrownBy(() -> parkBoundaryLoadService.load(null))
@@ -197,7 +197,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 인자 없이 호출하면 설정한 경로의 파일을 적재한다")
+    @DisplayName("인자 없이 호출하면 설정한 경로의 파일을 적재한다")
     void loadUsesConfiguredFile() {
         // when
         ParkBoundaryLoadResult result = parkBoundaryLoadService.load().orElseThrow();
@@ -208,7 +208,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 다른 공원 경계 적재가 실행 중이면 시작하지 않고 빈 값을 돌려준다")
+    @DisplayName("다른 공원 경계 적재가 실행 중이면 시작하지 않고 빈 값을 돌려준다")
     void loadReturnsEmptyWhileAnotherRunIsInProgress() {
         // given
         syncJobRunService
@@ -224,7 +224,7 @@ class ParkBoundaryLoadServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 호출하는 쪽이 먼저 시작한 실행 기록으로 run을 호출하면 설정한 파일을 적재하고 그 기록을 완료로 바꾼다")
+    @DisplayName("호출하는 쪽이 먼저 시작한 실행 기록으로 run을 호출하면 설정한 파일을 적재하고 그 기록을 완료로 바꾼다")
     void runLoadsConfiguredFileWithStartedRun() {
         // given
         SyncJobStart start = syncJobRunService

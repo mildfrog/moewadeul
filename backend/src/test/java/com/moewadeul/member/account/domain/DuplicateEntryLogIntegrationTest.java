@@ -23,7 +23,7 @@ class DuplicateEntryLogIntegrationTest {
     private MemberRepositoryFixture memberRepository;
 
     @Test
-    @DisplayName("[NFR-07] 같은 이메일로 두 번 저장해 유니크 제약을 어겨도 로그에 이메일 원값이 남지 않는다")
+    @DisplayName("같은 이메일로 두 번 저장해 유니크 제약을 어겨도 로그에 이메일 원값이 남지 않는다")
     void duplicateEmailIsNotLogged(CapturedOutput output) {
         // given
         String email = TestSequence.email();

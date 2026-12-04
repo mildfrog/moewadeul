@@ -30,7 +30,7 @@ class GeoPointPersistenceIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[ADR-001] JPA로 저장한 좌표를 MySQL이 같은 위도·경도로 읽는다")
+    @DisplayName("JPA로 저장한 좌표를 MySQL이 같은 위도·경도로 읽는다")
     void coordinateSavedByJpaIsReadBackByMySqlWithSameLatitudeAndLongitude() {
         // given
         Instant now = MutableClock.DEFAULT_INSTANT;
@@ -55,7 +55,7 @@ class GeoPointPersistenceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] MySQL에 위도·경도 순서로 넣은 좌표를 JPA가 같은 GeoPoint로 읽는다")
+    @DisplayName("MySQL에 위도·경도 순서로 넣은 좌표를 JPA가 같은 GeoPoint로 읽는다")
     void coordinateInsertedAsLatitudeLongitudeWktIsReadByJpaAsSameGeoPoint() {
         // given
         long id = spotFixture.insert(aSpot().type("CAMPSITE")

@@ -54,7 +54,7 @@ class GoCampingClientIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    @DisplayName("[F-06] 고캠핑 동기화 목록 응답의 전체 개수와 캠핑장 항목, 동기화 상태, 운영 상태, 휴장 기간을 원천 값 그대로 읽는다")
+    @DisplayName("고캠핑 동기화 목록 응답의 전체 개수와 캠핑장 항목, 동기화 상태, 운영 상태, 휴장 기간을 원천 값 그대로 읽는다")
     void readsTotalCountAndItemsFromBasedSyncListResponse() {
         // given
         stubBasedSyncList(okJson(readFixture("based-sync-list.json")));
@@ -86,7 +86,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩하고 페이지 번호와 크기를 쿼리로 보낸다")
+    @DisplayName("클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩하고 페이지 번호와 크기를 쿼리로 보낸다")
     void sendsPercentEncodedServiceKeyWithPagingParameters() {
         // given
         stubBasedSyncList(okJson(readFixture("based-sync-list.json")));
@@ -107,7 +107,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천이 결과 없는 페이지의 items를 빈 문자열로 주면 빈 목록을 돌려준다")
+    @DisplayName("원천이 결과 없는 페이지의 items를 빈 문자열로 주면 빈 목록을 돌려준다")
     void returnsEmptyItemsWhenItemsIsEmptyString() {
         // given
         stubBasedSyncList(okJson("""
@@ -125,7 +125,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천이 결과 한 건을 배열이 아닌 객체로 주어도 항목 하나로 읽는다")
+    @DisplayName("원천이 결과 한 건을 배열이 아닌 객체로 주어도 항목 하나로 읽는다")
     void readsSingleItemObjectAsOneItem() {
         // given
         stubBasedSyncList(okJson("""
@@ -148,7 +148,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
+    @DisplayName("원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
     void throwsWithoutRetryWhenResultCodeIsNotSuccess() {
         // given
         stubBasedSyncList(okJson("""
@@ -166,7 +166,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
+    @DisplayName("인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
     void throwsWithoutRetryWhenAuthErrorXmlIsReturned() {
         // given
         stubBasedSyncList(aResponse()
@@ -184,7 +184,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
+    @DisplayName("첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
     void retriesOnceAfterServerErrorAndRecordsBothAttempts() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(BASED_SYNC_LIST_PATH))
@@ -210,7 +210,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
+    @DisplayName("500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
     void throwsAfterSecondServerError() {
         // given
         stubBasedSyncList(serverError());
@@ -229,7 +229,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-06] 응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
+    @DisplayName("응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
     void throwsAfterSecondReadTimeout() {
         // given
         stubBasedSyncList(okJson(readFixture("based-sync-list.json")).withFixedDelay(2_000));
@@ -278,7 +278,7 @@ class GoCampingClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06][NFR-07] 서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
+    @DisplayName("서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
     void connectionResetLeavesNoServiceKeyInStackTrace() {
         // given
         stubBasedSyncList(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER));

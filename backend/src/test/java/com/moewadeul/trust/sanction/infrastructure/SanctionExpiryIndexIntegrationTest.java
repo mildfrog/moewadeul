@@ -51,7 +51,7 @@ class SanctionExpiryIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 제재 만료 처리는 (status, ends_at) 인덱스로 기한이 지난 활성 제재만 읽고 만료시킨다")
+    @DisplayName("제재 만료 처리는 (status, ends_at) 인덱스로 기한이 지난 활성 제재만 읽고 만료시킨다")
     void sanctionExpiryUsesStatusEndsAtIndex() {
         // given
         SanctionRowFixture sanctions = new SanctionRowFixture(jdbc);

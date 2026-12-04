@@ -79,7 +79,7 @@ class ContentReportContentCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][PV-07] 정리 스케줄러에 주입되는 신고 내용 정리 대상은 커뮤니티, 추억 기록, 박지 신고 셋이며 작업 이름의 바탕이 된다")
+    @DisplayName("정리 스케줄러에 주입되는 신고 내용 정리 대상은 커뮤니티, 추억 기록, 박지 신고 셋이며 작업 이름의 바탕이 된다")
     void schedulerReceivesAllThreeTargets() {
         assertThat(cleanups)
                 .extracting(ReportContentCleanup::target)
@@ -88,7 +88,7 @@ class ContentReportContentCleanupIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(ContentReportKind.class)
-    @DisplayName("[F-21][PV-07] 검토를 마친 지 1년이 지난 콘텐츠 신고는 내용을 지우고 행은 남긴다")
+    @DisplayName("검토를 마친 지 1년이 지난 콘텐츠 신고는 내용을 지우고 행은 남긴다")
     void clearsReviewedContentReportsOlderThanOneYear(ContentReportKind kind) {
         long target = contentTarget(kind, "ACTIVE", cutoff().minus(Duration.ofDays(400)));
         long report = contentReport(kind, target, cutoff().minus(Duration.ofDays(30)));
@@ -102,7 +102,7 @@ class ContentReportContentCleanupIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(ContentReportKind.class)
-    @DisplayName("[F-21][PV-07] 정확히 1년 전에 검토를 마친 콘텐츠 신고는 지우고, 1년이 되기 1초 전인 신고는 남긴다")
+    @DisplayName("정확히 1년 전에 검토를 마친 콘텐츠 신고는 지우고, 1년이 되기 1초 전인 신고는 남긴다")
     void clearsReviewedContentReportAtCutoffAndKeepsOneSecondLater(ContentReportKind kind) {
         long exactTarget = contentTarget(kind, "ACTIVE", cutoff().minus(Duration.ofDays(400)));
         long exact = contentReport(kind, exactTarget, cutoff());
@@ -118,7 +118,7 @@ class ContentReportContentCleanupIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(ContentReportKind.class)
-    @DisplayName("[F-21][PV-07] 검토 전 신고라도 대상을 숨긴 지 1년이 지났으면 내용을 지우고, 1년이 되기 1초 전에 숨겼으면 남긴다")
+    @DisplayName("검토 전 신고라도 대상을 숨긴 지 1년이 지났으면 내용을 지우고, 1년이 되기 1초 전에 숨겼으면 남긴다")
     void clearsUnreviewedReportsOfLongHiddenTarget(ContentReportKind kind) {
         long older = contentReport(kind, contentTarget(kind, "HIDDEN", cutoff().minus(Duration.ofDays(30))), null);
         long exact = contentReport(kind, contentTarget(kind, "HIDDEN", cutoff()), null);
@@ -134,7 +134,7 @@ class ContentReportContentCleanupIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(ContentReportKind.class)
-    @DisplayName("[F-21][PV-07] 검토 전 신고가 걸린 대상이 숨김이 아니면 신고를 접수한 지 오래돼도 내용을 지우지 않는다")
+    @DisplayName("검토 전 신고가 걸린 대상이 숨김이 아니면 신고를 접수한 지 오래돼도 내용을 지우지 않는다")
     void keepsUnreviewedReportsOfTargetsThatAreNotHidden(ContentReportKind kind) {
         Instant longAgo = cutoff().minus(Duration.ofDays(400));
         for (String status : kind.nonHiddenStatuses) {
@@ -151,7 +151,7 @@ class ContentReportContentCleanupIntegrationTest {
     @EnumSource(
             value = ContentReportKind.class,
             names = {"COMMUNITY_POST", "MEMORY", "BAKJI"})
-    @DisplayName("[F-21][PV-07] 한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 조건 밖인 신고의 내용은 남긴다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 조건 밖인 신고의 내용은 남긴다")
     void clearsAllRowsBeyondBatchSizeAndKeepsOthers(ContentReportKind kind) {
         long activeTarget = contentTarget(kind, "ACTIVE", cutoff().minus(Duration.ofDays(400)));
         int total = ReportContentCleanup.BATCH_SIZE + 1;

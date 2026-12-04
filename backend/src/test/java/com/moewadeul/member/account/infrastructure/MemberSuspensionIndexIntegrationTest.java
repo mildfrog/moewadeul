@@ -35,7 +35,7 @@ class MemberSuspensionIndexIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-21][SN-10] 정지 해제는 (status, suspended_until) 인덱스로 기한이 지난 정지 회원만 읽고 푼다")
+    @DisplayName("정지 해제는 (status, suspended_until) 인덱스로 기한이 지난 정지 회원만 읽고 푼다")
     void expiredSuspensionsAreFoundThroughStatusSuspendedUntilIndex() {
         // given
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);

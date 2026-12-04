@@ -45,7 +45,7 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     private MutableClock clock;
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06] 실행 기록이 없을 때 같은 종류를 동시에 시작하면 하나만 시작하고 나머지는 예외 없이 빈 값을 받는다")
+    @DisplayName("실행 기록이 없을 때 같은 종류를 동시에 시작하면 하나만 시작하고 나머지는 예외 없이 빈 값을 받는다")
     void onlyOneStartsWhenNoRunExists() throws Exception {
         // when
         List<Outcome> outcomes = beginConcurrently(Collections.nCopies(THREADS, SyncJobType.GOCAMPING));
@@ -58,7 +58,7 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06] 직전 실행이 끝났을 때 같은 종류를 동시에 시작하면 하나만 시작하고 나머지는 예외 없이 빈 값을 받는다")
+    @DisplayName("직전 실행이 끝났을 때 같은 종류를 동시에 시작하면 하나만 시작하고 나머지는 예외 없이 빈 값을 받는다")
     void onlyOneStartsWhenLatestRunCompleted() throws Exception {
         // given
         insertRun(SyncJobType.GOCAMPING, "COMPLETED", clock.instant().minus(Duration.ofHours(1)));
@@ -74,7 +74,7 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06] 직전 실행이 오래 갱신되지 않은 RUNNING일 때 동시에 시작하면 하나만 그 기록을 실패로 처리하고 새로 시작한다")
+    @DisplayName("직전 실행이 오래 갱신되지 않은 RUNNING일 때 동시에 시작하면 하나만 그 기록을 실패로 처리하고 새로 시작한다")
     void onlyOneTakesOverStaleRun() throws Exception {
         // given
         long staleRunId =
@@ -94,7 +94,7 @@ class SyncJobRunServiceConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-06] 종류가 다른 작업을 동시에 시작하면 서로 막지 않고 종류마다 하나씩 시작한다")
+    @DisplayName("종류가 다른 작업을 동시에 시작하면 서로 막지 않고 종류마다 하나씩 시작한다")
     void differentTypesStartIndependently() throws Exception {
         // given
         List<SyncJobType> jobTypes = new ArrayList<>();

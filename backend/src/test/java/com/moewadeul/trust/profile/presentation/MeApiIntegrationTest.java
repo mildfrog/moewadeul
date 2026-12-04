@@ -41,7 +41,7 @@ class MeApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전인 회원이 내 정보를 조회하면 200과 함께 9개 필드를 모두 응답한다")
+    @DisplayName("이메일 인증 전인 회원이 내 정보를 조회하면 200과 함께 9개 필드를 모두 응답한다")
     void unverifiedMemberReadsAllFields() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -75,7 +75,7 @@ class MeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[TR-03] 이메일 인증 전인 회원이 내 정보를 수정하면 403 MEMBER_NOT_VERIFIED를 응답하고 값은 그대로다")
+    @DisplayName("이메일 인증 전인 회원이 내 정보를 수정하면 403 MEMBER_NOT_VERIFIED를 응답하고 값은 그대로다")
     void unverifiedMemberCannotUpdateMyInfo() {
         Member member = memberFixture.saveWithPassword(VALID_PASSWORD);
         Cookie session = login(member);
@@ -203,7 +203,7 @@ class MeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-11] 본인확인을 마친 성인의 내 정보는 identityVerified true, trustLevel 1이고, 미성년은 true, 0이다")
+    @DisplayName("본인확인을 마친 성인의 내 정보는 identityVerified true, trustLevel 1이고, 미성년은 true, 0이다")
     void meReflectsIdentityVerification() {
         Cookie adult = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         Cookie minor = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));

@@ -18,7 +18,7 @@ class OutboxSubscriptionsTest {
     private static final String EVENT_TYPE = "TEST_SHARED_EVENT";
 
     @Test
-    @DisplayName("[NFR-04] 사건의 구독은 처리기가 놓인 모듈마다 하나이고, 줄은 그 처리기의 줄이다")
+    @DisplayName("사건의 구독은 처리기가 놓인 모듈마다 하나이고, 줄은 그 처리기의 줄이다")
     void subscriptionPerModuleWithHandlerLane() {
         // given
         OtherModuleOutboxEventHandler notification = new OtherModuleOutboxEventHandler(EVENT_TYPE, OutboxLane.MAIL);
@@ -36,7 +36,7 @@ class OutboxSubscriptionsTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 한 모듈에 같은 사건을 받는 처리기가 둘이면 기동을 막는다")
+    @DisplayName("한 모듈에 같은 사건을 받는 처리기가 둘이면 기동을 막는다")
     void duplicateSubscriptionInOneModuleFailsStartup() {
         // given
         OutboxSubscriptions subscriptions = subscriptionsOf(handler(EVENT_TYPE), handler(EVENT_TYPE));
@@ -49,7 +49,7 @@ class OutboxSubscriptionsTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 구독이 없는 사건은 IllegalStateException을 던진다")
+    @DisplayName("구독이 없는 사건은 IllegalStateException을 던진다")
     void eventWithoutSubscriptionIsRejected() {
         // given
         OutboxSubscriptions subscriptions = subscriptionsOf(handler(EVENT_TYPE));

@@ -43,7 +43,7 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
     record Result(int sequence) {}
 
     @RepeatedTest(5)
-    @DisplayName("[NFR-03] 같은 회원이 같은 키로 동시에 보내면 action은 한 번만 실행하고 나머지는 IDEMPOTENCY_IN_PROGRESS")
+    @DisplayName("같은 회원이 같은 키로 동시에 보내면 action은 한 번만 실행하고 나머지는 IDEMPOTENCY_IN_PROGRESS")
     void actionRunsOnceForSameKey() throws Exception {
         long memberId = memberFixture.save().getId();
         AtomicInteger calls = new AtomicInteger();
@@ -87,7 +87,7 @@ class IdempotencyExecutorConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[NFR-03] 오래된 선점을 여러 요청이 동시에 넘겨받으려 해도 action은 한 번만 실행한다")
+    @DisplayName("오래된 선점을 여러 요청이 동시에 넘겨받으려 해도 action은 한 번만 실행한다")
     void abandonedClaimIsTakenOverOnce() throws Exception {
         long memberId = memberFixture.save().getId();
         executor.execute(

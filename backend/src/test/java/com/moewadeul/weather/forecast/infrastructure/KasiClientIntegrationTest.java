@@ -72,7 +72,7 @@ class KasiClientIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-09] 출몰시각 응답의 항목을 값 뒤 공백만 빼고 원천 값 그대로 읽는다")
+    @DisplayName("출몰시각 응답의 항목을 값 뒤 공백만 빼고 원천 값 그대로 읽는다")
     void readsRiseSetItem() {
         // given
         stub(xml(readFixture("rise-set.xml")));
@@ -85,7 +85,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 출몰시각 요청은 날짜, 위도, 경도, 십진수 좌표 표시를 쿼리로 보낸다")
+    @DisplayName("출몰시각 요청은 날짜, 위도, 경도, 십진수 좌표 표시를 쿼리로 보낸다")
     void sendsRiseSetQuery() {
         // given
         stub(xml(readFixture("rise-set.xml")));
@@ -102,7 +102,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩해서 보낸다")
+    @DisplayName("클라이언트는 인증키의 +, /, = 를 퍼센트 인코딩해서 보낸다")
     void sendsPercentEncodedServiceKey() {
         // given
         stub(xml(readFixture("rise-set.xml")));
@@ -117,7 +117,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 응답에 항목이 없으면 빈 값을 돌려준다")
+    @DisplayName("응답에 항목이 없으면 빈 값을 돌려준다")
     void returnsEmptyWhenItemsAreMissing() {
         // given
         stub(xml("""
@@ -134,7 +134,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
+    @DisplayName("원천이 성공이 아닌 resultCode를 주면 다시 보내지 않고 오류 코드를 담은 예외를 던진다")
     void throwsWithoutRetryWhenResultCodeIsNotSuccess() {
         // given
         stub(xml("""
@@ -153,7 +153,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
+    @DisplayName("인증 오류 XML을 받으면 다시 보내지 않고 인증 오류 내용을 담은 예외를 던진다")
     void throwsWithoutRetryWhenAuthErrorXmlIsReturned() {
         // given
         stub(xml("""
@@ -172,7 +172,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 응답 XML이 깨졌으면 다시 보내지 않고 예외를 던진다")
+    @DisplayName("응답 XML이 깨졌으면 다시 보내지 않고 예외를 던진다")
     void throwsWithoutRetryWhenXmlIsBroken() {
         // given
         stub(xml("<response><header><resultCode>00"));
@@ -186,7 +186,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 응답에 DOCTYPE이 있으면 외부 엔티티를 읽지 않고 다시 보내지 않은 채 예외를 던진다")
+    @DisplayName("응답에 DOCTYPE이 있으면 외부 엔티티를 읽지 않고 다시 보내지 않은 채 예외를 던진다")
     void throwsWithoutRetryWhenXmlHasDoctype() {
         // given
         stub(xml("""
@@ -204,7 +204,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
+    @DisplayName("첫 요청이 500이면 한 번 다시 보내고, 두 요청을 모두 지표에 남긴다")
     void retriesOnceAfterServerErrorAndRecordsBothAttempts() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(RISE_SET_PATH))
@@ -230,7 +230,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
+    @DisplayName("500이 두 번 이어지면 두 번째 요청 뒤에 인증키 없는 예외를 던진다")
     void throwsAfterSecondServerError() {
         // given
         stub(serverError());
@@ -247,7 +247,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
+    @DisplayName("응답이 응답 대기 시간보다 늦으면 한 번 다시 보낸 뒤 인증키 없는 예외를 던진다")
     void throwsAfterSecondReadTimeout() {
         // given
         stub(xml(readFixture("rise-set.xml")).withFixedDelay(2_000));
@@ -265,7 +265,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-05][NFR-06] 천문연이 재시도까지 실패하면 쉬는 시간 동안 천문연을 부르지 않고, 쉬는 시간이 지나면 다시 부른다")
+    @DisplayName("천문연이 재시도까지 실패하면 쉬는 시간 동안 천문연을 부르지 않고, 쉬는 시간이 지나면 다시 부른다")
     void restsAfterOutage() {
         // given
         KasiClient resting =
@@ -332,7 +332,7 @@ class KasiClientIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-07] 서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
+    @DisplayName("서버가 연결을 끊으면 스택 트레이스 전체에 인증키가 없는 예외를 던진다")
     void connectionResetLeavesNoServiceKeyInStackTrace() {
         // given
         stub(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER));

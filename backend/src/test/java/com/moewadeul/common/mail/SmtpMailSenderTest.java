@@ -53,7 +53,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-01] 발신자, 수신자, 제목, 본문을 담은 메일을 JavaMailSender로 보낸다")
+    @DisplayName("발신자, 수신자, 제목, 본문을 담은 메일을 JavaMailSender로 보낸다")
     void sendsMessageWithFromToSubjectAndBody() throws Exception {
         mailSender.send(new MailMessage(RECIPIENT, SUBJECT, BODY));
 
@@ -65,7 +65,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-01] 제목과 본문을 UTF-8로 인코딩하고 한글이 그대로 복원된다")
+    @DisplayName("제목과 본문을 UTF-8로 인코딩하고 한글이 그대로 복원된다")
     void encodesSubjectAndBodyAsUtf8() throws Exception {
         mailSender.send(new MailMessage(RECIPIENT, SUBJECT, BODY));
 
@@ -78,7 +78,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-01] 발신자에 서비스 이름을 UTF-8로 인코딩해 붙이고, 받는 쪽에서 한글 이름이 그대로 복원된다")
+    @DisplayName("발신자에 서비스 이름을 UTF-8로 인코딩해 붙이고, 받는 쪽에서 한글 이름이 그대로 복원된다")
     void addsEncodedSenderName() throws Exception {
         mailSender.send(new MailMessage(RECIPIENT, SUBJECT, BODY));
 
@@ -91,7 +91,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-01] 전송이 실패하면 원인을 유지한 MailDeliveryException을 던지고, 메시지에 수신자와 본문을 담지 않는다")
+    @DisplayName("전송이 실패하면 원인을 유지한 MailDeliveryException을 던지고, 메시지에 수신자와 본문을 담지 않는다")
     void wrapsTransportFailureWithoutRecipientInMessage() {
         MailSendException transportFailure = new MailSendException("550 5.1.1 <" + RECIPIENT + "> user unknown");
         willThrow(transportFailure).given(javaMailSender).send(any(MimeMessage.class));
@@ -105,7 +105,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-01] 수신자 주소 형식이 잘못되어도 MailDeliveryException으로 바꿔 던지고, 메시지에 수신자를 담지 않는다")
+    @DisplayName("수신자 주소 형식이 잘못되어도 MailDeliveryException으로 바꿔 던지고, 메시지에 수신자를 담지 않는다")
     void wrapsInvalidRecipientAsDeliveryFailure() {
         String invalidRecipient = "not an address@@";
 
@@ -116,7 +116,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일 서버에 연결하는 동안 제한 시간이 지나면 일시적인 실패로 표시한다")
+    @DisplayName("메일 서버에 연결하는 동안 제한 시간이 지나면 일시적인 실패로 표시한다")
     void marksConnectionTimeoutAsTransient() {
         MessagingException connectFailure =
                 new MessagingException("Couldn't connect to host", new SocketTimeoutException("connect timed out"));
@@ -126,7 +126,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일 서버가 4xx로 답하면 일시적인 실패로 표시한다")
+    @DisplayName("메일 서버가 4xx로 답하면 일시적인 실패로 표시한다")
     void marksTemporaryReplyAsTransient() {
         MessagingException temporaryReply = new MessagingException("451 4.3.0 Temporary server error");
 
@@ -135,7 +135,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일 서버가 5xx로 답하면 일시적인 실패로 표시하지 않는다")
+    @DisplayName("메일 서버가 5xx로 답하면 일시적인 실패로 표시하지 않는다")
     void doesNotMarkPermanentReplyAsTransient() {
         MessagingException permanentReply = new MessagingException("550 5.1.1 <" + RECIPIENT + "> user unknown");
 
@@ -149,14 +149,14 @@ class SmtpMailSenderTest {
                 "550 5.4.5 Daily user sending quota exceeded.",
                 "550-5.4.5 Daily user sending limit exceeded. For more information on Gmail"
             })
-    @DisplayName("[F-20] Gmail 하루 발송 한도 거부(550 5.4.5)는 다음 날 풀리므로 일시적인 실패로 표시한다")
+    @DisplayName("Gmail 하루 발송 한도 거부(550 5.4.5)는 다음 날 풀리므로 일시적인 실패로 표시한다")
     void dailyQuotaRejectionIsTransient(String reply) {
         assertThat(failureOf(new MailSendException(Map.of("message", new MessagingException(reply)))))
                 .isTrue();
     }
 
     @Test
-    @DisplayName("[F-20] SMTP 로그인이 거부되면 일시적인 실패로 표시하지 않는다")
+    @DisplayName("SMTP 로그인이 거부되면 일시적인 실패로 표시하지 않는다")
     void doesNotMarkAuthenticationFailureAsTransient() {
         AuthenticationFailedException rejected =
                 new AuthenticationFailedException("535 5.7.8 Username and Password not accepted");
@@ -165,7 +165,7 @@ class SmtpMailSenderTest {
     }
 
     @Test
-    @DisplayName("[F-20] 메일 한 통을 보내는 시간이 상한을 넘으면 일시적인 실패로 끝내고 보내던 스레드를 멈춘다")
+    @DisplayName("메일 한 통을 보내는 시간이 상한을 넘으면 일시적인 실패로 끝내고 보내던 스레드를 멈춘다")
     void failsTransientlyAndStopsSendingWhenSendExceedsTimeout() throws Exception {
         // given
         CountDownLatch sendingInterrupted = new CountDownLatch(1);

@@ -24,13 +24,13 @@ class ImageStoragePropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 저장소가 fake이면 버킷이 비어 있어도 앱이 시작한다")
+    @DisplayName("저장소가 fake이면 버킷이 비어 있어도 앱이 시작한다")
     void fakeStorageDoesNotNeedBucket() {
         assertThat(properties("fake", null, TEN_MINUTES).bucket()).isEmpty();
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 저장소가 s3인데 버킷이 비었으면 설정 이름을 담은 예외로 시작을 막는다")
+    @DisplayName("저장소가 s3인데 버킷이 비었으면 설정 이름을 담은 예외로 시작을 막는다")
     void s3WithoutBucketFails() {
         assertThatThrownBy(() -> properties("s3", " ", TEN_MINUTES))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -38,7 +38,7 @@ class ImageStoragePropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 저장소 값이 fake나 s3가 아니면 예외로 시작을 막는다")
+    @DisplayName("저장소 값이 fake나 s3가 아니면 예외로 시작을 막는다")
     void unknownStorageFails() {
         assertThatThrownBy(() -> properties("gcs", "bucket", TEN_MINUTES))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -46,7 +46,7 @@ class ImageStoragePropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 제한 시간이 0이거나 음수이면 예외로 시작을 막는다")
+    @DisplayName("제한 시간이 0이거나 음수이면 예외로 시작을 막는다")
     void nonPositiveDurationFails() {
         assertThatThrownBy(() -> properties("s3", "bucket", Duration.ZERO))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -56,7 +56,7 @@ class ImageStoragePropertiesTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 조회 URL 유효 시간과 서명 구간의 합이 S3 한도인 7일을 넘으면 예외로 시작을 막는다")
+    @DisplayName("조회 URL 유효 시간과 서명 구간의 합이 S3 한도인 7일을 넘으면 예외로 시작을 막는다")
     void viewUrlValidityBeyondSevenDaysFails() {
         assertThatThrownBy(() -> new ImageStorageProperties(
                         "s3",

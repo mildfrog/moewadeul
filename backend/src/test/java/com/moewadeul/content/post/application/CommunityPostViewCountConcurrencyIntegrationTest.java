@@ -44,7 +44,7 @@ class CommunityPostViewCountConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName("[F-29][CM-11] 회원 15명과 비회원 5명이 같은 글의 상세를 동시에 3번씩 열면 조회수는 정확히 60이다")
+    @DisplayName("회원 15명과 비회원 5명이 같은 글의 상세를 동시에 3번씩 열면 조회수는 정확히 60이다")
     void concurrentViewsAreAllCounted() throws Exception {
         // given
         long authorId = memberFixture.save().getId();
@@ -71,7 +71,7 @@ class CommunityPostViewCountConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-11] DB에 더하기 전에는 상세 응답에 아직 더하지 않은 조회가 보이고, 더하는 사이 숨겨진 글에는 더하지 않는다")
+    @DisplayName("DB에 더하기 전에는 상세 응답에 아직 더하지 않은 조회가 보이고, 더하는 사이 숨겨진 글에는 더하지 않는다")
     void pendingViewsAppearInDetailAndHiddenPostIsNotUpdated() {
         // given
         long authorId = memberFixture.save().getId();

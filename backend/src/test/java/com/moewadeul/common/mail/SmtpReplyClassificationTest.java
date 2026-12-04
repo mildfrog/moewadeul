@@ -26,7 +26,7 @@ class SmtpReplyClassificationTest {
         "550 5.4.5 Daily user sending quota exceeded., true",
         "550 5.1.1 user unknown, false",
     })
-    @DisplayName("[F-20] 실제 메일 클라이언트가 받은 SMTP 거부 응답을 일시적인 실패인지 가려낸다")
+    @DisplayName("실제 메일 클라이언트가 받은 SMTP 거부 응답을 일시적인 실패인지 가려낸다")
     void classifiesReplyThroughRealClient(String reply, boolean transientFailure) throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             Thread smtp = Thread.ofVirtual().start(() -> rejectMailFrom(server, reply));

@@ -51,7 +51,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 본인 취소로 자리가 돌아오면 이벤트가 1건 생기고, 이미 신청이 있는 알림 신청자는 빠지며 대상은 알림 신청 순서이고 알림 시각이 적힌다")
+    @DisplayName("본인 취소로 자리가 돌아오면 이벤트가 1건 생기고, 이미 신청이 있는 알림 신청자는 빠지며 대상은 알림 신청 순서이고 알림 시각이 적힌다")
     void userCancelRecordsSeatReleased() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -74,7 +74,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 결제 기한 만료로 자리가 돌아와도 같은 이벤트가 1건 생긴다")
+    @DisplayName("결제 기한 만료로 자리가 돌아와도 같은 이벤트가 1건 생긴다")
     void expiryRecordsSeatReleased() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -97,7 +97,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 결제 기한이 지난 자리를 다른 회원이 먼저 신청해 가져갔으면, 뒤늦게 만료 처리해도 남은 자리가 없으므로 이벤트가 없다")
+    @DisplayName("결제 기한이 지난 자리를 다른 회원이 먼저 신청해 가져갔으면, 뒤늦게 만료 처리해도 남은 자리가 없으므로 이벤트가 없다")
     void expiryRecordsNothingWhenSeatAlreadyTaken() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -119,8 +119,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-20][PG-05][PG-07] 기한이 지난 자기 신청을 둔 회원이 다시 신청하면 같은 트랜잭션에서 그 자리를 다시 가져가므로 알림 신청자에게 이벤트가 없고 알림 시각도 그대로다")
+    @DisplayName("기한이 지난 자기 신청을 둔 회원이 다시 신청하면 같은 트랜잭션에서 그 자리를 다시 가져가므로 알림 신청자에게 이벤트가 없고 알림 시각도 그대로다")
     void reapplyAfterOverdueRecordsNothing() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -152,7 +151,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 결제 기한이 지난 신청을 본인이 취소했는데 그 자리를 다른 회원이 이미 가져갔으면 이벤트가 없다")
+    @DisplayName("결제 기한이 지난 신청을 본인이 취소했는데 그 자리를 다른 회원이 이미 가져갔으면 이벤트가 없다")
     void userCancelRecordsNothingWhenSeatAlreadyTaken() {
         // given
         long programId = fixture.saveProgram(1, false);
@@ -174,7 +173,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 마지막 알림 뒤 30분이 되기 전에 자리가 또 돌아오면 이미 알린 회원은 빠지고 그 뒤에 알림을 신청한 회원만 대상이다")
+    @DisplayName("마지막 알림 뒤 30분이 되기 전에 자리가 또 돌아오면 이미 알린 회원은 빠지고 그 뒤에 알림을 신청한 회원만 대상이다")
     void releaseWithinRenotifyIntervalSkipsRecentlyNotified() {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -200,7 +199,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 마지막 알림 뒤 30분이 지나 자리가 또 돌아오면 같은 회원에게 다시 알린다")
+    @DisplayName("마지막 알림 뒤 30분이 지나 자리가 또 돌아오면 같은 회원에게 다시 알린다")
     void releaseAfterRenotifyIntervalNotifiesAgain() {
         // given
         long programId = fixture.saveProgram(3, false);
@@ -224,7 +223,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 관리자가 행사를 취소하면 자리가 생긴 것이 아니므로 이벤트가 없다")
+    @DisplayName("관리자가 행사를 취소하면 자리가 생긴 것이 아니므로 이벤트가 없다")
     void adminProgramCancelRecordsNothing() {
         long programId = fixture.saveProgram(2, false);
         long applicant = fixture.saveMember();
@@ -239,7 +238,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 알림 신청자가 없으면 이벤트가 없다")
+    @DisplayName("알림 신청자가 없으면 이벤트가 없다")
     void noSubscribersRecordsNothing() {
         long programId = fixture.saveProgram(2, false);
         long canceler = fixture.saveMember();
@@ -251,7 +250,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 알림 신청자가 모두 결제 대기·확정 신청을 가졌으면 이벤트가 없다")
+    @DisplayName("알림 신청자가 모두 결제 대기·확정 신청을 가졌으면 이벤트가 없다")
     void allSubscribersHoldSeatsRecordsNothing() {
         long programId = fixture.saveProgram(3, false);
         long canceler = fixture.saveMember();
@@ -270,7 +269,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20][PG-07] 신청 마감 시각이 지난 뒤의 본인 취소와 결제 만료는 이벤트를 만들지 않는다")
+    @DisplayName("신청 마감 시각이 지난 뒤의 본인 취소와 결제 만료는 이벤트를 만들지 않는다")
     void afterApplyCloseRecordsNothing() {
         // given
         long programId = fixture.saveProgram(
@@ -295,7 +294,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-07] 정원이 찬 행사의 정원을 늘리면 알림 신청자를 대상으로 하는 이벤트가 1건 생기고 알림 시각이 적힌다")
+    @DisplayName("정원이 찬 행사의 정원을 늘리면 알림 신청자를 대상으로 하는 이벤트가 1건 생기고 알림 시각이 적힌다")
     void capacityIncreaseRecordsSeatReleased() {
         // given
         long programId = fixture.saveProgram(2, false);
@@ -312,7 +311,7 @@ class ProgramSeatReleaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-17][PG-07] 정원이 아닌 항목만 고치면 정원이 차 있어도 이벤트가 없다")
+    @DisplayName("정원이 아닌 항목만 고치면 정원이 차 있어도 이벤트가 없다")
     void nonCapacityRevisionRecordsNothing() {
         // given
         long programId = fixture.saveProgram(2, false);

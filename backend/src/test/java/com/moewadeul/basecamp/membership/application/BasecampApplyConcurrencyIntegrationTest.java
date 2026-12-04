@@ -56,8 +56,7 @@ class BasecampApplyConcurrencyIntegrationTest {
     private JdbcTemplate jdbc;
 
     @RepeatedTest(5)
-    @DisplayName(
-            "[F-13][BC-07] 대기 신청이 19건일 때 서로 다른 회원 2명이 동시에 신청하면 1건만 성공하고 나머지는 BASECAMP_PENDING_LIMIT이며 대기 신청은 20건이다")
+    @DisplayName("대기 신청이 19건일 때 서로 다른 회원 2명이 동시에 신청하면 1건만 성공하고 나머지는 BASECAMP_PENDING_LIMIT이며 대기 신청은 20건이다")
     void onlyOneOfTwoConcurrentApplicationsSucceedsAtNinteenPending() throws Exception {
         // given
         long basecampId = saveBasecamp();
@@ -76,7 +75,7 @@ class BasecampApplyConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-13][BC-07] 대기 신청이 15건일 때 서로 다른 회원 10명이 동시에 신청하면 5건만 성공하고 대기 신청은 20건을 넘지 않는다")
+    @DisplayName("대기 신청이 15건일 때 서로 다른 회원 10명이 동시에 신청하면 5건만 성공하고 대기 신청은 20건을 넘지 않는다")
     void pendingNeverExceedsTwentyUnderManyConcurrentApplications() throws Exception {
         // given
         long basecampId = saveBasecamp();
@@ -95,7 +94,7 @@ class BasecampApplyConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-13][BC-07] 같은 회원이 같은 베이스캠프에 동시에 여러 번 신청하면 1건만 성공하고 나머지는 BASECAMP_ALREADY_APPLIED이며 신청 행은 1개다")
+    @DisplayName("같은 회원이 같은 베이스캠프에 동시에 여러 번 신청하면 1건만 성공하고 나머지는 BASECAMP_ALREADY_APPLIED이며 신청 행은 1개다")
     void sameMemberAppliesOnlyOnce() throws Exception {
         // given
         long basecampId = saveBasecamp();

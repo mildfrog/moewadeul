@@ -71,7 +71,7 @@ class WeatherTomcatThreadsIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-09][NFR-05] 느리지만 성공하는 기상청의 차가운 격자 하나로 날씨 요청이 톰캣 스레드 수보다 많이 몰려도, DB만 쓰는 요청은 날씨 값을 받는 중인 요청보다 먼저 응답하고, 날씨를 받은 요청도 있다")
+            "느리지만 성공하는 기상청의 차가운 격자 하나로 날씨 요청이 톰캣 스레드 수보다 많이 몰려도, DB만 쓰는 요청은 날씨 값을 받는 중인 요청보다 먼저 응답하고, 날씨를 받은 요청도 있다")
     void dbOnlyRequestStaysResponsiveWhileWeatherRequestsWaitOnOneColdGrid() throws Exception {
         // given
         long spotId = insertSeoulCampsite();

@@ -56,7 +56,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     private ExternalApiMetrics metrics;
 
     @Test
-    @DisplayName("[F-27] 응답의 조건을 모두 읽어 해석 결과와 토큰 수로 돌려준다")
+    @DisplayName("응답의 조건을 모두 읽어 해석 결과와 토큰 수로 돌려준다")
     void mapsResponseToConditions() {
         // given
         Map<String, Object> content = content();
@@ -89,7 +89,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 반경이 50km를 넘으면 50km로 줄인다")
+    @DisplayName("반경이 50km를 넘으면 50km로 줄인다")
     void clampsRadius() {
         // given
         Map<String, Object> content = content();
@@ -104,7 +104,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 지역이 공백이고 배열이 비어 있으면 지역 없음, 빈 집합으로 읽는다")
+    @DisplayName("지역이 공백이고 배열이 비어 있으면 지역 없음, 빈 집합으로 읽는다")
     void readsBlankRegionAndEmptyArrays() {
         // given
         Map<String, Object> content = content();
@@ -124,7 +124,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-07] 요청은 모델, 저장 안 함, 엄격한 JSON 스키마를 담고 문장은 user 메시지에만 넣는다")
+    @DisplayName("요청은 모델, 저장 안 함, 엄격한 JSON 스키마를 담고 문장은 user 메시지에만 넣는다")
     void sendsExpectedRequest() {
         // given
         stubOk(content(), 10, 5);
@@ -157,7 +157,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 압축 응답을 받지 않아 읽기 시간 초과가 실패 처리를 건너뛰는 예외로 바뀌지 않는다")
+    @DisplayName("압축 응답을 받지 않아 읽기 시간 초과가 실패 처리를 건너뛰는 예외로 바뀌지 않는다")
     void doesNotAskForCompressedResponse() {
         // given
         stubOk(content(), 10, 5);
@@ -170,7 +170,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-05][AI-09] 응답이 읽기 시간 안에 오지 않으면 다시 보내지 않고 실패하며, 보낸 요청 본문의 바이트 수와 최대 출력 토큰을 사용량으로 담는다")
+    @DisplayName("응답이 읽기 시간 안에 오지 않으면 다시 보내지 않고 실패하며, 보낸 요청 본문의 바이트 수와 최대 출력 토큰을 사용량으로 담는다")
     void failsOnReadTimeoutWithoutRetry() {
         // given
         OpenAiProperties shortTimeout = new OpenAiProperties(
@@ -194,7 +194,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-05][AI-09] 연결 자체가 되지 않으면 요청이 OpenAI에 닿지 않았으니 사용량 없이 실패한다")
+    @DisplayName("연결 자체가 되지 않으면 요청이 OpenAI에 닿지 않았으니 사용량 없이 실패한다")
     void failsWithoutUsageWhenConnectionIsRefused() throws IOException {
         // given
         int closedPort;
@@ -222,7 +222,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-09] HTTP 401과 500이면 상태를 메시지에 담아 실패하고 다시 보내지 않는다")
+    @DisplayName("HTTP 401과 500이면 상태를 메시지에 담아 실패하고 다시 보내지 않는다")
     void failsOnHttpErrors() {
         // given
         stub(aResponse().withStatus(401).withBody("{\"error\":\"" + SENTENCE + "\"}"));
@@ -243,7 +243,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 응답 본문이 JSON이 아니면 실패한다")
+    @DisplayName("응답 본문이 JSON이 아니면 실패한다")
     void failsWhenBodyIsNotJson() {
         // given
         stub(aResponse().withStatus(200).withBody("<html>" + SENTENCE + "</html>"));
@@ -256,7 +256,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 토큰 사용량이 없는 응답은 실패한다")
+    @DisplayName("토큰 사용량이 없는 응답은 실패한다")
     void failsWhenUsageMissing() {
         // given
         Map<String, Object> body = completion("stop", jsonMapper.writeValueAsString(content()), null);
@@ -267,7 +267,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 답변 내용이 JSON이 아니면 실패하고 토큰 수를 예외에 싣는다")
+    @DisplayName("답변 내용이 JSON이 아니면 실패하고 토큰 수를 예외에 싣는다")
     void failsWhenContentIsNotJson() {
         // given
         stubRawContent("그냥 문장입니다", "stop", 100, 7);
@@ -282,7 +282,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][AI-09] 모르는 enum 값이 있으면 실패하고 토큰 수를 예외에 싣는다")
+    @DisplayName("모르는 enum 값이 있으면 실패하고 토큰 수를 예외에 싣는다")
     void failsOnUnknownEnumValue() {
         // given
         Map<String, Object> content = content();
@@ -300,7 +300,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 모르는 키가 있으면 실패한다")
+    @DisplayName("모르는 키가 있으면 실패한다")
     void failsOnUnknownKey() {
         // given
         Map<String, Object> content = content();
@@ -313,7 +313,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 빠진 키가 있으면 실패한다")
+    @DisplayName("빠진 키가 있으면 실패한다")
     void failsOnMissingKey() {
         // given
         Map<String, Object> content = content();
@@ -325,7 +325,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 반경이 0 이하이거나 값 유형이 틀리면 실패한다")
+    @DisplayName("반경이 0 이하이거나 값 유형이 틀리면 실패한다")
     void failsOnWrongValueTypes() {
         // given
         Map<String, Object> zeroRadius = content();
@@ -343,7 +343,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] unparsed가 10개를 넘거나 항목이 50자를 넘으면 실패한다")
+    @DisplayName("unparsed가 10개를 넘거나 항목이 50자를 넘으면 실패한다")
     void failsWhenUnparsedTooLarge() {
         // given
         Map<String, Object> tooMany = content();
@@ -361,7 +361,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 모델이 답변을 거절하면 실패한다")
+    @DisplayName("모델이 답변을 거절하면 실패한다")
     void failsOnRefusal() {
         // given
         Map<String, Object> body = completion("stop", null, new TokenUsage(30, 3));
@@ -381,7 +381,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 답변이 길이 제한으로 잘리면 실패한다")
+    @DisplayName("답변이 길이 제한으로 잘리면 실패한다")
     void failsOnTruncatedAnswer() {
         // given
         stubRawContent("{\"region\":\"설", "length", 100, 300);
@@ -396,7 +396,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 키가 비어 있으면 요청을 보내지 않고 실패한다")
+    @DisplayName("키가 비어 있으면 요청을 보내지 않고 실패한다")
     void failsWithoutSendingWhenKeyBlank() {
         // given
         OpenAiProperties noKey = new OpenAiProperties(
@@ -414,7 +414,7 @@ class OpenAiSpotQueryInterpreterIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27] 성공과 실패를 외부 API 호출 지표에 나눠 기록한다")
+    @DisplayName("성공과 실패를 외부 API 호출 지표에 나눠 기록한다")
     void recordsMetrics() {
         // given
         long successBefore = timerCount("success");

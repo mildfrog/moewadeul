@@ -34,7 +34,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 작업이 예외로 끝나면 예외를 삼키고, 작업 이름으로 만든 문구를 error로 남기고, 실패 수를 1 올린다")
+    @DisplayName("작업이 예외로 끝나면 예외를 삼키고, 작업 이름으로 만든 문구를 error로 남기고, 실패 수를 1 올린다")
     void swallowsExceptionAndRecordsFailure() {
         assertThatCode(() -> runner.run("review-image-cleanup", () -> {
                     throw new IllegalStateException("DB 연결 실패");
@@ -50,7 +50,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 작업이 정상으로 끝나면 로그도 실패 수도 남기지 않는다")
+    @DisplayName("작업이 정상으로 끝나면 로그도 실패 수도 남기지 않는다")
     void successLeavesNoFailure() {
         AtomicInteger calls = new AtomicInteger();
 
@@ -63,7 +63,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 등록만 해 두면 실패가 없어도 실패 수 시계열이 0으로 먼저 생긴다")
+    @DisplayName("등록만 해 두면 실패가 없어도 실패 수 시계열이 0으로 먼저 생긴다")
     void registerCreatesZeroSeries() {
         runner.register("sanction-expiry");
 
@@ -71,7 +71,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 건수를 돌려주는 작업이 예외로 끝나면 예외를 삼키고 로그를 남기고 실패 수를 1 올린다")
+    @DisplayName("건수를 돌려주는 작업이 예외로 끝나면 예외를 삼키고 로그를 남기고 실패 수를 1 올린다")
     void countingRunSwallowsException() {
         assertThatCode(() -> runner.runCountingFailures("program-payment-expiry", () -> {
                     throw new IllegalStateException("DB 연결 실패");
@@ -85,7 +85,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 건수를 돌려주는 작업이 항목 실패를 여러 건 알려도 로그 없이 실패 수를 1만 올린다")
+    @DisplayName("건수를 돌려주는 작업이 항목 실패를 여러 건 알려도 로그 없이 실패 수를 1만 올린다")
     void countingRunRecordsOnceWhenItemsFailed() {
         runner.runCountingFailures("basecamp-auto-transition", () -> 3);
 
@@ -94,7 +94,7 @@ class ScheduledJobRunnerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 건수를 돌려주는 작업이 실패 0건이면 실패 수를 올리지 않는다")
+    @DisplayName("건수를 돌려주는 작업이 실패 0건이면 실패 수를 올리지 않는다")
     void countingRunIgnoresZeroFailures() {
         runner.register("basecamp-auto-transition");
 

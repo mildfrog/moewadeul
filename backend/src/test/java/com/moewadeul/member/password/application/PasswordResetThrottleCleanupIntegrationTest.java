@@ -36,7 +36,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-02][PW-05][PV-09] 마지막 요청이 24시간보다 1초 더 오래된 행은 지운다")
+    @DisplayName("마지막 요청이 24시간보다 1초 더 오래된 행은 지운다")
     void deletesRowOlderThanStaleAfter() {
         String stale = insertRow(cutoff().minus(ONE_SECOND));
 
@@ -47,7 +47,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05][PV-09] 마지막 요청이 정확히 24시간 전인 행은 남기고, 24시간이 되기 1초 전인 행도 남긴다")
+    @DisplayName("마지막 요청이 정확히 24시간 전인 행은 남기고, 24시간이 되기 1초 전인 행도 남긴다")
     void keepsRowNotOlderThanStaleAfter() {
         String exactly = insertRow(cutoff());
         String justUnder = insertRow(cutoff().plus(ONE_SECOND));
@@ -60,7 +60,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 최근 행은 남기고 오래된 행만 지운다")
+    @DisplayName("최근 행은 남기고 오래된 행만 지운다")
     void keepsRecentRowAndDeletesOnlyStaleRows() {
         String stale = insertRow(cutoff().minus(Duration.ofDays(3)));
         String recent = insertRow(clock.instant());
@@ -73,7 +73,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 시계가 움직여 24시간을 넘기면 그때부터 삭제 대상이 된다")
+    @DisplayName("시계가 움직여 24시간을 넘기면 그때부터 삭제 대상이 된다")
     void rowBecomesDeletableWhenClockPassesStaleAfter() {
         String key = insertRow(clock.instant());
 
@@ -88,7 +88,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 한 번에 지우는 상한보다 대상이 많아도 모두 삭제하고 지운 수를 돌려준다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 삭제하고 지운 수를 돌려준다")
     void deletesAllStaleRowsBeyondBatchSize() {
         int total = PasswordResetThrottleCleanupService.BATCH_SIZE * 2 + 1;
         insertStaleRows(total);
@@ -102,7 +102,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 대상이 정확히 상한과 같아도 모두 지우고 지운 수를 돌려준다")
+    @DisplayName("대상이 정확히 상한과 같아도 모두 지우고 지운 수를 돌려준다")
     void deletesAllStaleRowsWhenCountEqualsBatchSize() {
         int total = PasswordResetThrottleCleanupService.BATCH_SIZE;
         insertStaleRows(total);
@@ -114,7 +114,7 @@ class PasswordResetThrottleCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 지울 것이 없으면 0을 돌려준다")
+    @DisplayName("지울 것이 없으면 0을 돌려준다")
     void returnsZeroWhenNothingToDelete() {
         assertThat(cleanupService.deleteStaleThrottles()).isZero();
 

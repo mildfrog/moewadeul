@@ -58,7 +58,7 @@ class RetentionCleanupIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 비밀번호 재설정 토큰 정리는 expires_at 인덱스로 만료된 행만 읽고 지운다")
+    @DisplayName("비밀번호 재설정 토큰 정리는 expires_at 인덱스로 만료된 행만 읽고 지운다")
     void passwordResetTokenCleanupUsesExpiresAtIndex() {
         // given
         List<NewPasswordResetToken> rows = new ArrayList<>();

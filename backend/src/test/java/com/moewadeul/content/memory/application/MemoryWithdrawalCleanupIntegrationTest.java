@@ -71,7 +71,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-33][PV-10] 회원이 탈퇴하고 발행기가 돌면 그 회원의 기록과 사진(방금 올린 사진 포함)이 썸네일과 함께 저장소까지 모두 지워지고, 기록에 달린 좋아요도 함께 지워지며, 다른 회원의 기록은 남는다")
+            "회원이 탈퇴하고 발행기가 돌면 그 회원의 기록과 사진(방금 올린 사진 포함)이 썸네일과 함께 저장소까지 모두 지워지고, 기록에 달린 좋아요도 함께 지워지며, 다른 회원의 기록은 남는다")
     void withdrawalDeletesMemoriesAndImages() {
         // given
         long member = memberFixture.saveWithPassword(PASSWORD).getId();
@@ -108,7 +108,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][PV-10] 사진이 한 쪽(100행)을 넘어도 모두 지워지고, 저장소 삭제와 사진 행 DELETE는 한 쪽에 한 번씩만 부른다")
+    @DisplayName("사진이 한 쪽(100행)을 넘어도 모두 지워지고, 저장소 삭제와 사진 행 DELETE는 한 쪽에 한 번씩만 부른다")
     void deletesImagesBeyondOnePageWithOneStorageCallPerPage() throws SQLException {
         // given
         long member = memberFixture.saveWithPassword(PASSWORD).getId();
@@ -133,7 +133,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][PV-10] 사진 객체를 지우지 못하면 그 사진 행을 남기고 예외를 던지며, 다른 사진은 계속 지우고, 저장소가 돌아온 뒤 다시 정리하면 객체와 행이 모두 지워진다")
+    @DisplayName("사진 객체를 지우지 못하면 그 사진 행을 남기고 예외를 던지며, 다른 사진은 계속 지우고, 저장소가 돌아온 뒤 다시 정리하면 객체와 행이 모두 지워진다")
     void failedObjectDeleteKeepsRowUntilRetrySucceeds() {
         // given
         long member = memberFixture.saveWithPassword(PASSWORD).getId();
@@ -166,7 +166,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][PV-10] 원본은 지웠지만 썸네일 객체를 지우지 못하면 그 사진 행을 남기고, 다시 정리하면 썸네일과 행이 지워진다")
+    @DisplayName("원본은 지웠지만 썸네일 객체를 지우지 못하면 그 사진 행을 남기고, 다시 정리하면 썸네일과 행이 지워진다")
     void failedThumbnailDeleteKeepsRow() {
         // given
         long member = memberFixture.saveWithPassword(PASSWORD).getId();
@@ -193,7 +193,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][PV-10] 탈퇴 정리 중 저장소 삭제가 실패하면 이벤트는 발행 완료가 되지 않고 남아, 저장소가 돌아온 뒤 재시도에서 사진이 모두 지워진다")
+    @DisplayName("탈퇴 정리 중 저장소 삭제가 실패하면 이벤트는 발행 완료가 되지 않고 남아, 저장소가 돌아온 뒤 재시도에서 사진이 모두 지워진다")
     void outboxEventRetriesUntilObjectsAreDeleted() {
         // given
         long member = memberFixture.saveWithPassword(PASSWORD).getId();

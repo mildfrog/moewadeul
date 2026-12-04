@@ -219,7 +219,7 @@ class OutboxEventWireFormatTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("wires")
-    @DisplayName("[NFR-04] 이벤트 이름과 집합 종류는 outbox_event에 저장된 값 그대로다")
+    @DisplayName("이벤트 이름과 집합 종류는 outbox_event에 저장된 값 그대로다")
     void typeAndAggregateMatchStoredValues(Wire wire) {
         assertThat(wire.typeConstant()).isEqualTo(wire.type());
         assertThat(wire.aggregateConstant()).isEqualTo(wire.aggregate());
@@ -227,7 +227,7 @@ class OutboxEventWireFormatTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("wires")
-    @DisplayName("[NFR-04] payload를 기록하면 필드 이름과 순서가 정해진 JSON이 된다")
+    @DisplayName("payload를 기록하면 필드 이름과 순서가 정해진 JSON이 된다")
     void payloadSerializesToPinnedJson(Wire wire) {
         // when
         String json = jsonMapper.writeValueAsString(wire.payload());
@@ -238,7 +238,7 @@ class OutboxEventWireFormatTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("wires")
-    @DisplayName("[NFR-04] DB에 저장된 모양의 payload JSON을 처리기가 읽는 타입으로 되읽을 수 있다")
+    @DisplayName("DB에 저장된 모양의 payload JSON을 처리기가 읽는 타입으로 되읽을 수 있다")
     void storedJsonDeserializesToPayload(Wire wire) {
         // when
         Object payload = jsonMapper.readValue(wire.stored(), wire.payload().getClass());

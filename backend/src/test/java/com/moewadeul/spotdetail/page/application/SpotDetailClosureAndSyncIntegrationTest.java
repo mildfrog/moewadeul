@@ -56,7 +56,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 휴장 기간이 한국 날짜로 시작되면 휴장으로, 시작 전날이면 휴장이 아닌 것으로 판정한다")
+    @DisplayName("휴장 기간이 한국 날짜로 시작되면 휴장으로, 시작 전날이면 휴장이 아닌 것으로 판정한다")
     void judgesClosedNowByKoreanDate() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
@@ -85,7 +85,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 휴장 기간이 없고 운영 상태가 휴장이면 휴장으로 판정한다")
+    @DisplayName("휴장 기간이 없고 운영 상태가 휴장이면 휴장으로 판정한다")
     void judgesClosedNowByOperatingStatusWithoutPeriod() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
@@ -100,7 +100,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 점검 시각은 장소 원천과 같은 종류에서 마지막으로 성공한 동기화의 종료 시각이고, 실패와 실행 중인 기록은 무시한다")
+    @DisplayName("점검 시각은 장소 원천과 같은 종류에서 마지막으로 성공한 동기화의 종료 시각이고, 실패와 실행 중인 기록은 무시한다")
     void reportsLatestCompletedSyncFinishTimeOfSameSource() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
@@ -119,7 +119,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 성공한 동기화 기록이 없거나 다른 종류뿐이면 점검 시각은 null이다")
+    @DisplayName("성공한 동기화 기록이 없거나 다른 종류뿐이면 점검 시각은 null이다")
     void returnsNullCheckedAtWithoutCompletedRunOfSameSource() {
         // given
         long spotId = spotFixture.insert(aSpot().type("CAMPSITE").at(RIDGE_LAT, RIDGE_LNG));
@@ -137,7 +137,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 자연휴양림 상세의 점검 시각은 자연휴양림 동기화 기록을 따른다")
+    @DisplayName("자연휴양림 상세의 점검 시각은 자연휴양림 동기화 기록을 따른다")
     void forestDetailUsesForestSyncRuns() {
         // given
         long spotId = spotFixture.insert(aSpot().type("FOREST").at(RIDGE_LAT, RIDGE_LNG));
@@ -153,7 +153,7 @@ class SpotDetailClosureAndSyncIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05] 박지 상세에는 공공데이터 상세가 없으므로 동기화 기록이 있어도 점검 시각을 주지 않는다")
+    @DisplayName("박지 상세에는 공공데이터 상세가 없으므로 동기화 기록이 있어도 점검 시각을 주지 않는다")
     void bakjiHasNoCheckedAt() {
         // given
         long spotId = spotFixture.insert(aSpot().at(RIDGE_LAT, RIDGE_LNG));

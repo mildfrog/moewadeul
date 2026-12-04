@@ -36,7 +36,7 @@ class ParkBoundaryFileReaderTest {
     Path tempDir;
 
     @Test
-    @DisplayName("[F-06] 파일 이름에서 기준일을 읽고, 빈 줄을 건너뛰며 공원마다 이름, 구분, MULTIPOLYGON WKT를 그대로 읽는다")
+    @DisplayName("파일 이름에서 기준일을 읽고, 빈 줄을 건너뛰며 공원마다 이름, 구분, MULTIPOLYGON WKT를 그대로 읽는다")
     void readsRecordsAndSourceDate() throws IOException {
         // given
         String county = "강천산\tCOUNTY_PARK\tMULTIPOLYGON(((127 35.4,127.05 35.4,127.05 35.45,127 35.45,127 35.4)))";
@@ -57,7 +57,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] POLYGON 경계는 같은 좌표의 조각 하나짜리 MULTIPOLYGON WKT로 바꾼다")
+    @DisplayName("POLYGON 경계는 같은 좌표의 조각 하나짜리 MULTIPOLYGON WKT로 바꾼다")
     void wrapsPolygonIntoMultiPolygon() throws IOException, ParseException {
         // given
         Path file = write("parks_20251231.tsv", HEADER + "\n" + DAEDUNSAN + "\n");
@@ -74,7 +74,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 첫 줄 앞에 BOM이 있어도 헤더로 읽는다")
+    @DisplayName("첫 줄 앞에 BOM이 있어도 헤더로 읽는다")
     void stripsBomBeforeHeader() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", BOM + HEADER + "\n" + BUKHANSAN + "\n");
@@ -87,7 +87,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 공원 이름의 앞뒤 공백을 지우고, 이름이 같아도 구분이 다르면 다른 공원으로 읽는다")
+    @DisplayName("공원 이름의 앞뒤 공백을 지우고, 이름이 같아도 구분이 다르면 다른 공원으로 읽는다")
     void stripsNameAndAllowsSameNameWithDifferentAreaType() throws IOException {
         // given
         Path file = write(
@@ -104,7 +104,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 이름이 _YYYYMMDD.tsv로 끝나지 않으면 파일을 읽지 않고 거부한다")
+    @DisplayName("파일 이름이 _YYYYMMDD.tsv로 끝나지 않으면 파일을 읽지 않고 거부한다")
     void rejectsFileNameWithoutSourceDate() throws IOException {
         // given
         Path withoutDate = write("parks.tsv", HEADER + "\n" + BUKHANSAN + "\n");
@@ -120,7 +120,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일 이름의 기준일이 없는 날짜이면 거부한다")
+    @DisplayName("파일 이름의 기준일이 없는 날짜이면 거부한다")
     void rejectsFileNameWithInvalidDate() throws IOException {
         // given
         Path file = write("parks_20251232.tsv", HEADER + "\n" + BUKHANSAN + "\n");
@@ -132,7 +132,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 헤더가 name, area_type, wkt를 탭으로 나눈 줄이 아니면 거부한다")
+    @DisplayName("헤더가 name, area_type, wkt를 탭으로 나눈 줄이 아니면 거부한다")
     void rejectsUnexpectedHeader() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", "area_type\tname\twkt\nNATIONAL_PARK\t북한산\t" + BUKHANSAN_WKT + "\n");
@@ -145,7 +145,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 빈 파일은 거부한다")
+    @DisplayName("빈 파일은 거부한다")
     void rejectsEmptyFile() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", "");
@@ -157,7 +157,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 열이 세 개가 아닌 줄이 있으면 일부만 돌려주지 않고 파일 전체를 거부한다")
+    @DisplayName("열이 세 개가 아닌 줄이 있으면 일부만 돌려주지 않고 파일 전체를 거부한다")
     void rejectsLineWithWrongColumnCount() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", HEADER + "\n" + BUKHANSAN + "\n" + DAEDUNSAN + "\t추가\n");
@@ -170,7 +170,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 구분이 국립·도립·군립공원이 아니면 파일 전체를 거부한다")
+    @DisplayName("구분이 국립·도립·군립공원이 아니면 파일 전체를 거부한다")
     void rejectsUnknownAreaType() throws IOException {
         // given
         Path urban =
@@ -188,7 +188,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 구분과 이름이 두 번 나오면 파일 전체를 거부한다")
+    @DisplayName("같은 구분과 이름이 두 번 나오면 파일 전체를 거부한다")
     void rejectsDuplicateAreaTypeAndName() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", HEADER + "\n" + BUKHANSAN + "\n" + DAEDUNSAN + "\n" + BUKHANSAN + "\n");
@@ -201,7 +201,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 공원 이름이 비었거나 100자를 넘으면 파일 전체를 거부한다")
+    @DisplayName("공원 이름이 비었거나 100자를 넘으면 파일 전체를 거부한다")
     void rejectsBlankOrTooLongName() throws IOException {
         // given
         Path blank = write("blank_20251231.tsv", HEADER + "\n \tNATIONAL_PARK\t" + BUKHANSAN_WKT + "\n");
@@ -218,7 +218,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이름이 정확히 100자이면 읽는다")
+    @DisplayName("이름이 정확히 100자이면 읽는다")
     void acceptsNameOfMaxLength() throws IOException {
         // given
         String name = "가".repeat(100);
@@ -232,7 +232,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 경계 WKT를 읽지 못하면 파일 전체를 거부한다")
+    @DisplayName("경계 WKT를 읽지 못하면 파일 전체를 거부한다")
     void rejectsUnparsableWkt() throws IOException {
         // given
         Path file = write("parks_20251231.tsv", HEADER + "\n북한산\tNATIONAL_PARK\tMULTIPOLYGON(((126.9 37.6,abc\n");
@@ -244,7 +244,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 경계가 MULTIPOLYGON이나 POLYGON이 아니거나 비어 있으면 파일 전체를 거부한다")
+    @DisplayName("경계가 MULTIPOLYGON이나 POLYGON이 아니거나 비어 있으면 파일 전체를 거부한다")
     void rejectsNonPolygonOrEmptyGeometry() throws IOException {
         // given
         Path point = write("point_20251231.tsv", HEADER + "\n북한산\tNATIONAL_PARK\tPOINT(126.95 37.65)\n");
@@ -261,7 +261,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 위도와 경도를 바꿔 써서 좌표가 경위도 범위 밖이면 파일 전체를 거부한다")
+    @DisplayName("위도와 경도를 바꿔 써서 좌표가 경위도 범위 밖이면 파일 전체를 거부한다")
     void rejectsCoordinatesOutOfRange() throws IOException {
         // given
         Path file = write(
@@ -276,7 +276,7 @@ class ParkBoundaryFileReaderTest {
     }
 
     @Test
-    @DisplayName("[F-06] 파일이 없으면 UncheckedIOException을 던진다")
+    @DisplayName("파일이 없으면 UncheckedIOException을 던진다")
     void throwsUncheckedIoExceptionWhenFileIsMissing() {
         // given
         Path file = tempDir.resolve("parks_20251231.tsv");

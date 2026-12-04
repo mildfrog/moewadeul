@@ -94,7 +94,7 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-33][MM-11] 작성자가 기록을 고치는 사이 관리자가 기록을 숨기면, 기록은 HIDDEN으로 남는다")
+    @DisplayName("작성자가 기록을 고치는 사이 관리자가 기록을 숨기면, 기록은 HIDDEN으로 남는다")
     void reviseDuringHideKeepsHidden() throws Exception {
         long memoryId = savePublicMemory();
         long adminId = memberFixture.save().getId();
@@ -111,7 +111,7 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-33][MM-10] 작성자가 기록을 고치는 사이 다섯 번째 신고가 들어오면, 기록은 검토 대기로 남는다")
+    @DisplayName("작성자가 기록을 고치는 사이 다섯 번째 신고가 들어오면, 기록은 검토 대기로 남는다")
     void reviseDuringFifthReportKeepsPendingReview() throws Exception {
         long memoryId = savePublicMemory();
         for (int i = 0; i < 4; i++) {
@@ -134,7 +134,7 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-33][MM-05] 같은 기록의 사진을 10장씩 바꾸는 수정 두 건이 겹쳐도, 기록에는 나중에 끝난 수정의 10장만 붙는다")
+    @DisplayName("같은 기록의 사진을 10장씩 바꾸는 수정 두 건이 겹쳐도, 기록에는 나중에 끝난 수정의 10장만 붙는다")
     void concurrentImageReplacesKeepMemoryCap() throws Exception {
         long memoryId = savePublicMemory();
         List<Long> first = uploadedImages(10);

@@ -23,7 +23,7 @@ import org.springframework.resilience.InvocationRejectedException;
 class AiInterpretServiceTest {
 
     @Test
-    @DisplayName("[F-27][NFR-05] OpenAI 동시 호출 한도에 닿아 거부되면 503 AI_SEARCH_UNAVAILABLE이고, 실패 요청과 거부한 수를 지표에 남긴다")
+    @DisplayName("OpenAI 동시 호출 한도에 닿아 거부되면 503 AI_SEARCH_UNAVAILABLE이고, 실패 요청과 거부한 수를 지표에 남긴다")
     void rejectedAtConcurrencyLimitIsUnavailable() {
         // given
         MeterRegistry meterRegistry = new SimpleMeterRegistry();

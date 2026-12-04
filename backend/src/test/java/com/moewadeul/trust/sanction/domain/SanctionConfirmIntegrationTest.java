@@ -55,7 +55,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10][SN-13] 7일 정지를 확정하면 제재 기록, 회원 정지, 베이스캠프 정리 이벤트가 하나씩 남는다")
+    @DisplayName("7일 정지를 확정하면 제재 기록, 회원 정지, 베이스캠프 정리 이벤트가 하나씩 남는다")
     void sevenDaySuspensionRecordsSanctionSuspensionAndEvent() {
         confirm(SanctionType.WARNING);
 
@@ -98,7 +98,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 경고는 제재 기록과 제재 알림 이벤트만 남기고 회원 상태는 그대로이며 베이스캠프 정리 이벤트는 없다")
+    @DisplayName("경고는 제재 기록과 제재 알림 이벤트만 남기고 회원 상태는 그대로이며 베이스캠프 정리 이벤트는 없다")
     void warningOnlyRecordsSanction() {
         Acted result = confirm(SanctionType.WARNING);
 
@@ -114,7 +114,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 제재는 경고, 7일, 30일, 영구 순서로 단계가 오르고 영구 정지는 종료 시각이 없다")
+    @DisplayName("제재는 경고, 7일, 30일, 영구 순서로 단계가 오르고 영구 정지는 종료 시각이 없다")
     void levelsRiseInOrder() {
         confirm(SanctionType.WARNING);
         confirm(SanctionType.SUSPEND_7D);
@@ -130,7 +130,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 계산된 다음 단계와 다른 종류를 요청하면 INVALID_INPUT이고 아무것도 저장하지 않는다")
+    @DisplayName("계산된 다음 단계와 다른 종류를 요청하면 INVALID_INPUT이고 아무것도 저장하지 않는다")
     void rejectsWrongType() {
         assertThatThrownBy(() -> confirm(SanctionType.SUSPEND_30D))
                 .isInstanceOfSatisfying(
@@ -143,7 +143,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-11] 심각한 위반이면 첫 제재로 영구 정지를 곧바로 내릴 수 있다")
+    @DisplayName("심각한 위반이면 첫 제재로 영구 정지를 곧바로 내릴 수 있다")
     void permanentCanSkipLevels() {
         confirm(SanctionType.PERMANENT);
 
@@ -152,7 +152,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 다음 단계 계산에서 처분 취소된 제재와 임시 정지는 빼고, 기간이 끝난 제재는 넣는다")
+    @DisplayName("다음 단계 계산에서 처분 취소된 제재와 임시 정지는 빼고, 기간이 끝난 제재는 넣는다")
     void nextLevelIgnoresRevokedAndTemporaryButCountsExpired() {
         insertSanction("TEMPORARY_72H", null, "ACTIVE");
         insertSanction("SUSPEND_7D", 2, "REVOKED");
@@ -167,7 +167,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 조기 종료한 제재도 다음 단계 계산에 넣는다")
+    @DisplayName("조기 종료한 제재도 다음 단계 계산에 넣는다")
     void nextLevelCountsEndedEarly() {
         insertSanction("SUSPEND_7D", 2, "ENDED_EARLY");
 
@@ -179,7 +179,7 @@ class SanctionConfirmIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 이미 더 늦게 끝나는 정지가 있으면 7일 정지가 종료 시각을 줄이지 않는다")
+    @DisplayName("이미 더 늦게 끝나는 정지가 있으면 7일 정지가 종료 시각을 줄이지 않는다")
     void keepsLaterSuspensionEnd() {
         confirm(SanctionType.WARNING);
         jdbc.update(

@@ -19,7 +19,7 @@ class OutboxEventCleanupSchedulerTest {
     private final ScheduledJobRunner runner = new ScheduledJobRunner(new ScheduledJobMetrics(meterRegistry));
 
     @Test
-    @DisplayName("[NFR-09] 발행한 이벤트 정리는 실패를 삼키고 작업 실패 수를 올린다")
+    @DisplayName("발행한 이벤트 정리는 실패를 삼키고 작업 실패 수를 올린다")
     void outboxEventCleanup() {
         OutboxEventCleaner cleaner = mock(OutboxEventCleaner.class);
         OutboxEventCleanupScheduler scheduler = new OutboxEventCleanupScheduler(cleaner, runner);

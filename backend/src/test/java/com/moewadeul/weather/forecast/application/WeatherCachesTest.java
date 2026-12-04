@@ -50,7 +50,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 단기예보 첫 호출이 끝나기 전에 같은 키로 들어온 요청은 기상청을 다시 부르지 않고 첫 호출의 예보를 받는다")
+    @DisplayName("단기예보 첫 호출이 끝나기 전에 같은 키로 들어온 요청은 기상청을 다시 부르지 않고 첫 호출의 예보를 받는다")
     void sharesShortTermLoadForSameKey() throws Exception {
         // given
         AtomicInteger calls = new AtomicInteger();
@@ -75,7 +75,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-09] 첫 호출을 기다린 요청은 적중이 아니라 대기로 세고, 적중은 이미 받은 값을 돌려준 요청만 센다")
+    @DisplayName("첫 호출을 기다린 요청은 적중이 아니라 대기로 세고, 적중은 이미 받은 값을 돌려준 요청만 센다")
     void countsWaitersApartFromHits() throws Exception {
         // given
         CountDownLatch loading = new CountDownLatch(1);
@@ -104,7 +104,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 단기예보 첫 호출이 실패하면 기다리던 요청도 같은 예외를 받고, 다음 요청은 기상청을 다시 부른다")
+    @DisplayName("단기예보 첫 호출이 실패하면 기다리던 요청도 같은 예외를 받고, 다음 요청은 기상청을 다시 부른다")
     void propagatesShortTermFailureAndRetriesNextTime() throws Exception {
         // given
         AtomicInteger calls = new AtomicInteger();
@@ -138,7 +138,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 같은 키의 첫 호출이 진행 중이어도 다른 키는 기다리지 않고 바로 부른다")
+    @DisplayName("같은 키의 첫 호출이 진행 중이어도 다른 키는 기다리지 않고 바로 부른다")
     void doesNotBlockOtherKeys() throws Exception {
         // given
         CountDownLatch loading = new CountDownLatch(1);
@@ -158,7 +158,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 중기예보도 같은 키의 첫 호출 결과를 함께 쓰고, 빈 값은 넣지 않아 다음 요청이 다시 부른다")
+    @DisplayName("중기예보도 같은 키의 첫 호출 결과를 함께 쓰고, 빈 값은 넣지 않아 다음 요청이 다시 부른다")
     void sharesMidTermLoadAndSkipsEmpty() throws Exception {
         // given
         AtomicInteger calls = new AtomicInteger();
@@ -188,7 +188,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 출몰시각도 같은 위치·날짜의 첫 호출 결과를 함께 쓰고, 넣은 값은 다시 부르지 않는다")
+    @DisplayName("출몰시각도 같은 위치·날짜의 첫 호출 결과를 함께 쓰고, 넣은 값은 다시 부르지 않는다")
     void sharesSunTimesLoad() throws Exception {
         // given
         AtomicInteger calls = new AtomicInteger();
@@ -217,7 +217,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 진행 중인 호출을 기다리는 요청이 10개를 넘으면 넘는 요청은 기다리지 않고 바로 거부하고, 기다리던 요청과 첫 호출은 예보를 받는다")
+    @DisplayName("진행 중인 호출을 기다리는 요청이 10개를 넘으면 넘는 요청은 기다리지 않고 바로 거부하고, 기다리던 요청과 첫 호출은 예보를 받는다")
     void rejectsWaitersBeyondLimitImmediately() throws Exception {
         // given
         CountDownLatch loading = new CountDownLatch(1);
@@ -242,7 +242,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 세 캐시가 기다리는 자리를 함께 쓰므로, 단기예보 대기가 가득하면 중기예보와 출몰시각의 대기도 거부한다")
+    @DisplayName("세 캐시가 기다리는 자리를 함께 쓰므로, 단기예보 대기가 가득하면 중기예보와 출몰시각의 대기도 거부한다")
     void sharesWaiterSlotsAcrossCaches() throws Exception {
         // given
         CountDownLatch shortLoading = new CountDownLatch(1);
@@ -268,7 +268,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기다린 뒤에는 첫 호출이 성공했든 실패했든 자리를 돌려줘서, 다음 요청 10개가 다시 기다릴 수 있다")
+    @DisplayName("기다린 뒤에는 첫 호출이 성공했든 실패했든 자리를 돌려줘서, 다음 요청 10개가 다시 기다릴 수 있다")
     void returnsWaiterSlotsAfterSuccessAndFailure() throws Exception {
         // given
         for (boolean fails : new boolean[] {false, true}) {
@@ -313,7 +313,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 이미 끝난 값은 기다리는 자리가 모두 차 있어도 자리를 쓰지 않고 바로 돌려준다")
+    @DisplayName("이미 끝난 값은 기다리는 자리가 모두 차 있어도 자리를 쓰지 않고 바로 돌려준다")
     void servesCompletedEntriesEvenWhenAllSlotsAreTaken() throws Exception {
         // given
         List<ShortTermForecast> cached = List.of();
@@ -335,7 +335,7 @@ class WeatherCachesTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 자리가 없어 거부된 요청은 기상청 호출을 시작하지 않는다")
+    @DisplayName("자리가 없어 거부된 요청은 기상청 호출을 시작하지 않는다")
     void rejectedWaiterNeverStartsLoad() throws Exception {
         // given
         AtomicInteger calls = new AtomicInteger();

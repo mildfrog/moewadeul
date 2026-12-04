@@ -96,7 +96,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[translate] 어긴 제약이 같으면 지정한 오류 코드의 BusinessException으로 바꾼다")
+    @DisplayName("어긴 제약이 같으면 지정한 오류 코드의 BusinessException으로 바꾼다")
     void translateConvertsMatchingConstraint() {
         // given
         DataIntegrityViolationException e = duplicate("Duplicate entry 'a@b.com' for key 'member.uk_member_email'");
@@ -112,7 +112,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[translate] 다른 유니크 제약을 어겼으면 원래 예외를 그대로 돌려준다")
+    @DisplayName("다른 유니크 제약을 어겼으면 원래 예외를 그대로 돌려준다")
     void translateKeepsOtherUniqueViolation() {
         // given
         DataIntegrityViolationException e = duplicate("Duplicate entry 'x' for key 'member.uk_member_nickname'");
@@ -125,7 +125,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[translate] 외래 키 위반은 중복으로 바꾸지 않고 원래 예외를 그대로 돌려준다")
+    @DisplayName("외래 키 위반은 중복으로 바꾸지 않고 원래 예외를 그대로 돌려준다")
     void translateKeepsForeignKeyViolation() {
         // given
         DataIntegrityViolationException e = duplicate(
@@ -141,7 +141,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[translate] NOT NULL 위반은 중복으로 바꾸지 않고 원래 예외를 그대로 돌려준다")
+    @DisplayName("NOT NULL 위반은 중복으로 바꾸지 않고 원래 예외를 그대로 돌려준다")
     void translateKeepsNotNullViolation() {
         // given
         DataIntegrityViolationException e = duplicate("Column 'content' cannot be null");
@@ -154,7 +154,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[redactedMessage] 중복 메시지에서 값은 빼고 제약 이름만 남긴다")
+    @DisplayName("중복 메시지에서 값은 빼고 제약 이름만 남긴다")
     void redactedMessageDropsDuplicatedValue() {
         // given
         DataIntegrityViolationException e =
@@ -168,7 +168,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[isDuplicateEntry] MySQL 오류 코드가 1062이면 고유 제약 위반으로 본다")
+    @DisplayName("MySQL 오류 코드가 1062이면 고유 제약 위반으로 본다")
     void isDuplicateEntryForErrorCode1062() {
         // given
         DataIntegrityViolationException e = withErrorCode("Duplicate entry 'x' for key 'member.uk_member_email'", 1062);
@@ -181,7 +181,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[isDuplicateEntry] NOT NULL·외래 키 위반은 고유 제약 위반으로 보지 않는다")
+    @DisplayName("NOT NULL·외래 키 위반은 고유 제약 위반으로 보지 않는다")
     void isNotDuplicateEntryForOtherErrorCodes() {
         // given
         DataIntegrityViolationException notNull = withErrorCode("Column 'content' cannot be null", 1048);
@@ -209,7 +209,7 @@ class UniqueViolationsTest {
     }
 
     @Test
-    @DisplayName("[NFR-11] 긴 글 안의 제약 위반 값만 지우고 제약 이름과 앞뒤 줄은 그대로 둔다")
+    @DisplayName("긴 글 안의 제약 위반 값만 지우고 제약 이름과 앞뒤 줄은 그대로 둔다")
     void redactValuesKeepsConstraintName() {
         String text = "Caused by: x\nDuplicate entry 'a'b@example.com' for key 'member.uk_member_email'\nat y";
 

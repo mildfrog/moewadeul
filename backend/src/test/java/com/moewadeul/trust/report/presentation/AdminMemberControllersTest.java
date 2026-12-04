@@ -72,7 +72,7 @@ class AdminMemberControllersTest {
     private MemberReportDismissService dismissService;
 
     @Test
-    @DisplayName("[F-21] 로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
+    @DisplayName("로그인하지 않고 관리자 API를 부르면 401 AUTHENTICATION_REQUIRED이다")
     void anonymousIsUnauthorized() {
         MvcTestResult list = mvc.get().uri(REPORTS).exchange();
         MvcTestResult audit = mvc.get().uri(AUDIT_LOGS).exchange();
@@ -85,7 +85,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 아닌 회원이 관리자 API를 부르면 403 ACCESS_DENIED이다")
+    @DisplayName("관리자가 아닌 회원이 관리자 API를 부르면 403 ACCESS_DENIED이다")
     void userIsForbidden() {
         MvcTestResult list = mvc.get().uri(REPORTS).with(member("USER")).exchange();
         MvcTestResult detail =
@@ -103,7 +103,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자라도 변경 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED이다")
+    @DisplayName("관리자라도 변경 요청에 CSRF 토큰이 없으면 403 ACCESS_DENIED이다")
     void adminWithoutCsrfIsForbidden() {
         MvcTestResult result =
                 mvc.post().uri(REPORTS + "/5/start-review").with(admin()).exchange();
@@ -113,7 +113,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 신고 목록은 신고자와 대상을 묶어 응답하고 신고 내용은 담지 않는다")
+    @DisplayName("신고 목록은 신고자와 대상을 묶어 응답하고 신고 내용은 담지 않는다")
     void listReturnsSummaries() {
         when(queryService.list(eq("IN_REVIEW"), eq(true), anyInt(), anyInt()))
                 .thenReturn(new PageSlice<>(List.of(summary()), 0, 20, false));
@@ -141,7 +141,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 신고 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이다")
+    @DisplayName("신고 목록의 size가 1~50을 벗어나거나 page가 음수이면 400 INVALID_INPUT이다")
     void listRejectsInvalidPaging() {
         for (String[] param : new String[][] {{"size", "0"}, {"size", "51"}, {"page", "-1"}}) {
             MvcTestResult result = mvc.get()
@@ -157,7 +157,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 신고 상세는 회원 신고이면 companionReview가 null이고 제재 이력을 담는다")
+    @DisplayName("신고 상세는 회원 신고이면 companionReview가 null이고 제재 이력을 담는다")
     void detailReturnsHistory() {
         AdminMemberReportDetailView detail = new AdminMemberReportDetailView(
                 summary(),
@@ -188,7 +188,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[F-21] 없는 신고의 상세는 404 NOT_FOUND이다")
+    @DisplayName("없는 신고의 상세는 404 NOT_FOUND이다")
     void detailOfMissingReportIsNotFound() {
         when(queryService.detail(99L))
                 .thenThrow(new BusinessException(com.moewadeul.common.error.CommonErrorCode.NOT_FOUND));
@@ -200,7 +200,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 검토 시작은 로그인한 관리자 ID로 서비스를 부르고 신고 ID와 상태를 응답한다")
+    @DisplayName("검토 시작은 로그인한 관리자 ID로 서비스를 부르고 신고 ID와 상태를 응답한다")
     void startReviewPassesAdminId() {
         when(reviewService.startReview(5L, ADMIN_ID)).thenReturn(new MemberReportStatusResult(5L, "IN_REVIEW"));
 
@@ -212,7 +212,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 검토를 시작할 수 없는 상태이면 409 REPORT_INVALID_STATE로 응답한다")
+    @DisplayName("검토를 시작할 수 없는 상태이면 409 REPORT_INVALID_STATE로 응답한다")
     void startReviewInvalidState() {
         when(reviewService.startReview(5L, ADMIN_ID))
                 .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
@@ -224,7 +224,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 조치 요청은 제재와 후기 숨김, 메모를 서비스에 넘기고 신고 ID, 상태, 제재 ID를 응답한다")
+    @DisplayName("조치 요청은 제재와 후기 숨김, 메모를 서비스에 넘기고 신고 ID, 상태, 제재 ID를 응답한다")
     void actionPassesCommand() {
         when(actionService.act(any(MemberReportActionCommand.class)))
                 .thenReturn(new MemberReportActionResult(5L, "ACTIONED", 8L, 11L, true));
@@ -243,7 +243,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 제재 없이 후기만 숨기는 조치 요청도 받고 sanctionId는 null이다")
+    @DisplayName("제재 없이 후기만 숨기는 조치 요청도 받고 sanctionId는 null이다")
     void actionWithoutSanction() {
         when(actionService.act(any(MemberReportActionCommand.class)))
                 .thenReturn(new MemberReportActionResult(5L, "ACTIONED", null, 11L, false));
@@ -256,7 +256,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 조치 요청에서 hideReview를 생략하면 false로 서비스에 넘긴다")
+    @DisplayName("조치 요청에서 hideReview를 생략하면 false로 서비스에 넘긴다")
     void actionDefaultsHideReviewToFalse() {
         when(actionService.act(any(MemberReportActionCommand.class)))
                 .thenReturn(new MemberReportActionResult(5L, "ACTIONED", 8L, 11L, false));
@@ -269,7 +269,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 조치 요청의 사유가 비었거나 500자를 넘고 제재 종류가 없거나 모르는 값이고 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
+    @DisplayName("조치 요청의 사유가 비었거나 500자를 넘고 제재 종류가 없거나 모르는 값이고 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
     void actionRejectsInvalidBody() {
         String blankReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\" \"},\"hideReview\":false}";
         String longReason = "{\"sanction\":{\"type\":\"WARNING\",\"reason\":\"" + "가".repeat(501) + "\"}}";
@@ -287,7 +287,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 조치 요청 본문이 없으면 400 INVALID_INPUT이다")
+    @DisplayName("조치 요청 본문이 없으면 400 INVALID_INPUT이다")
     void actionRequiresBody() {
         MvcTestResult result = post(admin(), REPORTS + "/5/action", null);
 
@@ -297,7 +297,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 서비스가 던진 REPORT_INVALID_STATE는 409로 응답한다")
+    @DisplayName("서비스가 던진 REPORT_INVALID_STATE는 409로 응답한다")
     void actionInvalidStateIsConflict() {
         when(actionService.act(any(MemberReportActionCommand.class)))
                 .thenThrow(new BusinessException(MemberReportErrorCode.REPORT_INVALID_STATE));
@@ -309,7 +309,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 기각은 본문을 생략해도 되고, 메모가 있으면 서비스에 넘긴다")
+    @DisplayName("기각은 본문을 생략해도 되고, 메모가 있으면 서비스에 넘긴다")
     void dismissAcceptsOptionalBody() {
         when(dismissService.dismiss(anyLong(), anyLong(), any()))
                 .thenReturn(new MemberReportStatusResult(5L, "DISMISSED"));
@@ -325,7 +325,7 @@ class AdminMemberControllersTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 기각 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
+    @DisplayName("기각 메모가 1000자를 넘으면 400 INVALID_INPUT이다")
     void dismissRejectsLongNote() {
         MvcTestResult result = post(admin(), REPORTS + "/5/dismiss", "{\"note\":\"" + "가".repeat(1001) + "\"}");
 

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class CompanionReviewTagTest {
 
     @Test
-    @DisplayName("[F-15] 대표 태그는 많이 나온 순서로 최대 3개만 고른다")
+    @DisplayName("대표 태그는 많이 나온 순서로 최대 3개만 고른다")
     void topIsLimitedToThree() {
         Map<CompanionReviewTag, Long> counts = new EnumMap<>(CompanionReviewTag.class);
         counts.put(CompanionReviewTag.ON_TIME, 1L);
@@ -28,7 +28,7 @@ class CompanionReviewTagTest {
     }
 
     @Test
-    @DisplayName("[F-15] 횟수가 같으면 태그 선언 순서가 앞선 태그가 먼저다")
+    @DisplayName("횟수가 같으면 태그 선언 순서가 앞선 태그가 먼저다")
     void tiesFollowDeclarationOrder() {
         Map<CompanionReviewTag, Long> counts = new EnumMap<>(CompanionReviewTag.class);
         counts.put(CompanionReviewTag.LITTERING, 2L);
@@ -42,7 +42,7 @@ class CompanionReviewTagTest {
     }
 
     @Test
-    @DisplayName("[F-15] 횟수 맵이 비었거나 0회뿐이면 빈 목록이다")
+    @DisplayName("횟수 맵이 비었거나 0회뿐이면 빈 목록이다")
     void emptyOrZeroCountsGiveEmptyList() {
         assertThat(CompanionReviewTag.top(Map.of())).isEmpty();
         assertThat(CompanionReviewTag.top(Map.of(CompanionReviewTag.ON_TIME, 0L)))

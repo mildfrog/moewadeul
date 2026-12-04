@@ -15,7 +15,7 @@ class SyncJobRunTest {
     private static final Duration STALE_AFTER = Duration.ofMinutes(30);
 
     @Test
-    @DisplayName("[F-06] 실행 기록은 넘겨받은 시작 위치를 가진 RUNNING 상태로 만들어진다")
+    @DisplayName("실행 기록은 넘겨받은 시작 위치를 가진 RUNNING 상태로 만들어진다")
     void startCreatesRunningRunWithStartCursor() {
         // when
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, "1", NOW);
@@ -32,7 +32,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 진행을 기록하면 위치를 바꾸고 처리 건수와 건너뛴 건수를 더하고 수정 시각을 바꾼다")
+    @DisplayName("진행을 기록하면 위치를 바꾸고 처리 건수와 건너뛴 건수를 더하고 수정 시각을 바꾼다")
     void recordProgressMovesCursorAndAddsCounts() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -49,7 +49,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 완료하면 COMPLETED가 되고 끝난 시각이 남는다")
+    @DisplayName("완료하면 COMPLETED가 되고 끝난 시각이 남는다")
     void completeMarksRunCompleted() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -63,7 +63,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 실패하면 FAILED가 되고 진행 위치와 오류 메시지가 남는다")
+    @DisplayName("실패하면 FAILED가 되고 진행 위치와 오류 메시지가 남는다")
     void failKeepsCursorAndStoresMessage() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -80,7 +80,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 진행을 기록한 채 실패한 기록은 그 위치 다음부터 이어받는다")
+    @DisplayName("진행을 기록한 채 실패한 기록은 그 위치 다음부터 이어받는다")
     void failedRunWithProgressResumesFromItsCursor() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -92,7 +92,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이어받은 위치를 그대로 둔 채 한 단위도 끝내지 못하고 실패한 기록은 다음 단위를 건너뛰며 이어받는다")
+    @DisplayName("이어받은 위치를 그대로 둔 채 한 단위도 끝내지 못하고 실패한 기록은 다음 단위를 건너뛰며 이어받는다")
     void failedRunWithoutProgressButWithCursorResumesAndSkipsNext() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, "1", NOW);
@@ -103,7 +103,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 실행기가 거절해 한 단위도 시도하지 못한 기록은 다음 단위를 건너뛰지 않고 같은 위치에서 이어받는다")
+    @DisplayName("실행기가 거절해 한 단위도 시도하지 못한 기록은 다음 단위를 건너뛰지 않고 같은 위치에서 이어받는다")
     void rejectedRunResumesWithoutSkippingNext() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, "1", NOW);
@@ -115,7 +115,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 이어받은 위치도 진행도 없이 실패한 기록은 이어받지 않고 처음부터 시작한다")
+    @DisplayName("이어받은 위치도 진행도 없이 실패한 기록은 이어받지 않고 처음부터 시작한다")
     void failedRunWithoutProgressAndCursorStartsFresh() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -126,7 +126,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 완료했거나 아직 실행 중인 기록은 이어받을 위치가 없다")
+    @DisplayName("완료했거나 아직 실행 중인 기록은 이어받을 위치가 없다")
     void completedOrRunningRunHasNoResumePoint() {
         // given
         SyncJobRun completed = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -141,7 +141,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 2000자보다 긴 오류 메시지는 2000자로 잘라 저장한다")
+    @DisplayName("2000자보다 긴 오류 메시지는 2000자로 잘라 저장한다")
     void failTruncatesLongMessage() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -154,7 +154,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 자를 위치가 이모지 가운데이면 이모지를 통째로 빼고 자른다")
+    @DisplayName("자를 위치가 이모지 가운데이면 이모지를 통째로 빼고 자른다")
     void failDoesNotSplitSurrogatePair() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -168,7 +168,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 실행 중인 기록이 기준 시간보다 오래 갱신되지 않았을 때만 오래된 기록으로 본다")
+    @DisplayName("실행 중인 기록이 기준 시간보다 오래 갱신되지 않았을 때만 오래된 기록으로 본다")
     void isStaleOnlyWhenRunningRunWasNotUpdatedLongerThanThreshold() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -180,7 +180,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 끝난 기록은 오래돼도 오래된 실행 기록으로 보지 않는다")
+    @DisplayName("끝난 기록은 오래돼도 오래된 실행 기록으로 보지 않는다")
     void finishedRunIsNeverStale() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -191,7 +191,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 끝난 기록은 진행 기록, 완료, 실패로 바꿀 수 없다")
+    @DisplayName("끝난 기록은 진행 기록, 완료, 실패로 바꿀 수 없다")
     void finishedRunRejectsTransitions() {
         // given
         SyncJobRun completed = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -209,7 +209,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 처리 건수 증가분이 음수이면 진행 기록을 거부한다")
+    @DisplayName("처리 건수 증가분이 음수이면 진행 기록을 거부한다")
     void recordProgressRejectsNegativeDelta() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);
@@ -219,7 +219,7 @@ class SyncJobRunTest {
     }
 
     @Test
-    @DisplayName("[F-06] 건너뛴 건수 증가분이 음수이면 진행 기록을 거부하고 기록을 바꾸지 않는다")
+    @DisplayName("건너뛴 건수 증가분이 음수이면 진행 기록을 거부하고 기록을 바꾸지 않는다")
     void recordProgressRejectsNegativeSkippedDelta() {
         // given
         SyncJobRun run = SyncJobRun.start(SyncJobType.GOCAMPING, null, NOW);

@@ -51,7 +51,7 @@ class WithdrawalBasecampCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][PV-02] 캠프 리더가 탈퇴하고 발행기가 돌면 베이스캠프는 LEADER_WITHDRAWN으로 취소되고 남은 멤버에게 알리는 이벤트가 기록된다")
+    @DisplayName("캠프 리더가 탈퇴하고 발행기가 돌면 베이스캠프는 LEADER_WITHDRAWN으로 취소되고 남은 멤버에게 알리는 이벤트가 기록된다")
     void leaderWithdrawalCancelsBasecamp() {
         long leader = saveMemberWithPassword();
         long basecamp = ledBasecamp(leader);
@@ -72,7 +72,7 @@ class WithdrawalBasecampCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][PV-02] 멤버가 탈퇴하면 LEFT가 되고 임박 탈퇴로 세지 않으며, 자동 마감한 베이스캠프는 다시 모집한다")
+    @DisplayName("멤버가 탈퇴하면 LEFT가 되고 임박 탈퇴로 세지 않으며, 자동 마감한 베이스캠프는 다시 모집한다")
     void memberWithdrawalLeavesWithoutEarlyLeave() {
         long member = saveMemberWithPassword();
         long confirmed = fixture.saveBasecamp("CONFIRMED", null);
@@ -92,7 +92,7 @@ class WithdrawalBasecampCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-13][PV-02] 대기 중인 신청자가 탈퇴하면 신청이 CANCELED가 되고 베이스캠프는 그대로다")
+    @DisplayName("대기 중인 신청자가 탈퇴하면 신청이 CANCELED가 되고 베이스캠프는 그대로다")
     void applicantWithdrawalCancelsApplication() {
         long applicant = saveMemberWithPassword();
         long basecamp = fixture.saveBasecamp("RECRUITING", null);
@@ -113,7 +113,7 @@ class WithdrawalBasecampCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-04] 같은 정리를 다시 실행해도 베이스캠프와 이벤트가 바뀌지 않는다")
+    @DisplayName("같은 정리를 다시 실행해도 베이스캠프와 이벤트가 바뀌지 않는다")
     void rerunChangesNothing() {
         long leader = saveMemberWithPassword();
         long ledBasecamp = ledBasecamp(leader);

@@ -55,7 +55,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 비로그인 검색은 모집 중 베이스캠프를 장소·합류 조건과 함께 주고 canApply와 unmetReasons 필드는 뺀다")
+    @DisplayName("비로그인 검색은 모집 중 베이스캠프를 장소·합류 조건과 함께 주고 canApply와 unmetReasons 필드는 뺀다")
     void anonymousSearchOmitsEligibility() {
         // given
         long basecampId = fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -87,7 +87,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 본인확인 전 회원은 신뢰 단계 0이라 TRUST_LEVEL로 신청할 수 없다고 나온다")
+    @DisplayName("본인확인 전 회원은 신뢰 단계 0이라 TRUST_LEVEL로 신청할 수 없다고 나온다")
     void notIdentityVerifiedMemberHasTrustLevelReason() {
         // given
         fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -106,7 +106,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 본인확인한 회원은 조건이 없는 베이스캠프에 신청할 수 있고, 최소 단계 2 조건에는 TRUST_LEVEL이 나온다")
+    @DisplayName("본인확인한 회원은 조건이 없는 베이스캠프에 신청할 수 있고, 최소 단계 2 조건에는 TRUST_LEVEL이 나온다")
     void identityVerifiedMemberCanApplyUnlessMinLevelIsHigher() {
         // given
         fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -132,7 +132,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-07] 캠프 리더 본인과 대기 신청자는 ALREADY_JOINED, 강퇴된 회원은 REAPPLY_NOT_ALLOWED가 나온다")
+    @DisplayName("캠프 리더 본인과 대기 신청자는 ALREADY_JOINED, 강퇴된 회원은 REAPPLY_NOT_ALLOWED가 나온다")
     void priorRelationReasons() {
         // given
         Member applicant = fixture.saveMember();
@@ -166,7 +166,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 동성만 받는 조건이면 다른 성별은 GENDER, 같은 성별은 신청 가능이다")
+    @DisplayName("동성만 받는 조건이면 다른 성별은 GENDER, 같은 성별은 신청 가능이다")
     void sameGenderCondition() {
         // given
         long basecampId = fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -191,7 +191,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-05] 연령대 조건 밖인 회원은 AGE_GROUP이 나온다")
+    @DisplayName("연령대 조건 밖인 회원은 AGE_GROUP이 나온다")
     void ageGroupCondition() {
         // given
         long basecampId = fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -213,7 +213,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 기간이 하루라도 겹치는 확정된 베이스캠프의 멤버는 DATE_CONFLICT가 나오고, 겹치지 않으면 신청 가능이다")
+    @DisplayName("기간이 하루라도 겹치는 확정된 베이스캠프의 멤버는 DATE_CONFLICT가 나오고, 겹치지 않으면 신청 가능이다")
     void dateConflictWithConfirmedBasecamp() {
         // given
         Member viewer = fixture.saveMember();
@@ -239,8 +239,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[F-12][BC-06] 모집 중인 베이스캠프의 ACTIVE 멤버는 기간이 겹치는 다른 베이스캠프에 DATE_CONFLICT가 나오고, 자기 베이스캠프에는 ALREADY_JOINED만 나온다")
+    @DisplayName("모집 중인 베이스캠프의 ACTIVE 멤버는 기간이 겹치는 다른 베이스캠프에 DATE_CONFLICT가 나오고, 자기 베이스캠프에는 ALREADY_JOINED만 나온다")
     void dateConflictWithRecruitingMembership() {
         // given
         Member viewer = fixture.saveMember();
@@ -267,7 +266,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 지도 영역·출발일·남은 자리 조건과 페이지를 보내면 조건에 맞는 베이스캠프만 한 페이지씩 준다")
+    @DisplayName("지도 영역·출발일·남은 자리 조건과 페이지를 보내면 조건에 맞는 베이스캠프만 한 페이지씩 준다")
     void areaDateVacancyAndPaging() {
         // given
         long first = fixture.insertBasecamp(leader, spotId, "RECRUITING", START);
@@ -299,7 +298,7 @@ class BasecampSearchApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 지역이 없거나 반경이 50km를 넘으면 400 INVALID_INPUT이다")
+    @DisplayName("지역이 없거나 반경이 50km를 넘으면 400 INVALID_INPUT이다")
     void invalidRegionIsRejected() {
         // when
         MvcTestResult noRegion = mvc.get().uri("/api/basecamps").exchange();

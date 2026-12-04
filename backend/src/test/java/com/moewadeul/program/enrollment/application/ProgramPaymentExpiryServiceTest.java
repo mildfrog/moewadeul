@@ -30,7 +30,7 @@ class ProgramPaymentExpiryServiceTest {
             MutableClock.atDefaultInstant());
 
     @Test
-    @DisplayName("[NFR-09][PG-05] 신청 하나가 예외로 실패해도 나머지는 계속 처리하고, 예외로 실패한 수만 failed에 센다")
+    @DisplayName("신청 하나가 예외로 실패해도 나머지는 계속 처리하고, 예외로 실패한 수만 failed에 센다")
     void countsOnlyFailuresThatThrew() {
         // given
         ExpiryTarget lockTimeout = new ExpiryTarget(1L, 10L, 100L);

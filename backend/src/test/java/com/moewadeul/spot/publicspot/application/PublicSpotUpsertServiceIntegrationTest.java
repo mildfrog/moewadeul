@@ -58,7 +58,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 처음 적재하면 고캠핑 야영장을 ACTIVE 상태의 장소와 공공데이터 상세로 저장한다")
+    @DisplayName("처음 적재하면 고캠핑 야영장을 ACTIVE 상태의 장소와 공공데이터 상세로 저장한다")
     void firstUpsertInsertsSpotAndDetail() {
         // given
         Map<String, String> facilities = Map.of("sbrsCl", "전기,무선인터넷", "toiletCo", "4", "animalCmgCl", "불가능");
@@ -102,7 +102,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 적재한 좌표를 MySQL과 JPA가 모두 같은 위도·경도로 읽는다")
+    @DisplayName("적재한 좌표를 MySQL과 JPA가 모두 같은 위도·경도로 읽는다")
     void upsertedCoordinateIsReadBackWithSameLatitudeAndLongitude() {
         // given
         PublicSpotCommand command = campsite("100", "서울시청 야영장", SEOUL_LATITUDE, SEOUL_LONGITUDE);
@@ -126,7 +126,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 데이터를 두 번 적재하면 행이 늘지 않고 수정 시각과 동기화 시각도 바뀌지 않는다")
+    @DisplayName("같은 데이터를 두 번 적재하면 행이 늘지 않고 수정 시각과 동기화 시각도 바뀌지 않는다")
     void upsertingSameBatchTwiceLeavesRowsUntouched() {
         // given: MySQL은 JSON 키 순서와 공백을 바꿔 저장하므로, 문자열로 비교하면 바뀐 것으로 잘못 본다.
         List<PublicSpotCommand> batch = List.of(
@@ -151,7 +151,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 좌표가 바뀐 장소만 갱신하고 기상청 격자를 다시 계산한다")
+    @DisplayName("좌표가 바뀐 장소만 갱신하고 기상청 격자를 다시 계산한다")
     void updatesOnlyChangedSpotAndRecomputesWeatherGrid() {
         // given
         PublicSpotCommand unchanged = campsite("100", "솔숲 야영장", SEOUL_LATITUDE, SEOUL_LONGITUDE);
@@ -181,7 +181,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 시설 정보만 바뀌면 상세와 동기화 시각만 갱신하고 장소의 수정 시각은 그대로 둔다")
+    @DisplayName("시설 정보만 바뀌면 상세와 동기화 시각만 갱신하고 장소의 수정 시각은 그대로 둔다")
     void detailOnlyChangeUpdatesDetailButNotSpot() {
         // given
         publicSpotSyncService.upsert(
@@ -218,7 +218,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 숨긴 장소는 동기화로 이름이 바뀌어도 숨김 상태와 공원 경고를 유지한다")
+    @DisplayName("관리자가 숨긴 장소는 동기화로 이름이 바뀌어도 숨김 상태와 공원 경고를 유지한다")
     void updateKeepsHiddenStatusAndParkWarning() {
         // given
         publicSpotSyncService.upsert(
@@ -246,7 +246,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 기상청 격자 밖 좌표의 장소는 건너뛰고 나머지 장소는 저장한다")
+    @DisplayName("기상청 격자 밖 좌표의 장소는 건너뛰고 나머지 장소는 저장한다")
     void skipsSpotOutsideWeatherGridAndStoresOthers() {
         // given
         List<PublicSpotCommand> batch =
@@ -263,7 +263,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 한 묶음에 같은 외부 ID가 두 번 있으면 마지막 값 하나만 저장한다")
+    @DisplayName("한 묶음에 같은 외부 ID가 두 번 있으면 마지막 값 하나만 저장한다")
     void keepsLastCommandWhenExternalIdRepeatsInBatch() {
         // given
         List<PublicSpotCommand> batch = List.of(
@@ -280,7 +280,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 자연휴양림의 외부 ID가 고캠핑 야영장과 같아도 별도 장소로 저장한다")
+    @DisplayName("자연휴양림의 외부 ID가 고캠핑 야영장과 같아도 별도 장소로 저장한다")
     void sameExternalIdFromDifferentSourceCreatesSeparateSpot() {
         // given
         publicSpotSyncService.upsert(
@@ -302,7 +302,7 @@ class PublicSpotUpsertServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 빈 묶음을 적재하면 아무것도 저장하지 않고 모든 건수가 0이다")
+    @DisplayName("빈 묶음을 적재하면 아무것도 저장하지 않고 모든 건수가 0이다")
     void emptyBatchStoresNothing() {
         // when
         PublicSpotUpsertResult result = publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of());

@@ -52,7 +52,7 @@ class BasecampOpenSanctionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-01][SN-10] 지금 적용 중인 정지가 있는 회원이 베이스캠프를 열면 ACCESS_DENIED이고 베이스캠프가 만들어지지 않는다")
+    @DisplayName("지금 적용 중인 정지가 있는 회원이 베이스캠프를 열면 ACCESS_DENIED이고 베이스캠프가 만들어지지 않는다")
     void activeSuspensionBlocksOpening() {
         insertSanction("SUSPEND_7D", "ACTIVE", NOW.plus(Duration.ofDays(3)));
 
@@ -65,14 +65,14 @@ class BasecampOpenSanctionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-01][SN-10] 영구 정지와 임시 정지가 적용 중이어도 베이스캠프를 열 수 없다")
+    @DisplayName("영구 정지와 임시 정지가 적용 중이어도 베이스캠프를 열 수 없다")
     void permanentAndTemporarySuspensionBlockOpening() {
         insertSanction("PERMANENT", "ACTIVE", null);
         assertThatThrownBy(this::open).isInstanceOf(BusinessException.class);
     }
 
     @Test
-    @DisplayName("[BC-01][SN-10] 경고, 기간이 끝난 정지, 해제된 정지는 베이스캠프 열기를 막지 않는다")
+    @DisplayName("경고, 기간이 끝난 정지, 해제된 정지는 베이스캠프 열기를 막지 않는다")
     void warningExpiredAndLiftedDoNotBlock() {
         insertSanction("WARNING", "ACTIVE", null);
         insertSanction("SUSPEND_7D", "EXPIRED", NOW.minus(Duration.ofDays(1)));

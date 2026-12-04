@@ -47,7 +47,7 @@ class NotificationSettingControllerTest {
     private NotificationSettingService notificationSettingService;
 
     @Test
-    @DisplayName("[F-20] 로그인하지 않으면 조회와 변경 모두 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않으면 조회와 변경 모두 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
     void anonymousIsUnauthorized() {
         MvcTestResult get = mvc.get().uri(PATH).exchange();
         MvcTestResult put = put("[]", false);
@@ -59,7 +59,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 조회는 type과 emailEnabled를 가진 항목의 배열이다")
+    @DisplayName("조회는 type과 emailEnabled를 가진 항목의 배열이다")
     void getReturnsArray() {
         when(notificationSettingService.list(MEMBER_ID))
                 .thenReturn(List.of(
@@ -78,7 +78,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 변경하면 요청 항목을 서비스에 넘기고 서비스가 돌려준 결과를 200으로 응답한다")
+    @DisplayName("변경하면 요청 항목을 서비스에 넘기고 서비스가 돌려준 결과를 200으로 응답한다")
     void putReturnsResult() {
         List<NotificationSettingItem> requested = List.of(new NotificationSettingItem("BASECAMP_APPLIED", false));
         when(notificationSettingService.replace(MEMBER_ID, requested)).thenReturn(requested);
@@ -93,7 +93,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] type이 비었거나 emailEnabled가 없거나 항목이 null이면 400 INVALID_INPUT이다")
+    @DisplayName("type이 비었거나 emailEnabled가 없거나 항목이 null이면 400 INVALID_INPUT이다")
     void putRejectsInvalidItems() {
         MvcTestResult blank = put("[{\"type\":\" \",\"emailEnabled\":true}]", true);
         MvcTestResult missingFlag = put("[{\"type\":\"BASECAMP_APPLIED\"}]", true);
@@ -108,7 +108,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 항목이 알림 종류 수보다 많으면 400 INVALID_INPUT이다")
+    @DisplayName("항목이 알림 종류 수보다 많으면 400 INVALID_INPUT이다")
     void putRejectsTooManyItems() {
         String items = IntStream.rangeClosed(0, NotificationSettingService.TYPE_COUNT)
                 .mapToObj(i -> "{\"type\":\"T" + i + "\",\"emailEnabled\":true}")
@@ -123,7 +123,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] 서비스가 알 수 없거나 중복된 종류로 INVALID_INPUT을 던지면 400으로 응답한다")
+    @DisplayName("서비스가 알 수 없거나 중복된 종류로 INVALID_INPUT을 던지면 400으로 응답한다")
     void putMapsServiceInvalidInput() {
         when(notificationSettingService.replace(anyLong(), anyList()))
                 .thenThrow(new BusinessException(CommonErrorCode.INVALID_INPUT, "알 수 없는 알림 종류예요."));
@@ -135,7 +135,7 @@ class NotificationSettingControllerTest {
     }
 
     @Test
-    @DisplayName("[F-20] CSRF 토큰 없이 변경을 요청하면 403이고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 변경을 요청하면 403이고 서비스를 부르지 않는다")
     void putWithoutCsrfIsForbidden() {
         MvcTestResult result = mvc.put()
                 .uri(PATH)

@@ -43,7 +43,7 @@ class MemoryLikeApiIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-33][MM-09] 공개 기록에 좋아요를 두 번 눌러도 liked true에 1개이고, 취소를 두 번 해도 liked false에 0개다")
+    @DisplayName("공개 기록에 좋아요를 두 번 눌러도 liked true에 1개이고, 취소를 두 번 해도 liked false에 0개다")
     void likeAndUnlikeAreRepeatable() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -71,7 +71,7 @@ class MemoryLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-09] 여러 회원의 좋아요는 각자 한 번씩 세고, 작성자도 자기 공개 기록에 누를 수 있다")
+    @DisplayName("여러 회원의 좋아요는 각자 한 번씩 세고, 작성자도 자기 공개 기록에 누를 수 있다")
     void countsEachMemberOnceIncludingAuthor() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -89,7 +89,7 @@ class MemoryLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][TR-03] 이메일 인증 전 회원은 좋아요가 403 MEMBER_NOT_VERIFIED이고, 로그인하지 않으면 401이다")
+    @DisplayName("이메일 인증 전 회원은 좋아요가 403 MEMBER_NOT_VERIFIED이고, 로그인하지 않으면 401이다")
     void requiresVerifiedMember() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -110,7 +110,7 @@ class MemoryLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-09] 비공개 기록과 없는 기록의 좋아요는 작성자에게도 404이고, 다시 공개하면 남아 있던 좋아요 수가 돌아온다")
+    @DisplayName("비공개 기록과 없는 기록의 좋아요는 작성자에게도 404이고, 다시 공개하면 남아 있던 좋아요 수가 돌아온다")
     void privateAndMissingMemoryAreNotFound() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -148,7 +148,7 @@ class MemoryLikeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-33][MM-09] 기록을 지우면 그 기록의 좋아요 행도 함께 지워진다")
+    @DisplayName("기록을 지우면 그 기록의 좋아요 행도 함께 지워진다")
     void deletingMemoryRemovesLikes() {
         // given
         Cookie owner = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));

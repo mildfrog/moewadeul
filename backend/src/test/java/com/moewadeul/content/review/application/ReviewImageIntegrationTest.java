@@ -81,7 +81,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 업로드 URL을 발급하면 후기에 붙지 않은 행을 만들고, 객체 키는 review/회원 ID/로 시작한다")
+    @DisplayName("업로드 URL을 발급하면 후기에 붙지 않은 행을 만들고, 객체 키는 review/회원 ID/로 시작한다")
     void issueCreatesUnattachedRow() {
         // when
         ImageUpload upload = uploadService.issue(memberId, new ImageUploadCommand("image/webp", SIZE, null));
@@ -96,7 +96,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 썸네일 크기를 보내면 원본과 같은 UUID에 _thumb.jpg를 붙인 키로 JPEG 썸네일 업로드 URL도 발급한다")
+    @DisplayName("썸네일 크기를 보내면 원본과 같은 UUID에 _thumb.jpg를 붙인 키로 JPEG 썸네일 업로드 URL도 발급한다")
     void issueWithThumbnailCreatesThumbnailKey() {
         // when
         ImageUpload upload = uploadService.issue(memberId, new ImageUploadCommand("image/png", SIZE, THUMBNAIL_SIZE));
@@ -115,7 +115,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 썸네일 크기를 보내지 않으면 썸네일 업로드 URL도 키도 만들지 않는다")
+    @DisplayName("썸네일 크기를 보내지 않으면 썸네일 업로드 URL도 키도 만들지 않는다")
     void issueWithoutThumbnailLeavesThumbnailEmpty() {
         // when
         ImageUpload upload = uploadService.issue(memberId, new ImageUploadCommand("image/png", SIZE, null));
@@ -126,7 +126,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 썸네일 크기가 0이거나 256KB를 넘으면 thumbnailSizeBytes 필드의 INVALID_INPUT으로 거부한다")
+    @DisplayName("썸네일 크기가 0이거나 256KB를 넘으면 thumbnailSizeBytes 필드의 INVALID_INPUT으로 거부한다")
     void issueRejectsThumbnailSize() {
         assertInvalid(
                 () -> uploadService.issue(memberId, new ImageUploadCommand("image/png", SIZE, 0L)),
@@ -139,7 +139,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-02] 썸네일 URL도 발급한 이미지는 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
+    @DisplayName("썸네일 URL도 발급한 이미지는 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
     void attachRequiresThumbnailWhenIssued() {
         // given
         long missing = issueWithThumbnail();
@@ -159,7 +159,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-01] 허용하지 않는 형식이나 5MB를 넘는 크기는 INVALID_INPUT으로 거부한다")
+    @DisplayName("허용하지 않는 형식이나 5MB를 넘는 크기는 INVALID_INPUT으로 거부한다")
     void issueRejectsTypeAndSize() {
         assertInvalid(
                 () -> uploadService.issue(memberId, new ImageUploadCommand("image/gif", SIZE, null)),
@@ -173,7 +173,7 @@ class ReviewImageIntegrationTest {
 
     @Test
     @DisplayName(
-            "[F-24][RI-01] 23시간 안에 발급해 후기에 붙지 않은 이미지가 9장이면 다음 발급은 429 IMAGE_UPLOAD_LIMITED이고 행을 만들지 않으며, 가장 오래된 이미지가 23시간을 넘겨 붙일 수 없게 되면 다시 발급한다")
+            "23시간 안에 발급해 후기에 붙지 않은 이미지가 9장이면 다음 발급은 429 IMAGE_UPLOAD_LIMITED이고 행을 만들지 않으며, 가장 오래된 이미지가 23시간을 넘겨 붙일 수 없게 되면 다시 발급한다")
     void issueLimitsUnattachedUploads() {
         // given
         uploadService.issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null));
@@ -198,7 +198,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-02] 올린 이미지를 붙여 후기를 쓰면 후기 목록과 장소 상세 최근 후기에 이미지가 순서대로 보인다")
+    @DisplayName("올린 이미지를 붙여 후기를 쓰면 후기 목록과 장소 상세 최근 후기에 이미지가 순서대로 보인다")
     void writtenImagesAppearInListAndDetail() {
         // given
         long first = uploaded(memberId);
@@ -219,7 +219,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-02] 후기 목록과 장소 상세 최근 후기는 썸네일이 있는 이미지에는 썸네일 URL을, 없는 이미지에는 원본 URL을 준다")
+    @DisplayName("후기 목록과 장소 상세 최근 후기는 썸네일이 있는 이미지에는 썸네일 URL을, 없는 이미지에는 원본 URL을 준다")
     void listAndDetailSignThumbnailWhenPresentElseOriginal() {
         // given
         long withThumbnail = uploadedWithThumbnail();
@@ -241,7 +241,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-02] 이미지 4장, 같은 ID 두 번, 다른 회원의 이미지, 저장소에 없는 이미지, 빈 ID는 imageIds 오류로 거부하고 후기를 저장하지 않는다")
+    @DisplayName("이미지 4장, 같은 ID 두 번, 다른 회원의 이미지, 저장소에 없는 이미지, 빈 ID는 imageIds 오류로 거부하고 후기를 저장하지 않는다")
     void rejectsUnusableImages() {
         // given
         long otherMember = memberFixture.save().getId();
@@ -269,7 +269,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-02] 다른 후기에 이미 붙은 이미지는 새 후기에 붙일 수 없다")
+    @DisplayName("다른 후기에 이미 붙은 이미지는 새 후기에 붙일 수 없다")
     void rejectsImageAttachedToAnotherReview() {
         // given
         long image = uploaded(memberId);
@@ -286,7 +286,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-03] 수정에서 imageIds를 보내면 목록을 통째로 바꾸고 빠진 이미지는 떨어지며, 보내지 않으면 그대로 둔다")
+    @DisplayName("수정에서 imageIds를 보내면 목록을 통째로 바꾸고 빠진 이미지는 떨어지며, 보내지 않으면 그대로 둔다")
     void reviseReplacesOrKeepsImages() {
         // given
         long kept = uploaded(memberId);
@@ -310,7 +310,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-04] 후기를 지우면 이미지는 떨어지고, 24시간이 지나면 정리 작업이 행과 저장소 객체를 지운다")
+    @DisplayName("후기를 지우면 이미지는 떨어지고, 24시간이 지나면 정리 작업이 행과 저장소 객체를 지운다")
     void deletedReviewImagesAreCleanedUp() {
         // given
         long image = uploaded(memberId);
@@ -335,7 +335,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-04] 정리 작업은 썸네일이 있는 이미지의 원본과 썸네일 객체를 모두 지운다")
+    @DisplayName("정리 작업은 썸네일이 있는 이미지의 원본과 썸네일 객체를 모두 지운다")
     void cleanupDeletesOriginalAndThumbnail() {
         // given
         long image = uploadedWithThumbnail();
@@ -353,7 +353,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-04] 정리 작업은 원본 객체 삭제가 실패해도 썸네일 객체를 지우고, 행을 남겨 다음 정리에서 다시 지우며 실패를 한 번 센다")
+    @DisplayName("정리 작업은 원본 객체 삭제가 실패해도 썸네일 객체를 지우고, 행을 남겨 다음 정리에서 다시 지우며 실패를 한 번 센다")
     void cleanupDeletesThumbnailEvenWhenOriginalDeleteFails() {
         // given
         long image = issueWithThumbnail();
@@ -373,7 +373,7 @@ class ReviewImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-24][RI-04] 오래됐어도 후기에 붙은 이미지는 정리 작업이 지우지 않는다")
+    @DisplayName("오래됐어도 후기에 붙은 이미지는 정리 작업이 지우지 않는다")
     void cleanupKeepsAttachedImages() {
         // given
         long attached = uploaded(memberId);

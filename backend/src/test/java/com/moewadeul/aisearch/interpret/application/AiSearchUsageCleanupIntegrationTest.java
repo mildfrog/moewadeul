@@ -27,7 +27,7 @@ class AiSearchUsageCleanupIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-27][PV-11] 오늘(한국 날짜)에서 90일을 뺀 날짜보다 앞선 행만 지운다. 90일 전 행은 남긴다")
+    @DisplayName("오늘(한국 날짜)에서 90일을 뺀 날짜보다 앞선 행만 지운다. 90일 전 행은 남긴다")
     void deletesOnlyRowsOlderThanRetention() {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();
@@ -44,7 +44,7 @@ class AiSearchUsageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-27][PV-11] 지울 행이 한 묶음(1000건)보다 많아도 모두 지운다")
+    @DisplayName("지울 행이 한 묶음(1000건)보다 많아도 모두 지운다")
     void deletesInBatchesUntilNothingLeft() {
         // given
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();

@@ -85,7 +85,7 @@ class MemberSignupServiceTest {
     }
 
     @Test
-    @DisplayName("[F-01] 가입이 한꺼번에 몰려도 BCrypt는 한 번에 둘까지만 계산한다")
+    @DisplayName("가입이 한꺼번에 몰려도 BCrypt는 한 번에 둘까지만 계산한다")
     void hashesAtMostTwoAtOnce() throws Exception {
         List<Throwable> failures = signUpTogether();
 
@@ -95,7 +95,7 @@ class MemberSignupServiceTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 줄 서 있던 가입은 차례가 온 뒤 IP 한도를 보므로, 그사이 한도가 차면 해시를 계산하지 않고 SIGNUP_LIMITED다")
+    @DisplayName("줄 서 있던 가입은 차례가 온 뒤 IP 한도를 보므로, 그사이 한도가 차면 해시를 계산하지 않고 SIGNUP_LIMITED다")
     void waitingSignupsSeeLimitFilledWhileQueued() throws Exception {
         AtomicInteger committed = new AtomicInteger();
         CountDownLatch permitHoldersCommitted = new CountDownLatch(MemberSignupService.MAX_CONCURRENT_SIGNUPS);

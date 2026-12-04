@@ -43,7 +43,7 @@ class ProgramPaymentExpiryIndexIntegrationTest {
     private ProgramApplicationFixture applicationFixture;
 
     @Test
-    @DisplayName("[F-19][PG-05] 결제 기한 만료 조회는 (status, payment_due_at) 인덱스로 기한이 지난 결제 대기 신청만 읽는다")
+    @DisplayName("결제 기한 만료 조회는 (status, payment_due_at) 인덱스로 기한이 지난 결제 대기 신청만 읽는다")
     void dueTargetsAreFoundThroughStatusPaymentDueIndex() {
         // given
         ProgramApplyFixture fixture = new ProgramApplyFixture(jdbc, memberRepository);

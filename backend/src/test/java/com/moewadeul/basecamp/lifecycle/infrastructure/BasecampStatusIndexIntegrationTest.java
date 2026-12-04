@@ -72,7 +72,7 @@ class BasecampStatusIndexIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 출발 자동 전이는 (status, start_date) 인덱스로 출발일이 된 모집 중·마감 베이스캠프만 읽는다")
+    @DisplayName("출발 자동 전이는 (status, start_date) 인덱스로 출발일이 된 모집 중·마감 베이스캠프만 읽는다")
     void departureScanReadsOnlyDueRowsThroughStatusStartDateIndex() {
         // when
         Map<String, Object> plan = explain.rowOf(

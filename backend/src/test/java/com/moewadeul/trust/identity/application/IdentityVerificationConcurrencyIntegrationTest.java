@@ -52,7 +52,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     private MySQLContainer mysql;
 
     @RepeatedTest(5)
-    @DisplayName("[ID-01] 같은 회원이 동시에 본인확인을 10번 요청하면 1건만 저장되고 나머지는 IDENTITY_ALREADY_VERIFIED다")
+    @DisplayName("같은 회원이 동시에 본인확인을 10번 요청하면 1건만 저장되고 나머지는 IDENTITY_ALREADY_VERIFIED다")
     void sameMemberIsVerifiedOnce() throws Exception {
         // given
         long memberId = memberFixture.save().getId();
@@ -68,7 +68,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[ID-04] 서로 다른 회원 10명이 같은 시연용 식별 문자열로 동시에 본인확인하면 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
+    @DisplayName("서로 다른 회원 10명이 같은 시연용 식별 문자열로 동시에 본인확인하면 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
     void sameCiIsLinkedToOneMember() throws Exception {
         // given
         List<Long> memberIds = new ArrayList<>();
@@ -89,7 +89,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
 
     @RepeatedTest(10)
     @DisplayName(
-            "[ID-04] 같은 CI의 본인확인 행을 지운 직후 서로 다른 회원 10명이 그 CI로 동시에 본인확인해도, DB 교착 상태로 실패하는 요청 없이 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
+            "같은 CI의 본인확인 행을 지운 직후 서로 다른 회원 10명이 그 CI로 동시에 본인확인해도, DB 교착 상태로 실패하는 요청 없이 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
     void sameCiAfterDeletedRowIsLinkedToOneMember() throws Exception {
         // given
         // 지운 행은 InnoDB가 정리하기 전까지 같은 키의 삭제 표시 레코드로 인덱스에 남는다.
@@ -112,7 +112,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 지운 행의 삭제 표시 레코드에 모든 요청의 중복 검사가 겹쳐도 교착 상태 없이 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
+    @DisplayName("지운 행의 삭제 표시 레코드에 모든 요청의 중복 검사가 겹쳐도 교착 상태 없이 1건만 저장되고 나머지는 IDENTITY_CI_DUPLICATED다")
     void sameCiOverlappingOnDeletedRowDoesNotDeadlock() throws Exception {
         // given
         // 교착 상태는 두 요청의 중복 검사가 삽입 직전 틈에서 겹쳐야만 난다. 틈을 벌려 두려고 삭제 표시 레코드를 정리되지 않게 하고 공유 잠금을 쥔 채 요청을 출발시킨다.
@@ -151,7 +151,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 저장하다 실제 DB 교착 상태의 희생자가 되면 다시 실행해서 본인확인을 끝낸다")
+    @DisplayName("저장하다 실제 DB 교착 상태의 희생자가 되면 다시 실행해서 본인확인을 끝낸다")
     void retriesWhenChosenAsDeadlockVictim() throws Exception {
         // given
         // 잠금 연결이 지운 CI를 쥐면 요청은 회원 키를 넣은 채 CI에서 멈춘다. 그 회원 키를 잠금 연결이 넣으려 하면 고리가 생기고, 먼저 넣은 행들이 있는 잠금 연결은 무거워서 요청이 희생된다.
@@ -194,8 +194,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName(
-            "[ID-04] 한 회원의 요청 1건과 다른 회원의 요청 3건이 같은 CI로 섞여도 30라운드 동안 교착 상태 없이 라운드마다 1건만 저장되고, 진 요청은 이긴 쪽에 맞는 거절을 받는다")
+    @DisplayName("한 회원의 요청 1건과 다른 회원의 요청 3건이 같은 CI로 섞여도 30라운드 동안 교착 상태 없이 라운드마다 1건만 저장되고, 진 요청은 이긴 쪽에 맞는 거절을 받는다")
     void mixedMembersOnSameCiDoNotDeadlock() throws Exception {
         try (Connection monitor = DriverManager.getConnection(mysql.getJdbcUrl(), "root", mysql.getPassword());
                 Statement statement = monitor.createStatement()) {
@@ -232,7 +231,7 @@ class IdentityVerificationConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ID-04] 이웃한 CI 10개의 행을 모두 지운 직후 다른 회원들이 각자 그 CI로 동시에 본인확인해도 150라운드 동안 교착 상태가 없다")
+    @DisplayName("이웃한 CI 10개의 행을 모두 지운 직후 다른 회원들이 각자 그 CI로 동시에 본인확인해도 150라운드 동안 교착 상태가 없다")
     void neighbouringDeletedCisDoNotDeadlock() throws Exception {
         try (Connection monitor = DriverManager.getConnection(mysql.getJdbcUrl(), "root", mysql.getPassword());
                 Statement statement = monitor.createStatement()) {

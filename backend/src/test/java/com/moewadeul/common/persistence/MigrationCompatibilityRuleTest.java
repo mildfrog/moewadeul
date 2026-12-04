@@ -35,7 +35,7 @@ class MigrationCompatibilityRuleTest {
     private static final Pattern HAS_VALUE_FOR_OLD_WRITERS = Pattern.compile("(?i)\\b(DEFAULT|AS\\s*\\(|GENERATED)\\b");
 
     @Test
-    @DisplayName("[NFR-09] 직전 릴리스 앱이 함께 돌 수 없는 새 마이그레이션은 contract 표시와 이유를 적어야 한다")
+    @DisplayName("직전 릴리스 앱이 함께 돌 수 없는 새 마이그레이션은 contract 표시와 이유를 적어야 한다")
     void newMigrationsKeepPreviousReleaseWorking() throws IOException {
         List<String> violations = new ArrayList<>();
         try (Stream<Path> files = Files.list(MIGRATIONS)) {
@@ -54,7 +54,7 @@ class MigrationCompatibilityRuleTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 옛 앱의 합류 신청을 모두 500으로 만든 V50과 컬럼을 지운 V28을 위반으로 잡는다")
+    @DisplayName("옛 앱의 합류 신청을 모두 500으로 만든 V50과 컬럼을 지운 V28을 위반으로 잡는다")
     void detectsPastBreakingMigrations() throws IOException {
         assertThat(breakingChanges(Files.readString(MIGRATIONS.resolve("V50__basecamp_application_applied_at.sql"))))
                 .containsExactly("기존 컬럼을 NOT NULL로 변경");
@@ -63,7 +63,7 @@ class MigrationCompatibilityRuleTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 기본값 있는 컬럼 추가, 인덱스 변경, 새 표는 옛 앱과 함께 돌 수 있어 통과한다")
+    @DisplayName("기본값 있는 컬럼 추가, 인덱스 변경, 새 표는 옛 앱과 함께 돌 수 있어 통과한다")
     void allowsExpandOnlyChanges() {
         assertThat(breakingChanges("""
                         -- 설명에 DROP COLUMN이 적혀 있어도 주석은 보지 않는다.
@@ -78,7 +78,7 @@ class MigrationCompatibilityRuleTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 기본값 없는 NOT NULL 추가, 이름 변경, 표 삭제를 위반으로 잡는다")
+    @DisplayName("기본값 없는 NOT NULL 추가, 이름 변경, 표 삭제를 위반으로 잡는다")
     void detectsEachBreakingShape() {
         assertThat(breakingChanges("ALTER TABLE sample ADD COLUMN a INT NOT NULL;"))
                 .containsExactly("기본값 없는 NOT NULL 컬럼 추가");

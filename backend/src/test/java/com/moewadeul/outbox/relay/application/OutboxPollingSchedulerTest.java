@@ -27,13 +27,13 @@ class OutboxPollingSchedulerTest {
     private final ScheduledJobMetrics metrics = new ScheduledJobMetrics(meterRegistry);
 
     @Test
-    @DisplayName("[NFR-04] 기본 설정의 임대 시간은 한 묶음을 모두 제한 시간까지 처리하는 시간보다 길어서 시작할 수 있다")
+    @DisplayName("기본 설정의 임대 시간은 한 묶음을 모두 제한 시간까지 처리하는 시간보다 길어서 시작할 수 있다")
     void defaultsStart() {
         assertThatCode(() -> scheduler(properties(25, Duration.ofMinutes(10)))).doesNotThrowAnyException();
     }
 
     @Test
-    @DisplayName("[NFR-04] 임대 시간이 batchSize × 메일 한 통 제한 시간보다 길지 않으면 시작하지 않는다")
+    @DisplayName("임대 시간이 batchSize × 메일 한 통 제한 시간보다 길지 않으면 시작하지 않는다")
     void rejectsLeaseShorterThanWorstBatch() {
         assertThatThrownBy(() -> scheduler(properties(25, Duration.ofSeconds(500))))
                 .isInstanceOf(IllegalStateException.class)
@@ -41,7 +41,7 @@ class OutboxPollingSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 아웃박스 발행이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
+    @DisplayName("아웃박스 발행이 예외로 끝나면 스케줄러는 예외를 삼키고 작업 실패 수를 1 올린다")
     void countsFailure() {
         OutboxPublisher publisher = mock(OutboxPublisher.class);
         doThrow(new IllegalStateException("DB 연결 실패")).when(publisher).publishPending(OutboxLane.DEFAULT);
@@ -62,7 +62,7 @@ class OutboxPollingSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 메일 줄 발행이 예외로 끝나면 메일 줄 작업 실패 수만 1 올리고 기본 줄 작업은 영향이 없다")
+    @DisplayName("메일 줄 발행이 예외로 끝나면 메일 줄 작업 실패 수만 1 올리고 기본 줄 작업은 영향이 없다")
     void countsMailLaneFailureSeparately() {
         OutboxPublisher publisher = mock(OutboxPublisher.class);
         doThrow(new IllegalStateException("SMTP 장애")).when(publisher).publishPending(OutboxLane.MAIL);
@@ -87,7 +87,7 @@ class OutboxPollingSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 묶음이 가득 차면 쉬지 않고 다음 묶음을 집고, 덜 찬 묶음에서 멈춘다")
+    @DisplayName("묶음이 가득 차면 쉬지 않고 다음 묶음을 집고, 덜 찬 묶음에서 멈춘다")
     void drainsFullBatches() {
         OutboxPublisher publisher = mock(OutboxPublisher.class);
         when(publisher.publishPending(OutboxLane.DEFAULT)).thenReturn(25, 25, 3);
@@ -103,7 +103,7 @@ class OutboxPollingSchedulerTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 묶음이 계속 가득 차도 한 번 실행에서 정해진 묶음 수만 처리하고 돌아온다")
+    @DisplayName("묶음이 계속 가득 차도 한 번 실행에서 정해진 묶음 수만 처리하고 돌아온다")
     void stopsAfterMaxBatches() {
         OutboxPublisher publisher = mock(OutboxPublisher.class);
         when(publisher.publishPending(OutboxLane.MAIL)).thenReturn(25);

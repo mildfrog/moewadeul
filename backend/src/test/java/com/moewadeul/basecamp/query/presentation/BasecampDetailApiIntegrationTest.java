@@ -72,7 +72,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11][SF-01] 비로그인 요청자는 기본 정보와 멤버의 닉네임·역할만 보고, 연락 수단과 프로필 요약 필드는 없다")
+    @DisplayName("비로그인 요청자는 기본 정보와 멤버의 닉네임·역할만 보고, 연락 수단과 프로필 요약 필드는 없다")
     void anonymousSeesOnlyNicknames() {
         // given
         long id = confirmedBasecampWithContact();
@@ -113,7 +113,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11][BC-24] 로그인한 회원은 멤버의 본인확인 연령대·성별과 신뢰 단계를 보지만 연락 수단은 못 본다")
+    @DisplayName("로그인한 회원은 멤버의 본인확인 연령대·성별과 신뢰 단계를 보지만 연락 수단은 못 본다")
     void loggedInOutsiderSeesProfilesButNoContact() {
         // given
         long id = confirmedBasecampWithContact();
@@ -166,7 +166,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11] 대기 중인 신청자는 myRelation이 APPLICANT이고 연락 수단은 못 본다")
+    @DisplayName("대기 중인 신청자는 myRelation이 APPLICANT이고 연락 수단은 못 본다")
     void applicantSeesApplicantRelationWithoutContact() {
         // given
         long id = confirmedBasecampWithContact();
@@ -182,7 +182,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-23] 확정된 베이스캠프의 멤버와 캠프 리더만 연락 수단을 보고, myRelation은 각각 MEMBER와 LEADER다")
+    @DisplayName("확정된 베이스캠프의 멤버와 캠프 리더만 연락 수단을 보고, myRelation은 각각 MEMBER와 LEADER다")
     void confirmedMemberAndLeaderSeeContact() {
         // given
         long id = confirmedBasecampWithContact();
@@ -201,7 +201,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-23] 확정 전에는 멤버와 캠프 리더도 연락 수단을 못 보고, 확정돼도 등록된 값이 없으면 필드가 없다")
+    @DisplayName("확정 전에는 멤버와 캠프 리더도 연락 수단을 못 보고, 확정돼도 등록된 값이 없으면 필드가 없다")
     void noContactBeforeConfirmationOrWithoutValue() {
         // given
         long recruiting = basecamp("RECRUITING");
@@ -226,7 +226,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-23] 완료 후 7일 정각까지는 멤버에게 연락 수단이 보이고, 1초가 지나면 보이지 않는다")
+    @DisplayName("완료 후 7일 정각까지는 멤버에게 연락 수단이 보이고, 1초가 지나면 보이지 않는다")
     void contactVisibleUntilSevenDaysAfterCompletion() {
         // given
         long id = basecamp("COMPLETED");
@@ -249,7 +249,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 탈퇴한 멤버는 멤버 목록과 headcount에 없고, 캠프 리더가 맨 앞이다")
+    @DisplayName("탈퇴한 멤버는 멤버 목록과 headcount에 없고, 캠프 리더가 맨 앞이다")
     void leftMembersAreNotListed() {
         // given
         long id = basecamp("RECRUITING");
@@ -269,7 +269,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 마감·취소된 베이스캠프도 상세를 볼 수 있고, 없는 베이스캠프는 404 NOT_FOUND다")
+    @DisplayName("마감·취소된 베이스캠프도 상세를 볼 수 있고, 없는 베이스캠프는 404 NOT_FOUND다")
     void detailIsVisibleInEveryStatusAndMissingIsNotFound() {
         // given
         long closed = basecamp("CLOSED");
@@ -290,7 +290,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 캠프 리더의 멤버 행이 탈퇴 상태인 취소된 베이스캠프도 200이고, 리더는 leader에만 있고 members에는 없다")
+    @DisplayName("캠프 리더의 멤버 행이 탈퇴 상태인 취소된 베이스캠프도 200이고, 리더는 leader에만 있고 members에는 없다")
     void leaderWhoLeftIsStillShownAsLeader() {
         // given
         long id = basecamp("CANCELED");
@@ -316,7 +316,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][NFR-11] 비로그인 요청자의 모집 중 상세에는 canApply와 unmetReasons 필드가 없다")
+    @DisplayName("비로그인 요청자의 모집 중 상세에는 canApply와 unmetReasons 필드가 없다")
     void anonymousHasNoEligibilityFields() {
         // given
         long id = basecamp("RECRUITING");
@@ -331,7 +331,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 신뢰 단계 0인 로그인 회원의 모집 중 상세는 canApply false에 TRUST_LEVEL 이유다")
+    @DisplayName("신뢰 단계 0인 로그인 회원의 모집 중 상세는 canApply false에 TRUST_LEVEL 이유다")
     void trustLevelZeroGetsTrustLevelReason() {
         // given
         long id = basecamp("RECRUITING");
@@ -346,7 +346,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 조건을 충족한 회원의 모집 중 상세는 canApply true에 빈 unmetReasons다")
+    @DisplayName("조건을 충족한 회원의 모집 중 상세는 canApply true에 빈 unmetReasons다")
     void eligibleMemberCanApply() {
         // given
         long id = basecamp("RECRUITING");
@@ -361,7 +361,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-06] 캠프 리더와 대기 중인 신청자는 ALREADY_JOINED, 거절된 신청자는 REAPPLY_NOT_ALLOWED 이유다")
+    @DisplayName("캠프 리더와 대기 중인 신청자는 ALREADY_JOINED, 거절된 신청자는 REAPPLY_NOT_ALLOWED 이유다")
     void priorRelationGivesReasons() {
         // given
         long id = basecamp("RECRUITING");
@@ -398,7 +398,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12] 마감·확정된 베이스캠프의 상세에는 로그인해도 canApply와 unmetReasons 필드가 없다")
+    @DisplayName("마감·확정된 베이스캠프의 상세에는 로그인해도 canApply와 unmetReasons 필드가 없다")
     void notRecruitingHasNoEligibilityFields() {
         // given
         long closed = basecamp("CLOSED");
@@ -421,7 +421,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-09] 장소가 숨김·검토 대기·삭제이면 비로그인 상세는 200이고 spot 필드만 없다")
+    @DisplayName("장소가 숨김·검토 대기·삭제이면 비로그인 상세는 200이고 spot 필드만 없다")
     void anonymousDetailOmitsSpotWhenSpotIsNotActive() {
         for (String spotStatus : new String[] {"HIDDEN", "PENDING_REVIEW", "DELETED"}) {
             // given
@@ -445,7 +445,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-09] 장소가 숨겨진 모집 중 베이스캠프는 신청할 수 있는 회원에게도 spot과 canApply·unmetReasons 필드가 없다")
+    @DisplayName("장소가 숨겨진 모집 중 베이스캠프는 신청할 수 있는 회원에게도 spot과 canApply·unmetReasons 필드가 없다")
     void loggedInDetailOmitsSpotAndEligibilityWhenSpotIsHidden() {
         // given
         long id = basecamp("RECRUITING");
@@ -464,7 +464,7 @@ class BasecampDetailApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-12][BC-09][BC-23] 장소가 숨겨져도 확정된 베이스캠프의 멤버는 spot 없이 연락 수단을 그대로 본다")
+    @DisplayName("장소가 숨겨져도 확정된 베이스캠프의 멤버는 spot 없이 연락 수단을 그대로 본다")
     void confirmedMemberStillSeesContactWhenSpotIsHidden() {
         // given
         long id = confirmedBasecampWithContact();

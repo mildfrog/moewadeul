@@ -66,7 +66,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     private WireMockServer wireMock;
 
     @Test
-    @DisplayName("[F-09] 기상청과 천문연이 정상이면 단기·중기 예보, 출처, 오늘 한국 날짜의 출몰시각을 채운다")
+    @DisplayName("기상청과 천문연이 정상이면 단기·중기 예보, 출처, 오늘 한국 날짜의 출몰시각을 채운다")
     void fillsWeatherAndSunWhenBothApisSucceed() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -87,7 +87,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청이 500이면 빈 값을 돌려주고 천문연은 부르지 않는다")
+    @DisplayName("기상청이 500이면 빈 값을 돌려주고 천문연은 부르지 않는다")
     void returnsEmptyAndSkipsKasiWhenKmaFails() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -103,7 +103,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청은 성공하고 천문연만 실패하면 예보는 채우고 sun만 null이다")
+    @DisplayName("기상청은 성공하고 천문연만 실패하면 예보는 채우고 sun만 null이다")
     void leavesSunNullWhenOnlyKasiFails() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -121,7 +121,7 @@ class SpotWeatherQueryServiceIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"HIDDEN", "DELETED", "PENDING_REVIEW"})
-    @DisplayName("[F-09] 숨김, 삭제, 검토 대기 상태의 장소는 외부 API를 부르지 않고 NOT_FOUND로 거부한다")
+    @DisplayName("숨김, 삭제, 검토 대기 상태의 장소는 외부 API를 부르지 않고 NOT_FOUND로 거부한다")
     void rejectsInactiveSpotWithoutCallingApis(String status) {
         // given
         long spotId = insertSeoulCampsite(status);
@@ -136,7 +136,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 없는 장소 ID는 외부 API를 부르지 않고 NOT_FOUND로 거부한다")
+    @DisplayName("없는 장소 ID는 외부 API를 부르지 않고 NOT_FOUND로 거부한다")
     void rejectsMissingSpotWithoutCallingApis() {
         // given
         stubAllSuccess();
@@ -150,7 +150,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 같은 장소를 같은 발표 시각에 두 번 조회하면 기상청·천문연은 오퍼레이션마다 한 번만 부른다")
+    @DisplayName("같은 장소를 같은 발표 시각에 두 번 조회하면 기상청·천문연은 오퍼레이션마다 한 번만 부른다")
     void callsEachApiOnceForSameSpotAndPublishTime() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -168,7 +168,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-06] 같은 격자의 다른 장소는 기상청 단기예보를 다시 부르지 않고, 같은 0.1도 칸이면 출몰시각도 다시 부르지 않는다")
+    @DisplayName("같은 격자의 다른 장소는 기상청 단기예보를 다시 부르지 않고, 같은 0.1도 칸이면 출몰시각도 다시 부르지 않는다")
     void sharesForecastAndSunTimesBetweenNearbySpots() {
         // given
         long firstSpot = insertSeoulCampsite("ACTIVE");
@@ -185,7 +185,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 기상청이 실패한 결과는 캐시에 두지 않아서, 다음 조회가 기상청을 다시 불러 예보를 받는다")
+    @DisplayName("기상청이 실패한 결과는 캐시에 두지 않아서, 다음 조회가 기상청을 다시 불러 예보를 받는다")
     void doesNotCacheFailedForecast() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -202,7 +202,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09][NFR-05] 천문연이 실패한 출몰시각은 캐시에 두지 않아서, 다음 조회가 천문연을 다시 부른다")
+    @DisplayName("천문연이 실패한 출몰시각은 캐시에 두지 않아서, 다음 조회가 천문연을 다시 부른다")
     void doesNotCacheFailedSunTimes() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -221,7 +221,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 같은 발표를 캐시에서 읽어도 단기예보는 조회한 시각 이후 항목만 준다")
+    @DisplayName("같은 발표를 캐시에서 읽어도 단기예보는 조회한 시각 이후 항목만 준다")
     void filtersCachedShortTermByRequestTime() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");
@@ -247,7 +247,7 @@ class SpotWeatherQueryServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-09] 새 단기예보 발표를 조회할 수 있게 되면 서버는 캐시를 쓰지 않고 기상청을 다시 부른다")
+    @DisplayName("새 단기예보 발표를 조회할 수 있게 되면 서버는 캐시를 쓰지 않고 기상청을 다시 부른다")
     void callsKmaAgainWhenNextShortTermPublishIsAvailable() {
         // given
         long spotId = insertSeoulCampsite("ACTIVE");

@@ -61,7 +61,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 휴양림 적재를 시작하면 실행 기록 ID를 바로 돌려주고, 작업이 끝나면 그 기록이 COMPLETED가 된다")
+    @DisplayName("휴양림 적재를 시작하면 실행 기록 ID를 바로 돌려주고, 작업이 끝나면 그 기록이 COMPLETED가 된다")
     void launchedForestLoadCompletes() throws InterruptedException {
         // when
         long runId = syncJobLauncher.launch(SyncJobType.FOREST, adminId);
@@ -77,7 +77,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 공원 경계 적재를 시작하면 실행 기록 ID를 바로 돌려주고, 작업이 끝나면 그 기록이 COMPLETED가 된다")
+    @DisplayName("공원 경계 적재를 시작하면 실행 기록 ID를 바로 돌려주고, 작업이 끝나면 그 기록이 COMPLETED가 된다")
     void launchedParkBoundaryLoadCompletes() throws InterruptedException {
         // when
         long runId = syncJobLauncher.launch(SyncJobType.PARK_BOUNDARY, adminId);
@@ -90,7 +90,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 시작한 작업이 실패하면 실행 기록이 FAILED가 되고 오류 메시지가 남는다")
+    @DisplayName("시작한 작업이 실패하면 실행 기록이 FAILED가 되고 오류 메시지가 남는다")
     void launchedJobFailureIsRecorded() throws InterruptedException {
         // given
 
@@ -105,7 +105,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 종류의 작업이 실행 중이면 SYNC_JOB_ALREADY_RUNNING을 던지고 실행 기록을 만들지 않는다")
+    @DisplayName("같은 종류의 작업이 실행 중이면 SYNC_JOB_ALREADY_RUNNING을 던지고 실행 기록을 만들지 않는다")
     void launchWhileRunningIsRejected() {
         // given
         insertRunningRun(SyncJobType.FOREST, clock.instant());
@@ -119,7 +119,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자가 작업을 시작하면 같은 요청의 감사 로그가 한 줄 남고, 실행 중이라 거부된 요청은 남기지 않는다")
+    @DisplayName("관리자가 작업을 시작하면 같은 요청의 감사 로그가 한 줄 남고, 실행 중이라 거부된 요청은 남기지 않는다")
     void adminLaunchIsAudited() throws InterruptedException {
         // when
         long runId = syncJobLauncher.launch(SyncJobType.FOREST, adminId);
@@ -135,7 +135,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 이미 같은 종류가 실행 중이라 거부된 관리자 요청은 감사 로그를 남기지 않는다")
+    @DisplayName("이미 같은 종류가 실행 중이라 거부된 관리자 요청은 감사 로그를 남기지 않는다")
     void rejectedLaunchIsNotAudited() {
         // given
         insertRunningRun(SyncJobType.FOREST, clock.instant());
@@ -149,7 +149,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 박지 재판정을 시작하면 작업이 끝난 뒤 실행 기록이 COMPLETED가 되고, 경계 안 박지에 공원 경고가 붙는다")
+    @DisplayName("박지 재판정을 시작하면 작업이 끝난 뒤 실행 기록이 COMPLETED가 되고, 경계 안 박지에 공원 경고가 붙는다")
     void launchedBakjiRejudgeCompletes() throws InterruptedException {
         // given
         long areaId = protectedAreaFixture.insert(aProtectedArea()
@@ -168,7 +168,7 @@ class SyncJobLauncherIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 공원 경계 적재가 성공하면 이어서 박지 재판정 실행 기록이 생겨 COMPLETED가 되고, 새 경계 안 박지에 공원 경고가 붙는다")
+    @DisplayName("공원 경계 적재가 성공하면 이어서 박지 재판정 실행 기록이 생겨 COMPLETED가 되고, 새 경계 안 박지에 공원 경고가 붙는다")
     void parkBoundaryLoadChainsBakjiRejudge() throws InterruptedException {
         // given
         long spotId = insertBakji("북한산 안 박지", 37.65, 126.95);

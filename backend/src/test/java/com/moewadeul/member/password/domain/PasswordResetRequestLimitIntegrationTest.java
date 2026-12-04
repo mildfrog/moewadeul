@@ -46,7 +46,7 @@ class PasswordResetRequestLimitIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("[F-02][PW-05] 가입된 이메일과 없는 이메일에 같은 순서로 요청하면 통과와 한도의 순서가 같다")
+    @DisplayName("가입된 이메일과 없는 이메일에 같은 순서로 요청하면 통과와 한도의 순서가 같다")
     void registeredAndUnknownEmailGetSameOutcomeSequence() {
         // given
         Member member = newMember(TestSequence.email());
@@ -62,7 +62,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 한도 예외에는 Retry-After로 쓸 양수 시간이 있다. 간격에 걸리면 남은 간격, 하루 한도에 걸리면 구간 끝까지다")
+    @DisplayName("한도 예외에는 Retry-After로 쓸 양수 시간이 있다. 간격에 걸리면 남은 간격, 하루 한도에 걸리면 구간 끝까지다")
     void limitedExceptionCarriesPositiveWaitTime() {
         // given
         String email = TestSequence.email();
@@ -92,7 +92,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 60초가 지나면 통과하고, 24시간에 5번을 넘기면 막히고, 구간이 끝나는 정각에 풀린다")
+    @DisplayName("60초가 지나면 통과하고, 24시간에 5번을 넘기면 막히고, 구간이 끝나는 정각에 풀린다")
     void intervalAndDailyLimitReleaseOverTime() {
         // given
         String email = TestSequence.email();
@@ -127,7 +127,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 한도에 걸린 요청은 이벤트도 IP·이메일 횟수도 늘리지 않는다")
+    @DisplayName("한도에 걸린 요청은 이벤트도 IP·이메일 횟수도 늘리지 않는다")
     void limitedRequestChangesNothing() {
         // given
         Member member = newMember(TestSequence.email());
@@ -146,7 +146,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 같은 IP로 서로 다른 이메일 21개를 보내면 21번째가 막히고 IP 횟수는 20이다")
+    @DisplayName("같은 IP로 서로 다른 이메일 21개를 보내면 21번째가 막히고 IP 횟수는 20이다")
     void ipLimitBlocksTwentyFirstEmail() {
         // when
         List<Outcome> outcomes = new ArrayList<>();
@@ -162,7 +162,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 이메일 행이 막아서 던질 때 IP 행의 횟수는 늘지 않고, 새 IP의 행도 남지 않는다")
+    @DisplayName("이메일 행이 막아서 던질 때 IP 행의 횟수는 늘지 않고, 새 IP의 행도 남지 않는다")
     void emailBlockDoesNotCountAgainstIp() {
         // given
         String email = TestSequence.email();
@@ -181,7 +181,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 테이블에는 원문 이메일과 IP가 없고, 키는 접두사를 붙인 64자 해시다")
+    @DisplayName("테이블에는 원문 이메일과 IP가 없고, 키는 접두사를 붙인 64자 해시다")
     void tableKeepsOnlyHashedKeys() {
         // given
         String email = "Hashed.Only@Example.com";
@@ -203,7 +203,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 요청 트랜잭션이 롤백되면 한도 행도 이벤트도 남지 않는다")
+    @DisplayName("요청 트랜잭션이 롤백되면 한도 행도 이벤트도 남지 않는다")
     void rolledBackRequestLeavesNoRowsOrEvents() {
         // given
         Member member = newMember(TestSequence.email());
@@ -221,7 +221,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 대소문자가 달라도 같은 이메일로 센다")
+    @DisplayName("대소문자가 달라도 같은 이메일로 센다")
     void emailCaseDoesNotChangeTheLimit() {
         // given
         requestService.request("Mixed.Case@Example.com", CLIENT_IP);
@@ -238,7 +238,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 탈퇴한 회원은 이벤트가 없지만 한도는 똑같이 센다")
+    @DisplayName("탈퇴한 회원은 이벤트가 없지만 한도는 똑같이 센다")
     void withdrawnMemberIsCountedWithoutEvent() {
         // given
         Member member = newMember(TestSequence.email());
@@ -257,7 +257,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 한도를 통과하면 가입된 이메일에만 이벤트가 1건 생긴다")
+    @DisplayName("한도를 통과하면 가입된 이메일에만 이벤트가 1건 생긴다")
     void passedRequestStillRecordsEventOnlyForRegisteredEmail() {
         // given
         Member member = newMember(TestSequence.email());
@@ -278,7 +278,7 @@ class PasswordResetRequestLimitIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-05] 요청 IP가 비어 있으면 IllegalArgumentException이고 아무것도 남지 않는다")
+    @DisplayName("요청 IP가 비어 있으면 IllegalArgumentException이고 아무것도 남지 않는다")
     void blankRequestIpIsRejected() {
         assertThatThrownBy(() -> requestService.request(TestSequence.email(), " "))
                 .isInstanceOf(IllegalArgumentException.class);

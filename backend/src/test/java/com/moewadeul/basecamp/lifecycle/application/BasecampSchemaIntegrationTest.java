@@ -37,7 +37,7 @@ class BasecampSchemaIntegrationTest {
     JdbcTemplate jdbcTemplate;
 
     @Test
-    @DisplayName("[ADR-001] 마이그레이션을 적용하면 베이스캠프·합류 신청·멤버 테이블이 모두 만들어진다")
+    @DisplayName("마이그레이션을 적용하면 베이스캠프·합류 신청·멤버 테이블이 모두 만들어진다")
     void basecampTablesExistAfterMigration() {
         // given
 
@@ -53,7 +53,7 @@ class BasecampSchemaIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(ints = {2, 6})
-    @DisplayName("[BC-02] 정원이 2명이나 6명인 베이스캠프는 저장된다")
+    @DisplayName("정원이 2명이나 6명인 베이스캠프는 저장된다")
     void basecampWithBoundaryCapacityIsSaved(int capacity) {
         // given
         long leaderId =
@@ -69,7 +69,7 @@ class BasecampSchemaIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 7})
-    @DisplayName("[BC-02] 정원이 2~6명 밖인 베이스캠프는 저장할 수 없다")
+    @DisplayName("정원이 2~6명 밖인 베이스캠프는 저장할 수 없다")
     void basecampWithCapacityOutOfRangeIsRejected(int capacity) {
         // given
         long leaderId =
@@ -84,7 +84,7 @@ class BasecampSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-07] 같은 회원이 같은 베이스캠프에 합류 신청 행을 두 개 만들 수 없다")
+    @DisplayName("같은 회원이 같은 베이스캠프에 합류 신청 행을 두 개 만들 수 없다")
     void memberCannotApplyToSameBasecampTwice() {
         // given
         long basecampId = insertBasecampWithLeader();
@@ -97,7 +97,7 @@ class BasecampSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-07] 같은 회원이 다른 베이스캠프에는 합류를 신청할 수 있다")
+    @DisplayName("같은 회원이 다른 베이스캠프에는 합류를 신청할 수 있다")
     void memberCanApplyToDifferentBasecamps() {
         // given
         long firstBasecampId = insertBasecampWithLeader();
@@ -114,7 +114,7 @@ class BasecampSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-07][BC-22] 같은 회원이 같은 베이스캠프에 멤버 행을 두 개 만들 수 없다")
+    @DisplayName("같은 회원이 같은 베이스캠프에 멤버 행을 두 개 만들 수 없다")
     void memberCannotJoinSameBasecampTwice() {
         // given
         long basecampId = insertBasecampWithLeader();
@@ -127,7 +127,7 @@ class BasecampSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[BC-05][BC-21] 동성만 조건과 임박 탈퇴 표시는 값을 주지 않으면 false로 저장된다")
+    @DisplayName("동성만 조건과 임박 탈퇴 표시는 값을 주지 않으면 false로 저장된다")
     void sameGenderOnlyAndEarlyLeaveDefaultToFalse() {
         // given
         long basecampId = insertBasecampWithLeader();
@@ -147,7 +147,7 @@ class BasecampSchemaIntegrationTest {
     }
 
     @Test
-    @DisplayName("[ADR-001] 없는 장소를 가리키는 베이스캠프는 저장할 수 없다")
+    @DisplayName("없는 장소를 가리키는 베이스캠프는 저장할 수 없다")
     void basecampMustReferenceExistingSpot() {
         // given
         long leaderId =

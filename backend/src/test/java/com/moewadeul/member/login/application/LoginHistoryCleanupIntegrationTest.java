@@ -35,7 +35,7 @@ class LoginHistoryCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-02][PV-06] 3개월보다 1초 더 오래된 로그인 기록은 지우고, 정확히 3개월 된 기록과 그보다 새 기록은 남긴다")
+    @DisplayName("3개월보다 1초 더 오래된 로그인 기록은 지우고, 정확히 3개월 된 기록과 그보다 새 기록은 남긴다")
     void deletesOnlyRecordsOlderThanThreeMonths() {
         Instant cutoff = cutoff();
         long older = insertRecord(cutoff.minus(ONE_SECOND));
@@ -51,7 +51,7 @@ class LoginHistoryCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PV-06] 3개월은 일수가 아니라 달력 기준이라, 5월 31일에는 2월 28일보다 오래된 기록만 지운다")
+    @DisplayName("3개월은 일수가 아니라 달력 기준이라, 5월 31일에는 2월 28일보다 오래된 기록만 지운다")
     void cutoffFollowsCalendarMonths() {
         clock.setInstant(Instant.parse("2026-05-31T03:00:00Z"));
         long older = insertRecord(Instant.parse("2026-02-28T02:59:59Z"));
@@ -65,7 +65,7 @@ class LoginHistoryCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PV-06] 시계가 움직여 3개월을 넘기면 그때부터 삭제 대상이 된다")
+    @DisplayName("시계가 움직여 3개월을 넘기면 그때부터 삭제 대상이 된다")
     void recordBecomesDeletableWhenClockPassesRetention() {
         long id = insertRecord(clock.instant());
 
@@ -79,7 +79,7 @@ class LoginHistoryCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PV-06] 한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 새 기록은 남긴다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 새 기록은 남긴다")
     void deletesAllExpiredRowsBeyondBatchSize() {
         int total = LoginHistoryCleanupService.BATCH_SIZE + 1;
         insertExpiredRecords(total);
@@ -93,7 +93,7 @@ class LoginHistoryCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PV-06] 지울 것이 없으면 0을 돌려준다")
+    @DisplayName("지울 것이 없으면 0을 돌려준다")
     void returnsZeroWhenNothingToDelete() {
         insertRecord(clock.instant());
 

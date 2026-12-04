@@ -64,7 +64,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 캠프 리더가 연락 수단을 등록하면 200이고 저장된다")
+    @DisplayName("캠프 리더가 연락 수단을 등록하면 200이고 저장된다")
     void leaderRegistersContact() {
         // when
         MvcTestResult result = send(HttpMethod.PUT, "/contact", leaderSession, contactBody(CONTACT));
@@ -76,7 +76,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 연락 수단은 확정된 뒤에야 멤버의 상세 응답에 나타나고, 확정 전에는 필드가 없다")
+    @DisplayName("연락 수단은 확정된 뒤에야 멤버의 상세 응답에 나타나고, 확정 전에는 필드가 없다")
     void contactAppearsToMemberOnlyAfterConfirm() {
         // given
         assertThat(send(HttpMethod.PUT, "/contact", leaderSession, contactBody(CONTACT)))
@@ -99,7 +99,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 취소된 베이스캠프에 연락 수단을 등록하면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("취소된 베이스캠프에 연락 수단을 등록하면 409 BASECAMP_INVALID_STATE다")
     void contactRejectsCanceledBasecamp() {
         // given
         fixture.setStatus(basecampId, "CANCELED");
@@ -113,7 +113,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-23] 캠프 리더가 아닌 멤버가 연락 수단을 등록하면 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND다")
+    @DisplayName("캠프 리더가 아닌 멤버가 연락 수단을 등록하면 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND다")
     void contactRequiresLeader() {
         // when
         MvcTestResult byMember = send(HttpMethod.PUT, "/contact", memberSession, contactBody(CONTACT));
@@ -127,7 +127,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-02] 정원만 보내면 정원이 늘고 제목, 설명, 합류 조건은 그대로다")
+    @DisplayName("정원만 보내면 정원이 늘고 제목, 설명, 합류 조건은 그대로다")
     void capacityIncreaseKeepsUnsentFields() {
         // given
         Map<String, Object> before = fixture.basecampRow(basecampId);
@@ -146,7 +146,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 제목과 설명을 고치면 보낸 값으로 바뀌고 정원은 그대로다")
+    @DisplayName("제목과 설명을 고치면 보낸 값으로 바뀌고 정원은 그대로다")
     void titleAndDescriptionAreReplaced() {
         // when
         MvcTestResult result =
@@ -161,7 +161,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-11] 정원이 차서 자동 마감된 베이스캠프의 정원을 늘리면 다시 RECRUITING이 된다")
+    @DisplayName("정원이 차서 자동 마감된 베이스캠프의 정원을 늘리면 다시 RECRUITING이 된다")
     void capacityIncreaseReopensAutoClosedBasecamp() {
         // given
         fixture.setCapacity(basecampId, 2);
@@ -179,7 +179,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-02] 정원을 줄이면 400 BASECAMP_CAPACITY_INVALID이고, 2~6명 밖의 값도 같은 오류다")
+    @DisplayName("정원을 줄이면 400 BASECAMP_CAPACITY_INVALID이고, 2~6명 밖의 값도 같은 오류다")
     void capacityDecreaseAndOutOfRangeAreRejected() {
         // when
         MvcTestResult decrease = send(HttpMethod.PATCH, "", leaderSession, "{\"capacity\":3}");
@@ -192,7 +192,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 확정된 베이스캠프를 고치면 409 BASECAMP_INVALID_STATE다")
+    @DisplayName("확정된 베이스캠프를 고치면 409 BASECAMP_INVALID_STATE다")
     void reviseRejectsConfirmedBasecamp() {
         // given
         fixture.setStatus(basecampId, "CONFIRMED");
@@ -206,7 +206,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-05] sameGenderOnly를 true로 보내면 캠프 리더의 본인확인 성별이 저장되고, 보낸 합류 조건이 이전 조건을 통째로 바꾼다")
+    @DisplayName("sameGenderOnly를 true로 보내면 캠프 리더의 본인확인 성별이 저장되고, 보낸 합류 조건이 이전 조건을 통째로 바꾼다")
     void joinConditionReplacesWholeConditionWithLeaderGender() {
         // given
         assertThat(
@@ -232,7 +232,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-05] 합류 조건에서 sameGenderOnly를 빼고 보내면 동성 조건 없이 보낸 값만 저장된다")
+    @DisplayName("합류 조건에서 sameGenderOnly를 빼고 보내면 동성 조건 없이 보낸 값만 저장된다")
     void joinConditionWithoutSameGenderOnly() {
         // when
         MvcTestResult result = send(HttpMethod.PATCH, "", leaderSession, "{\"joinCondition\":{\"minTrustLevel\":2}}");
@@ -246,7 +246,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-05] 연령대의 한쪽만 보내면 400 INVALID_INPUT이고 합류 조건은 그대로다")
+    @DisplayName("연령대의 한쪽만 보내면 400 INVALID_INPUT이고 합류 조건은 그대로다")
     void halfAgeGroupIsRejected() {
         // when
         MvcTestResult result = send(HttpMethod.PATCH, "", leaderSession, "{\"joinCondition\":{\"ageGroupMin\":20}}");
@@ -257,7 +257,7 @@ class BasecampEditApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14] 캠프 리더가 아닌 멤버가 고치면 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND다")
+    @DisplayName("캠프 리더가 아닌 멤버가 고치면 403 ACCESS_DENIED, 없는 베이스캠프는 404 NOT_FOUND다")
     void reviseRequiresLeader() {
         // when
         MvcTestResult byMember = send(HttpMethod.PATCH, "", memberSession, "{\"capacity\":5}");

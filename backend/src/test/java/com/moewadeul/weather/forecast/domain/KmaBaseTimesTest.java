@@ -15,7 +15,7 @@ class KmaBaseTimesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 02시 10분 전이면 단기예보는 전날 23시 발표를 쓴다")
+    @DisplayName("02시 10분 전이면 단기예보는 전날 23시 발표를 쓴다")
     void shortTermUsesPreviousDay23BeforeFirstPublishAvailable() {
         // when
         LocalDateTime base = KmaBaseTimes.shortTermBase(kst("2026-10-05T02:09:59"));
@@ -25,7 +25,7 @@ class KmaBaseTimesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 발표 10분 뒤부터 그 발표를 단기예보 기준으로 쓴다")
+    @DisplayName("발표 10분 뒤부터 그 발표를 단기예보 기준으로 쓴다")
     void shortTermUsesPublishFromTenMinutesAfter() {
         assertThat(KmaBaseTimes.shortTermBase(kst("2026-10-05T02:10:00")))
                 .isEqualTo(LocalDateTime.parse("2026-10-05T02:00:00"));
@@ -38,7 +38,7 @@ class KmaBaseTimesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 06시 10분 전이면 중기예보는 전날 18시 발표를 쓴다")
+    @DisplayName("06시 10분 전이면 중기예보는 전날 18시 발표를 쓴다")
     void midTermUsesPreviousDay18BeforeFirstPublishAvailable() {
         // when
         LocalDateTime base = KmaBaseTimes.midTermBase(kst("2026-10-05T06:09:59"));
@@ -48,7 +48,7 @@ class KmaBaseTimesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 발표 10분 뒤부터 그 발표를 중기예보 기준으로 쓴다")
+    @DisplayName("발표 10분 뒤부터 그 발표를 중기예보 기준으로 쓴다")
     void midTermUsesPublishFromTenMinutesAfter() {
         assertThat(KmaBaseTimes.midTermBase(kst("2026-10-05T06:10:00")))
                 .isEqualTo(LocalDateTime.parse("2026-10-05T06:00:00"));
@@ -59,7 +59,7 @@ class KmaBaseTimesTest {
     }
 
     @Test
-    @DisplayName("[F-09] 한국 시각 기준으로 계산한다. UTC 날짜가 달라도 한국 날짜를 따른다")
+    @DisplayName("한국 시각 기준으로 계산한다. UTC 날짜가 달라도 한국 날짜를 따른다")
     void usesKoreanTimeZone() {
         // given
         Instant now = Instant.parse("2026-10-04T16:30:00Z");

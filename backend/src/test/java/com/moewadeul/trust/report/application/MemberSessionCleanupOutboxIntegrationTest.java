@@ -86,7 +86,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21] 정지 확정 직후 세션 삭제가 한 번 실패해도 응답은 200이고, outbox 처리기가 옛 세션을 마저 지운다")
+    @DisplayName("정지 확정 직후 세션 삭제가 한 번 실패해도 응답은 200이고, outbox 처리기가 옛 세션을 마저 지운다")
     void reportActionFinishesSessionDeletionThroughOutbox() {
         long target = api.targetId;
         Cookie session = api.login(target);
@@ -108,7 +108,7 @@ class MemberSessionCleanupOutboxIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01] 탈퇴 직후 세션 삭제가 한 번 실패해도 탈퇴는 성공하고, outbox 처리기가 옛 세션을 마저 지운다")
+    @DisplayName("탈퇴 직후 세션 삭제가 한 번 실패해도 탈퇴는 성공하고, outbox 처리기가 옛 세션을 마저 지운다")
     void withdrawalFinishesSessionDeletionThroughOutbox() {
         long target = api.targetId;
         Cookie session = api.login(target);

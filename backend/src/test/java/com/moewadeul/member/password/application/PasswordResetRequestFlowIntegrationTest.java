@@ -71,7 +71,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 가입한 회원이 요청하면 PENDING 이벤트가 생기고, 발행하면 메일 1통과 30분짜리 토큰 행 1개가 생긴다")
+    @DisplayName("가입한 회원이 요청하면 PENDING 이벤트가 생기고, 발행하면 메일 1통과 30분짜리 토큰 행 1개가 생긴다")
     void registeredMemberGetsLinkAndTokenRow() {
         // given
         Member member = newMember("reset-one@example.com");
@@ -111,7 +111,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-04] 가입하지 않은 이메일은 이벤트도 토큰도 메일도 없고, 가입한 이메일과 똑같이 정상 반환한다")
+    @DisplayName("가입하지 않은 이메일은 이벤트도 토큰도 메일도 없고, 가입한 이메일과 똑같이 정상 반환한다")
     void unknownEmailLooksTheSameAndCreatesNothing() {
         // given
         Member member = newMember("known@example.com");
@@ -129,7 +129,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-04] 이메일 대소문자가 달라도 같은 회원을 찾는다")
+    @DisplayName("이메일 대소문자가 달라도 같은 회원을 찾는다")
     void emailCaseDoesNotMatter() {
         // given
         Member member = newMember("Mixed@Example.com");
@@ -145,7 +145,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 탈퇴한 회원은 이벤트도 메일도 없고, 미인증·활성·정지 회원은 메일을 1통씩 받는다")
+    @DisplayName("탈퇴한 회원은 이벤트도 메일도 없고, 미인증·활성·정지 회원은 메일을 1통씩 받는다")
     void onlyWithdrawnMemberGetsNothing() {
         // given
         Member withdrawn = newMember("withdrawn@example.com");
@@ -176,7 +176,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 처리기 시점에 탈퇴한 회원은 토큰도 메일도 없이 정상 종료한다")
+    @DisplayName("처리기 시점에 탈퇴한 회원은 토큰도 메일도 없이 정상 종료한다")
     void memberWithdrawnBeforeHandlingGetsNothing() {
         // given
         Member member = newMember("late-withdrawn@example.com");
@@ -194,7 +194,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 요청 트랜잭션이 롤백되면 이벤트도 토큰도 메일도 남지 않는다")
+    @DisplayName("요청 트랜잭션이 롤백되면 이벤트도 토큰도 메일도 남지 않는다")
     void rolledBackRequestLeavesNothing() {
         // given
         Member member = newMember("rollback@example.com");
@@ -215,7 +215,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 토큰 원값은 DB 어디에도 없고 token_hash는 원값의 SHA-256 해시다")
+    @DisplayName("토큰 원값은 DB 어디에도 없고 token_hash는 원값의 SHA-256 해시다")
     void rawTokenIsNotStored() {
         // given
         Member member = newMember("hash-only@example.com");
@@ -234,7 +234,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 메일 발송이 실패하면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다시 발송한다")
+    @DisplayName("메일 발송이 실패하면 이벤트는 PENDING으로 남고, 재시도 간격이 지난 뒤 다시 발송한다")
     void failedMailIsRetriedAfterRetryDelay() {
         // given
         Member member = newMember("retry@example.com");
@@ -264,7 +264,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 같은 이벤트를 처리기가 두 번 처리하면 두 메일의 링크가 같고 토큰 행은 하나이며, 먼저 받은 링크로 재설정된다")
+    @DisplayName("같은 이벤트를 처리기가 두 번 처리하면 두 메일의 링크가 같고 토큰 행은 하나이며, 먼저 받은 링크로 재설정된다")
     void duplicateDeliveryResendsSameToken() {
         // given
         Member member = newMember("twice@example.com");
@@ -285,7 +285,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 메일 서버 장애가 길어 유효 시간이 지난 뒤 같은 이벤트를 다시 보내면 같은 링크가 다시 보낸 시각부터 30분 유효하다")
+    @DisplayName("메일 서버 장애가 길어 유효 시간이 지난 뒤 같은 이벤트를 다시 보내면 같은 링크가 다시 보낸 시각부터 30분 유효하다")
     void lateResendRenewsSameToken() {
         // given
         Member member = newMember("late@example.com");
@@ -306,7 +306,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 재설정을 다시 요청해 새 메일이 나가면 이전 메일의 링크는 쓸 수 없고 살아 있는 토큰은 새 것 하나다")
+    @DisplayName("재설정을 다시 요청해 새 메일이 나가면 이전 메일의 링크는 쓸 수 없고 살아 있는 토큰은 새 것 하나다")
     void newRequestInvalidatesEarlierUnusedToken() {
         // given
         Member member = newMember("again@example.com");
@@ -331,7 +331,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 새 요청으로 끊긴 토큰의 옛 이벤트를 다시 처리하면 메일을 보내지 않고 새 링크만 쓸 수 있다")
+    @DisplayName("새 요청으로 끊긴 토큰의 옛 이벤트를 다시 처리하면 메일을 보내지 않고 새 링크만 쓸 수 있다")
     void staleEventAfterNewRequestSendsNothing() {
         // given
         Member member = newMember("stale@example.com");
@@ -353,7 +353,7 @@ class PasswordResetRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-02][PW-02] 이미 재설정에 쓴 토큰의 이벤트를 다시 처리하면 메일을 보내지 않는다")
+    @DisplayName("이미 재설정에 쓴 토큰의 이벤트를 다시 처리하면 메일을 보내지 않는다")
     void usedTokenEventSendsNothing() {
         // given
         Member member = newMember("used@example.com");

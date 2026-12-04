@@ -44,7 +44,7 @@ class CommunityPostLikeControllerTest {
     private CommunityPostLikeService communityPostLikeService;
 
     @Test
-    @DisplayName("[F-29][CM-05] 인증 회원이 PUT으로 좋아요를 누르면 로그인한 회원 ID로 서비스를 부르고 liked와 likeCount를 응답한다")
+    @DisplayName("인증 회원이 PUT으로 좋아요를 누르면 로그인한 회원 ID로 서비스를 부르고 liked와 likeCount를 응답한다")
     void putLikeReturnsLikedAndCount() {
         // given
         when(communityPostLikeService.like(MEMBER_ID, 9L)).thenReturn(new CommunityPostLikeResult(true, 4L));
@@ -61,7 +61,7 @@ class CommunityPostLikeControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 인증 회원이 DELETE로 좋아요를 취소하면 로그인한 회원 ID로 서비스를 부르고 liked와 likeCount를 응답한다")
+    @DisplayName("인증 회원이 DELETE로 좋아요를 취소하면 로그인한 회원 ID로 서비스를 부르고 liked와 likeCount를 응답한다")
     void deleteLikeReturnsUnlikedAndCount() {
         // given
         when(communityPostLikeService.unlike(MEMBER_ID, 9L)).thenReturn(new CommunityPostLikeResult(false, 3L));
@@ -79,7 +79,7 @@ class CommunityPostLikeControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 로그인하지 않은 사용자가 좋아요를 누르거나 취소하면 401 AUTHENTICATION_REQUIRED를 응답한다")
+    @DisplayName("로그인하지 않은 사용자가 좋아요를 누르거나 취소하면 401 AUTHENTICATION_REQUIRED를 응답한다")
     void anonymousCannotLike() {
         // when
         MvcTestResult put = mvc.put().uri(LIKE).with(csrf()).exchange();
@@ -94,7 +94,7 @@ class CommunityPostLikeControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-05] 이메일 인증을 마치지 않은 회원이 좋아요를 누르거나 취소하면 403 MEMBER_NOT_VERIFIED를 응답한다")
+    @DisplayName("이메일 인증을 마치지 않은 회원이 좋아요를 누르거나 취소하면 403 MEMBER_NOT_VERIFIED를 응답한다")
     void unverifiedMemberCannotLike() {
         // when
         MvcTestResult put = mvc.put().uri(LIKE).with(unverified()).with(csrf()).exchange();
@@ -110,7 +110,7 @@ class CommunityPostLikeControllerTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-03] 서비스가 던진 NOT_FOUND를 좋아요 누르기와 취소에서 404로 응답한다")
+    @DisplayName("서비스가 던진 NOT_FOUND를 좋아요 누르기와 취소에서 404로 응답한다")
     void missingPostIsNotFound() {
         // given
         when(communityPostLikeService.like(anyLong(), anyLong()))

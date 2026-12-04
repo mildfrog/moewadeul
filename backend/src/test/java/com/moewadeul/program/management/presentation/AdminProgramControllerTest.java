@@ -63,7 +63,7 @@ class AdminProgramControllerTest {
     private ProgramQueryService programQueryService;
 
     @Test
-    @DisplayName("[F-17] 로그인하지 않았거나 관리자가 아닌 회원이 행사 관리 API를 부르면 401, 403이다")
+    @DisplayName("로그인하지 않았거나 관리자가 아닌 회원이 행사 관리 API를 부르면 401, 403이다")
     void programApisRequireAdmin() {
         MvcTestResult anonymousCreate = mvc.post().uri(PROGRAMS).with(csrf()).exchange();
         MvcTestResult anonymousList =
@@ -84,7 +84,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 관리자라도 행사 변경 요청에 CSRF 토큰이 없으면 403이다")
+    @DisplayName("관리자라도 행사 변경 요청에 CSRF 토큰이 없으면 403이다")
     void programWithoutCsrfIsForbidden() {
         MvcTestResult result = mvc.post()
                 .uri(PROGRAMS)
@@ -98,7 +98,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 등록은 로그인한 관리자 ID로 서비스를 부르고 201과 programId를 응답한다")
+    @DisplayName("행사 등록은 로그인한 관리자 ID로 서비스를 부르고 201과 programId를 응답한다")
     void createProgramReturnsCreated() {
         when(programAdminService.createOnce(eq(ADMIN_ID), eq("key-1"), any(ProgramCreateCommand.class)))
                 .thenReturn(31L);
@@ -115,7 +115,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 등록의 필수 값이 없거나 범위를 벗어나면 400 INVALID_INPUT과 fieldErrors이다")
+    @DisplayName("행사 등록의 필수 값이 없거나 범위를 벗어나면 400 INVALID_INPUT과 fieldErrors이다")
     void createProgramRejectsInvalidBody() {
         String body = validCreateBody()
                 .replace("\"capacity\":200", "\"capacity\":1001")
@@ -138,7 +138,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 서비스가 던진 INVALID_INPUT은 400으로 응답한다")
+    @DisplayName("서비스가 던진 INVALID_INPUT은 400으로 응답한다")
     void createProgramMapsInvalidInput() {
         when(programAdminService.createOnce(anyLong(), anyString(), any(ProgramCreateCommand.class)))
                 .thenThrow(new BusinessException(CommonErrorCode.INVALID_INPUT, "시각 순서가 틀립니다."));
@@ -150,7 +150,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 수정은 보낸 필드만 서비스에 넘기고, spotId를 null로 보내면 요청에 있는 null로 넘긴다")
+    @DisplayName("행사 수정은 보낸 필드만 서비스에 넘기고, spotId를 null로 보내면 요청에 있는 null로 넘긴다")
     void reviseProgramPassesPresentFieldsOnly() {
         when(programAdminService.revise(eq(ADMIN_ID), eq(9L), any(ProgramReviseCommand.class)))
                 .thenReturn(programDetail());
@@ -172,7 +172,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 수정에 보내지 않은 spotId는 요청에 없는 것으로 넘긴다")
+    @DisplayName("행사 수정에 보내지 않은 spotId는 요청에 없는 것으로 넘긴다")
     void reviseProgramTreatsMissingSpotIdAsAbsent() {
         when(programAdminService.revise(anyLong(), anyLong(), any(ProgramReviseCommand.class)))
                 .thenReturn(programDetail());
@@ -187,7 +187,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 수정에 고칠 필드가 없거나 값이 범위를 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("행사 수정에 고칠 필드가 없거나 값이 범위를 벗어나면 400 INVALID_INPUT이다")
     void reviseProgramRejectsInvalidBody() {
         MvcTestResult empty = patch(admin(), PROGRAMS + "/9", "{}");
         MvcTestResult outOfRange = patch(admin(), PROGRAMS + "/9", "{\"capacity\":0,\"title\":\" \"}");
@@ -205,7 +205,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 서비스가 던진 PROGRAM_CAPACITY_DECREASE, PROGRAM_INVALID_STATE는 409, NOT_FOUND는 404로 응답한다")
+    @DisplayName("서비스가 던진 PROGRAM_CAPACITY_DECREASE, PROGRAM_INVALID_STATE는 409, NOT_FOUND는 404로 응답한다")
     void reviseAndCancelProgramMapErrors() {
         when(programAdminService.revise(eq(ADMIN_ID), eq(1L), any(ProgramReviseCommand.class)))
                 .thenThrow(new BusinessException(ProgramErrorCode.PROGRAM_CAPACITY_DECREASE));
@@ -230,7 +230,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 행사 취소는 행사 ID, 상태, 함께 취소된 신청 수를 응답한다")
+    @DisplayName("행사 취소는 행사 ID, 상태, 함께 취소된 신청 수를 응답한다")
     void cancelProgramReturnsResult() {
         when(programAdminService.cancel(ADMIN_ID, 9L)).thenReturn(new ProgramCancelResult(9L, "CANCELED", 4));
 
@@ -246,7 +246,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청자 목록은 회원 ID와 닉네임만 담아 응답하고 status를 서비스에 넘긴다")
+    @DisplayName("신청자 목록은 회원 ID와 닉네임만 담아 응답하고 status를 서비스에 넘긴다")
     void applicationsReturnsApplicants() {
         var item = new ProgramApplicantItem(
                 7L,
@@ -290,7 +290,7 @@ class AdminProgramControllerTest {
     }
 
     @Test
-    @DisplayName("[F-17] 신청자 목록의 status가 허용 값이 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
+    @DisplayName("신청자 목록의 status가 허용 값이 아니거나 size가 1~50을 벗어나면 400 INVALID_INPUT이다")
     void applicationsRejectInvalidParameters() {
         for (String[] param : new String[][] {{"status", "PENDING"}, {"size", "51"}, {"size", "0"}, {"page", "-1"}}) {
             MvcTestResult result = mvc.get()

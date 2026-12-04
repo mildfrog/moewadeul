@@ -64,7 +64,7 @@ class LoginSessionCommitRaceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 컨트롤러가 회원을 확인한 뒤 세션이 저장되기 전에 재설정이 끝나도, 저장된 세션은 지워지고 그 쿠키는 401이다")
+    @DisplayName("컨트롤러가 회원을 확인한 뒤 세션이 저장되기 전에 재설정이 끝나도, 저장된 세션은 지워지고 그 쿠키는 401이다")
     void resetBetweenControllerCheckAndSessionSaveLeavesNoSession() throws Exception {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
 
@@ -80,7 +80,7 @@ class LoginSessionCommitRaceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-12] 컨트롤러가 회원을 확인한 뒤 세션이 저장되기 전에 이용 정지가 확정돼도, 저장된 세션은 지워진다")
+    @DisplayName("컨트롤러가 회원을 확인한 뒤 세션이 저장되기 전에 이용 정지가 확정돼도, 저장된 세션은 지워진다")
     void suspensionBetweenControllerCheckAndSessionSaveLeavesNoSession() throws Exception {
         Member member = memberFixture.saveWithPassword(OLD_PASSWORD);
 

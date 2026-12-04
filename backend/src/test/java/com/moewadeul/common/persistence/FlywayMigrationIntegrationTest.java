@@ -24,7 +24,7 @@ class FlywayMigrationIntegrationTest {
     Flyway flyway;
 
     @Test
-    @DisplayName("[ADR-001] 빈 DB에 마이그레이션이 모두 적용되고 회원·세션 테이블이 만들어진다")
+    @DisplayName("빈 DB에 마이그레이션이 모두 적용되고 회원·세션 테이블이 만들어진다")
     void migrationsAreAppliedToEmptyDatabase() {
         // given
 
@@ -52,7 +52,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-06] 이메일은 대소문자만 달라도 중복으로 거부한다")
+    @DisplayName("이메일은 대소문자만 달라도 중복으로 거부한다")
     void emailUniquenessIgnoresCase() {
         // given
         insertMember("Alice@Example.com", "alice1");
@@ -62,7 +62,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-05] 탈퇴 회원처럼 이메일이 NULL인 회원 여러 명을 둘 수 있다")
+    @DisplayName("탈퇴 회원처럼 이메일이 NULL인 회원 여러 명을 둘 수 있다")
     void multipleMembersWithNullEmailAreAllowed() {
         // given
         insertMember(null, "withdrawn1");
@@ -86,7 +86,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[PW-02] 같은 재설정 토큰 해시는 두 번 저장할 수 없다")
+    @DisplayName("같은 재설정 토큰 해시는 두 번 저장할 수 없다")
     void passwordResetTokenHashMustBeUnique() {
         // given
         long memberId = insertMember("a@example.com", "nick-a");
@@ -99,7 +99,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-02] 인증 코드 시도 횟수는 0에서 시작한다")
+    @DisplayName("인증 코드 시도 횟수는 0에서 시작한다")
     void attemptCountStartsAtZero() {
         // given
         long memberId = insertMember("a@example.com", "nick-a");
@@ -114,7 +114,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[EV-05] 회원 행을 지우면 인증 코드와 재설정 토큰은 함께 지워지고 로그인 기록은 남기며 member_id만 비워진다")
+    @DisplayName("회원 행을 지우면 인증 코드와 재설정 토큰은 함께 지워지고 로그인 기록은 남기며 member_id만 비워진다")
     void deletingMemberCascadesToTokensAndKeepsLoginHistory() {
         // given
         long memberId = insertMember("a@example.com", "nick-a");
@@ -171,7 +171,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-08] 만 14세 확인 값은 저장하지 않으므로 스키마 어느 테이블에도 age_confirm이 들어간 이름의 칼럼이 없다")
+    @DisplayName("만 14세 확인 값은 저장하지 않으므로 스키마 어느 테이블에도 age_confirm이 들어간 이름의 칼럼이 없다")
     void ageConfirmationIsNotStored() {
         Integer columns = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM information_schema.columns"

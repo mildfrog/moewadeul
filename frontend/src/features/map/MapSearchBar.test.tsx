@@ -99,7 +99,7 @@ describe('지도 검색 칸', () => {
     vi.unstubAllGlobals();
   });
 
-  it('[F-30] 후보가 하나면 고르지 않아도 바로 그 지역으로 옮긴다', async () => {
+  it('후보가 하나면 고르지 않아도 바로 그 지역으로 옮긴다', async () => {
     search.mockResolvedValue([candidate('안동시')]);
     await mount();
 
@@ -109,7 +109,7 @@ describe('지도 검색 칸', () => {
     expect(container.querySelector('ul[aria-label="지역 검색 결과"]')).toBeNull();
   });
 
-  it('[F-30] 후보가 여럿이면 목록을 보여 주고, 고른 후보로 옮긴다', async () => {
+  it('후보가 여럿이면 목록을 보여 주고, 고른 후보로 옮긴다', async () => {
     search.mockResolvedValue([candidate('안동시'), candidate('안동읍')]);
     await mount();
 
@@ -122,7 +122,7 @@ describe('지도 검색 칸', () => {
     expect(onSelect).toHaveBeenCalledWith(candidate('안동읍'));
   });
 
-  it('[F-30] 결과가 없으면 지도를 그대로 두고 다른 이름으로 찾으라고 안내한다', async () => {
+  it('결과가 없으면 지도를 그대로 두고 다른 이름으로 찾으라고 안내한다', async () => {
     search.mockResolvedValue([]);
     await mount();
 
@@ -134,7 +134,7 @@ describe('지도 검색 칸', () => {
     );
   });
 
-  it('[F-30] 공백뿐이거나 50자를 넘으면 검색하지 않고 입력 칸 아래에 이유를 보여 준다', async () => {
+  it('공백뿐이거나 50자를 넘으면 검색하지 않고 입력 칸 아래에 이유를 보여 준다', async () => {
     await mount();
 
     await submit('   ');
@@ -146,7 +146,7 @@ describe('지도 검색 칸', () => {
     expect(search).not.toHaveBeenCalled();
   });
 
-  it('[F-27][AI-01] 로그인하지 않으면 AI 검색 대신 로그인 안내를 보여 준다', async () => {
+  it('로그인하지 않으면 AI 검색 대신 로그인 안내를 보여 준다', async () => {
     signedIn = false;
     await mount();
 
@@ -156,7 +156,7 @@ describe('지도 검색 칸', () => {
     expect(container.querySelector('input')).toBeNull();
   });
 
-  it('[F-27][AI-07] AI 모드에는 입력한 검색어를 OpenAI로 전송한다는 안내가 보인다', async () => {
+  it('AI 모드에는 입력한 검색어를 OpenAI로 전송한다는 안내가 보인다', async () => {
     await mount();
 
     await turnOnAi();
@@ -164,7 +164,7 @@ describe('지도 검색 칸', () => {
     expect(container.textContent).toContain('입력한 검색어는 조건 분석을 위해 OpenAI로 전송돼요.');
   });
 
-  it('[F-27][AI-02] 공백을 뺀 길이가 2자 미만이거나 100자를 넘으면 서버를 부르지 않는다', async () => {
+  it('공백을 뺀 길이가 2자 미만이거나 100자를 넘으면 서버를 부르지 않는다', async () => {
     await mount();
     await turnOnAi();
 
@@ -177,7 +177,7 @@ describe('지도 검색 칸', () => {
     expect(interpret).not.toHaveBeenCalled();
   });
 
-  it('[F-27][AI-09] 503이면 지역 이름으로 검색하라고 안내하고, 지역 검색으로 전환하면 검색할 수 있다', async () => {
+  it('503이면 지역 이름으로 검색하라고 안내하고, 지역 검색으로 전환하면 검색할 수 있다', async () => {
     interpret.mockRejectedValue(apiError('AI_SEARCH_UNAVAILABLE', 503));
     search.mockResolvedValue([candidate('안동시')]);
     await mount();
@@ -194,7 +194,7 @@ describe('지도 검색 칸', () => {
     expect(onSelect).toHaveBeenCalledWith(candidate('안동시'));
   });
 
-  it('[F-27][AI-03] 하루 한도를 넘고 남은 시간을 모르면 내일 다시 이용할 수 있다는 안내와 지역 검색은 사용할 수 있다는 안내를 보여 준다', async () => {
+  it('하루 한도를 넘고 남은 시간을 모르면 내일 다시 이용할 수 있다는 안내와 지역 검색은 사용할 수 있다는 안내를 보여 준다', async () => {
     interpret.mockRejectedValue(apiError('AI_SEARCH_LIMITED', 429));
     await mount();
     await turnOnAi();
@@ -207,7 +207,7 @@ describe('지도 검색 칸', () => {
     expect(alert?.textContent).toContain('지역 이름 검색은 계속 사용할 수 있어요.');
   });
 
-  it('[F-27][AI-03] 하루 한도를 넘고 서버가 남은 시간을 주면 그 시간을 보여 준다', async () => {
+  it('하루 한도를 넘고 서버가 남은 시간을 주면 그 시간을 보여 준다', async () => {
     interpret.mockRejectedValue(new ApiError(429, 'AI_SEARCH_LIMITED', null, 5400));
     await mount();
     await turnOnAi();
@@ -218,7 +218,7 @@ describe('지도 검색 칸', () => {
     expect(alert?.textContent).toContain('1시간 30분 뒤에 다시 이용할 수 있어요.');
   });
 
-  it('[F-27][AI-05] 해석한 지역의 후보가 하나면 결과와 후보를 함께 넘긴다', async () => {
+  it('해석한 지역의 후보가 하나면 결과와 후보를 함께 넘긴다', async () => {
     const result = { region: '강원도', unparsed: [] };
     interpret.mockResolvedValue(result);
     search.mockResolvedValue([candidate('강원특별자치도')]);

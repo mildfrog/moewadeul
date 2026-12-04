@@ -29,7 +29,7 @@ class MemberSignupMetricsIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    @DisplayName("[NFR-09] 가입이 커밋되면 가입 수가 1 오른다")
+    @DisplayName("가입이 커밋되면 가입 수가 1 오른다")
     void countsCommittedSignup() {
         double before = signups();
 
@@ -39,7 +39,7 @@ class MemberSignupMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 이미 쓰는 이메일로 가입에 실패하면 가입 수가 오르지 않는다")
+    @DisplayName("이미 쓰는 이메일로 가입에 실패하면 가입 수가 오르지 않는다")
     void doesNotCountRejectedSignup() {
         String email = TestSequence.email();
         signUp(email);
@@ -53,7 +53,7 @@ class MemberSignupMetricsIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-09] 가입을 트랜잭션 안에서 부르면 거부하고 가입 수가 오르지 않는다")
+    @DisplayName("가입을 트랜잭션 안에서 부르면 거부하고 가입 수가 오르지 않는다")
     void rejectsSignupInsideTransaction() {
         double before = signups();
 

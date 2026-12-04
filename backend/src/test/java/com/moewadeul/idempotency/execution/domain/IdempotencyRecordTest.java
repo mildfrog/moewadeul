@@ -13,7 +13,7 @@ class IdempotencyRecordTest {
     private static final String HASH = "a".repeat(64);
 
     @Test
-    @DisplayName("[NFR-03] 선점한 직후의 기록은 응답이 없어 완료되지 않았다")
+    @DisplayName("선점한 직후의 기록은 응답이 없어 완료되지 않았다")
     void claimedRecordIsNotCompleted() {
         IdempotencyRecord record = IdempotencyRecord.claim(1L, "key-1", HASH, NOW);
 
@@ -25,7 +25,7 @@ class IdempotencyRecordTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 결과를 채우면 완료된 기록이 된다")
+    @DisplayName("결과를 채우면 완료된 기록이 된다")
     void completeFillsResponse() {
         IdempotencyRecord record = IdempotencyRecord.claim(1L, "key-1", HASH, NOW);
 
@@ -37,7 +37,7 @@ class IdempotencyRecordTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 요청 해시가 같을 때만 matches가 true다")
+    @DisplayName("요청 해시가 같을 때만 matches가 true다")
     void matchesComparesRequestHash() {
         IdempotencyRecord record = IdempotencyRecord.claim(1L, "key-1", HASH, NOW);
 
@@ -46,7 +46,7 @@ class IdempotencyRecordTest {
     }
 
     @Test
-    @DisplayName("[NFR-03] 키, 해시, 시각이 비어 있으면 선점을 거부한다")
+    @DisplayName("키, 해시, 시각이 비어 있으면 선점을 거부한다")
     void claimRejectsBlankArguments() {
         assertThatThrownBy(() -> IdempotencyRecord.claim(1L, " ", HASH, NOW))
                 .isInstanceOf(IllegalArgumentException.class);

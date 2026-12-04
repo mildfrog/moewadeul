@@ -15,7 +15,7 @@ class MemberSuspendTemporarilyTest {
     private static final Instant UNTIL = NOW.plus(Duration.ofHours(72));
 
     @Test
-    @DisplayName("[SN-05] 정지 중이 아닌 회원은 SUSPENDED가 되고 종료 시각과 수정 시각이 바뀐다")
+    @DisplayName("정지 중이 아닌 회원은 SUSPENDED가 되고 종료 시각과 수정 시각이 바뀐다")
     void suspendsActiveMember() {
         Member member = memberWithStatus(MemberStatus.ACTIVE, null);
 
@@ -27,7 +27,7 @@ class MemberSuspendTemporarilyTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 미인증 회원도 SUSPENDED가 된다")
+    @DisplayName("미인증 회원도 SUSPENDED가 된다")
     void suspendsUnverifiedMember() {
         Member member = memberWithStatus(MemberStatus.UNVERIFIED, null);
 
@@ -37,7 +37,7 @@ class MemberSuspendTemporarilyTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 이미 더 일찍 끝나는 정지 중이면 종료 시각을 늦춘다")
+    @DisplayName("이미 더 일찍 끝나는 정지 중이면 종료 시각을 늦춘다")
     void extendsEarlierSuspension() {
         Member member = memberWithStatus(MemberStatus.SUSPENDED, NOW.plus(Duration.ofHours(10)));
 
@@ -47,7 +47,7 @@ class MemberSuspendTemporarilyTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 이미 더 늦게 끝나는 정지 중이면 종료 시각을 줄이지 않는다")
+    @DisplayName("이미 더 늦게 끝나는 정지 중이면 종료 시각을 줄이지 않는다")
     void keepsLaterSuspension() {
         Instant later = NOW.plus(Duration.ofDays(30));
         Member member = memberWithStatus(MemberStatus.SUSPENDED, later);
@@ -60,7 +60,7 @@ class MemberSuspendTemporarilyTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 종료 시각이 없는 영구 정지는 그대로 둔다")
+    @DisplayName("종료 시각이 없는 영구 정지는 그대로 둔다")
     void keepsPermanentSuspension() {
         Member member = memberWithStatus(MemberStatus.SUSPENDED, null);
 
@@ -71,7 +71,7 @@ class MemberSuspendTemporarilyTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 탈퇴한 회원은 그대로 둔다")
+    @DisplayName("탈퇴한 회원은 그대로 둔다")
     void keepsWithdrawnMember() {
         Member member = memberWithStatus(MemberStatus.WITHDRAWN, null);
 

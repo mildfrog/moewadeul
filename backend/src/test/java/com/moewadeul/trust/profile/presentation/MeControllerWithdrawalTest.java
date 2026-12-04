@@ -53,7 +53,7 @@ class MeControllerWithdrawalTest {
     private LoginSessionManager loginSessionManager;
 
     @Test
-    @DisplayName("[F-01][PV-01] 비밀번호를 보내면 204이고, 이메일 인증 전인 회원도 탈퇴 서비스와 로그아웃을 호출한다")
+    @DisplayName("비밀번호를 보내면 204이고, 이메일 인증 전인 회원도 탈퇴 서비스와 로그아웃을 호출한다")
     void withdrawsWithPassword() {
         MvcTestResult result = delete("{\"password\":\"Valid-pass1\"}", login());
 
@@ -63,7 +63,7 @@ class MeControllerWithdrawalTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] 비밀번호가 비어 있거나 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
+    @DisplayName("비밀번호가 비어 있거나 없으면 400 INVALID_INPUT이고 서비스를 부르지 않는다")
     void blankPasswordIsInvalidInput() {
         for (String body : List.of("{\"password\":\"\"}", "{\"password\":\"   \"}", "{}")) {
             MvcTestResult result = delete(body, login());
@@ -75,7 +75,7 @@ class MeControllerWithdrawalTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED이고 서비스를 부르지 않는다")
     void anonymousIsUnauthorized() {
         MvcTestResult result = mvc.delete()
                 .uri(PATH)
@@ -90,7 +90,7 @@ class MeControllerWithdrawalTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-01] CSRF 토큰 없이 탈퇴를 요청하면 403이고 서비스를 부르지 않는다")
+    @DisplayName("CSRF 토큰 없이 탈퇴를 요청하면 403이고 서비스를 부르지 않는다")
     void missingCsrfTokenIsForbidden() {
         MvcTestResult result = mvc.delete()
                 .uri(PATH)

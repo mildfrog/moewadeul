@@ -72,7 +72,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 설정이 없으면 모든 종류가 정해진 순서로 emailEnabled true이고, 이메일 인증 전 회원도 조회할 수 있다")
+    @DisplayName("설정이 없으면 모든 종류가 정해진 순서로 emailEnabled true이고, 이메일 인증 전 회원도 조회할 수 있다")
     void getReturnsDefaults() {
         MvcTestResult result = get(ownerSession);
 
@@ -85,7 +85,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 설정을 통째로 바꾸면 응답과 이후 조회에 반영되고, 빠진 종류는 기본값으로 돌아가며 다른 회원은 그대로다")
+    @DisplayName("설정을 통째로 바꾸면 응답과 이후 조회에 반영되고, 빠진 종류는 기본값으로 돌아가며 다른 회원은 그대로다")
     void putReplacesFullyAndOthersUnaffected() {
         // given
         put(
@@ -108,7 +108,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 빈 배열로 바꾸면 모든 설정이 기본값으로 돌아간다")
+    @DisplayName("빈 배열로 바꾸면 모든 설정이 기본값으로 돌아간다")
     void emptyArrayResetsToDefaults() {
         put(ownerSession, "[{\"type\":\"BASECAMP_APPLIED\",\"emailEnabled\":false}]");
 
@@ -119,7 +119,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 알 수 없거나 중복된 종류는 400 INVALID_INPUT이고 기존 설정을 바꾸지 않는다")
+    @DisplayName("알 수 없거나 중복된 종류는 400 INVALID_INPUT이고 기존 설정을 바꾸지 않는다")
     void invalidTypesAreRejectedWithoutChange() {
         // given
         put(ownerSession, "[{\"type\":\"BASECAMP_APPLIED\",\"emailEnabled\":false}]");
@@ -138,7 +138,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 다른 트랜잭션이 회원 행을 잠근 채 놓지 않으면 설정 변경은 503 RESOURCE_BUSY와 Retry-After로 끝나고, 잠금이 풀린 뒤 다시 보내면 200이다")
+    @DisplayName("다른 트랜잭션이 회원 행을 잠근 채 놓지 않으면 설정 변경은 503 RESOURCE_BUSY와 Retry-After로 끝나고, 잠금이 풀린 뒤 다시 보내면 200이다")
     void putReturnsResourceBusyWhileMemberRowIsLocked() throws Exception {
         // given
         String request = "[{\"type\":\"BASECAMP_APPLIED\",\"emailEnabled\":false}]";
@@ -177,7 +177,7 @@ class NotificationSettingApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-20] 로그인하지 않으면 401 AUTHENTICATION_REQUIRED다")
+    @DisplayName("로그인하지 않으면 401 AUTHENTICATION_REQUIRED다")
     void anonymousIsUnauthorized() {
         MvcTestResult result = mvc.get().uri(PATH).exchange();
 

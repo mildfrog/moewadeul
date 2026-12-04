@@ -20,7 +20,7 @@ class AdminSpotQueryServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ACTIVE", "DELETED", "hidden", ""})
-    @DisplayName("[F-21] 관리자 장소 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
+    @DisplayName("관리자 장소 목록은 PENDING_REVIEW와 HIDDEN 밖의 status를 INVALID_INPUT으로 거절한다")
     void adminSpotListRejectsOtherStatus(String status) {
         AdminSpotQueryService service = new AdminSpotQueryService(mock(AdminSpotMapper.class));
 
@@ -29,7 +29,7 @@ class AdminSpotQueryServiceTest {
     }
 
     @Test
-    @DisplayName("[F-21] 관리자 장소 목록은 status를 생략하면 PENDING_REVIEW로, HIDDEN이면 HIDDEN으로 조회한다")
+    @DisplayName("관리자 장소 목록은 status를 생략하면 PENDING_REVIEW로, HIDDEN이면 HIDDEN으로 조회한다")
     void adminSpotListDefaultsToPendingReview() {
         AdminSpotMapper mapper = mock(AdminSpotMapper.class);
         AdminSpotQueryService service = new AdminSpotQueryService(mapper);

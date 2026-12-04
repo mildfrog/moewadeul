@@ -49,7 +49,7 @@ class EmailVerificationCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-01][PV-12] 7일보다 1초 더 오래된 인증 기록은 지우고, 정확히 7일 된 기록과 그보다 새 기록은 남긴다")
+    @DisplayName("7일보다 1초 더 오래된 인증 기록은 지우고, 정확히 7일 된 기록과 그보다 새 기록은 남긴다")
     void deletesOnlyRecordsOlderThanSevenDays() {
         Member member = newMember();
         Instant cutoff = cutoff();
@@ -66,7 +66,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-12] 한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 새 기록은 남긴다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 지우고, 새 기록은 남긴다")
     void deletesAllExpiredRowsBeyondBatchSize() {
         Member member = newMember();
         int total = EmailVerificationCleanupService.BATCH_SIZE + 1;
@@ -84,7 +84,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03][PV-12] 오래된 기록을 지워도 최근 24시간의 발송 5번은 남아 하루 한도에 걸린다")
+    @DisplayName("오래된 기록을 지워도 최근 24시간의 발송 5번은 남아 하루 한도에 걸린다")
     void dailyLimitStillAppliesAfterCleanup() {
         Member member = newMember();
         insertRecord(member, IP, cutoff().minus(ONE_SECOND));
@@ -102,7 +102,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03][PV-12] 오래된 기록을 지워도 같은 IP가 최근 1시간에 보낸 20번은 남아 다른 회원의 재발송도 막는다")
+    @DisplayName("오래된 기록을 지워도 같은 IP가 최근 1시간에 보낸 20번은 남아 다른 회원의 재발송도 막는다")
     void ipLimitStillAppliesAfterCleanup() {
         for (int i = 0; i < EmailVerificationPolicy.IP_LIMIT; i++) {
             insertRecord(newMember(), IP, clock.instant().minus(Duration.ofMinutes(10)));
@@ -120,7 +120,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][PV-12] 지울 것이 없으면 0을 돌려준다")
+    @DisplayName("지울 것이 없으면 0을 돌려준다")
     void returnsZeroWhenNothingToDelete() {
         insertRecord(newMember(), IP, clock.instant());
 
@@ -129,7 +129,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 마지막 요청이 24시간보다 1마이크로초 더 지난 IP 잠금 행은 지우고, 정확히 24시간 된 행과 그보다 새 행은 남긴다")
+    @DisplayName("마지막 요청이 24시간보다 1마이크로초 더 지난 IP 잠금 행은 지우고, 정확히 24시간 된 행과 그보다 새 행은 남긴다")
     void deletesOnlyIpLockRowsIdleLongerThanOneDay() {
         Instant lockCutoff = clock.instant().minus(Duration.ofHours(24));
         insertIpLockRow("idle", lockCutoff.minus(Duration.ofNanos(1_000)));
@@ -143,7 +143,7 @@ class EmailVerificationCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-01][EV-03] 한 시간보다 1마이크로초 더 지난 중복 가입 시도 기록은 지우고, 정확히 한 시간 된 기록과 그보다 새 기록은 남긴다")
+    @DisplayName("한 시간보다 1마이크로초 더 지난 중복 가입 시도 기록은 지우고, 정확히 한 시간 된 기록과 그보다 새 기록은 남긴다")
     void deletesOnlyDuplicateSignupAttemptsOlderThanIpWindow() {
         Instant attemptCutoff = clock.instant().minus(EmailVerificationPolicy.IP_WINDOW);
         insertDuplicateSignupAttempt(attemptCutoff.minus(Duration.ofNanos(1_000)));

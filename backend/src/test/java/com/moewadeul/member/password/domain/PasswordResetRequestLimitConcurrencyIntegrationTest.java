@@ -46,7 +46,7 @@ class PasswordResetRequestLimitConcurrencyIntegrationTest {
     private MutableClock clock;
 
     @RepeatedTest(5)
-    @DisplayName("[F-02][PW-05] 같은 가입 이메일로 서로 다른 IP 20개가 동시에 요청하면 1건만 통과하고 나머지는 PASSWORD_RESET_LIMITED다")
+    @DisplayName("같은 가입 이메일로 서로 다른 IP 20개가 동시에 요청하면 1건만 통과하고 나머지는 PASSWORD_RESET_LIMITED다")
     void sameRegisteredEmailFromManyIpsPassesOnce() throws Exception {
         // given
         Member member = memberRepository.saveAndFlush(
@@ -70,7 +70,7 @@ class PasswordResetRequestLimitConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-02][PW-05] 같은 이메일이 가입되지 않은 주소여도 통과 1건, 한도 19건으로 가입 여부와 무관하다")
+    @DisplayName("같은 이메일이 가입되지 않은 주소여도 통과 1건, 한도 19건으로 가입 여부와 무관하다")
     void sameUnknownEmailFromManyIpsPassesOnce() throws Exception {
         // given
         String email = TestSequence.email();
@@ -91,7 +91,7 @@ class PasswordResetRequestLimitConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(5)
-    @DisplayName("[F-02][PW-05] 같은 IP로 서로 다른 이메일 30개가 동시에 요청하면 정확히 20건이 통과하고 10건은 한도에 걸리며 IP 횟수는 20이다")
+    @DisplayName("같은 IP로 서로 다른 이메일 30개가 동시에 요청하면 정확히 20건이 통과하고 10건은 한도에 걸리며 IP 횟수는 20이다")
     void sameIpWithManyEmailsPassesTwenty() throws Exception {
         // given
         List<Request> requests = new ArrayList<>();

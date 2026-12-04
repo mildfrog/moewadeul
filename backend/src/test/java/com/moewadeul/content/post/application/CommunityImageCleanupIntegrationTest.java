@@ -56,7 +56,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 글에 붙지 않은 채 24시간보다 1초 더 지난 이미지는 행과 저장소 객체를 지우고, 정확히 24시간 된 이미지와 새 이미지는 남긴다")
+    @DisplayName("글에 붙지 않은 채 24시간보다 1초 더 지난 이미지는 행과 저장소 객체를 지우고, 정확히 24시간 된 이미지와 새 이미지는 남긴다")
     void deletesOnlyUnattachedImagesOlderThanTwentyFourHours() {
         // given
         Instant cutoff = clock.instant().minus(AttachableImage.UNATTACHED_RETENTION);
@@ -77,7 +77,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 오래됐어도 글에 붙은 이미지는 행도 저장소 객체도 지우지 않는다")
+    @DisplayName("오래됐어도 글에 붙은 이미지는 행도 저장소 객체도 지우지 않는다")
     void keepsAttachedImages() {
         // given
         long postId = postCommandService.write(memberId, new CommunityPostWriteCommand("제목", "본문", null));
@@ -97,7 +97,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 시계가 움직여 24시간을 넘기면 그때부터 지운다")
+    @DisplayName("시계가 움직여 24시간을 넘기면 그때부터 지운다")
     void becomesDeletableWhenClockPassesRetention() {
         // given
         long image = insertImage(clock.instant());
@@ -117,7 +117,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 저장소 객체 삭제가 한 이미지에서 실패해도 나머지를 계속 지우고, 실패한 이미지의 행은 남겨 다음 정리에서 다시 지운다")
+    @DisplayName("저장소 객체 삭제가 한 이미지에서 실패해도 나머지를 계속 지우고, 실패한 이미지의 행은 남겨 다음 정리에서 다시 지운다")
     void storageDeleteFailureDoesNotStopCleanup() {
         // given
         Instant old = clock.instant().minus(Duration.ofDays(2));
@@ -146,7 +146,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 썸네일이 있는 이미지는 원본과 썸네일 객체를 모두 지우고, 원본 삭제가 실패해도 썸네일은 지우고 행을 남기며 실패를 한 번 센다")
+    @DisplayName("썸네일이 있는 이미지는 원본과 썸네일 객체를 모두 지우고, 원본 삭제가 실패해도 썸네일은 지우고 행을 남기며 실패를 한 번 센다")
     void deletesOriginalAndThumbnailObjects() {
         // given
         Instant old = clock.instant().minus(Duration.ofDays(2));
@@ -166,7 +166,7 @@ class CommunityImageCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-29][CM-06] 한 번에 읽는 상한보다 대상이 많아도 모두 지운다")
+    @DisplayName("한 번에 읽는 상한보다 대상이 많아도 모두 지운다")
     void deletesBeyondBatchSize() {
         // given
         Instant old = clock.instant().minus(Duration.ofDays(2));

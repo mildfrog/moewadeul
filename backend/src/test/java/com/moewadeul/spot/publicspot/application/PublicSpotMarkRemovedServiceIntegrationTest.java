@@ -38,7 +38,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 원천이 삭제로 알린 장소를 HIDDEN으로 바꾸고 숨긴 시각을 남긴 뒤 숨긴 수를 돌려준다")
+    @DisplayName("원천이 삭제로 알린 장소를 HIDDEN으로 바꾸고 숨긴 시각을 남긴 뒤 숨긴 수를 돌려준다")
     void markRemovedHidesActiveSpot() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -59,7 +59,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 같은 삭제 항목을 다시 처리하면 0을 돌려주고 이미 숨긴 장소의 시각을 바꾸지 않는다")
+    @DisplayName("같은 삭제 항목을 다시 처리하면 0을 돌려주고 이미 숨긴 장소의 시각을 바꾸지 않는다")
     void markRemovedTwiceIsIdempotent() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -81,7 +81,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 이미 숨긴 장소는 삭제 항목이 와도 건드리지도 표시하지도 않는다")
+    @DisplayName("관리자가 이미 숨긴 장소는 삭제 항목이 와도 건드리지도 표시하지도 않는다")
     void markRemovedLeavesAdminHiddenSpotUntouched() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -101,7 +101,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 관리자가 다시 공개한 장소(ACTIVE이고 삭제 표시가 남은 장소)는 삭제 항목이 또 와도 다시 숨기지 않는다")
+    @DisplayName("관리자가 다시 공개한 장소(ACTIVE이고 삭제 표시가 남은 장소)는 삭제 항목이 또 와도 다시 숨기지 않는다")
     void markRemovedDoesNotHideAdminRestoredSpotAgain() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -122,7 +122,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] DB에 없는 외부 ID, 빈 외부 ID, 빈 목록은 숨긴 장소 없이 0을 돌려준다")
+    @DisplayName("DB에 없는 외부 ID, 빈 외부 ID, 빈 목록은 숨긴 장소 없이 0을 돌려준다")
     void markRemovedIgnoresUnknownBlankAndEmptyIds() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -141,7 +141,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 지정한 출처의 장소만 숨기고, 외부 ID가 같은 다른 출처의 장소는 건드리지 않는다")
+    @DisplayName("지정한 출처의 장소만 숨기고, 외부 ID가 같은 다른 출처의 장소는 건드리지 않는다")
     void markRemovedHidesOnlyGivenSource() {
         // given
         publicSpotSyncService.upsert(PublicSpotSource.GOCAMPING, List.of(seoulCampsite("100", "솔숲 야영장")));
@@ -163,7 +163,7 @@ class PublicSpotMarkRemovedServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-06] 여러 장소를 한 번에 숨기면 숨긴 수만 세고, 이미 숨긴 장소는 세지 않는다")
+    @DisplayName("여러 장소를 한 번에 숨기면 숨긴 수만 세고, 이미 숨긴 장소는 세지 않는다")
     void markRemovedCountsOnlySpotsActuallyHidden() {
         // given
         publicSpotSyncService.upsert(

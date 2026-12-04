@@ -50,7 +50,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 출발 전날 0시(KST) 1초 전에는 바꾸지 않고, 0시가 되면 처리한다")
+    @DisplayName("출발 전날 0시(KST) 1초 전에는 바꾸지 않고, 0시가 되면 처리한다")
     void processesOnlyFromMidnightOfDayBeforeDeparture() {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
 
@@ -65,7 +65,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 인원이 2명이면 확정하고 확정 시각을 남기며, 대기 신청을 만료시키고 캠프 리더와 멤버에게 알릴 이벤트를 기록한다")
+    @DisplayName("인원이 2명이면 확정하고 확정 시각을 남기며, 대기 신청을 만료시키고 캠프 리더와 멤버에게 알릴 이벤트를 기록한다")
     void confirmsWithTwoActiveMembers() {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         long applicationId = fixture.insertPendingApplication(basecampId);
@@ -86,7 +86,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 캠프 리더 혼자이면 인원 부족으로 취소하고, 대기 신청을 만료시키며 캠프 리더에게 알릴 이벤트를 기록한다")
+    @DisplayName("캠프 리더 혼자이면 인원 부족으로 취소하고, 대기 신청을 만료시키며 캠프 리더에게 알릴 이벤트를 기록한다")
     void cancelsWhenOnlyLeaderRemains() {
         long basecampId = fixture.saveBasecamp("RECRUITING");
         long applicationId = fixture.insertPendingApplication(basecampId);
@@ -104,7 +104,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 탈퇴한 멤버를 뺀 ACTIVE 인원이 1명이면 취소하고 이벤트에 탈퇴한 멤버를 싣지 않는다")
+    @DisplayName("탈퇴한 멤버를 뺀 ACTIVE 인원이 1명이면 취소하고 이벤트에 탈퇴한 멤버를 싣지 않는다")
     void cancelsWhenMemberHasLeft() {
         long basecampId = fixture.saveBasecamp("RECRUITING");
         fixture.insertMember(basecampId, fixture.saveVerifiedMember(), "MEMBER", "LEFT");
@@ -118,7 +118,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 자동 마감과 캠프 리더 마감 상태에서도 확정하고 마감 사유를 비운다")
+    @DisplayName("자동 마감과 캠프 리더 마감 상태에서도 확정하고 마감 사유를 비운다")
     void confirmsClosedBasecampsAndClearsClosedReason() {
         long autoFull = fixture.saveBasecampWithMembers("CLOSED", 2);
         jdbc.update("UPDATE basecamp SET closed_reason = 'AUTO_FULL' WHERE id = ?", autoFull);
@@ -136,7 +136,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 전날 실행을 놓쳐 출발일이 오늘이 된 모집 중 베이스캠프도 처리한다")
+    @DisplayName("전날 실행을 놓쳐 출발일이 오늘이 된 모집 중 베이스캠프도 처리한다")
     void processesMissedRunWhenStartDateIsToday() {
         long basecampId = fixture.saveBasecampWithMembers("RECRUITING", 1);
         clock.setInstant(START_DATE.atTime(10, 0).atZone(KST).toInstant());
@@ -147,7 +147,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 이미 확정, 취소, 완료된 베이스캠프는 바꾸지 않고 이벤트도 기록하지 않는다")
+    @DisplayName("이미 확정, 취소, 완료된 베이스캠프는 바꾸지 않고 이벤트도 기록하지 않는다")
     void leavesFinishedBasecampsUntouched() {
         long confirmed = fixture.saveBasecampWithMembers("CONFIRMED", 1);
         long canceled = fixture.saveBasecamp("CANCELED");
@@ -164,7 +164,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 종료일 당일에는 완료하지 않고, 종료일 다음 날 0시(KST)가 되면 완료하며 탈퇴한 멤버를 뺀 ACTIVE 멤버에게 알린다")
+    @DisplayName("종료일 당일에는 완료하지 않고, 종료일 다음 날 0시(KST)가 되면 완료하며 탈퇴한 멤버를 뺀 ACTIVE 멤버에게 알린다")
     void completesFromDayAfterEndDate() {
         long basecampId = fixture.saveBasecampWithMembers("CONFIRMED", 1);
         fixture.insertMember(basecampId, fixture.saveVerifiedMember(), "MEMBER", "LEFT");
@@ -187,7 +187,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 두 번 실행해도 전이와 이벤트는 한 번씩만 일어난다")
+    @DisplayName("두 번 실행해도 전이와 이벤트는 한 번씩만 일어난다")
     void runningTwiceTransitionsOnce() {
         long confirmedTarget = fixture.saveBasecampWithMembers("RECRUITING", 1);
         long canceledTarget = fixture.saveBasecamp("RECRUITING");
@@ -204,7 +204,7 @@ class BasecampAutoTransitionIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-14][BC-10] 출발일이 내일보다 늦은 베이스캠프와 종료일이 오늘 이후인 확정 베이스캠프는 처리하지 않는다")
+    @DisplayName("출발일이 내일보다 늦은 베이스캠프와 종료일이 오늘 이후인 확정 베이스캠프는 처리하지 않는다")
     void ignoresBasecampsNotDue() {
         long farStart =
                 fixture.saveBasecamp("RECRUITING", null, LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 21));

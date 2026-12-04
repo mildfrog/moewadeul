@@ -62,7 +62,7 @@ class SpotReviewServiceIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[F-10] 후기를 쓰면 행이 저장되고, 장소 상세의 rating과 recentReviews에 바로 반영된다")
+    @DisplayName("후기를 쓰면 행이 저장되고, 장소 상세의 rating과 recentReviews에 바로 반영된다")
     void writtenReviewAppearsInDetail() {
         // given
         long spotId = saveSpot();
@@ -87,7 +87,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기가 없는 장소의 rating은 average가 null이고 count가 0이며, recentReviews는 비어 있다")
+    @DisplayName("후기가 없는 장소의 rating은 average가 null이고 count가 0이며, recentReviews는 비어 있다")
     void detailWithoutReviewsHasNullAverage() {
         // given
         long spotId = saveSpot();
@@ -102,7 +102,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 평점 4, 4, 5의 평균은 소수 첫째 자리에서 반올림한 4.3이다")
+    @DisplayName("평점 4, 4, 5의 평균은 소수 첫째 자리에서 반올림한 4.3이다")
     void averageIsRoundedToOneDecimal() {
         // given
         long spotId = saveSpot();
@@ -119,7 +119,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 한 회원이 방문일을 달리해 평점 1을 세 번 주고 다른 회원이 5를 주면, 평균은 회원마다 한 표라서 3.0이고 count는 후기 수 4다")
+    @DisplayName("한 회원이 방문일을 달리해 평점 1을 세 번 주고 다른 회원이 5를 주면, 평균은 회원마다 한 표라서 3.0이고 count는 후기 수 4다")
     void averageCountsOneVotePerMember() {
         // given
         long spotId = saveSpot();
@@ -138,7 +138,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 한 회원이 평점 2와 4를 주고 다른 회원이 5를 주면, 회원별 평균 3과 5를 다시 평균 낸 4.0이다")
+    @DisplayName("한 회원이 평점 2와 4를 주고 다른 회원이 5를 주면, 회원별 평균 3과 5를 다시 평균 낸 4.0이다")
     void averageOfPerMemberAverages() {
         // given
         long spotId = saveSpot();
@@ -156,7 +156,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10][PV-08] 탈퇴한 두 회원의 후기는 익명화돼도 하나로 묶이지 않고 회원마다 한 표씩 평균에 들어간다")
+    @DisplayName("탈퇴한 두 회원의 후기는 익명화돼도 하나로 묶이지 않고 회원마다 한 표씩 평균에 들어간다")
     void withdrawnAuthorsKeepSeparateVotes() {
         // given
         long spotId = saveSpot();
@@ -177,7 +177,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 같은 회원이 같은 장소에 같은 방문일로 다시 쓰면 SPOT_REVIEW_DUPLICATED이고, 방문일이 다르면 쓸 수 있다")
+    @DisplayName("같은 회원이 같은 장소에 같은 방문일로 다시 쓰면 SPOT_REVIEW_DUPLICATED이고, 방문일이 다르면 쓸 수 있다")
     void sameMemberSameSpotSameVisitedDateIsDuplicated() {
         // given
         long spotId = saveSpot();
@@ -194,7 +194,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 방문일이 오늘이면 쓸 수 있고 내일이면 INVALID_INPUT이며, 오늘은 한국 날짜로 센다")
+    @DisplayName("방문일이 오늘이면 쓸 수 있고 내일이면 INVALID_INPUT이며, 오늘은 한국 날짜로 센다")
     void visitedDateCannotBeAfterTodayInKorea() {
         // given
         long spotId = saveSpot();
@@ -215,7 +215,7 @@ class SpotReviewServiceIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 6})
-    @DisplayName("[F-10] 평점이 1~5가 아니면 INVALID_INPUT이고 저장하지 않는다")
+    @DisplayName("평점이 1~5가 아니면 INVALID_INPUT이고 저장하지 않는다")
     void invalidRatingIsRejected(int rating) {
         // given
         long spotId = saveSpot();
@@ -230,7 +230,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 내용이 공백뿐이거나 2001자이면 INVALID_INPUT이다")
+    @DisplayName("내용이 공백뿐이거나 2001자이면 INVALID_INPUT이다")
     void invalidContentIsRejected() {
         // given
         long spotId = saveSpot();
@@ -249,7 +249,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 고치면 평점과 내용이 바뀌고 방문일은 그대로이며, 고친 항목을 돌려주고 평균에 반영된다")
+    @DisplayName("후기를 고치면 평점과 내용이 바뀌고 방문일은 그대로이며, 고친 항목을 돌려주고 평균에 반영된다")
     void reviseChangesRatingAndContent() {
         // given
         long spotId = saveSpot();
@@ -276,7 +276,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기를 지우면 행이 사라지고 상세의 후기 수와 평균에서 빠진다")
+    @DisplayName("후기를 지우면 행이 사라지고 상세의 후기 수와 평균에서 빠진다")
     void deleteRemovesReviewFromAggregates() {
         // given
         long spotId = saveSpot();
@@ -296,7 +296,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 다른 회원이 후기를 고치거나 지우면 ACCESS_DENIED이고 후기는 그대로다")
+    @DisplayName("다른 회원이 후기를 고치거나 지우면 ACCESS_DENIED이고 후기는 그대로다")
     void otherMemberCannotReviseOrDelete() {
         // given
         long spotId = saveSpot();
@@ -318,7 +318,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 없는 후기를 고치거나 지우면 NOT_FOUND다")
+    @DisplayName("없는 후기를 고치거나 지우면 NOT_FOUND다")
     void missingReviewIsNotFound() {
         // given
         long memberId = memberFixture.save().getId();
@@ -336,7 +336,7 @@ class SpotReviewServiceIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"HIDDEN", "PENDING_REVIEW", "DELETED"})
-    @DisplayName("[F-10] ACTIVE가 아닌 장소에 후기를 쓰거나 목록을 읽으면 NOT_FOUND이고, 없는 장소도 같다")
+    @DisplayName("ACTIVE가 아닌 장소에 후기를 쓰거나 목록을 읽으면 NOT_FOUND이고, 없는 장소도 같다")
     void inactiveOrMissingSpotIsNotFound(String status) {
         // given
         long spotId = saveSpot();
@@ -359,7 +359,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 장소가 숨겨진 뒤에도 작성자는 자기 후기를 고치고 지울 수 있다")
+    @DisplayName("장소가 숨겨진 뒤에도 작성자는 자기 후기를 고치고 지울 수 있다")
     void authorCanReviseAndDeleteAfterSpotIsHidden() {
         // given
         long spotId = saveSpot();
@@ -377,7 +377,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 목록은 작성 시각이 늦은 순서이고, 작성 시각이 같으면 후기 ID가 큰 것이 먼저이며, hasNext로 다음 페이지를 알린다")
+    @DisplayName("목록은 작성 시각이 늦은 순서이고, 작성 시각이 같으면 후기 ID가 큰 것이 먼저이며, hasNext로 다음 페이지를 알린다")
     void listIsNewestFirstWithPaging() {
         // given
         long spotId = saveSpot();
@@ -400,7 +400,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 후기가 3개를 넘으면 상세의 recentReviews에는 가장 최근 3개만 최신순으로 담긴다")
+    @DisplayName("후기가 3개를 넘으면 상세의 recentReviews에는 가장 최근 3개만 최신순으로 담긴다")
     void detailShowsOnlyThreeMostRecent() {
         // given
         long spotId = saveSpot();
@@ -422,7 +422,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-05][F-10] 상세의 recentReviews는 작성 시각이 같으면 후기 ID가 큰 것이 먼저이고, rating은 그 장소의 후기만 센다")
+    @DisplayName("상세의 recentReviews는 작성 시각이 같으면 후기 ID가 큰 것이 먼저이고, rating은 그 장소의 후기만 센다")
     void detailBreaksCreatedAtTieByIdAndCountsOnlyThisSpot() {
         // given
         long spotId = saveSpot();
@@ -446,7 +446,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 탈퇴해서 닉네임이 익명으로 바뀐 회원의 후기는 목록과 상세에 익명 닉네임으로 나온다")
+    @DisplayName("탈퇴해서 닉네임이 익명으로 바뀐 회원의 후기는 목록과 상세에 익명 닉네임으로 나온다")
     void withdrawnAuthorShowsAnonymousNickname() {
         // given
         long spotId = saveSpot();
@@ -473,7 +473,7 @@ class SpotReviewServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-10] 작성자가 없어서 외래 키가 깨지면 SPOT_REVIEW_DUPLICATED로 바꾸지 않고 무결성 위반을 그대로 던진다")
+    @DisplayName("작성자가 없어서 외래 키가 깨지면 SPOT_REVIEW_DUPLICATED로 바꾸지 않고 무결성 위반을 그대로 던진다")
     void foreignKeyViolationIsNotReportedAsDuplicate() {
         // given
         long spotId = saveSpot();

@@ -31,7 +31,7 @@ class OutboxEventCleanupIntegrationTest {
     private MutableClock clock;
 
     @Test
-    @DisplayName("[NFR-04][PV-06] 발행한 지 7일보다 1초 더 지난 이벤트는 지우고, 정확히 7일 된 이벤트와 그보다 새 이벤트는 남긴다")
+    @DisplayName("발행한 지 7일보다 1초 더 지난 이벤트는 지우고, 정확히 7일 된 이벤트와 그보다 새 이벤트는 남긴다")
     void deletesOnlyPublishedEventsOlderThanRetention() {
         Instant cutoff = clock.instant().minus(OutboxEventCleaner.RETENTION);
         long older = insertEvent("PUBLISHED", cutoff.minus(ONE_SECOND));
@@ -47,7 +47,7 @@ class OutboxEventCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 오래된 PENDING 이벤트와 보관 기간 안의 FAILED 이벤트는 지우지 않는다")
+    @DisplayName("오래된 PENDING 이벤트와 보관 기간 안의 FAILED 이벤트는 지우지 않는다")
     void keepsOldPendingAndRecentFailedEvents() {
         Instant old = clock.instant().minus(Duration.ofDays(60));
         long pending = insertEvent("PENDING", null, old);
@@ -63,7 +63,7 @@ class OutboxEventCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 실패로 굳은 지 30일보다 1초 더 지난 FAILED 이벤트는 지우고, 정확히 30일 된 이벤트와 그보다 새 이벤트는 남긴다")
+    @DisplayName("실패로 굳은 지 30일보다 1초 더 지난 FAILED 이벤트는 지우고, 정확히 30일 된 이벤트와 그보다 새 이벤트는 남긴다")
     void deletesOnlyFailedEventsOlderThanFailedRetention() {
         Instant cutoff = clock.instant().minus(OutboxEventCleaner.FAILED_RETENTION);
         long older = insertEvent("FAILED", null, cutoff.minus(ONE_SECOND));
@@ -79,7 +79,7 @@ class OutboxEventCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 발행 보관 기간(7일)이 지난 PUBLISHED 이벤트와 실패 보관 기간(30일)이 지난 FAILED 이벤트를 함께 지우고 합계를 돌려준다")
+    @DisplayName("발행 보관 기간(7일)이 지난 PUBLISHED 이벤트와 실패 보관 기간(30일)이 지난 FAILED 이벤트를 함께 지우고 합계를 돌려준다")
     void deletesExpiredPublishedAndFailedTogether() {
         long published = insertEvent("PUBLISHED", clock.instant().minus(Duration.ofDays(8)));
         long failed = insertEvent("FAILED", null, clock.instant().minus(Duration.ofDays(31)));
@@ -94,7 +94,7 @@ class OutboxEventCleanupIntegrationTest {
     }
 
     @Test
-    @DisplayName("[NFR-04] 한 번에 지우는 상한보다 대상이 많아도 모두 지운다")
+    @DisplayName("한 번에 지우는 상한보다 대상이 많아도 모두 지운다")
     void deletesAllExpiredEventsBeyondBatchSize() {
         int total = OutboxEventCleaner.BATCH_SIZE + 1;
         Instant old = clock.instant().minus(Duration.ofDays(30));

@@ -14,7 +14,7 @@ class PaymentTest {
     private static final Instant NOW = MutableClock.DEFAULT_INSTANT;
 
     @Test
-    @DisplayName("[F-19] 결제를 만들면 PAID이고 결제 시각과 금액이 기록되며, 0원도 허용한다")
+    @DisplayName("결제를 만들면 PAID이고 결제 시각과 금액이 기록되며, 0원도 허용한다")
     void createsPaidPayment() {
         Payment payment = Payment.paid(7L, 0, NOW);
 
@@ -26,7 +26,7 @@ class PaymentTest {
     }
 
     @Test
-    @DisplayName("[F-19][PG-06] 환불하면 REFUNDED가 되고 환불 시각이 기록되며, 다시 환불할 수 없다")
+    @DisplayName("환불하면 REFUNDED가 되고 환불 시각이 기록되며, 다시 환불할 수 없다")
     void refundsOnce() {
         Payment payment = Payment.paid(7L, 30000, NOW);
         Instant refundAt = NOW.plus(Duration.ofHours(1));

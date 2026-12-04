@@ -14,7 +14,7 @@ class FakeIdentityProviderTest {
     private final FakeIdentityProvider provider = new FakeIdentityProvider();
 
     @Test
-    @DisplayName("[ID-04] 같은 시연용 식별 문자열이면 출생연도·성별이 달라도 같은 CI를 만든다")
+    @DisplayName("같은 시연용 식별 문자열이면 출생연도·성별이 달라도 같은 CI를 만든다")
     void sameKeyGivesSameCi() {
         VerifiedIdentity first = provider.verify(new IdentityClaim(1995, Gender.FEMALE, "demo-1"));
         VerifiedIdentity second = provider.verify(new IdentityClaim(1990, Gender.MALE, "demo-1"));
@@ -35,7 +35,7 @@ class FakeIdentityProviderTest {
     }
 
     @Test
-    @DisplayName("[ID-01] 신원과 요청 값의 toString에 CI·출생연도·식별 문자열이 나오지 않는다")
+    @DisplayName("신원과 요청 값의 toString에 CI·출생연도·식별 문자열이 나오지 않는다")
     void toStringMasksSensitiveValues() {
         IdentityClaim claim = new IdentityClaim(1995, Gender.FEMALE, "demo-secret-key");
         VerifiedIdentity identity = provider.verify(claim);

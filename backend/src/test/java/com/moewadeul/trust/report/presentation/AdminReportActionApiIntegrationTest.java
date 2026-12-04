@@ -86,7 +86,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[F-21][SN-05] 조치한 신고의 임시 정지는 만료된 뒤에도 EXPIRED로 남아 제재 이력으로 센다")
+    @DisplayName("조치한 신고의 임시 정지는 만료된 뒤에도 EXPIRED로 남아 제재 이력으로 센다")
     void actionedReportKeepsExpiredTemporarySuspension() {
         long target = fixture.saveVerifiedMember(TestSequence.nickname());
         long reportId = api.urgentReport(target);
@@ -110,7 +110,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 접수 상태에서는 조치와 기각이 409이고, 검토 시작은 한 번만 되며, 처리한 신고는 다시 처리할 수 없다")
+    @DisplayName("접수 상태에서는 조치와 기각이 409이고, 검토 시작은 한 번만 되며, 처리한 신고는 다시 처리할 수 없다")
     void stateTransitionsAreEnforced() {
         long reportId = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         String path = REPORTS + "/" + reportId;
@@ -136,7 +136,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-04][SN-12] 정지를 조치하면 신고가 ACTIONED가 되고 대상의 기존 세션이 401이며 베이스캠프 정리와 결과 이벤트가 기록된다")
+    @DisplayName("정지를 조치하면 신고가 ACTIONED가 되고 대상의 기존 세션이 401이며 베이스캠프 정리와 결과 이벤트가 기록된다")
     void actionWithSuspensionInvalidatesSessionAndRecords() {
         Cookie session = api.login(api.targetId);
         Cookie secondSession = api.login(api.targetId);
@@ -188,7 +188,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 경고를 조치하면 대상의 세션이 유지되고 이용 정지 이벤트는 기록하지 않는다")
+    @DisplayName("경고를 조치하면 대상의 세션이 유지되고 이용 정지 이벤트는 기록하지 않는다")
     void actionWithWarningKeepsSession() {
         Cookie session = api.login(api.targetId);
         long reportId = api.insertReport("OFFENSIVE_BEHAVIOR", "IN_REVIEW", BASE);
@@ -209,7 +209,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-10] 계산된 다음 단계와 다른 제재를 요청하면 400이고 신고 상태, 제재, 이벤트, 감사 로그가 그대로다")
+    @DisplayName("계산된 다음 단계와 다른 제재를 요청하면 400이고 신고 상태, 제재, 이벤트, 감사 로그가 그대로다")
     void levelMismatchChangesNothing() {
         long reportId = api.insertReport("NO_SHOW", "IN_REVIEW", BASE);
 
@@ -225,7 +225,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 제재도 후기 숨김도 없거나, 회원 신고에 후기 숨김을 요청하거나, 제재 종류가 올바르지 않으면 400이다")
+    @DisplayName("제재도 후기 숨김도 없거나, 회원 신고에 후기 숨김을 요청하거나, 제재 종류가 올바르지 않으면 400이다")
     void invalidActionRequests() {
         long reportId = api.insertReport("NO_SHOW", "IN_REVIEW", BASE);
         String path = REPORTS + "/" + reportId + "/action";
@@ -247,7 +247,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-04] 요청 형식 오류는 상태 검사보다 먼저이고, 상태 오류는 요청 내용 검사보다 먼저다")
+    @DisplayName("요청 형식 오류는 상태 검사보다 먼저이고, 상태 오류는 요청 내용 검사보다 먼저다")
     void validationOrder() {
         long received = api.insertReport("NO_SHOW", "RECEIVED", BASE);
         long other = api.insertReport("MONEY_REQUEST", "RECEIVED", BASE);
@@ -262,7 +262,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 후기 신고를 조치하며 후기를 숨기면 hidden_at이 채워지고 받은 후기 목록에서 빠진다")
+    @DisplayName("후기 신고를 조치하며 후기를 숨기면 hidden_at이 채워지고 받은 후기 목록에서 빠진다")
     void hideReviewRemovesItFromReceivedList() {
         long reviewId = fixture.insertReview(api.basecampId, api.targetId, api.reporterId, true, BASE);
         long reportId = reportFixture.insertReviewReport(
@@ -286,7 +286,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-07] 후기 신고를 조치하며 후기 숨김과 경고를 함께 요청하면 둘 다 적용한다")
+    @DisplayName("후기 신고를 조치하며 후기 숨김과 경고를 함께 요청하면 둘 다 적용한다")
     void hideReviewAndWarningTogether() {
         long reviewId = fixture.insertReview(api.basecampId, api.targetId, api.reporterId, false, BASE);
         long reportId = reportFixture.insertReviewReport(
@@ -304,7 +304,7 @@ class AdminReportActionApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("[SN-05] 긴급 신고를 조치하면 그 신고의 임시 정지는 해제하지 않고 그대로 둔다")
+    @DisplayName("긴급 신고를 조치하면 그 신고의 임시 정지는 해제하지 않고 그대로 둔다")
     void actionLeavesTemporarySuspensionAlone() {
         long reportId = api.urgentReport(api.targetId);
         api.post(REPORTS + "/" + reportId + "/start-review", null);

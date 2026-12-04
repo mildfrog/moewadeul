@@ -66,7 +66,7 @@ class SoloTripRegisterConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-23][ST-03] 일정 2개를 가진 회원이 겹치지 않는 일정 2건을 동시에 등록하면 1건만 저장되고 나머지는 SOLO_TRIP_LIMIT이다")
+    @DisplayName("일정 2개를 가진 회원이 겹치지 않는 일정 2건을 동시에 등록하면 1건만 저장되고 나머지는 SOLO_TRIP_LIMIT이다")
     void onlyOneOfTwoConcurrentRegistrationsSucceedsAtLimit() throws Exception {
         register("2026-10-10", "2026-10-11");
         register("2026-10-13", "2026-10-14");
@@ -79,7 +79,7 @@ class SoloTripRegisterConcurrencyIntegrationTest {
     }
 
     @RepeatedTest(REPETITIONS)
-    @DisplayName("[F-23][ST-03] 일정이 없는 회원이 밤이 겹치는 일정 2건을 동시에 등록하면 1건만 저장되고 나머지는 SOLO_TRIP_OVERLAP이다")
+    @DisplayName("일정이 없는 회원이 밤이 겹치는 일정 2건을 동시에 등록하면 1건만 저장되고 나머지는 SOLO_TRIP_OVERLAP이다")
     void onlyOneOfTwoConcurrentOverlappingRegistrationsSucceeds() throws Exception {
         List<Throwable> failures = runConcurrently(
                 List.of(() -> register("2026-10-10", "2026-10-12"), () -> register("2026-10-11", "2026-10-13")));
