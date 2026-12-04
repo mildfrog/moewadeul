@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -58,8 +59,7 @@ class ProgramReadCommittedGuardIntegrationTest {
 
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT, () -> paymentService.cancel(member, applicationId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 
@@ -73,8 +73,7 @@ class ProgramReadCommittedGuardIntegrationTest {
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
                         () -> vacancyAlertService.subscribe(member, programId)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.vacancyAlertCount(programId, member)).isZero();
     }
 
@@ -88,8 +87,7 @@ class ProgramReadCommittedGuardIntegrationTest {
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
                         () -> cleanupService.cancelPending(applicationId, member, ProgramCancelReason.SANCTIONED)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 
@@ -105,8 +103,7 @@ class ProgramReadCommittedGuardIntegrationTest {
         assertThatThrownBy(() -> inTransaction(
                         TransactionDefinition.ISOLATION_DEFAULT,
                         () -> expiryService.expire(target, MutableClock.DEFAULT_INSTANT)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("READ COMMITTED");
+                .isInstanceOf(IllegalTransactionStateException.class);
         assertThat(fixture.applicationStatus(applicationId)).isEqualTo("PENDING_PAYMENT");
     }
 

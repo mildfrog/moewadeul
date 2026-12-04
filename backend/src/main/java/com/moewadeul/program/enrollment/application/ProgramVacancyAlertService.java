@@ -1,7 +1,6 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.error.BusinessException;
-import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.catalog.domain.ProgramRepository;
 import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
@@ -26,7 +25,6 @@ public class ProgramVacancyAlertService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean subscribe(long memberId, long programId) {
-        ReadCommittedTransaction.require("알림 신청 뒤 자리를 다시 세는 읽기가 트랜잭션 처음의 낡은 스냅숏이 아니라 최신 커밋을 봐야 한다.");
         Program program = findProgram(programId);
         Instant now = clock.instant();
         requireFull(program, now);

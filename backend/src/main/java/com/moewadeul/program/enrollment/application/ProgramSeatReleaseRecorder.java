@@ -1,7 +1,6 @@
 package com.moewadeul.program.enrollment.application;
 
 import com.moewadeul.common.event.ProgramEvents;
-import com.moewadeul.common.transaction.ReadCommittedTransaction;
 import com.moewadeul.outbox.event.application.OutboxEventRecorder;
 import com.moewadeul.program.catalog.domain.Program;
 import com.moewadeul.program.enrollment.domain.ProgramSeatHolderRepository;
@@ -12,6 +11,9 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -28,8 +30,8 @@ public class ProgramSeatReleaseRecorder {
     private final OutboxEventRecorder outboxEventRecorder;
     private final SoldOutPrograms soldOutPrograms;
 
+    @Transactional(propagation = Propagation.MANDATORY, isolation = Isolation.READ_COMMITTED)
     public void record(Program program, Instant now) {
-        ReadCommittedTransaction.require("REPEATABLE READ에서는 알림 대상 잠금 읽기가 갭 락을 잡아 다른 행사의 알림 신청까지 기다리게 한다.");
         releaseSoldOutMarkAfterCommit(program.getId());
         if (!program.takesVacancyAlertsAt(now)) {
             return;
