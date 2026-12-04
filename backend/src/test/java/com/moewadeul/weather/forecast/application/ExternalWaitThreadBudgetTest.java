@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import java.io.IOException;
@@ -20,6 +21,7 @@ import org.springframework.core.env.PropertyResolver;
 import org.springframework.core.env.PropertySourcesPropertyResolver;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.util.ReflectionUtils;
 
 class ExternalWaitThreadBudgetTest {
 
@@ -47,30 +49,30 @@ class ExternalWaitThreadBudgetTest {
     }
 
     @Test
-    @DisplayName("클래스에 단 한도는 메서드 한도와 상관없이 한 번, 메서드에 단 한도는 하나씩, 합성 애너테이션으로 단 한도도 세고 애너테이션 선언 자체는 세지 않는다")
-    void limitsAreCollectedOncePerDeclaration() {
+    @DisplayName("클래스에 단 한도는 한 번, 메서드에 단 한도는 클래스 한도가 있어도 따로 세고, 상위 클래스·합성 애너테이션으로 단 한도도 세되 추상 클래스와 애너테이션 선언 자체는 세지 않는다")
+    void limitsAreCollectedLikeSpring() {
         assertThat(limitsIn(new ClassFileImporter().importPackages("archfixture.concurrencylimit")))
                 .extracting(ConcurrencyLimit::limitString)
-                .containsExactlyInAnyOrder("3", "2", "5", "4");
+                .containsExactlyInAnyOrder("3", "9", "2", "5", "4", "6");
     }
 
     static List<ConcurrencyLimit> limitsIn(JavaClasses classes) {
         return classes.stream()
-                .filter(javaClass -> !javaClass.isAnnotation())
+                .filter(javaClass ->
+                        !javaClass.isInterface() && !javaClass.getModifiers().contains(JavaModifier.ABSTRACT))
                 .map(JavaClass::reflect)
                 .flatMap(ExternalWaitThreadBudgetTest::concurrencyLimits)
                 .toList();
     }
 
-    // 클래스에 단 한도는 그 클래스의 메서드가 함께 쓰므로 한 번만 센다.
+    // Spring은 메서드에 단 한도마다 따로 제한하고, 클래스에 단 한도는 자기 한도가 없는 메서드끼리 함께 쓴다.
     private static Stream<ConcurrencyLimit> concurrencyLimits(Class<?> type) {
-        ConcurrencyLimit shared = AnnotatedElementUtils.getMergedAnnotation(type, ConcurrencyLimit.class);
-        if (shared != null) {
-            return Stream.of(shared);
-        }
-        return Arrays.stream(type.getDeclaredMethods())
-                .map(method -> AnnotatedElementUtils.getMergedAnnotation(method, ConcurrencyLimit.class))
+        Stream<ConcurrencyLimit> shared =
+                Stream.ofNullable(AnnotatedElementUtils.findMergedAnnotation(type, ConcurrencyLimit.class));
+        Stream<ConcurrencyLimit> perMethod = Arrays.stream(ReflectionUtils.getUniqueDeclaredMethods(type))
+                .map(method -> AnnotatedElementUtils.findMergedAnnotation(method, ConcurrencyLimit.class))
                 .filter(Objects::nonNull);
+        return Stream.concat(shared, perMethod);
     }
 
     private static PropertyResolver prodProperties() throws IOException {
