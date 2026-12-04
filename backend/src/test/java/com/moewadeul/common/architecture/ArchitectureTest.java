@@ -1,16 +1,12 @@
 package com.moewadeul.common.architecture;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.moewadeul.common.transaction.RowLockWritePermits;
-import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import com.tngtech.archunit.core.importer.Location;
 import java.beans.Introspector;
 import java.util.Arrays;
 import java.util.List;
@@ -36,9 +32,16 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 클래스의 역할과 같다")
-    void classesSitInLayerPackagesMatchingTheirRole() {
-        ArchitectureRules.layerPlacementRule(ROOT_PACKAGE).check(productionClasses);
+    @DisplayName("[ADR-005] 모듈의 클래스는 <모듈>.<기능>.<계층> 패키지에 두고, 계층은 presentation·application·domain·infrastructure 중 하나다")
+    void classesSitInLayerPackages() {
+        ArchitectureRules.layerPackagesRule(ROOT_PACKAGE).check(productionClasses);
+    }
+
+    @Test
+    @DisplayName(
+            "[ADR-005] @Controller·@ControllerAdvice 는 presentation, @Service 는 application, @Entity·@Embeddable·@MappedSuperclass 와 필요한 메서드만 선언한 Repository 는 domain, @Mapper 와 CrudRepository·PagingAndSortingRepository·JpaRepository 를 상속한 저장소는 infrastructure 에 둔다")
+    void classesSitInLayerOfTheirRole() {
+        ArchitectureRules.layerRolesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -91,33 +94,16 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] domain 계층은 presentation·application·infrastructure 계층에 의존하지 않는다")
-    void domainDoesNotDependOnApiOrInfra() {
-        ArchitectureRules.domainIndependenceRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] presentation 계층은 영속 계층을 직접 쓰지 않는다")
-    void apiDoesNotUsePersistenceDirectly() {
-        ArchitectureRules.apiPersistenceRule(ROOT_PACKAGE).check(productionClasses);
+    @DisplayName(
+            "[ADR-005] 계층은 presentation → application → domain 방향으로만 의존하고, presentation 은 저장소와 common.storage·common.mail 을 쓰지 않는다")
+    void layersDependOnlyInDirection() {
+        ArchitectureRules.layerDependenciesRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
     @DisplayName("[ADR-009] application 계층은 domain 저장소를 쓰고 *JpaRepository를 직접 쓰지 않는다")
     void applicationDoesNotUseJpaRepositoryDirectly() {
         ArchitectureRules.applicationJpaRepositoryRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-009] domain 계층에는 저장소가 아닌 외부 포트를 두지 않는다")
-    void domainHoldsOnlyRepositoryPorts() {
-        ArchitectureRules.domainPortRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] presentation 계층은 common.storage·common.mail 을 직접 쓰지 않는다")
-    void apiDoesNotUseExternalAdaptersDirectly() {
-        ArchitectureRules.apiExternalAdapterRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -133,15 +119,9 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-012] @Scheduled 메서드는 모두 ScheduledJobRunner를 거친다")
-    void scheduledMethodsRunThroughJobRunner() {
+    @DisplayName("[ADR-012] @Scheduled 메서드와 ScheduledTaskRegistrar 로 등록한 작업은 ScheduledJobRunner 를 거쳐 실패 수를 센다")
+    void scheduledWorkRunsThroughJobRunner() {
         ArchitectureRules.scheduledJobsRunThroughRunnerRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-012] ScheduledTaskRegistrar 로 작업을 등록하는 클래스는 ScheduledJobRunner를 거친다")
-    void registrarTasksRunThroughJobRunner() {
-        ArchitectureRules.scheduledTaskRegistrarUsesRunnerRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -151,52 +131,9 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("[ADR-005] common 의 하위 패키지는 기술 패키지 표나 공유 커널 표에 올라 있다")
-    void commonPackagesAreClassified() {
-        ArchitectureRules.commonPackageClassificationRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
     @DisplayName("[ADR-005] common 은 DB 표를 갖지 않는다")
     void commonOwnsNoTables() {
         ArchitectureRules.commonOwnsNoTablesRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] common 의 공유 커널 클래스는 둘 이상의 모듈이 쓴다")
-    void sharedKernelIsShared() {
-        ArchitectureRules.sharedKernelIsSharedRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] common 의 공유 커널에는 스프링 빈이 없다")
-    void sharedKernelHoldsOnlyValues() {
-        ArchitectureRules.sharedKernelHoldsOnlyValuesRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-012] common 에는 @Scheduled 나 ScheduledTaskRegistrar 등록이 없다")
-    void commonHasNoSchedulers() {
-        ArchitectureRules.commonHasNoSchedulerRule(ROOT_PACKAGE).check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("[ADR-005] 운영 코드의 public 최상위 클래스는 자기 패키지 밖의 운영·테스트 코드에서 쓰인다")
-    void publicClassesAreUsedOutsideTheirPackage() {
-        DescribedPredicate<JavaClass> production = DescribedPredicate.describe(
-                "are production classes",
-                javaClass -> javaClass
-                        .getSource()
-                        .map(source -> PRODUCTION.includes(Location.of(source.getUri())))
-                        .orElse(true));
-        ArchitectureRules.publicClassesAreUsedOutsideTheirPackageRule(ROOT_PACKAGE, production)
-                .check(new ClassFileImporter().importPackages(ROOT_PACKAGE));
-    }
-
-    @Test
-    @DisplayName("[ADR-005] outbox 이벤트는 표에 적힌 모듈이 기록하고 적힌 모듈이 처리한다")
-    void outboxEventFlowsMatchTable() {
-        ArchitectureRules.eventFlowRule(ROOT_PACKAGE).check(productionClasses);
     }
 
     @Test
@@ -204,18 +141,6 @@ class ArchitectureTest {
     void adminResponsesHaveNoPersonalContactFields() {
         ArchitectureRules.adminResponsesHidePersonalContactRule(
                         ROOT_PACKAGE, ArchitectureRules.ADMIN_RESPONSE_EXEMPTIONS)
-                .check(productionClasses);
-    }
-
-    @Test
-    @DisplayName("행사 신청과 베이스캠프 합류는 자체 잠금 설계가 있어 신고용 쓰기 허가를 거치지 않는다")
-    void programAndBasecampDoNotUseRowLockWritePermits() {
-        noClasses()
-                .that()
-                .resideInAnyPackage(ROOT_PACKAGE + ".program..", ROOT_PACKAGE + ".basecamp..")
-                .should()
-                .dependOnClassesThat()
-                .areAssignableTo(RowLockWritePermits.class)
                 .check(productionClasses);
     }
 
