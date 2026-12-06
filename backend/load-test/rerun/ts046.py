@@ -4,9 +4,9 @@
 사용: withlock.sh python3 ts046.py <APP_TAG> <before|after> <VU...>
 before는 V58 전 인덱스(FK가 만든 fk_community_comment_post만), after는 V58의 두 인덱스로 바꾼 뒤 잰다. 데이터는 seed/community.sql 모양이다.
 VU마다 워밍업 1회 뒤 3회 돌고, 3회 앞뒤로 문장별 CPU(events_statements_cpu)를 떠서 요청당 값을 낸다. 디스크 읽기 제한을 건다.
-결과는 results/$LT_GROUP/runs/ts046-<side>/vu<N>/summary.json. 그 VU의 summary.json이 있으면 건너뛴다.
+결과는 results/$LT_GROUP/runs/ts046-<side><LT_SUFFIX>/vu<N>/summary.json. 그 VU의 summary.json이 있으면 건너뛴다.
 """
-import json, subprocess as sp, sys, time
+import json, os, subprocess as sp, sys, time
 
 import lt
 
@@ -64,7 +64,7 @@ def k6_once(out, vus):
 
 def main():
     lt.require_lock()
-    base = lt.run_dir(f"ts046-{SIDE}")
+    base = lt.run_dir(f"ts046-{SIDE}{os.environ.get('LT_SUFFIX', '')}")
     todo = [v for v in VUS if not (base / f"vu{v}" / "summary.json").exists()]
     if not todo:
         print("skip", SIDE); return
