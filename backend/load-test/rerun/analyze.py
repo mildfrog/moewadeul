@@ -10,7 +10,7 @@ reqs = {}; status = {}; counters = {}
 with gzip.open(f"{D}/k6.csv.gz", "rt") as f:
     r = csv.DictReader(f)
     for x in r:
-        if x["metric_name"] in ("weather_empty", "ai_ok", "ai_503", "ai_429", "ai_other", "attach_ok", "attach_503", "attach_429", "attach_other", "issue_fail"):
+        if x["metric_name"] in ("weather_empty", "ai_ok", "ai_503", "ai_429", "ai_other", "attach_ok", "attach_503", "attach_429", "attach_other", "issue_fail", "confirm_ok", "confirm_503", "confirm_other"):
             counters[x["metric_name"]] = counters.get(x["metric_name"], 0) + float(x["metric_value"]); continue
         if x["metric_name"] != "http_req_duration": continue
         n = x["name"]; 

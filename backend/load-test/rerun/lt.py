@@ -71,8 +71,31 @@ def disk_limited():
     return bool(out) and out not in ("null", "[]")
 
 
+def measurement_caddyfile():
+    """운영 Caddyfile에서 날씨 요청 제한(rate_limit) 블록만 뺀다. k6는 IP 하나에서 보내므로 그대로 두면 날씨 요청 대부분이 Caddy의 429로 끝나 앱에 닿지 않는다(11-09 d643da4d 뒤로 그렇다)."""
+    out, depth = [], 0
+    for line in (ROOT / "deploy/caddy/Caddyfile").read_text().splitlines(keepends=True):
+        if depth == 0 and line.strip() == "rate_limit {":
+            depth = 1
+            continue
+        if depth:
+            depth += line.count("{") - line.count("}")
+            continue
+        out.append(line)
+    return "".join(out)
+
+
 def ensure_stack(tag, disk, **extra):
     """MySQL, Caddy, 스텁, SMTP를 띄우고 디스크 제한이 요청과 같은지 확인한다. 다르면 MySQL을 다시 만든다."""
+    # 운영 compose는 Caddyfile을 LT_DIR/caddy에서 읽는다. 없으면 Docker가 빈 폴더를 만들고 Caddy가 재시작만 되풀이해 k6가 caddy를 찾지 못한다.
+    caddyfile = LT_DIR / "caddy/Caddyfile"
+    caddyfile.parent.mkdir(exist_ok=True)
+    text = measurement_caddyfile()
+    if not caddyfile.exists() or caddyfile.read_text() != text:
+        caddyfile.write_text(text)
+        (LT_DIR / "web").mkdir(exist_ok=True)
+        (LT_DIR / "web/index.html").write_text("ok\n")
+        lt(tag, disk, "up", "-d", "--force-recreate", "--no-deps", "caddy", **extra)
     lt(tag, disk, "up", "-d", "mysql", "caddy", "extstub", "smtpsink", **extra)
     if disk_limited() != disk:
         lt(tag, disk, "up", "-d", "--force-recreate", "--no-deps", "mysql", **extra)
