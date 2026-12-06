@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { createPost, getPost, requestImageUpload, updatePost } from '../../api/community';
+import { confirmImageUpload, createPost, getPost, requestImageUpload, updatePost } from '../../api/community';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
 import { createIdempotentRunner } from '../../api/idempotency';
@@ -151,6 +151,7 @@ function PostForm(props: PostFormProps) {
     initial: initialPost?.images,
     restored: draft?.images,
     requestUpload: requestImageUpload,
+    confirmUpload: confirmImageUpload,
     thumbnail: true,
   });
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});

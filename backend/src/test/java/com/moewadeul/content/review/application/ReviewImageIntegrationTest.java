@@ -3,6 +3,8 @@ package com.moewadeul.content.review.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.image.ImageView;
@@ -136,26 +138,6 @@ class ReviewImageIntegrationTest {
                 () -> uploadService.issue(memberId, new ImageUploadCommand("image/png", SIZE, 256L * 1024 + 1)),
                 "thumbnailSizeBytes",
                 THUMBNAIL_SIZE_REASON);
-    }
-
-    @Test
-    @DisplayName("썸네일 URL도 발급한 이미지는 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
-    void attachRequiresThumbnailWhenIssued() {
-        // given
-        long missing = issueWithThumbnail();
-        storage.markUploaded(keyOf(missing), SIZE);
-        long wrongSize = issueWithThumbnail();
-        storage.markUploaded(keyOf(wrongSize), SIZE);
-        storage.markUploaded(thumbnailKeyOf(wrongSize), THUMBNAIL_SIZE + 1);
-        long complete = uploadedWithThumbnail();
-
-        // when
-        long reviewId = commandService.write(memberId, spotId, write(List.of(complete)));
-
-        // then
-        assertInvalid(() -> commandService.write(memberId, spotId, write(List.of(missing))), "imageIds", UNUSABLE);
-        assertInvalid(() -> commandService.write(memberId, spotId, write(List.of(wrongSize))), "imageIds", UNUSABLE);
-        assertThat(reviewIdOf(complete)).isEqualTo(reviewId);
     }
 
     @Test
@@ -392,6 +374,99 @@ class ReviewImageIntegrationTest {
                 .isZero();
     }
 
+    @Test
+    @DisplayName("업로드 확인 없이 붙이면 저장소에 올라와 있어도 imageIds 오류로 거부한다")
+    void attachBeforeConfirmIsRejected() {
+        // given
+        long imageId = uploadService
+                .issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null))
+                .imageId();
+        storage.markUploaded(keyOf(imageId), SIZE);
+
+        // when, then
+        assertInvalid(() -> commandService.write(memberId, spotId, write(List.of(imageId))), "imageIds", UNUSABLE);
+    }
+
+    @Test
+    @DisplayName("업로드 확인은 저장소에 없거나 크기가 다르거나 썸네일이 빠진 이미지을 imageId 오류로 거부하고 붙일 수 없는 채로 둔다")
+    void confirmRejectsMissingOrMismatchedObjects() {
+        // given
+        long missing = uploadService
+                .issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null))
+                .imageId();
+        long wrongSize = uploadService
+                .issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null))
+                .imageId();
+        storage.markUploaded(keyOf(wrongSize), SIZE + 1);
+        long missingThumbnail = issueWithThumbnail();
+        storage.markUploaded(keyOf(missingThumbnail), SIZE);
+        long wrongThumbnail = issueWithThumbnail();
+        storage.markUploaded(keyOf(wrongThumbnail), SIZE);
+        storage.markUploaded(thumbnailKeyOf(wrongThumbnail), THUMBNAIL_SIZE + 1);
+
+        // when, then
+        for (long imageId : List.of(missing, wrongSize, missingThumbnail, wrongThumbnail)) {
+            assertInvalid(() -> uploadService.confirmUpload(memberId, imageId), "imageId", UNUSABLE);
+            assertInvalid(() -> commandService.write(memberId, spotId, write(List.of(imageId))), "imageIds", UNUSABLE);
+        }
+        long complete = uploadedWithThumbnail();
+        long reviewId = commandService.write(memberId, spotId, write(List.of(complete)));
+        assertThat(reviewIdOf(complete)).isEqualTo(reviewId);
+    }
+
+    @Test
+    @DisplayName("확인을 마친 이미지을 붙이는 요청은 저장소를 한 번도 부르지 않고, 같은 이미지을 다시 확인해도 저장소를 부르지 않는다")
+    void attachAndSecondConfirmMakeNoStorageCall() {
+        // given
+        long imageId = uploaded(memberId);
+        storage.reset();
+
+        // when
+        uploadService.confirmUpload(memberId, imageId);
+        commandService.write(memberId, spotId, write(List.of(imageId)));
+
+        // then
+        assertThat(storage.sizeCheckCalls()).isZero();
+    }
+
+    @Test
+    @DisplayName("다른 회원이 올린 이미지이나 없는 이미지을 확인하면 404 NOT_FOUND다")
+    void confirmOthersOrMissingIsNotFound() {
+        // given
+        long othersImage = uploadService
+                .issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null))
+                .imageId();
+
+        // when, then
+        for (long imageId : List.of(othersImage, 999_999L)) {
+            assertThatThrownBy(() ->
+                            uploadService.confirmUpload(memberFixture.save().getId(), imageId))
+                    .isInstanceOfSatisfying(
+                            BusinessException.class,
+                            e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.NOT_FOUND));
+        }
+    }
+
+    @Test
+    @DisplayName("확인할 때 저장소가 동시 호출 한도에 닿으면 IMAGE_STORAGE_UNAVAILABLE이고 이미지은 확인되지 않는다")
+    void confirmStorageRejected() {
+        // given
+        long imageId = uploadService
+                .issue(memberId, new ImageUploadCommand("image/jpeg", SIZE, null))
+                .imageId();
+        storage.markUploaded(keyOf(imageId), SIZE);
+        storage.rejectSizeChecks();
+
+        // when, then
+        assertThatThrownBy(() -> uploadService.confirmUpload(memberId, imageId))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE));
+        assertThat(jdbc.queryForObject(
+                        "SELECT upload_confirmed FROM review_image WHERE id = ?", Boolean.class, imageId))
+                .isFalse();
+    }
+
     private static SpotReviewWriteCommand write(List<Long> imageIds) {
         return new SpotReviewWriteCommand(YESTERDAY, 4, "물이 가까웠다", imageIds);
     }
@@ -401,6 +476,7 @@ class ReviewImageIntegrationTest {
                 .issue(ownerId, new ImageUploadCommand("image/jpeg", SIZE, null))
                 .imageId();
         storage.markUploaded(keyOf(imageId), SIZE);
+        uploadService.confirmUpload(ownerId, imageId);
         return imageId;
     }
 
@@ -414,6 +490,7 @@ class ReviewImageIntegrationTest {
         long imageId = issueWithThumbnail();
         storage.markUploaded(keyOf(imageId), SIZE);
         storage.markUploaded(thumbnailKeyOf(imageId), THUMBNAIL_SIZE);
+        uploadService.confirmUpload(memberId, imageId);
         return imageId;
     }
 

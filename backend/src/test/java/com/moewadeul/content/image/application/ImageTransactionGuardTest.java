@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.content.image.domain.AttachableImage;
 import com.moewadeul.content.image.domain.ImageKind;
 import com.moewadeul.content.image.domain.ImageMessages;
-import java.util.List;
+import java.time.Instant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,13 +21,23 @@ class ImageTransactionGuardTest {
     }
 
     @Test
-    @DisplayName("첨부 사전 확인을 트랜잭션 안에서 부르면 저장소에 묻기 전에 거부한다")
-    void precheckRejectsTransaction() {
-        ImageAttachmentService<AttachableImage> attachments =
-                new ImageAttachmentService<>(KIND, null, null, null, null) {};
+    @DisplayName("업로드 확인을 트랜잭션 안에서 부르면 저장소에 묻기 전에 거부한다")
+    void confirmUploadRejectsTransaction() {
+        ImageUploadService<AttachableImage> uploads = new ImageUploadService<>(KIND, null, null, null, null, null) {
+            @Override
+            protected AttachableImage newImage(
+                    long memberId,
+                    String objectKey,
+                    String contentType,
+                    long sizeBytes,
+                    Instant now,
+                    AttachableImage.Thumbnail thumbnail) {
+                throw new UnsupportedOperationException();
+            }
+        };
         TransactionSynchronizationManager.setActualTransactionActive(true);
 
-        assertThatThrownBy(() -> attachments.precheck(1L, null, List.of(3L)))
+        assertThatThrownBy(() -> uploads.confirmUpload(1L, 3L))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageStartingWith("트랜잭션 밖에서 불러야 합니다.");
     }

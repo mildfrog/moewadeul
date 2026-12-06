@@ -72,6 +72,7 @@ class ReviewImageAttachConcurrencyIntegrationTest {
                 .imageId();
         storage.markUploaded(
                 jdbc.queryForObject("SELECT object_key FROM review_image WHERE id = ?", String.class, imageId), 1000L);
+        uploadService.confirmUpload(memberId, imageId);
         List<Callable<Object>> tasks = new ArrayList<>();
         for (int i = 0; i < THREADS; i++) {
             LocalDate visitedDate = YESTERDAY.minusDays(i);

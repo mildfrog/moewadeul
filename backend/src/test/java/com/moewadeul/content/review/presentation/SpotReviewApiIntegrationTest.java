@@ -250,6 +250,8 @@ class SpotReviewApiIntegrationTest {
         int imageId = idOf(issued, "$.imageId");
         String key = jdbc.queryForObject("SELECT object_key FROM review_image WHERE id = ?", String.class, imageId);
         storage.markUploaded(key, 2048);
+        assertThat(send(mvc.post().uri("/api/reviews/images/" + imageId + "/uploaded"), session, null))
+                .hasStatus(HttpStatus.NO_CONTENT);
 
         // when
         MvcTestResult created = send(

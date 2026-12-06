@@ -33,8 +33,10 @@ describe('useImageUploads', () => {
       }),
   );
 
+  const confirmUpload = vi.fn<(imageId: number) => Promise<void>>();
+
   function Probe() {
-    uploads = useImageUploads({ max: 10, requestUpload, thumbnail: withThumbnail });
+    uploads = useImageUploads({ max: 10, requestUpload, confirmUpload, thumbnail: withThumbnail });
     return null;
   }
 
@@ -59,6 +61,8 @@ describe('useImageUploads', () => {
     putCalls = 0;
     withThumbnail = false;
     requestUpload.mockClear();
+    confirmUpload.mockReset();
+    confirmUpload.mockResolvedValue(undefined);
     vi.mocked(putImage).mockClear();
     vi.mocked(putImage).mockImplementation(async () => {
       putCalls += 1;
@@ -87,6 +91,39 @@ describe('useImageUploads', () => {
 
     await finish(1);
     expect(requestUpload).toHaveBeenCalledTimes(5);
+  });
+
+  it('저장소에 올린 뒤 업로드 완료를 알려야 사진이 끝난 것으로 치고, 알리기 전에는 올리는 중이다', async () => {
+    let finishConfirm: () => void = () => {};
+    confirmUpload.mockImplementation(() => new Promise<void>((resolve) => (finishConfirm = resolve)));
+
+    await choose(photos(1));
+    await finish(0);
+
+    expect(putCalls).toBe(1);
+    expect(confirmUpload).toHaveBeenCalledWith(1);
+    expect(uploads.images[0]!.status).toBe('uploading');
+
+    await act(async () => finishConfirm());
+
+    expect(uploads.images[0]!.status).toBe('done');
+    expect(uploads.imageIds).toEqual([1]);
+  });
+
+  it('업로드 완료를 알리지 못하면 실패로 두고 다시 시도하면 처음부터 다시 올린다', async () => {
+    confirmUpload.mockRejectedValueOnce(new Error('network'));
+
+    await choose(photos(1));
+    await finish(0);
+
+    expect(uploads.images[0]!.status).toBe('failed');
+    expect(uploads.imageIds).toEqual([]);
+
+    await act(async () => uploads.retry(uploads.images[0]!));
+    await finish(1);
+
+    expect(requestUpload).toHaveBeenCalledTimes(2);
+    expect(uploads.images[0]!.status).toBe('done');
   });
 
   it('올리기에 실패한 사진도 자리를 비워 다음 사진이 이어서 올라간다', async () => {

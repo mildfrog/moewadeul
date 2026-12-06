@@ -117,6 +117,7 @@ describe('글쓰기 화면: 저장할 때', () => {
           return json(201, { imageId: 77, uploadUrl: 'https://storage.test/put', method: 'PUT', headers: {} });
         }
         if (url === 'https://storage.test/put') return new Response(null, { status: 200 });
+        if (url === '/api/community/images/77/uploaded') return new Response(null, { status: 204 });
         if (url === '/api/community/posts' && init?.method === 'POST') {
           if (postGate) await postGate;
           if (postFailure === 'network') throw new TypeError('Failed to fetch');

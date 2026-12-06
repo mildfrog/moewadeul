@@ -30,6 +30,12 @@
         LIMIT #{limit}
     </sql>
 
+    <sql id="markUploadConfirmed">
+        UPDATE ${table}
+        SET upload_confirmed = TRUE
+        WHERE id = #{imageId}
+    </sql>
+
     <sql id="deleteUnattachedByIds">
         DELETE FROM ${table}
         WHERE id IN

@@ -35,6 +35,12 @@
         </include>
     </delete>
 
+    <update id="markUploadConfirmed">
+        <include refid="com.moewadeul.content.image.AttachableImageSql.markUploadConfirmed">
+            <property name="table" value="memory_image"/>
+        </include>
+    </update>
+
     <select id="lockMember" resultType="long">
         <include refid="com.moewadeul.content.image.AttachableImageSql.lockMember"/>
     </select>

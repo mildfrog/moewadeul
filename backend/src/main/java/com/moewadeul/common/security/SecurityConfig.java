@@ -57,8 +57,10 @@ public class SecurityConfig {
         "/api/bakjis/*/reports",
         "/api/spots/*/reviews",
         "/api/reviews/images",
+        "/api/reviews/images/*/uploaded",
         "/api/community/posts",
         "/api/community/images",
+        "/api/community/images/*/uploaded",
         "/api/community/posts/*/comments",
         "/api/community/posts/*/reports",
         "/api/community/comments/*/reports",
@@ -80,6 +82,7 @@ public class SecurityConfig {
         "/api/solo-trips",
         "/api/memories",
         "/api/memories/images",
+        "/api/memories/images/*/uploaded",
         "/api/memories/*/reports",
     };
 

@@ -1,9 +1,13 @@
 package com.moewadeul.content.image.application;
 
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.common.storage.ImageStorage.PresignedUpload;
+import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.image.domain.AttachableImage;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
 import com.moewadeul.content.image.domain.AttachableImageRepository;
@@ -18,16 +22,19 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.transaction.annotation.Transactional;
 
 public abstract class ImageUploadService<T extends AttachableImage> {
 
+    private static final String STORAGE_API = "s3";
     private static final String THUMBNAIL_KEY_SUFFIX = "_thumb.jpg";
 
     private final ImageKind kind;
     private final AttachableImageRepository<T> imageRepository;
     private final AttachableImageMapper imageMapper;
     private final ImageStorage imageStorage;
+    private final ExternalApiMetrics metrics;
     private final Clock clock;
 
     protected ImageUploadService(
@@ -35,11 +42,13 @@ public abstract class ImageUploadService<T extends AttachableImage> {
             AttachableImageRepository<T> imageRepository,
             AttachableImageMapper imageMapper,
             ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
             Clock clock) {
         this.kind = kind;
         this.imageRepository = imageRepository;
         this.imageMapper = imageMapper;
         this.imageStorage = imageStorage;
+        this.metrics = metrics;
         this.clock = clock;
     }
 
@@ -70,6 +79,40 @@ public abstract class ImageUploadService<T extends AttachableImage> {
         ImageUpload.ThumbnailUpload thumbnailUpload =
                 image.thumbnail().map(this::presignThumbnail).orElse(null);
         return new ImageUpload(image.getId(), upload.url(), upload.headers(), upload.expiresAt(), thumbnailUpload);
+    }
+
+    public void confirmUpload(long memberId, long imageId) {
+        OutsideTransaction.require("이미지가 저장소에 있는지 묻는 동안 DB 커넥션을 쥐면 안 된다.");
+        T image = imageRepository.findAllById(List.of(imageId)).stream()
+                .filter(found -> found.isUploadedBy(memberId))
+                .findFirst()
+                .orElseThrow(BusinessException::notFound);
+        if (image.isUploadConfirmed()) {
+            return;
+        }
+        boolean uploaded = image.isWithinAttachableWindow(clock.instant())
+                && isUploaded(image.getObjectKey(), image.getSizeBytes())
+                && image.thumbnail()
+                        .map(thumbnail -> isUploaded(thumbnail.objectKey(), thumbnail.sizeBytes()))
+                        .orElse(true);
+        if (!uploaded) {
+            throw new InvalidFieldException("imageId", kind.messages().unusable());
+        }
+        imageMapper.markUploadConfirmed(imageId);
+    }
+
+    private boolean isUploaded(String objectKey, long sizeBytes) {
+        try {
+            return imageStorage
+                    .findObjectSize(objectKey)
+                    .filter(size -> size == sizeBytes)
+                    .isPresent();
+        } catch (InvocationRejectedException e) {
+            metrics.recordRejected(STORAGE_API);
+            BusinessException unavailable = new BusinessException(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE);
+            unavailable.initCause(e);
+            throw unavailable;
+        }
     }
 
     private void requireUploadRoom(long memberId, Instant now) {

@@ -129,26 +129,30 @@ class CommunityImageApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("썸네일 URL도 받은 이미지는 썸네일이 올라오지 않았거나 크기가 다르면 400 imageIds 오류이고, 둘 다 올라오면 붙는다")
-    void attachRequiresUploadedThumbnail() {
+    @DisplayName("썸네일 URL도 받은 이미지는 썸네일이 올라오지 않았거나 크기가 다르면 확인이 400 imageId 오류이고, 둘 다 올라오면 확인되어 붙는다")
+    void confirmRequiresUploadedThumbnail() {
         // given
         long missingThumbnail = issueImageWithThumbnail(session);
         storage.markUploaded(keyOf(missingThumbnail), SIZE);
         long wrongThumbnail = issueImageWithThumbnail(session);
         storage.markUploaded(keyOf(wrongThumbnail), SIZE);
         storage.markUploaded(thumbnailKeyOf(wrongThumbnail), THUMBNAIL_SIZE + 1);
-        long complete = uploadedImageWithThumbnail(session);
+        long complete = issueImageWithThumbnail(session);
+        storage.markUploaded(keyOf(complete), SIZE);
+        storage.markUploaded(thumbnailKeyOf(complete), THUMBNAIL_SIZE);
 
         // when
-        MvcTestResult missing = writePost(session, List.of(missingThumbnail));
-        MvcTestResult different = writePost(session, List.of(wrongThumbnail));
-        MvcTestResult created = writePost(session, List.of(complete));
+        MvcTestResult missing = confirm(session, missingThumbnail);
+        MvcTestResult different = confirm(session, wrongThumbnail);
+        MvcTestResult confirmed = confirm(session, complete);
 
         // then
-        assertImageIdsRejected(missing, UNUSABLE);
-        assertImageIdsRejected(different, UNUSABLE);
-        assertThat(created).hasStatus(HttpStatus.CREATED);
-        assertThat(postIdOfImage(complete)).isEqualTo(postIdOf(created));
+        assertImageIdRejected(missing);
+        assertImageIdRejected(different);
+        assertThat(confirmed).hasStatus(HttpStatus.NO_CONTENT);
+        assertImageIdsRejected(writePost(session, List.of(missingThumbnail)), UNUSABLE);
+        assertImageIdsRejected(writePost(session, List.of(wrongThumbnail)), UNUSABLE);
+        assertThat(writePost(session, List.of(complete))).hasStatus(HttpStatus.CREATED);
     }
 
     @Test
@@ -296,7 +300,7 @@ class CommunityImageApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("저장소에 올라오지 않았거나 올린 크기가 서명한 크기와 다른 이미지를 붙이면 400 INVALID_INPUT과 imageIds 필드 오류이고 글도 저장하지 않는다")
+    @DisplayName("저장소에 올라오지 않았거나 올린 크기가 서명한 크기와 다른 이미지는 확인이 400 imageId 오류이고, 확인 없이 붙이면 400 imageIds 오류이며 글도 저장하지 않는다")
     void rejectsNotUploadedOrDifferentSize() {
         // given
         long notUploaded = issueImage(session, SIZE);
@@ -304,31 +308,101 @@ class CommunityImageApiIntegrationTest {
         storage.markUploaded(keyOf(wrongSize), SIZE + 1);
 
         // when
+        MvcTestResult missingConfirm = confirm(session, notUploaded);
+        MvcTestResult differentConfirm = confirm(session, wrongSize);
         MvcTestResult missing = writePost(session, List.of(notUploaded));
         MvcTestResult different = writePost(session, List.of(wrongSize));
 
         // then
+        assertImageIdRejected(missingConfirm);
+        assertImageIdRejected(differentConfirm);
         assertImageIdsRejected(missing, UNUSABLE);
         assertImageIdsRejected(different, UNUSABLE);
         assertThat(fixture.postCount()).isZero();
     }
 
     @Test
-    @DisplayName("저장소 확인이 동시 호출 한도에 닿으면 503 IMAGE_STORAGE_UNAVAILABLE이고, 거부한 수를 지표에 남기고 글도 저장하지 않는다")
+    @DisplayName("업로드 확인 없이 붙이면 저장소에 올라와 있어도 400 imageIds 오류다")
+    void attachBeforeConfirmIsRejected() {
+        // given
+        long imageId = issueImage(session, SIZE);
+        storage.markUploaded(keyOf(imageId), SIZE);
+
+        // when
+        MvcTestResult result = writePost(session, List.of(imageId));
+
+        // then
+        assertImageIdsRejected(result, UNUSABLE);
+        assertThat(fixture.postCount()).isZero();
+    }
+
+    @Test
+    @DisplayName("확인을 마친 이미지를 붙이는 요청은 저장소를 한 번도 부르지 않는다")
+    void attachMakesNoStorageCall() {
+        // given
+        long imageId = uploadedImage(session, SIZE);
+        storage.reset();
+
+        // when
+        MvcTestResult result = writePost(session, List.of(imageId));
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(storage.sizeCheckCalls()).isZero();
+    }
+
+    @Test
+    @DisplayName("이미 확인한 이미지를 다시 확인하면 저장소를 부르지 않고 204다")
+    void secondConfirmMakesNoStorageCall() {
+        // given
+        long imageId = uploadedImage(session, SIZE);
+        int callsAfterFirst = storage.sizeCheckCalls();
+
+        // when
+        MvcTestResult again = confirm(session, imageId);
+
+        // then
+        assertThat(again).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(storage.sizeCheckCalls()).isEqualTo(callsAfterFirst);
+    }
+
+    @Test
+    @DisplayName("다른 회원이 올린 이미지나 없는 이미지를 확인하면 404다")
+    void confirmOthersOrMissingImageIsNotFound() {
+        // given
+        Cookie other = fixture.verifiedSession(fixture.saveMember("다른사람"));
+        long othersImage = issueImage(other, SIZE);
+        storage.markUploaded(keyOf(othersImage), SIZE);
+
+        // when
+        MvcTestResult others = confirm(session, othersImage);
+        MvcTestResult missing = confirm(session, 999_999L);
+
+        // then
+        assertThat(others).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(missing).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(writePost(other, List.of(othersImage))).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("확인할 때 저장소가 동시 호출 한도에 닿으면 503 IMAGE_STORAGE_UNAVAILABLE이고, 거부한 수를 지표에 남기고 이미지는 확인되지 않는다")
     void storageCheckRejectedAtConcurrencyLimit() {
         // given
-        long uploaded = uploadedImage(session, SIZE);
+        long imageId = issueImage(session, SIZE);
+        storage.markUploaded(keyOf(imageId), SIZE);
         double rejectedBefore = s3Rejected();
         storage.rejectSizeChecks();
 
         // when
-        MvcTestResult result = writePost(session, List.of(uploaded));
+        MvcTestResult result = confirm(session, imageId);
 
         // then
         assertThat(result).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("IMAGE_STORAGE_UNAVAILABLE");
         assertThat(s3Rejected() - rejectedBefore).isEqualTo(1.0);
-        assertThat(fixture.postCount()).isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT upload_confirmed FROM community_image WHERE id = ?", Boolean.class, imageId))
+                .isFalse();
     }
 
     private double s3Rejected() {
@@ -539,7 +613,23 @@ class CommunityImageApiIntegrationTest {
         long imageId = issueImageWithThumbnail(cookie);
         storage.markUploaded(keyOf(imageId), SIZE);
         storage.markUploaded(thumbnailKeyOf(imageId), THUMBNAIL_SIZE);
+        assertThat(confirm(cookie, imageId)).hasStatus(HttpStatus.NO_CONTENT);
         return imageId;
+    }
+
+    private MvcTestResult confirm(Cookie cookie, long imageId) {
+        return mvc.post()
+                .uri(IMAGES + "/" + imageId + "/uploaded")
+                .cookie(cookie)
+                .with(csrf())
+                .exchange();
+    }
+
+    private void assertImageIdRejected(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INVALID_INPUT");
+        assertThat(result).bodyJson().extractingPath("$.fieldErrors[0].field").isEqualTo("imageId");
+        assertThat(result).bodyJson().extractingPath("$.fieldErrors[0].reason").isEqualTo(UNUSABLE);
     }
 
     private static String viewUrl(String key) {
@@ -554,6 +644,7 @@ class CommunityImageApiIntegrationTest {
     private long uploadedImage(Cookie cookie, long sizeBytes) {
         long imageId = issueImage(cookie, sizeBytes);
         storage.markUploaded(keyOf(imageId), sizeBytes);
+        assertThat(confirm(cookie, imageId)).hasStatus(HttpStatus.NO_CONTENT);
         return imageId;
     }
 

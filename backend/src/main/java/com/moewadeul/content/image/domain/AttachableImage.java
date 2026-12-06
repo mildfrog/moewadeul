@@ -60,6 +60,9 @@ public abstract class AttachableImage {
     @Column(name = "ever_attached")
     private boolean everAttached;
 
+    @Column(name = "upload_confirmed")
+    private boolean uploadConfirmed;
+
     protected AttachableImage(long memberId, String objectKey, String contentType, long sizeBytes, Instant now) {
         ImageMessages messages = kind().messages();
         if (objectKey == null || objectKey.isBlank() || now == null) {
@@ -119,6 +122,10 @@ public abstract class AttachableImage {
         if (isAttached()) {
             return parentId != null && isAttachedTo(parentId);
         }
+        return uploadConfirmed && isWithinAttachableWindow(now);
+    }
+
+    public boolean isWithinAttachableWindow(Instant now) {
         return createdAt.isAfter(now.minus(ATTACHABLE_FOR));
     }
 

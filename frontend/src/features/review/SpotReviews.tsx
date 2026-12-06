@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
 import {
+  confirmReviewImageUpload,
   createSpotReview,
   deleteSpotReview,
   fetchSpotReviews,
@@ -287,6 +288,7 @@ function ReviewForm({
     max: MAX_IMAGES,
     initial: initial?.images,
     requestUpload: requestReviewImageUpload,
+    confirmUpload: confirmReviewImageUpload,
     thumbnail: true,
   });
 

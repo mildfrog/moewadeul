@@ -3,7 +3,6 @@ package com.moewadeul.content.memory.application;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.patch.PatchField;
-import com.moewadeul.common.transaction.OutsideTransaction;
 import com.moewadeul.content.image.application.ImageAttachmentService;
 import com.moewadeul.content.memory.domain.Memory;
 import com.moewadeul.content.memory.domain.MemoryDetails;
@@ -48,7 +47,6 @@ public class MemoryCommandService {
     }
 
     public MemoryView revise(long memberId, long memoryId, MemoryReviseCommand command) {
-        OutsideTransaction.require("이미지 사전 검사는 저장소를 부르므로 수정 트랜잭션보다 먼저 끝나야 한다.");
         PatchField<List<Long>> imageIds = command.imageIds();
         if (imageIds.present()) {
             loadOwnMemory(memberId, memoryId);

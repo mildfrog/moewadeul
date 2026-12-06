@@ -146,6 +146,7 @@ class CommunityPostDeleteImageIntegrationTest {
             storage.markUploaded(
                     jdbc.queryForObject("SELECT object_key FROM community_image WHERE id = ?", String.class, imageId),
                     IMAGE_SIZE);
+            uploadService.confirmUpload(authorId, imageId);
             ids.add(imageId);
         }
         return ids;

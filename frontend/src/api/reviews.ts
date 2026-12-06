@@ -29,6 +29,10 @@ export function deleteSpotReview(reviewId: number): Promise<void> {
   return apiFetch<void>(`/api/reviews/${reviewId}`, { method: 'DELETE' });
 }
 
+export function confirmReviewImageUpload(imageId: number): Promise<void> {
+  return apiFetch<void>(`/api/reviews/images/${imageId}/uploaded`, { method: 'POST' });
+}
+
 export function requestReviewImageUpload(req: ImageUploadRequest): Promise<ImageUpload> {
   return apiFetch<ImageUpload>('/api/reviews/images', { method: 'POST', body: req });
 }

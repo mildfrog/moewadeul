@@ -18,6 +18,7 @@ public class TestImageStorage implements ImageStorage {
     private final Map<String, Long> objects = new ConcurrentHashMap<>();
     private final Set<String> failingDeletes = ConcurrentHashMap.newKeySet();
     private final AtomicInteger batchCalls = new AtomicInteger();
+    private final AtomicInteger sizeChecks = new AtomicInteger();
     private final List<String> deletedKeys = new CopyOnWriteArrayList<>();
     private volatile boolean rejectingSizeChecks;
 
@@ -31,6 +32,7 @@ public class TestImageStorage implements ImageStorage {
 
     @Override
     public Optional<Long> findObjectSize(String key) {
+        sizeChecks.incrementAndGet();
         if (rejectingSizeChecks) {
             throw new InvocationRejectedException("Concurrency limit reached", this);
         }
@@ -77,6 +79,10 @@ public class TestImageStorage implements ImageStorage {
         return List.copyOf(deletedKeys);
     }
 
+    public int sizeCheckCalls() {
+        return sizeChecks.get();
+    }
+
     public int deleteBatchCalls() {
         return batchCalls.get();
     }
@@ -90,6 +96,7 @@ public class TestImageStorage implements ImageStorage {
         failingDeletes.clear();
         deletedKeys.clear();
         batchCalls.set(0);
+        sizeChecks.set(0);
         rejectingSizeChecks = false;
     }
 }
