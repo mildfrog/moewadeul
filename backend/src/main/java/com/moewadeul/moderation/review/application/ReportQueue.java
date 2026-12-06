@@ -3,9 +3,8 @@ package com.moewadeul.moderation.review.application;
 import com.moewadeul.moderation.review.domain.Moderatable;
 import com.moewadeul.moderation.review.domain.ModerationTransition;
 import com.moewadeul.moderation.review.domain.ReportTargetKind;
+import com.moewadeul.moderation.review.infrastructure.ModeratableRowLock;
 import com.moewadeul.moderation.review.infrastructure.ReportTargetLockMapper;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.NamedInterface;
 import org.springframework.stereotype.Component;
@@ -25,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportQueue {
 
     private final ReportTargetLockMapper reportTargetLockMapper;
-    private final EntityManager entityManager;
+    private final ModeratableRowLock moderatableRowLock;
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void enter(ReportTargetKind kind, long targetId) {
@@ -39,7 +38,7 @@ public class ReportQueue {
         if (unreviewedReportCount < ModerationTransition.REPORT_THRESHOLD) {
             return false;
         }
-        entityManager.refresh(target, LockModeType.PESSIMISTIC_WRITE);
+        moderatableRowLock.lockAndReload(target);
         return target.getStatus().isActive();
     }
 }

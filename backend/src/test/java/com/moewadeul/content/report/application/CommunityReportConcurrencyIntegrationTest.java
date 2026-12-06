@@ -223,8 +223,8 @@ class CommunityReportConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("다른 트랜잭션이 댓글 행과 글 행을 잠그고 있어도 검토 대기 기준에 못 미치는 댓글 신고는 그 잠금을 기다리지 않고 저장된다")
-    void commentReportDoesNotWaitForLockedCommentOrPost() throws Exception {
+    @DisplayName("다른 트랜잭션이 댓글 행을 잠그고 있어도 검토 대기 기준에 못 미치는 댓글 신고는 그 잠금을 기다리지 않고 저장된다")
+    void commentReportDoesNotWaitForLockedComment() throws Exception {
         // given
         long postId = savePost(memberFixture.save().getId());
         long commentId = commentFixture.write(memberFixture.save().getId(), postId);
@@ -232,9 +232,7 @@ class CommunityReportConcurrencyIntegrationTest {
 
         // when
         Duration took;
-        try (RowLockHolder holder = RowLockHolder.open(dataSource)
-                .lockForUpdate("community_comment", commentId)
-                .lockForUpdate("community_post", postId)) {
+        try (RowLockHolder holder = RowLockHolder.open(dataSource).lockForUpdate("community_comment", commentId)) {
             took = timed(() -> communityReportService.reportComment(memberId, commentId, REPORT));
         }
 

@@ -261,10 +261,17 @@ class BakjiFeedbackApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 503 RESOURCE_BUSY와 Retry-After로 끝나고 신고를 저장하지 않는다")
-    void reportReturnsResourceBusyWhileBakjiRowIsLocked() throws Exception {
+    @DisplayName("다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 검토 대기로 바꿀 5번째 신고는 503 RESOURCE_BUSY와 Retry-After로 끝나고 신고를 저장하지 않는다")
+    void pendingReviewReportReturnsResourceBusyWhileBakjiRowIsLocked() throws Exception {
         // given
         int spotId = createBakji(verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)));
+        for (int i = 1; i < REPORTS_TO_PENDING_REVIEW; i++) {
+            assertThat(post(
+                            verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD)),
+                            PATH + "/" + spotId + "/reports",
+                            REPORT_BODY))
+                    .hasStatus(HttpStatus.CREATED);
+        }
         Cookie reporter = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
         CountDownLatch locked = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -287,7 +294,8 @@ class BakjiFeedbackApiIntegrationTest {
             release.countDown();
             holding.get(10, TimeUnit.SECONDS);
             assertThat(count("SELECT COUNT(*) FROM bakji_report WHERE spot_id = ?", spotId))
-                    .isZero();
+                    .isEqualTo(REPORTS_TO_PENDING_REVIEW - 1);
+            assertThat(statusOf(spotId)).isEqualTo("ACTIVE");
         } finally {
             release.countDown();
             holder.shutdown();
