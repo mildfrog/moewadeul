@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchSpotReviews, requestReviewImageUpload } from '../../api/reviews';
+import { confirmReviewImageUpload, fetchSpotReviews, requestReviewImageUpload } from '../../api/reviews';
 import type { ImageUpload, Page, SpotReview } from '../../api/types';
 import { putImage } from '../../api/uploads';
 import { createThumbnail } from '../../components/createThumbnail';
@@ -13,6 +13,7 @@ vi.mock('../../api/reviews', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/reviews')>()),
   fetchSpotReviews: vi.fn(),
   requestReviewImageUpload: vi.fn(),
+  confirmReviewImageUpload: vi.fn(),
 }));
 vi.mock('../../api/uploads', () => ({ putImage: vi.fn() }));
 vi.mock('../../components/createThumbnail', () => ({ createThumbnail: vi.fn() }));
@@ -58,6 +59,8 @@ describe('장소 후기', () => {
     root = createRoot(container);
     vi.mocked(fetchSpotReviews).mockReset();
     vi.mocked(requestReviewImageUpload).mockReset();
+    vi.mocked(confirmReviewImageUpload).mockReset();
+    vi.mocked(confirmReviewImageUpload).mockResolvedValue(undefined);
     vi.mocked(putImage).mockReset();
     vi.mocked(createThumbnail).mockReset();
     vi.mocked(reencodeImage).mockReset();
@@ -119,5 +122,6 @@ describe('장소 후기', () => {
       ['https://upload.test/thumb', thumbnail],
       ['https://upload.test/original', original],
     ]);
+    expect(confirmReviewImageUpload).toHaveBeenCalledWith(11);
   });
 });

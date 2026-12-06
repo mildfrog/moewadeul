@@ -103,6 +103,10 @@ export function reportComment(commentId: number, req: CommunityReportRequest): P
   return apiFetch<void>(`/api/community/comments/${commentId}/reports`, { method: 'POST', body: req });
 }
 
+export function confirmImageUpload(imageId: number): Promise<void> {
+  return apiFetch<void>(`/api/community/images/${imageId}/uploaded`, { method: 'POST' });
+}
+
 export function requestImageUpload(req: CommunityImageUploadRequest): Promise<CommunityImageUpload> {
   return apiFetch<CommunityImageUpload>('/api/community/images', { method: 'POST', body: req });
 }

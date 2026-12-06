@@ -29,6 +29,10 @@ export function deleteMemory(memoryId: number): Promise<void> {
   return apiFetch<void>(`/api/memories/${memoryId}`, { method: 'DELETE' });
 }
 
+export function confirmMemoryImageUpload(imageId: number): Promise<void> {
+  return apiFetch<void>(`/api/memories/images/${imageId}/uploaded`, { method: 'POST' });
+}
+
 export function requestMemoryImageUpload(req: ImageUploadRequest): Promise<ImageUpload> {
   return apiFetch<ImageUpload>('/api/memories/images', { method: 'POST', body: req });
 }

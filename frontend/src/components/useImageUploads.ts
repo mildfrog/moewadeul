@@ -33,6 +33,7 @@ type UseImageUploadsOptions = {
   initial?: { imageId: number; url: string }[];
   restored?: UploadImageItem[];
   requestUpload: (req: ImageUploadRequest) => Promise<ImageUpload>;
+  confirmUpload: (imageId: number) => Promise<void>;
   thumbnail?: boolean;
 };
 
@@ -55,6 +56,7 @@ export function useImageUploads({
   initial = [],
   restored,
   requestUpload,
+  confirmUpload,
   thumbnail = false,
 }: UseImageUploadsOptions): ImageUploads {
   const [images, setImages] = useState<UploadImageItem[]>(
@@ -111,6 +113,7 @@ export function useImageUploads({
       });
       if (thumbnailBlob && target.thumbnailUpload) await putImage(target.thumbnailUpload, thumbnailBlob);
       await putImage(target, image);
+      await confirmUpload(target.imageId);
       patchImage(key, { status: 'done', imageId: target.imageId });
     } catch (error) {
       patchImage(key, { status: 'failed', error: toUserMessage(error) });

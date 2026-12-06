@@ -3,7 +3,13 @@ import type { FormEvent, ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { toUserMessage } from '../../api/errors';
 import { createIdempotentRunner } from '../../api/idempotency';
-import { createMemory, getMemory, requestMemoryImageUpload, updateMemory } from '../../api/memories';
+import {
+  confirmMemoryImageUpload,
+  createMemory,
+  getMemory,
+  requestMemoryImageUpload,
+  updateMemory,
+} from '../../api/memories';
 
 import type { MemoryDetail, MemoryUpdateRequest, MemoryVisibility } from '../../api/types';
 import { Link, navigate, useLocation } from '../../app/router';
@@ -176,6 +182,7 @@ function MemoryForm(props: MemoryFormProps) {
     initial: initial?.images,
     restored: draft?.images,
     requestUpload: requestMemoryImageUpload,
+    confirmUpload: confirmMemoryImageUpload,
     thumbnail: true,
   });
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
