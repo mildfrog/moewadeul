@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
+import com.moewadeul.moderation.review.application.ReportQueue;
 import com.moewadeul.spot.bakji.domain.BakjiConfirmationRepository;
 import com.moewadeul.spot.bakji.domain.BakjiReportRepository;
 import com.moewadeul.spot.place.domain.Spot;
@@ -31,9 +32,13 @@ class BakjiFeedbackServiceTest {
         SpotRepository spotRepository = mock(SpotRepository.class);
         Spot spot = mock(Spot.class);
         when(spot.isActiveBakji()).thenReturn(true);
-        when(spotRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(spot));
+        when(spotRepository.findById(5L)).thenReturn(Optional.of(spot));
         BakjiFeedbackService service = new BakjiFeedbackService(
-                spotRepository, mock(BakjiConfirmationRepository.class), mock(BakjiReportRepository.class), CLOCK);
+                spotRepository,
+                mock(BakjiConfirmationRepository.class),
+                mock(BakjiReportRepository.class),
+                mock(ReportQueue.class),
+                CLOCK);
 
         assertThatThrownBy(() -> service.reportProblem(1L, 5L, new BakjiProblemReportCommand(reason, null)))
                 .satisfies(e -> assertInvalidInput(e, BAKJI_REASON_MESSAGE));

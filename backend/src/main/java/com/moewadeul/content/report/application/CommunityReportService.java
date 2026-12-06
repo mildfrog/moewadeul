@@ -9,7 +9,9 @@ import com.moewadeul.content.post.domain.CommunityPostRepository;
 import com.moewadeul.content.report.domain.CommunityReport;
 import com.moewadeul.content.report.domain.CommunityReportRepository;
 import com.moewadeul.content.report.domain.CommunityReportTargetType;
+import com.moewadeul.moderation.review.application.ReportQueue;
 import com.moewadeul.moderation.review.domain.ReportIntake;
+import com.moewadeul.moderation.review.domain.ReportTargetKind;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,30 +27,37 @@ public class CommunityReportService {
     private final CommunityPostRepository communityPostRepository;
     private final CommunityCommentRepository communityCommentRepository;
     private final CommunityReportRepository communityReportRepository;
+    private final ReportQueue reportQueue;
     private final Clock clock;
 
     @Transactional
     public void reportPost(long memberId, long postId, ContentReportCommand command) {
+        reportQueue.enter(ReportTargetKind.COMMUNITY_POST, postId);
         CommunityPost post = communityPostRepository
-                .findByIdForUpdate(postId)
+                .findById(postId)
                 .filter(CommunityPost::isActive)
                 .orElseThrow(BusinessException::notFound);
         long unreviewedReportCount = saveReport(CommunityReportTargetType.POST, post.getId(), memberId, command);
-        post.receiveReport(unreviewedReportCount, clock.instant());
+        if (reportQueue.lockIfReachesPendingReview(post, unreviewedReportCount)) {
+            post.receiveReport(unreviewedReportCount, clock.instant());
+        }
     }
 
     @Transactional
     public void reportComment(long memberId, long commentId, ContentReportCommand command) {
+        reportQueue.enter(ReportTargetKind.COMMUNITY_COMMENT, commentId);
         CommunityComment comment = communityCommentRepository
-                .findByIdForUpdate(commentId)
+                .findById(commentId)
                 .filter(CommunityComment::isActive)
                 .orElseThrow(BusinessException::notFound);
         communityPostRepository
-                .findByIdForShare(comment.getPostId())
+                .findById(comment.getPostId())
                 .filter(CommunityPost::isActive)
                 .orElseThrow(BusinessException::notFound);
         long unreviewedReportCount = saveReport(CommunityReportTargetType.COMMENT, comment.getId(), memberId, command);
-        comment.receiveReport(unreviewedReportCount, clock.instant());
+        if (reportQueue.lockIfReachesPendingReview(comment, unreviewedReportCount)) {
+            comment.receiveReport(unreviewedReportCount, clock.instant());
+        }
     }
 
     private long saveReport(
