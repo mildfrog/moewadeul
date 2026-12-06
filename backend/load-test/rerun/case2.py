@@ -2,6 +2,7 @@
 """사례 2: 박지 행 하나를 mysql 세션으로 잠근 채 그 행에 신고 N건을 보내고, 같은 시간 지도 20 VU의 응답과 Hikari 지표를 잰다.
 
 사용: withlock.sh python3 case2.py <APP_TAG> <이름> <풀> <신고 수> <잠금 초> <디스크 제한 0|1>
+환경 변수 LOCK_WAIT=<초>로 앱의 잠금 대기 한도를 바꾼다(기본 5).
 앱을 그 풀 크기로 다시 띄우고 지도 20 VU로 30초 데운 뒤 잰다. 결과는 results/$LT_GROUP/runs/<이름>/.
 """
 import json, os, subprocess, sys, threading, time, urllib.request, urllib.error
@@ -15,7 +16,14 @@ POST = int(os.environ.get('POST_SEC', '0'))
 if os.path.exists(os.path.join(OUT, 'summary.json')):
     print('skip', NAME); sys.exit(0)
 lt.require_lock()
-META = lt.restart_app(TAG, DISK, LT_POOL=POOL)
+LOCK_WAIT = os.environ.get('LOCK_WAIT', '5')
+META = lt.restart_app(TAG, DISK, LT_POOL=POOL, LT_LOCK_WAIT=LOCK_WAIT)
+# 앱 커넥션에 실제로 걸린 잠금 대기 한도. 설정이 조용히 빠진 채 재지 않으려고 남긴다.
+META['lock_wait_applied'] = lt.sql("SELECT GROUP_CONCAT(DISTINCT v.VARIABLE_VALUE) FROM performance_schema.variables_by_thread v "
+                                   "JOIN performance_schema.threads t ON t.THREAD_ID = v.THREAD_ID "
+                                   "WHERE v.VARIABLE_NAME = 'innodb_lock_wait_timeout' AND t.PROCESSLIST_USER <> 'root' AND t.TYPE = 'FOREGROUND'")
+if META['lock_wait_applied'] != LOCK_WAIT:
+    raise SystemExit(f"앱 커넥션의 innodb_lock_wait_timeout이 {META['lock_wait_applied']}이다. {LOCK_WAIT}이어야 한다")
 subprocess.run(lt.k6(OUT, '/scripts/map-area.js', {'VUS': 20, 'DURATION': '30s'}), capture_output=True)
 res_f = open(os.path.join(OUT, 'result.txt'), 'w')
 

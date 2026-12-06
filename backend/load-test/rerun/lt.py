@@ -6,7 +6,7 @@
 - 앱이 관리 포트 8081에서 180초 안에 UP으로 답하는가(wait_ready)
 결과는 results/$LT_GROUP/runs/<이름>/에 쌓인다. LT_GROUP을 주지 않으면 2026-11-08-rerun이다.
 """
-import json, os, pathlib, subprocess, time, urllib.error, urllib.request
+import json, os, pathlib, shutil, subprocess, time, urllib.error, urllib.request
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parents[2]
@@ -73,6 +73,12 @@ def disk_limited():
 
 def ensure_stack(tag, disk, **extra):
     """MySQL, Caddy, 스텁, SMTP를 띄우고 디스크 제한이 요청과 같은지 확인한다. 다르면 MySQL을 다시 만든다."""
+    # 운영 compose는 Caddyfile을 LT_DIR/caddy에서 읽는다. 없으면 Docker가 빈 폴더를 만들고 Caddy가 재시작만 되풀이해 k6가 caddy를 찾지 못한다.
+    if not (LT_DIR / "caddy/Caddyfile").exists():
+        (LT_DIR / "caddy").mkdir(exist_ok=True)
+        shutil.copy(ROOT / "deploy/caddy/Caddyfile", LT_DIR / "caddy/Caddyfile")
+        (LT_DIR / "web").mkdir(exist_ok=True)
+        (LT_DIR / "web/index.html").write_text("ok\n")
     lt(tag, disk, "up", "-d", "mysql", "caddy", "extstub", "smtpsink", **extra)
     if disk_limited() != disk:
         lt(tag, disk, "up", "-d", "--force-recreate", "--no-deps", "mysql", **extra)

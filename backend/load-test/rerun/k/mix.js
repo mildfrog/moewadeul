@@ -1,6 +1,7 @@
 // #903 측정용: 지도, 날씨, AI 검색, 사진 첨부 기록을 함께 건다. 켜고 끄는 값은 모두 환경 변수다.
 // VUS 지도 VU | WEATHER_RATE 날씨 초당 건수 | HOT_RATE 찬 격자 집중 초당 건수 | AI_RATE AI 초당 건수 | ATTACH_VUS 첨부 VU
 // 첨부가 503이면 같은 사진으로 다시 시도한다. 새로 발급하면 회원당 미첨부 30장 상한에 걸려 측정이 무효가 된다.
+// CONFIRM=1이면 사진마다 업로드 완료 API(#1202)를 부른 뒤 붙인다. 그 API가 없는 옛 코드는 0으로 둔다. 완료 API가 503이면 그 사진만 다시 부른다.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
@@ -17,6 +18,7 @@ const HOT_ROTATE_MS = Number(__ENV.HOT_ROTATE_MS || 1700);
 const AI_RATE = Number(__ENV.AI_RATE || 0);
 const ATTACH_VUS = Number(__ENV.ATTACH_VUS || 0);
 const PHOTOS = Number(__ENV.PHOTOS || 10);
+const CONFIRM = __ENV.CONFIRM === '1';
 const SIZE = 100000;
 const AI_MEMBERS = 60;
 const AI_MEMBER_OFFSET = 100;
@@ -33,6 +35,9 @@ const attach503 = new Counter('attach_503');
 const attach429 = new Counter('attach_429');
 const attachOther = new Counter('attach_other');
 const issueFail = new Counter('issue_fail');
+const confirmOk = new Counter('confirm_ok');
+const confirm503 = new Counter('confirm_503');
+const confirmOther = new Counter('confirm_other');
 const aiOkMs = new Trend('ai_ok_ms', true);
 const attachOkMs = new Trend('attach_ok_ms', true);
 const attachFailMs = new Trend('attach_fail_ms', true);
@@ -49,7 +54,7 @@ if (__ENV.ONCE) scenarios.attach = { executor: 'per-vu-iterations', vus: 1, iter
 else if (ATTACH_VUS > 0) scenarios.attach = { executor: 'constant-vus', vus: ATTACH_VUS, duration: DURATION, exec: 'attach', gracefulStop: '120s' };
 
 const tagged = {};
-for (const name of ['spots-area', 'spot-weather', 'ai-interpret', 'memory-create', 'memory-image']) {
+for (const name of ['spots-area', 'spot-weather', 'ai-interpret', 'memory-create', 'memory-image', 'memory-image-uploaded']) {
     tagged[`http_reqs{name:${name}}`] = ['count>=0'];
     tagged[`http_req_duration{name:${name}}`] = ['max>=0'];
     tagged[`http_req_failed{name:${name}}`] = ['rate>=0'];
@@ -117,11 +122,12 @@ export function ai(data) {
 }
 
 let pending = [];
+let unconfirmed = [];
 let attachKey = null;
 export function attach(data) {
     const session = data.attachSessions[(__VU - 1) % data.attachSessions.length];
     const headers = { ...authHeaders(session, data.csrfToken), 'Content-Type': 'application/json' };
-    while (pending.length < PHOTOS) {
+    while (pending.length + unconfirmed.length < PHOTOS) {
         const res = http.post(`${BASE_URL}/api/memories/images`,
             JSON.stringify({ contentType: 'image/jpeg', sizeBytes: SIZE, thumbnailSizeBytes: SIZE }),
             { headers, tags: { name: 'memory-image' }, timeout: '60s' });
@@ -130,7 +136,24 @@ export function attach(data) {
             sleep(1);
             return;
         }
-        pending.push(res.json().imageId);
+        (CONFIRM ? unconfirmed : pending).push(res.json().imageId);
+    }
+    while (unconfirmed.length > 0) {
+        const res = http.post(`${BASE_URL}/api/memories/images/${unconfirmed[0]}/uploaded`, null,
+            { headers, tags: { name: 'memory-image-uploaded' }, timeout: '60s' });
+        if (res.status === 204) {
+            confirmOk.add(1);
+            pending.push(unconfirmed.shift());
+            continue;
+        }
+        if (res.status === 503) confirm503.add(1);
+        else {
+            confirmOther.add(1);
+            console.log(`confirm ${res.status} ${res.body}`);
+            unconfirmed.shift();
+        }
+        sleep(1 + Math.random() * 2);
+        return;
     }
     const visitedDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     // 화면처럼 재시도에는 같은 키를 쓴다.
