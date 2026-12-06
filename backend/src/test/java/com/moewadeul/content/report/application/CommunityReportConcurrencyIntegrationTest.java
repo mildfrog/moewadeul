@@ -6,11 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.MemberFixture;
+import com.moewadeul.common.testsupport.RowLockHolder;
 import com.moewadeul.content.comment.application.CommunityCommentFixture;
 import com.moewadeul.content.moderation.application.ContentModerationFixture;
 import com.moewadeul.content.post.application.CommunityPostFixture;
 import com.moewadeul.content.post.domain.CommunityErrorCode;
 import com.moewadeul.moderation.review.domain.ContentReportReason;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Tag;
@@ -35,6 +38,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class CommunityReportConcurrencyIntegrationTest {
 
     private static final long MISSING_MEMBER_ID = 999_999_999L;
+
+    private static final Duration NO_LOCK_WAIT = Duration.ofSeconds(2);
 
     private static final int THREADS = 10;
     private static final int PENDING_REVIEW_REPORTS = 5;
@@ -57,6 +62,9 @@ class CommunityReportConcurrencyIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private DataSource dataSource;
 
     @RepeatedTest(5)
     @DisplayName("신고 3건인 글에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 글이 PENDING_REVIEW가 된다")
@@ -196,6 +204,45 @@ class CommunityReportConcurrencyIntegrationTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    @DisplayName("다른 트랜잭션이 글 행을 잠그고 있어도 검토 대기 기준에 못 미치는 신고는 그 잠금을 기다리지 않고 저장된다")
+    void postReportDoesNotWaitForLockedPost() throws Exception {
+        // given
+        long postId = savePost(memberFixture.save().getId());
+        long memberId = memberFixture.save().getId();
+
+        // when
+        Duration took;
+        try (RowLockHolder holder = RowLockHolder.open(dataSource).lockForUpdate("community_post", postId)) {
+            took = timed(() -> communityReportService.reportPost(memberId, postId, REPORT));
+        }
+
+        // then
+        assertThat(took).isLessThan(NO_LOCK_WAIT);
+        assertThat(reportCount("POST", postId)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("다른 트랜잭션이 댓글 행과 글 행을 잠그고 있어도 검토 대기 기준에 못 미치는 댓글 신고는 그 잠금을 기다리지 않고 저장된다")
+    void commentReportDoesNotWaitForLockedCommentOrPost() throws Exception {
+        // given
+        long postId = savePost(memberFixture.save().getId());
+        long commentId = commentFixture.write(memberFixture.save().getId(), postId);
+        long memberId = memberFixture.save().getId();
+
+        // when
+        Duration took;
+        try (RowLockHolder holder = RowLockHolder.open(dataSource)
+                .lockForUpdate("community_comment", commentId)
+                .lockForUpdate("community_post", postId)) {
+            took = timed(() -> communityReportService.reportComment(memberId, commentId, REPORT));
+        }
+
+        // then
+        assertThat(took).isLessThan(NO_LOCK_WAIT);
+        assertThat(reportCount("COMMENT", commentId)).isEqualTo(1);
+    }
+
     private long savePost(long authorId) {
         return postFixture.write(authorId);
     }
@@ -271,6 +318,12 @@ class CommunityReportConcurrencyIntegrationTest {
             }
         }
         return failures;
+    }
+
+    private static Duration timed(Runnable action) {
+        long startedAt = System.nanoTime();
+        action.run();
+        return Duration.ofNanos(System.nanoTime() - startedAt);
     }
 
     @FunctionalInterface

@@ -2,7 +2,6 @@ package com.moewadeul.spot.bakji.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.moewadeul.common.error.BusinessException;
 import com.moewadeul.common.error.CommonErrorCode;
@@ -10,6 +9,7 @@ import com.moewadeul.common.testsupport.IntegrationTest;
 import com.moewadeul.common.testsupport.LockWaits;
 import com.moewadeul.common.testsupport.MemberFixture;
 import com.moewadeul.common.testsupport.MutableClock;
+import com.moewadeul.common.testsupport.RowLockHolder;
 import com.moewadeul.spot.moderation.application.SpotModerationFixture;
 import com.moewadeul.spot.place.domain.GeoPoint;
 import com.moewadeul.spot.place.domain.ParkAreaJudgement;
@@ -28,13 +28,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.mysql.MySQLContainer;
@@ -69,6 +69,9 @@ class BakjiFeedbackConcurrencyIntegrationTest {
 
     @Autowired
     private MySQLContainer mysql;
+
+    @Autowired
+    private DataSource dataSource;
 
     @RepeatedTest(5)
     @DisplayName("신고 3건인 박지에 서로 다른 회원 2명이 동시에 신고하면 둘 다 저장하고 박지가 PENDING_REVIEW가 된다")
@@ -203,38 +206,22 @@ class BakjiFeedbackConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("다른 트랜잭션이 박지 행을 잠근 채 놓지 않으면 신고는 MySQL 기본값 50초가 아니라 약 5초 기다린 뒤 잠금 대기 실패로 끝난다")
-    void reportGivesUpWaitingForLockedBakjiAfterAboutFiveSeconds() throws Exception {
+    @DisplayName("다른 트랜잭션이 박지 행을 잠그고 있어도 검토 대기 기준에 못 미치는 신고는 그 잠금을 기다리지 않고 저장된다")
+    void reportDoesNotWaitForLockedBakji() throws Exception {
         // given
         long spotId = saveBakji();
         long memberId = memberFixture.save().getId();
-        CountDownLatch locked = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        ExecutorService holder = Executors.newSingleThreadExecutor();
-        try {
-            Future<?> holding = holder.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-                jdbc.queryForObject("SELECT id FROM spot WHERE id = ? FOR UPDATE", Long.class, spotId);
-                locked.countDown();
-                awaitQuietly(release);
-            }));
-            assertThat(locked.await(10, TimeUnit.SECONDS)).isTrue();
 
-            // when
-            long startedAt = System.nanoTime();
-            Throwable thrown = catchThrowable(() -> bakjiFeedbackService.reportProblem(memberId, spotId, REPORT));
-            Duration waited = Duration.ofNanos(System.nanoTime() - startedAt);
-
-            // then: 잠금 대기 제한이 없으면 MySQL 기본값인 50초를 기다린다.
-            assertThat(thrown).isInstanceOf(PessimisticLockingFailureException.class);
-            assertThat(waited).isBetween(Duration.ofSeconds(4), Duration.ofSeconds(15));
-            release.countDown();
-            holding.get(10, TimeUnit.SECONDS);
-            assertThat(reportCount(spotId)).isZero();
-        } finally {
-            release.countDown();
-            holder.shutdown();
-            assertThat(holder.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+        // when
+        long startedAt = System.nanoTime();
+        try (RowLockHolder holder = RowLockHolder.open(dataSource).lockForUpdate("spot", spotId)) {
+            bakjiFeedbackService.reportProblem(memberId, spotId, REPORT);
         }
+        Duration took = Duration.ofNanos(System.nanoTime() - startedAt);
+
+        // then
+        assertThat(took).isLessThan(Duration.ofSeconds(2));
+        assertThat(reportCount(spotId)).isEqualTo(1);
     }
 
     private static void awaitQuietly(CountDownLatch latch) {
