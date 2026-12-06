@@ -385,7 +385,7 @@ class MemoryApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("썸네일 URL도 받은 사진은 썸네일을 올리지 않으면 붙일 수 없고, 둘 다 올리면 붙인다")
+    @DisplayName("썸네일 URL도 받은 사진은 썸네일을 올리지 않으면 확인이 400이라 붙일 수 없고, 둘 다 올리면 붙인다")
     void attachRequiresUploadedThumbnail() {
         // given
         Cookie session = verifiedSession(memberFixture.saveWithPassword(VALID_PASSWORD));
@@ -394,6 +394,8 @@ class MemoryApiIntegrationTest {
         int complete = uploadedImageWithThumbnail(session);
 
         // when
+        MvcTestResult unconfirmed =
+                send(mvc.post().uri("/api/memories/images/" + missingThumbnail + "/uploaded"), session, null);
         MvcTestResult rejected = send(
                 mvc.post().uri("/api/memories"),
                 session,
@@ -406,6 +408,11 @@ class MemoryApiIntegrationTest {
                         .formatted(YESTERDAY, complete));
 
         // then
+        assertThat(unconfirmed).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(unconfirmed)
+                .bodyJson()
+                .extractingPath("$.fieldErrors[0].field")
+                .isEqualTo("imageId");
         assertThat(rejected).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(rejected).bodyJson().extractingPath("$.fieldErrors[0].field").isEqualTo("imageIds");
         assertThat(created).hasStatus(HttpStatus.CREATED);
@@ -560,13 +567,20 @@ class MemoryApiIntegrationTest {
         assertThat(issued).hasStatus(HttpStatus.CREATED);
         int imageId = idOf(issued, "$.imageId");
         storage.markUploaded(keyOf(imageId), IMAGE_SIZE);
+        confirmUploaded(session, imageId);
         return imageId;
+    }
+
+    private void confirmUploaded(Cookie session, int imageId) {
+        assertThat(send(mvc.post().uri("/api/memories/images/" + imageId + "/uploaded"), session, null))
+                .hasStatus(HttpStatus.NO_CONTENT);
     }
 
     private int uploadedImageWithThumbnail(Cookie session) {
         int imageId = issuedWithThumbnail(session);
         storage.markUploaded(keyOf(imageId), IMAGE_SIZE);
         storage.markUploaded(thumbnailKeyOf(imageId), THUMBNAIL_SIZE);
+        confirmUploaded(session, imageId);
         return imageId;
     }
 

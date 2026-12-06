@@ -240,6 +240,7 @@ class MemoryWithdrawalCleanupIntegrationTest {
                 .imageId();
         storage.markUploaded(keyOf(imageId), SIZE);
         storage.markUploaded(thumbnailKeyOf(imageId), THUMBNAIL_SIZE);
+        uploadService.confirmUpload(ownerId, imageId);
         return imageId;
     }
 

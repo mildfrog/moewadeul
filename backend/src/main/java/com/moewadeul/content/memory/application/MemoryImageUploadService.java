@@ -1,5 +1,6 @@
 package com.moewadeul.content.memory.application;
 
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.content.image.application.ImageUploadService;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
@@ -17,8 +18,9 @@ public class MemoryImageUploadService extends ImageUploadService<MemoryImage> {
             MemoryImageRepository memoryImageRepository,
             MemoryImageMapper memoryImageMapper,
             ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
             Clock clock) {
-        super(MemoryImage.KIND, memoryImageRepository, memoryImageMapper, imageStorage, clock);
+        super(MemoryImage.KIND, memoryImageRepository, memoryImageMapper, imageStorage, metrics, clock);
     }
 
     @Override

@@ -53,6 +53,7 @@ class CommunityImageAttachConcurrencyIntegrationTest {
         long memberId = memberRepository.saveAndFlush(aMember().build()).getId();
         ImageUpload upload = uploadService.issue(memberId, new ImageUploadCommand("image/jpeg", 1000L, null));
         storage.markUploaded(keyOf(upload.imageId()), 1000L);
+        uploadService.confirmUpload(memberId, upload.imageId());
         List<Callable<Object>> tasks = new ArrayList<>();
         for (int i = 0; i < THREADS; i++) {
             tasks.add(() -> postCommandService.write(

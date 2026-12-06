@@ -1,5 +1,6 @@
 package com.moewadeul.content.post.application;
 
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.content.image.application.ImageUploadService;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
@@ -17,8 +18,9 @@ public class CommunityImageUploadService extends ImageUploadService<CommunityIma
             CommunityImageRepository communityImageRepository,
             CommunityImageMapper communityImageMapper,
             ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
             Clock clock) {
-        super(CommunityImage.KIND, communityImageRepository, communityImageMapper, imageStorage, clock);
+        super(CommunityImage.KIND, communityImageRepository, communityImageMapper, imageStorage, metrics, clock);
     }
 
     @Override

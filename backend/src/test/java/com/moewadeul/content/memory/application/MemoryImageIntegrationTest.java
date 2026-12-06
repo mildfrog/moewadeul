@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.moewadeul.common.error.BusinessException;
+import com.moewadeul.common.error.CommonErrorCode;
 import com.moewadeul.common.error.InvalidFieldException;
 import com.moewadeul.common.error.RateLimitedException;
 import com.moewadeul.common.image.ImageView;
@@ -113,28 +115,6 @@ class MemoryImageIntegrationTest {
                 () -> uploadService.issue(memberId, withThumbnail("image/png", SIZE, 256L * 1024 + 1)),
                 "thumbnailSizeBytes",
                 THUMBNAIL_SIZE_REASON);
-    }
-
-    @Test
-    @DisplayName("썸네일 URL도 발급한 사진은 썸네일이 올라오지 않았거나 크기가 다르면 거부하고, 원본과 썸네일이 모두 올라오면 붙인다")
-    void attachRequiresThumbnailWhenIssued() {
-        // given
-        long missing = issueWithThumbnail();
-        storage.markUploaded(keyOf(missing), SIZE);
-        long wrongSize = issueWithThumbnail();
-        storage.markUploaded(keyOf(wrongSize), SIZE);
-        storage.markUploaded(thumbnailKeyOf(wrongSize), THUMBNAIL_SIZE + 1);
-        long complete = issueWithThumbnail();
-        storage.markUploaded(keyOf(complete), SIZE);
-        storage.markUploaded(thumbnailKeyOf(complete), THUMBNAIL_SIZE);
-
-        // when
-        long memoryId = createMemory(memberId, write(List.of(complete)));
-
-        // then
-        assertInvalid(() -> createMemory(memberId, write(List.of(missing))), "imageIds", UNUSABLE);
-        assertInvalid(() -> createMemory(memberId, write(List.of(wrongSize))), "imageIds", UNUSABLE);
-        assertThat(memoryIdOf(complete)).isEqualTo(memoryId);
     }
 
     @Test
@@ -433,6 +413,94 @@ class MemoryImageIntegrationTest {
         return new ImageUploadCommand(contentType, sizeBytes, null);
     }
 
+    @Test
+    @DisplayName("업로드 확인 없이 붙이면 저장소에 올라와 있어도 imageIds 오류로 거부한다")
+    void attachBeforeConfirmIsRejected() {
+        // given
+        long imageId =
+                uploadService.issue(memberId, command("image/jpeg", SIZE)).imageId();
+        storage.markUploaded(keyOf(imageId), SIZE);
+
+        // when, then
+        assertInvalid(() -> createMemory(memberId, write(List.of(imageId))), "imageIds", UNUSABLE);
+    }
+
+    @Test
+    @DisplayName("업로드 확인은 저장소에 없거나 크기가 다르거나 썸네일이 빠진 사진을 imageId 오류로 거부하고 붙일 수 없는 채로 둔다")
+    void confirmRejectsMissingOrMismatchedObjects() {
+        // given
+        long missing =
+                uploadService.issue(memberId, command("image/jpeg", SIZE)).imageId();
+        long wrongSize =
+                uploadService.issue(memberId, command("image/jpeg", SIZE)).imageId();
+        storage.markUploaded(keyOf(wrongSize), SIZE + 1);
+        long missingThumbnail = issueWithThumbnail();
+        storage.markUploaded(keyOf(missingThumbnail), SIZE);
+        long wrongThumbnail = issueWithThumbnail();
+        storage.markUploaded(keyOf(wrongThumbnail), SIZE);
+        storage.markUploaded(thumbnailKeyOf(wrongThumbnail), THUMBNAIL_SIZE + 1);
+
+        // when, then
+        for (long imageId : List.of(missing, wrongSize, missingThumbnail, wrongThumbnail)) {
+            assertInvalid(() -> uploadService.confirmUpload(memberId, imageId), "imageId", UNUSABLE);
+            assertInvalid(() -> createMemory(memberId, write(List.of(imageId))), "imageIds", UNUSABLE);
+        }
+        long complete = uploadedWithThumbnail();
+        long memoryId = createMemory(memberId, write(List.of(complete)));
+        assertThat(memoryIdOf(complete)).isEqualTo(memoryId);
+    }
+
+    @Test
+    @DisplayName("확인을 마친 사진을 붙이는 요청은 저장소를 한 번도 부르지 않고, 같은 사진을 다시 확인해도 저장소를 부르지 않는다")
+    void attachAndSecondConfirmMakeNoStorageCall() {
+        // given
+        long imageId = uploaded(memberId);
+        storage.reset();
+
+        // when
+        uploadService.confirmUpload(memberId, imageId);
+        createMemory(memberId, write(List.of(imageId)));
+
+        // then
+        assertThat(storage.sizeCheckCalls()).isZero();
+    }
+
+    @Test
+    @DisplayName("다른 회원이 올린 사진이나 없는 사진을 확인하면 404 NOT_FOUND다")
+    void confirmOthersOrMissingIsNotFound() {
+        // given
+        long othersImage =
+                uploadService.issue(memberId, command("image/jpeg", SIZE)).imageId();
+
+        // when, then
+        for (long imageId : List.of(othersImage, 999_999L)) {
+            assertThatThrownBy(() ->
+                            uploadService.confirmUpload(memberFixture.save().getId(), imageId))
+                    .isInstanceOfSatisfying(
+                            BusinessException.class,
+                            e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.NOT_FOUND));
+        }
+    }
+
+    @Test
+    @DisplayName("확인할 때 저장소가 동시 호출 한도에 닿으면 IMAGE_STORAGE_UNAVAILABLE이고 사진은 확인되지 않는다")
+    void confirmStorageRejected() {
+        // given
+        long imageId =
+                uploadService.issue(memberId, command("image/jpeg", SIZE)).imageId();
+        storage.markUploaded(keyOf(imageId), SIZE);
+        storage.rejectSizeChecks();
+
+        // when, then
+        assertThatThrownBy(() -> uploadService.confirmUpload(memberId, imageId))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.IMAGE_STORAGE_UNAVAILABLE));
+        assertThat(jdbc.queryForObject(
+                        "SELECT upload_confirmed FROM memory_image WHERE id = ?", Boolean.class, imageId))
+                .isFalse();
+    }
+
     private static ImageUploadCommand withThumbnail(String contentType, long sizeBytes, long thumbnailSizeBytes) {
         return new ImageUploadCommand(contentType, sizeBytes, thumbnailSizeBytes);
     }
@@ -441,6 +509,14 @@ class MemoryImageIntegrationTest {
         return uploadService
                 .issue(memberId, withThumbnail("image/jpeg", SIZE, THUMBNAIL_SIZE))
                 .imageId();
+    }
+
+    private long uploadedWithThumbnail() {
+        long imageId = issueWithThumbnail();
+        storage.markUploaded(keyOf(imageId), SIZE);
+        storage.markUploaded(thumbnailKeyOf(imageId), THUMBNAIL_SIZE);
+        uploadService.confirmUpload(memberId, imageId);
+        return imageId;
     }
 
     private long createMemory(long memberId, MemoryWriteCommand command) {
@@ -483,6 +559,7 @@ class MemoryImageIntegrationTest {
     private long uploaded(long ownerId) {
         long imageId = uploadService.issue(ownerId, command("image/jpeg", SIZE)).imageId();
         storage.markUploaded(keyOf(imageId), SIZE);
+        uploadService.confirmUpload(ownerId, imageId);
         return imageId;
     }
 

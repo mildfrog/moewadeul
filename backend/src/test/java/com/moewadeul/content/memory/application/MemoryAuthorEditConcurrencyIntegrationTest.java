@@ -202,6 +202,7 @@ class MemoryAuthorEditConcurrencyIntegrationTest {
             storage.markUploaded(
                     jdbc.queryForObject("SELECT object_key FROM memory_image WHERE id = ?", String.class, imageId),
                     IMAGE_SIZE);
+            uploadService.confirmUpload(authorId, imageId);
             ids.add(imageId);
         }
         return ids;

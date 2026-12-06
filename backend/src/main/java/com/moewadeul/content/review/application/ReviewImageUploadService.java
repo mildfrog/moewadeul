@@ -1,5 +1,6 @@
 package com.moewadeul.content.review.application;
 
+import com.moewadeul.common.external.ExternalApiMetrics;
 import com.moewadeul.common.storage.ImageStorage;
 import com.moewadeul.content.image.application.ImageUploadService;
 import com.moewadeul.content.image.domain.AttachableImage.Thumbnail;
@@ -17,8 +18,9 @@ public class ReviewImageUploadService extends ImageUploadService<ReviewImage> {
             ReviewImageRepository reviewImageRepository,
             ReviewImageMapper reviewImageMapper,
             ImageStorage imageStorage,
+            ExternalApiMetrics metrics,
             Clock clock) {
-        super(ReviewImage.KIND, reviewImageRepository, reviewImageMapper, imageStorage, clock);
+        super(ReviewImage.KIND, reviewImageRepository, reviewImageMapper, imageStorage, metrics, clock);
     }
 
     @Override

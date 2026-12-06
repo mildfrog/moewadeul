@@ -16,5 +16,7 @@ public interface AttachableImageMapper {
     List<UnattachedImageRow> selectUnattachedCreatedBefore(
             @Param("createdBefore") Instant createdBefore, @Param("afterId") long afterId, @Param("limit") int limit);
 
+    int markUploadConfirmed(@Param("imageId") long imageId);
+
     int deleteUnattachedByIds(@Param("imageIds") Collection<Long> imageIds);
 }
