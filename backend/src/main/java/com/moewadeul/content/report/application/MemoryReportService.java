@@ -6,7 +6,9 @@ import com.moewadeul.content.memory.domain.MemoryErrorCode;
 import com.moewadeul.content.memory.domain.MemoryRepository;
 import com.moewadeul.content.report.domain.MemoryReport;
 import com.moewadeul.content.report.domain.MemoryReportRepository;
+import com.moewadeul.moderation.review.application.ReportQueue;
 import com.moewadeul.moderation.review.domain.ReportIntake;
+import com.moewadeul.moderation.review.domain.ReportTargetKind;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +24,14 @@ public class MemoryReportService {
 
     private final MemoryRepository memoryRepository;
     private final MemoryReportRepository memoryReportRepository;
+    private final ReportQueue reportQueue;
     private final Clock clock;
 
     @Transactional
     public void report(long memberId, long memoryId, ContentReportCommand command) {
+        reportQueue.enter(ReportTargetKind.MEMORY, memoryId);
         Memory memory = memoryRepository
-                .findByIdForUpdate(memoryId)
+                .findById(memoryId)
                 .filter(Memory::isVisibleToOthers)
                 .orElseThrow(BusinessException::notFound);
         Instant now = clock.instant();
@@ -36,6 +40,8 @@ public class MemoryReportService {
                 () -> memoryReportRepository.saveAndFlush(
                         MemoryReport.of(memoryId, memberId, command.reason(), command.content(), now)),
                 () -> memoryReportRepository.countByMemoryIdAndReviewedAtIsNull(memoryId));
-        memory.receiveReport(unreviewedReportCount, now);
+        if (reportQueue.lockIfReachesPendingReview(memory, unreviewedReportCount)) {
+            memory.receiveReport(unreviewedReportCount, now);
+        }
     }
 }

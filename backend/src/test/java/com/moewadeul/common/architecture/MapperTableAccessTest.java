@@ -78,7 +78,8 @@ class MapperTableAccessTest {
             entry("ai_search_usage", "aisearch"),
             entry("idempotency_record", "idempotency"),
             entry("outbox_event", "outbox"),
-            entry("admin_audit_log", "admin"));
+            entry("admin_audit_log", "admin"),
+            entry("report_target_lock", "moderation"));
 
     private static final Path FIXTURE_ROOT = Path.of("src/test/resources/fixtures/mapper-table-access");
     private static final Map<String, Set<String>> FIXTURE_ALLOWED =

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moewadeul.moderation.review.infrastructure.ReportTargetLockMapper">
+
+    <!-- 행이 이미 있어도 ON DUPLICATE KEY UPDATE가 그 행에 쓰기 잠금을 건다. INSERT IGNORE는 오류까지 경고로 삼킨다. -->
+    <insert id="lock">
+        INSERT INTO report_target_lock (target_type, target_id)
+        VALUES (#{targetType}, #{targetId})
+        ON DUPLICATE KEY UPDATE target_id = target_id
+    </insert>
+
+</mapper>
