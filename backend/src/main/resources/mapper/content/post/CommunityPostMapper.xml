@@ -13,7 +13,8 @@
          FROM community_image i WHERE i.post_id = p.id ORDER BY i.display_order LIMIT 1) AS thumbnail_key,
         (SELECT COUNT(*) FROM community_image i2 WHERE i2.post_id = p.id) AS image_count,
         p.like_count AS like_count,
-        (SELECT COUNT(*) FROM community_comment c WHERE c.post_id = p.id AND c.status = 'ACTIVE') AS comment_count,
+        (SELECT COUNT(*) FROM community_comment c USE INDEX (idx_community_comment_post_status)
+         WHERE c.post_id = p.id AND c.status = 'ACTIVE') AS comment_count,
         p.view_count AS view_count,
         p.created_at AS created_at,
         p.updated_at AS updated_at
